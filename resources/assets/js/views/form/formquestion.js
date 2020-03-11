@@ -76,9 +76,6 @@ app || (app = {});
                 default: renderQuestion = 'templateOpenQuestion'; break;
             } 
 
-            // console.log(this.model);
-            // console.log(this[renderQuestion]( this.model ));
-
             this.$el.html(this[renderQuestion]( this.model ));
 
             return this;

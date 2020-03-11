@@ -303,7 +303,7 @@
 	{{-- Template item group --}}
 	<script type="text/template" id="container-group-tpl">
 		<div class="x_panel tile-stats add-item-question" id="group_<%- codigo_grupo_pregunta_encuesta %>">
-			<div class="x_title">
+			<div class="x_title" id="title_<%- codigo_grupo_pregunta_encuesta %>">
         <h2><strong>{!! '<%= nombre_grupo_pregunta_encuesta %>' !!}</strong></h2>
 				<% if(editable){ %>
             <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
@@ -353,7 +353,7 @@
 	{{-- Template buttons for goups question and subquestion--}}
 	<script type="text/template" id="actions-group-tpl">
     <div class="btn-group-page buttons-for-question">
-      <a id="add-group-q" data-page="<%- codigo_page %>" class="text-button add-group"><i class="fa fa-copy"></i> Agregar grupo </a>
+      <a id="add-group-q" data-page="<%- codigo_page %>" data-numpage="<%- pagina %>" class="text-button add-group"><i class="fa fa-copy"></i> Agregar grupo </a>
       <br><br>
     </div>
 	</script>
@@ -413,7 +413,7 @@
       </div>
       <div class="col-md-4 col-sm-4 col-xs-12">
         <label>Pregunta padre</label>
-        <select name="cor_codigo_pregunta_encuesta" id="cor_codigo_pregunta_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('formulario.pregunta.index'))%>" data-initial-value="<%- typeof pregunta_padre != 'undefined' ? pregunta_padre : '' %>" data-param="<%- codigo_version_encuesta %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+        <select name="cor_codigo_pregunta_encuesta" id="cor_codigo_pregunta_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('formulario.pregunta.index'))%>" data-initial-value="<%- typeof padre != 'undefined' ? padre : '' %>" data-param="<%- codigo_version_encuesta %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
         </select>
       </div>
 		</div>
@@ -727,7 +727,7 @@
               <li>
                 <div class="checkbox-inline">
                   <label class="checkbox-inline">
-                    <input type="checkbox" name="opciones_padre" id="opciones_padre" class="flat" value="<%- option.codigo_opcion_encuesta %>">
+                    <input type="checkbox" name="opciones_padre" id="opciones_padre" class="flat" value="<%- option.codigo_opcion_encuesta %>" <%- option.selected ? 'checked' : '' %> >
                     <label for="opcion_<%- option.codigo_opcion_encuesta %>"><%- option.texto_opcion_encuesta %></label>
                   </label>
                 </div>

@@ -239,10 +239,9 @@ class PreguntaFormularioController extends Controller
 			if(!$question instanceof PreguntaEncuesta){
 				throw new Exception("La pregunta no se encuentra", $id);
       }
-
+      // dd($request->all());
 			DB::beginTransaction();
 			try {
-
         if ($question->subpregunta_pregunta) {
           list($tipo_pregunta, $campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta[1]);
           if($question->tipo_campo_pregunta != $campo_pregunta) {
@@ -271,34 +270,32 @@ class PreguntaFormularioController extends Controller
 				$question->periodo_pregunta_encuesta = $request->periodo_pregunta_encuesta ? $request->periodo_pregunta_encuesta : null ;
 				$question->opcional_pregunta_encuesta = $request->opcional_pregunta_encuesta ? TRUE : FALSE;
 				$question->puntaje_pregunta_encuesta = $request->puntaje_pregunta_encuesta ? TRUE : FALSE;
-				$question->codigo_estado = Estado::getState('active');
+        $question->codigo_estado = Estado::getState('active');
 				$question->save();
 
 				VerPregEncuesta::where('codigo_version_encuesta', '=', $request->codigo_version_encuesta)
 					->where('codigo_pregunta_encuesta', '=', $id)
-          ->update(['codigo_version_encuesta' => $request->codigo_version_encuesta, 'codigo_pregunta_encuesta' => $question->codigo_pregunta_encuesta, 'numero_pregunta_version' => $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null, 'clase_pregunta_encuesta' => $question->clase_pregunta_encuesta ? $question->clase_pregunta_encuesta : 1, 'codigo_estado' => Estado::getState('active') ]);
+          ->update(['codigo_version_encuesta' => $request->codigo_version_encuesta, 'codigo_pregunta_encuesta' => $question->codigo_pregunta_encuesta, 'numero_pregunta_version' => $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null, 'clase_pregunta_encuesta' => $question->clase_pregunta_encuesta_v1 ? $question->clase_pregunta_encuesta_v1 : 1, 'codigo_estado' => Estado::getState('active') ]);
         
-				if( $request->has('opciones_padre') ){
-					$arSubquestions = collect($request->opciones_padre);
+				if( $request->has('opciones_padre') ){ 
+          $arSubquestions = collect($request->opciones_padre);
 					if(!is_array($request->opciones_padre)){
-						$subquestion = SubpreguntaEncuesta::getSubquestion($request->all(), $question, $request->opciones_padre);
+            SubpreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $request->codigo_pregunta_encuesta)
+            ->update(['codigo_estado' => Estado::getState('inactive')]);
 
-						if(!$subquestion instanceof SubpreguntaEncuesta){
-							$subquestionNew = new SubpreguntaEncuesta;
-							$subquestionNew->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
-							$subquestionNew->cor_codigo_pregunta_encuesta = $request->cor_codigo_pregunta_encuesta;
-							$subquestionNew->codigo_estado = Estado::getState('active');
-							$subquestionNew->codigo_opcion_encuesta = $request->opciones_padre;
-							$subquestionNew->orden_subpregunta_encuesta = $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null;
-							$subquestionNew->codigo_version_encuesta = $request->codigo_version_encuesta;
-							$subquestionNew->save();
+            $subquestionNew = new SubpreguntaEncuesta;
+            $subquestionNew->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
+            $subquestionNew->cor_codigo_pregunta_encuesta = $request->cor_codigo_pregunta_encuesta;
+            $subquestionNew->codigo_estado = Estado::getState('active');
+            $subquestionNew->codigo_opcion_encuesta = $request->opciones_padre;
+            $subquestionNew->orden_subpregunta_encuesta = $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null;
+            $subquestionNew->codigo_version_encuesta = $request->codigo_version_encuesta;
+            $subquestionNew->save();
 
-							$arSubquestions[] = $subquestionNew->codigo_opcion_encuesta;
-						}
-
+            $arSubquestions[] = $subquestionNew->codigo_opcion_encuesta;
 					}else{
 						foreach ($request->opciones_padre as $option) {
-							$subquestion = SubpreguntaEncuesta::getSubquestion($request->all(), $question, $option);
+              $subquestion = SubpreguntaEncuesta::getSubquestion($request->all(), $question, $option);
 
 							if(!$subquestion instanceof SubpreguntaEncuesta){
 								$subquestionNew = new SubpreguntaEncuesta;
@@ -314,15 +311,23 @@ class PreguntaFormularioController extends Controller
 							}
 						}
 					}
-					$rSubquestions = $arSubquestions->filter(function ($item) { return $item != NULL; });
+          $rSubquestions = $arSubquestions->filter(function ($item) { return $item != NULL; });
+          
+          // dd($rSubquestions);
+
+          if ($request->has('cor_codigo_pregunta_encuesta')) {
+            SubpreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $request->codigo_pregunta_encuesta)
+              ->where('codigo_estado', '=', Estado::getState('active'))
+              ->update(['cor_codigo_pregunta_encuesta' => $request->cor_codigo_pregunta_encuesta]);
+          }
 
 					// $rSubquestions = $arSubquestions);
-					SubpreguntaEncuesta::whereNotIn('codigo_opcion_encuesta', $rSubquestions)
-						->where('codigo_pregunta_encuesta', '=', $question->codigo_pregunta_encuesta)
-						->where('cor_codigo_pregunta_encuesta', '<>', $request->cor_codigo_pregunta_encuesta)
-						->where('codigo_estado', '=', Estado::getState('active'))
-						->where('codigo_version_encuesta', '=', $request->codigo_version_encuesta)
-						->update(['codigo_estado' => Estado::getState('inactive')]);
+					// SubpreguntaEncuesta::whereIn('codigo_opcion_encuesta', $rSubquestions)
+					// 	->where('codigo_pregunta_encuesta', '=', $question->codigo_pregunta_encuesta)
+					// 	->where('cor_codigo_pregunta_encuesta', '<>', $request->cor_codigo_pregunta_encuesta)
+					// 	->where('codigo_estado', '=', Estado::getState('active'))
+					// 	->where('codigo_version_encuesta', '=', $request->codigo_version_encuesta)
+					// 	->update(['codigo_estado' => Estado::getState('inactive')]);
 				}
 
 				// return data

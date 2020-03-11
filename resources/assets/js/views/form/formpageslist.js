@@ -54,11 +54,13 @@ app || (app = {});
 
             this.formQuestionsList = new app.FormQuestionsList();
             this.formQuestionsList.getFirstPage({ reset: true }).then(function() {
-                this.FormSubquestions = new app.FormSubquestionsList();
-                this.FormSubquestions.fetch({ data: { codigo_encuesta: this.parameters.data.codigo_encuesta, 'codigo_version_encuesta': $('#codigo_version_encuesta').find('option:selected').val() }, success: function(model) {
-                        this.onResetSubQuestions(model);
-                    }.bind(this)
-                });
+                if (!this.parameters.page) {
+                    this.FormSubquestions = new app.FormSubquestionsList();
+                    this.FormSubquestions.fetch({ data: { codigo_encuesta: this.parameters.data.codigo_encuesta, 'codigo_version_encuesta': $('#codigo_version_encuesta').find('option:selected').val() }, success: function(model) {
+                            this.onResetSubQuestions(model);
+                        }.bind(this)
+                    });
+                }
             }.bind(this));
 
 
@@ -124,14 +126,14 @@ app || (app = {});
 
             this.$el.append(this.templatePage({ pagina: page, codigo_page: attributes.codigo_pagina_encuesta }));
 
-            this.$el.find('.page_' + attributes.codigo_pagina_encuesta).html(this.templateActions( {codigo_page: attributes.codigo_pagina_encuesta } ))
+            this.$el.find('.page_' + attributes.codigo_pagina_encuesta).html(this.templateActions( {pagina: page, codigo_page: attributes.codigo_pagina_encuesta } ))
         },
 
         onAdd: function (model) {
             var page = model.pagina_grupo_pregunta, code_page =  model.codigo_pagina_encuesta;
 
             this.$el.append(this.templatePage({ pagina: page, codigo_page: code_page }));
-            this.$el.find('.page_' + code_page).html( this.templateActions({ codigo_page: code_page }) );
+            this.$el.find('.page_' + code_page).html( this.templateActions({ pagina: page, codigo_page: code_page }) );
         },
 
         onReset: function(collection) {
@@ -193,7 +195,7 @@ app || (app = {});
         },
 
         onResetSubQuestions: function(collection) {
-            
+            console.log('Subpreguntas');
             collection.forEach(this.onAddSubQuestions, this);
         }
     });
