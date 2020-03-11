@@ -151,7 +151,6 @@ class InstitucionController extends Controller
         }
 
         $institution = Institucion::find($id);
-        // dd($institution);
         $home = Institucion::getHomeInstitution($institution->home);
         $type_institution = TipoInstitucion::find($institution->codigo_tipo_institucion);
         $parametersInstitution = Institucion::generalParametersInstitution('homepage', $institution->codigo_institucion);
