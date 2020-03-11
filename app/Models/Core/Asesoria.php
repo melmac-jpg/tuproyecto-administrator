@@ -85,7 +85,7 @@ class Asesoria extends Model
 	public static function getMentoring(array $filters = [])
 	{
 		$query = Asesoria::query();
-		$query->select('asesoria.codigo_asesoria', 'descripcion_asesoria', 'fecha_asesoria', 'hora_asesoria', 'contador_discusiones_asesoria', 'asesoria_institucion.codigo_estado',
+		$query->select('asesoria.codigo_asesoria', 'descripcion_asesoria', 'fecha_asesoria', 'hora_asesoria', 'contador_discusiones_asesoria', 'asesoria_institucion.codigo_estado', 'emprendimiento.nombre_usuario as nombre_emprendimiento',
 			DB::raw("initcap(nombre_estado) as nombre_estado"),
 			DB::raw("initcap( (CASE mentor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN mentor.nombre_usuario || ' ' || COALESCE(pmentor.primer_apellido_persona, '') || ' ' || COALESCE(pmentor.segundo_apellido_persona, '') ELSE mentor.nombre_usuario END) ) as nombre_mentor"),
 			DB::raw("initcap( (CASE emprendedor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN emprendedor.nombre_usuario || ' ' || COALESCE(pemprendedor.primer_apellido_persona, '') || ' ' || COALESCE(pemprendedor.segundo_apellido_persona, '') ELSE emprendedor.nombre_usuario END) ) as nombre_emprendedor"),
@@ -108,6 +108,10 @@ class Asesoria extends Model
 		$query->join('seguridad.usuario as emprendedor', 'asesoria.codigo_usuario', '=', 'emprendedor.codigo_usuario');
 		$query->leftJoin('core.persona as pemprendedor', 'emprendedor.codigo_usuario', '=', 'pemprendedor.codigo_usuario');
 
+		// Emprendimiento
+		$query->join('core.entidad', 'asesoria.codigo_entidad', '=', 'entidad.codigo_entidad');
+		$query->join('seguridad.usuario as emprendimiento', 'entidad.codigo_usuario', '=', 'emprendimiento.codigo_usuario');
+
 	    if( isset($filters['codigo_estado']) && !empty($filters['codigo_estado']) ) {
 			$query->where('asesoria_institucion.codigo_estado', '=', $filters['codigo_estado']);
 		}
@@ -124,8 +128,37 @@ class Asesoria extends Model
 			$query->where('tipo_asesoria.codigo_tipo_asesoria', $filters['codigo_tipo_asesoria']);
 		}
 
-		$query->orderBy('fecha_asesoria', 'desc');
-		$query->orderBy('hora_asesoria', 'desc');
+		
+		 // Filter Order
+		 $order = null;
+		 $columns = null;
+		 $dir = 'asc';
+		//  dd($filters);
+		
+		
+		 if( isset($filters['order']) && !empty($filters['order']) && isset($filters['columns']) && !empty($filters['columns']) ) {
+			 $order = $filters['order'];
+			 $columns = $filters['columns'];
+			 $dir = (isset($order[0]['dir']) && !empty($order[0]['dir'])) ? $order[0]['dir'] : 'asc';
+			if(isset($order[0]['column']) && !empty($order[0]['column']) && is_numeric($order[0]['column']) && isset($columns[$order[0]['column']]['data']) && !empty($columns[$order[0]['column']]['data']) ){
+				if($columns[$order[0]['column']]['name'] === 'fecha_asesoria'){
+					$query->orderBy('asesoria.fecha_asesoria', $dir);
+					$query->orderBy('asesoria.hora_asesoria', $dir);
+				}else{
+					$query->orderBy($columns[$order[0]['column']]['data'], $dir);
+					$query->orderBy('asesoria.fecha_asesoria', 'desc');
+					$query->orderBy('asesoria.hora_asesoria', 'desc');	
+				}			
+			 }else {
+				$query->orderBy('asesoria.fecha_asesoria', 'desc');
+				$query->orderBy('asesoria.hora_asesoria', 'desc');
+		
+			 }
+		 }else{
+			$query->orderBy('asesoria.fecha_asesoria', 'desc');
+			$query->orderBy('asesoria.hora_asesoria', 'desc');
+	
+		 }
 
 		return Datatables::of($query)->make(true);
 	}
@@ -135,7 +168,7 @@ class Asesoria extends Model
 		$query = Asesoria::query();
 		$query->select('asesoria.codigo_asesoria', 'descripcion_asesoria', 'fecha_asesoria', DB::raw("initcap(nombre_estado) as nombre_estado"), 'mentor.nickname_usuario as nickname_mentor', 'emprendedor.nickname_usuario as nickname_emprendedor', 'mentor.imagen_usuario as imagen_mentor', 'emprendedor.imagen_usuario as imagen_emprendedor', 'mentor.correo_electronico as correo_electronico_mentor', 'emprendedor.correo_electronico as correo_electronico_emprendedor',
 			DB::raw("initcap( (CASE mentor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN mentor.nombre_usuario || ' ' || COALESCE(pmentor.primer_apellido_persona, '') || ' ' || COALESCE(pmentor.segundo_apellido_persona, '') ELSE mentor.nombre_usuario END) ) as nombre_mentor"),
-			DB::raw("initcap( (CASE emprendedor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN emprendedor.nombre_usuario || ' ' || COALESCE(pemprendedor.primer_apellido_persona, '') || ' ' || COALESCE(pemprendedor.segundo_apellido_persona, '') ELSE emprendedor.nombre_usuario END) ) as nombre_emprendedor"), 'mentor_institution.promedio_evaluacion_mentor', 'entrepreneur_institution.promedio_evaluacion_emprendedor'
+			DB::raw("initcap( (CASE emprendedor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN emprendedor.nombre_usuario || ' ' || COALESCE(pemprendedor.primer_apellido_persona, '') || ' ' || COALESCE(pemprendedor.segundo_apellido_persona, '') ELSE emprendedor.nombre_usuario END) ) as nombre_emprendedor"), 'mentor_institution.promedio_evaluacion_mentor', 'entrepreneur_institution.promedio_evaluacion_emprendedor', 'emprendimiento.nombre_usuario as nombre_emprendimiento',
 		);
 		$query->join('aprende.asesoria_institucion', function($join) {
 			$join->on('asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
@@ -165,6 +198,11 @@ class Asesoria extends Model
 				->where('entrepreneur_institution.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 		$query->leftJoin('core.persona as pemprendedor', 'emprendedor.codigo_usuario', '=', 'pemprendedor.codigo_usuario');
+
+		// Emprendimiento
+		$query->join('core.entidad', 'asesoria.codigo_entidad', '=', 'entidad.codigo_entidad');
+		$query->join('seguridad.usuario as emprendimiento', 'entidad.codigo_usuario', '=', 'emprendimiento.codigo_usuario');
+
 
 		if($codigo_asesoria){
 			$query->where('asesoria.codigo_asesoria', '=', $codigo_asesoria);

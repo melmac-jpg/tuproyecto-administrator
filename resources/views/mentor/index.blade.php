@@ -55,7 +55,7 @@
 								</div>
 							</div>
 						</div>
-						<div class="row">
+						<div class="row">	
 							<div class="col-md-3 col-sm-3 col-xs-12">
 								<label>Tema</label>
 								<select type="text" name="codigo_tipo_asesoria" id="codigo_tipo_asesoria" class="form-control">
@@ -75,6 +75,7 @@
 								</select>
 							</div>
 						</div>
+						
 						<br>
 						<div class="text-center">
 							<button type="button" class="btn btn-primary btn-search"> Buscar</button>
@@ -90,7 +91,9 @@
 							<th class="column-title">Pregunta</th>
 							<th class="column-title">Mentor</th>
 							<th class="column-title">Emprendedor</th>
+							<th class="column-title">Proyecto</th>
 							<th class="column-title">Fecha</th>
+							<th class="column-title">Hora</th>
 							<th class="column-title">Estado</th>
 						</tr>
 						</thead>
