@@ -16,7 +16,11 @@ app || (app = {});
         },
         idAttribute: 'codigo_institucion',
         defaults: {
-            'codigo_institucion': ''
+            'codigo_institucion': '',
+            'parametros' : [],
+            'parametrosPlataforma' : [],
+            'meta' : [],
+            'modulo' : [],
         },
 
         /**

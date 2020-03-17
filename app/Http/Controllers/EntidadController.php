@@ -12,7 +12,7 @@ use App\Http\Controllers\Controller;
 
 use DB, Log, TuProyecto, Response, Lang,  Config, Auth;
 
-use App\Models\Core\Entidad, App\Models\Seguridad\Usuario, App\Models\Seguridad\Rol, App\Models\Core\UsuarioInstitucion, App\Models\Core\DatoEntidad, App\Models\Core\Ciudad, App\Models\Core\Estado, App\Models\Core\TemaMentoria,  App\Models\Core\TipoIdentificacion;
+use App\Models\Core\Entidad, App\Models\Core\EtapaProyecto, App\Models\Seguridad\Usuario, App\Models\Seguridad\Rol, App\Models\Core\UsuarioInstitucion, App\Models\Core\DatoEntidad, App\Models\Core\Ciudad, App\Models\Core\Estado, App\Models\Core\TemaMentoria,  App\Models\Core\TipoIdentificacion;
 
 class EntidadController extends Controller
 {
@@ -56,8 +56,9 @@ class EntidadController extends Controller
     {
 		  $identificationType = TipoIdentificacion::identificationType();
 		  $cities = Ciudad::getCities();
-		  $entityTypes = ClaseEmprendimiento::getClasses();
-		  return view('project.create-edit', compact('identificationType','entityTypes','cities'));
+      $entityTypes = ClaseEmprendimiento::getClasses();
+      $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
+		  return view('project.create-edit', compact('identificationType','entityTypes','cities', 'stages'));
     }
 
     /**
@@ -73,10 +74,8 @@ class EntidadController extends Controller
 			$entity = new Entidad;
 
 			if ($entity->isValid($data)) {
-
-                DB::beginTransaction();
+        DB::beginTransaction();
 				try {
-
 					//User
 					$user = new Usuario;
                     $user->fill($data);
@@ -109,7 +108,8 @@ class EntidadController extends Controller
 					$dataEntity = new DatoEntidad;
 					$dataEntity->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
 					$dataEntity->codigo_privacidad_contenido = PrivacidadContenido::getPrivacy('public');
-					$dataEntity->codigo_estado = Estado::getState('active');
+          $dataEntity->codigo_estado = Estado::getState('active');
+          $dataEntity->codigo_etapa_proyecto = $data['etapa_usuario'];
 					if($request->has('codigo_categoria_proyecto') && $data['codigo_categoria_proyecto']!=0){
 						$dataEntity->codigo_categoria_proyecto = $data['codigo_categoria_proyecto']; /// Tipo proyecto
 					}
@@ -184,7 +184,6 @@ class EntidadController extends Controller
      */
     public function edit($url)
     {
-
       $entity =  Entidad::getEntityUrl($url);
       if(!$entity instanceof Entidad){
         Log::error(sprintf('%s:%s %s', 'Entidad:store' ,'No se encuentra la entidad con id:', $url));
@@ -201,7 +200,10 @@ class EntidadController extends Controller
       $identificationType = TipoIdentificacion::identificationType();
       $cities = Ciudad::getCities();
       $entityTypes = ClaseEmprendimiento::getClasses();
-      return view('project.create-edit', compact('project','identificationType','entityTypes','cities','person'));
+      $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
+      $stage = EtapaProyecto::getStage($entity->codigo_etapa_proyecto);
+      
+      return view('project.create-edit', compact('project','identificationType','entityTypes','cities','person', 'stages', 'stage'));
 
     }
 
@@ -215,10 +217,9 @@ class EntidadController extends Controller
     public function update(Request $request, $id)
     {
       $data = $request->all();
-
+      
       if($request->ajax()){
 			// Decrypt src-param
-
 			DB::beginTransaction();
       try {
 
@@ -245,6 +246,12 @@ class EntidadController extends Controller
           throw new \Exception("Entidad no encontrada {$id}");
         }
 
+        $dateEntity = DatoEntidad::getDataEntity($entity->codigo_usuario);
+        if(!$dateEntity instanceof DatoEntidad) {
+          Log::error(sprintf('%s:%s %s', 'Entidad:update' ,'No se encuentra el dato entidad con el usuario:', $entity->codigo_usuario));
+          throw new \Exception("Entidad no encontrada {$id}");
+        }
+
 
         $entity->fill($data);
         if(  isset($data['nombre_encargado'] ) && isset($data['correo_electronico_encargado']) && $data['nombre_encargado'] && $data['correo_electronico_encargado'])
@@ -256,6 +263,9 @@ class EntidadController extends Controller
 
         }
         $entity->save();
+
+        $dateEntity->codigo_etapa_proyecto = $data['etapa_usuario'];
+        $dateEntity->save();
 
         $user->fill($data);
         $user->save();

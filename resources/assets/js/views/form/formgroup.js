@@ -107,17 +107,17 @@ app || (app = {});
            var attributes = model.toJSON();
            attributes.editable = true;
 
-           this.$el.find('#page_' + model.get('pagina_grupo_pregunta')).children('.container-group').append(this.templateGroup( attributes ));
+           this.$el.find('#page_' + model.get('codigo_pagina_encuesta')).children('.container-group').append(this.templateGroup( attributes ));
            this.$el.find('.group_' + model.get('codigo_grupo_pregunta_encuesta')).html(this.templateActionsGroups( { group: model.get('codigo_grupo_pregunta_encuesta'), page: model.get('pagina_grupo_pregunta') } ))
         },
 
         addAll: function(collection) {
-
+            
             if (collection.length > 0) {
                 var group = collection.at(0).toJSON();
                 group.editable = true;
 
-                this.$el.find('#group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateGroup( group ));
+                this.$el.find('#group_' + group.codigo_grupo_pregunta_encuesta).children('#title_' + group.codigo_grupo_pregunta_encuesta).children('h2').html('<strong>' + group.nombre_grupo_pregunta_encuesta + '</strong>');
 
                 this.$el.find('.group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups({ group: group.codigo_grupo_pregunta_encuesta, page: group.codigo_pagina_encuesta }));
             }

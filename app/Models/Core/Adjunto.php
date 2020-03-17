@@ -3,7 +3,7 @@
 namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Core\TipoAdjunto, App\Models\Param\ParametroInstitucion, App\Models\Param\MetaInstitucion;
+use App\Models\Core\TipoAdjunto, App\Models\Param\ParametroInstitucion, App\Models\Param\MetaInstitucion,  App\Models\Param\ParametroModulo;
 
 use Config, App, AWS, Validator, Auth, TuProyecto;
 
@@ -162,7 +162,7 @@ class Adjunto extends Model
     throw new \Exception('file is undefined');
   }
 
-  public static function buildAttachmentInstitution($institution, $type, $parametro, $meta) {		
+  public static function buildAttachmentInstitution($institution, $type, $parametro, $meta, $modulo, $code_parametro) {		
 		$adjunto = [];
 		$object = new \stdClass();
 
@@ -178,7 +178,7 @@ class Adjunto extends Model
 
 					return $adjunto;
 				} else {
-					return null;
+					return array();
 				}
 			break;
 			case 'logoMail': 
@@ -192,7 +192,7 @@ class Adjunto extends Model
 
 					return $adjunto;
 				} else {
-					return null;
+					return array();
 				}
 			break;
 			case 'imageAdmin':
@@ -206,7 +206,7 @@ class Adjunto extends Model
 
 					return $adjunto;
 				} else {
-					return null;
+					return array();
 				}
 			break;
 			case 'imageReport':
@@ -220,7 +220,7 @@ class Adjunto extends Model
 
 					return $adjunto;
 				} else {
-					return null;
+					return array();
 				}
 			break;
 			case 'imageLogoHeader':
@@ -236,7 +236,7 @@ class Adjunto extends Model
 
 					return $adjunto;
 				} else {
-					return null;
+					return array();
 				}
 
 			break;
@@ -257,8 +257,26 @@ class Adjunto extends Model
 
 					return $adjunto;
 				} else {
-					return null;
+					return array();
 				}
+			break;
+			case 'imageModule':				
+				$parametroModuloInstitucion = ParametroModulo::where('codigo_institucion', '=', $institution->codigo_institucion)->where('codigo_modulo', '=', $modulo)->where('codigo_parametro', '=', $code_parametro)->where('codigo_estado', '=', Estado::getState('active'))->first();
+
+				if ($parametroModuloInstitucion instanceof ParametroModulo) {
+					$object->uuid = TuProyecto::encryptSrcParams([$parametroModuloInstitucion->valor_parametro_modulo]);
+					$object->direccion_adjunto = $parametroModuloInstitucion->valor_parametro_modulo;
+					$object->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('image');
+					$object->codigo_modulo = $modulo;
+					$object->name = 'Imagen Modulo';
+
+					$adjunto[] = $object;
+
+					return $adjunto;
+				} else {
+					return array();
+				}
+
 			break;
 		}		
   }

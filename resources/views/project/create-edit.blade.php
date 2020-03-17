@@ -89,6 +89,20 @@
                       <label><i class="fa fa-twitter fa-sm"></i> Twitter</label>
                       <input type="text" class="form-control text-center spinner-quantity" name="twitter_usuario" id="twitter_usuario" value="{{ isset($project) ? $project->twitter_usuario ? $project->twitter_usuario : '' : '' }}">
                     </div>
+                    <div class="col-md-4 col-sm-4 col-xs-12">
+                      <label> Etapas </label>
+                      <select type="text" class="form-control" name="etapa_usuario" id="etapa_usuario" required>
+                        @if (isset($stages))
+                          <option value="" selected> Seleccione </option>
+                          @foreach ($stages as $item)
+                            <option value="{{ isset($stage) ? $stage->codigo_etapa_proyecto == $item->codigo_etapa_proyecto ? $stage->codigo_etapa_proyecto :  $item->codigo_etapa_proyecto :  $item->codigo_etapa_proyecto }}" {{ isset($stage) ? $stage->codigo_etapa_proyecto == $item->codigo_etapa_proyecto ? 'selected' : '' : '' }}> {{ isset($stage) ? $stage->codigo_etapa_proyecto == $item->codigo_etapa_proyecto ? $stage->nombre_etapa_proyecto : $item->nombre_etapa_proyecto : $item->nombre_etapa_proyecto }} </option>
+                          @endforeach
+
+                        @else
+                          <option value="" selected> Seleccione </option>
+                        @endif
+                      </select>
+                    </div>
                   </div>
 
                 <div class="row">

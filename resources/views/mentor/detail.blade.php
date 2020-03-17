@@ -52,6 +52,8 @@
 														<h4 class="brief"><i>Emprendedor</i></h4>
 														<div class="left col-md-7 col-sm-6 col-xs-7">
 															<h2>{{ $mentor->nombre_emprendedor }}</h2>
+															<h5>{{ $mentor->nombre_emprendimiento }}</h5>
+
 															<ul class="list-unstyled tp_list-unstyled">
 																<li><i class="fa fa-at"></i> {{ $mentor->correo_electronico_emprendedor }}</li>
 																<li><i class="fa fa-user"></i> {{ $mentor->nickname_emprendedor }}</li>

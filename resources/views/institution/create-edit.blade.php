@@ -19,7 +19,9 @@
                     </li>
                     <li role="homepage"><a href="#tab_homepage" role="tab" id="home-page-tab" data-toggle="tab" aria-expanded="false">HomePage</a>
                     </li>
-                    <li role="blocks"><a href="#tab_phases" role="tab" id="phase-tab" data-toggle="tab" aria-expanded="false">Bloques</a>
+                    <li role="modules"><a href="#tab_modules" role="tab" id="tab-modules" data-toggle="tab" aria-expanded="false">Modulos</a>
+                    </li>
+                    <li role="terms"><a href="#tab_terms" role="tab" id="tab-terms" data-toggle="tab" aria-expanded="false">Términos</a>
                     </li>
                 </ul>
                 @else
@@ -78,11 +80,12 @@
                                         <label> Estado inicial <span class="required">*</span></label>
                                         <select name="estado_inicial_institucion" id="estado_inicial_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->codigo_estado_inicial }}"> {{ $institution->codigo_estado_inicial == 8 ? 'Activo' : 'Inactivo' }} </option>
+                                                <option value="{{ $institution->codigo_estado_inicial }}" {{ $institution->codigo_estado_inicial == App\Models\Core\Estado::getState('active') ? 'selected' : '' }}> {{ $institution->codigo_estado_inicial == App\Models\Core\Estado::getState('active') ? 'Activo' : 'Inactivo' }} </option>
+                                                <option value="{{ $institution->codigo_estado_inicial }}" {{ $institution->codigo_estado_inicial != App\Models\Core\Estado::getState('active') ? 'selected' : '' }}> {{ $institution->codigo_estado_inicial == App\Models\Core\Estado::getState('active') ? 'Inactivo' : 'Activo' }} </option>
                                             @else
                                                 <option value="" selected> Seleccione </option>
-                                                <option value="8"> Activo </option>
-                                                <option value="9"> Inactivo </option>
+                                                <option value="{{ App\Models\Core\Estado::getState('active') }}"> Activo </option>
+                                                <option value="{{ App\Models\Core\Estado::getState('inactive') }}"> Inactivo </option>
                                             @endif
                                         </select>
                                     </div>
@@ -96,7 +99,8 @@
                                         <label> Login Social <span class="required">*</span></label>
                                         <select name="social_login_institucion" id="social_login_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->social_login_institucion ? 0 : 1 }}"> {{ $institution->social_login_institucion ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->social_login_institucion ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->social_login_institucion ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Selecciona </option>
                                                 <option value="0"> Si </option>
@@ -109,8 +113,10 @@
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Home <span class="required">*</span></label>
                                         <select name="home_institucion" id="home_institucion" class="form-control" required>
-                                            @if (isset($institution))
-                                                <option value="{{ $institution->home }}"> {{ isset($home) ? $home : '' }} </option>
+                                            @if (isset($institution))                                               
+                                                @foreach (array('muro', 'cursos', 'programas') as $item)
+                                                    <option value="{{ $institution->home == $item ? $institution->home : $item  }}" {{ $institution->home == $item ? 'selected' : ''  }}> {{ $institution->home == $item ? App\Models\Param\Institucion::getHomeInstitution($institution->home) : App\Models\Param\Institucion::getHomeInstitution($item)  }} </option>
+                                                @endforeach
                                             @else
                                                 <option value="" selected> Selecciona </option>
                                                 <option value="muro"> Comunidad </option>
@@ -133,7 +139,8 @@
                                         <label> Carrousel <span class="required">*</span></label>
                                         <select name="carrousel_institucion" id="carrousel_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->carrousel_institucion ? '0' : '1' }}"> {{ $institution->carrousel_institucion ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->carrousel_institucion ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->carrousel_institucion ? 'selected' : '' }}> No </option>
                                             @else 
                                                 <option value="" selected> Selecciona </option>
                                                 <option value="0"> Si </option>
@@ -147,7 +154,8 @@
                                         <label> Modelo de negocio </label>
                                         <select name="modelo_negocio_institucion" id="modelo_negocio_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->modelo_negocio_institucion ? '0' : '1' }}"> {{ $institution->modelo_negocio_institucion ? 'Si' : 'No' }}</option>
+                                                <option value="0" {{ $institution->modelo_negocio_institucion ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->modelo_negocio_institucion ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Seleccione </option>
                                                 <option value="0"> Si </option>
@@ -165,7 +173,8 @@
                                         <label> Personalización landing </label>
                                         <select id="personalizacion_landing_institucion" name="personalizacion_landing_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->personalizacion_landing ? '0' : '1' }}"> {{ $institution->personalizacion_landing ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->personalizacion_landing ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->personalizacion_landing ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Seleccione </option>
                                                 <option value="0"> Si </option>
@@ -177,7 +186,8 @@
                                         <label> Fuentes personalizadas </label>
                                         <select name="fuentes_personalizadas_institucion" id="fuentes_personalizadas_institucion" class="form-control" required>
                                         @if (isset($institution))
-                                            <option value="{{ $institution->fuentes_personalizadas ? '0' : '1' }}"> {{ $institution->fuentes_personalizadas ? 'Si' : 'No' }} </option>
+                                            <option value="0" {{ $institution->fuentes_personalizadas ? 'selected' : '' }}> Si </option>
+                                            <option value="1" {{ !$institution->fuentes_personalizadas ? 'selected' : '' }}> No </option>
                                         @else
                                             <option value="" selected> Seleccione </option>
                                             <option value="0"> Si </option>
@@ -191,7 +201,8 @@
                                         <label> Contador articulos pendientes </label>
                                         <select name="contador_articulos_pendientes_institucion" id="contador_articulos_pendientes_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->contador_articulos_pendientes ? '0' : '1' }}"> {{ $institution->contador_articulos_pendientes ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->contador_articulos_pendientes ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->contador_articulos_pendientes ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Selecciona </option>
                                                 <option value="0"> Si </option>
@@ -223,7 +234,8 @@
                                         <label> Pasos complementarios </label>
                                         <select name="pasos_complementarios_registro_institucion" id="pasos_complementarios_registro_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->pasos_complementarios_registro ? '0' : '1' }}"> {{ $institution->pasos_complementarios_registro ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->pasos_complementarios_registro ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->pasos_complementarios_registro ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Selecciona </option>
                                                 <option value="0"> Si </option>
@@ -237,7 +249,8 @@
                                         <label> Visibilidad informacion vendedor </label>
                                         <select name="visibilidad_info_vendedor_institucion" id="visibilidad_info_vendedor_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->visibilidad_info_vendedor ? '0' : '1' }}"> {{ $institution->visibilidad_info_vendedor ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->visibilidad_info_vendedor ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->visibilidad_info_vendedor ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Selcciona </option>
                                                 <option value="0"> Si </option>
@@ -249,7 +262,8 @@
                                         <label> Datos complemetarios </label>
                                         <select name="datos_complementarios_institucion" id="datos_complementarios_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->datos_complementarios ? '0' : '1' }}"> {{ $institution->datos_complementarios ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->datos_complementarios ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->datos_complementarios ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Selecciona </option>
                                                 <option value="0"> Si </option>
@@ -263,7 +277,8 @@
                                         <label> Raiz comunidad </label>
                                         <select name="raiz_comunidad_institucion" id="raiz_comunidad_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->raiz_comunidad ? '0' : '1' }}"> {{ $institution->raiz_comunidad ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->raiz_comunidad ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->raiz_comunidad ? 'selected' : '' }}> No </option>
                                             @else 
                                                 <option value="" selected> Seleccione </option>
                                                 <option value="0"> Si </option>
@@ -275,7 +290,8 @@
                                         <label> Pasos compra </label>
                                         <select name="pasos_compra_institucion" id="pasos_compra_institucion" class="form-control" required>
                                             @if(isset($institution))
-                                                <option value="{{ $institution->pasos_compra ? '0' : '1' }}"> {{ $institution->pasos_compra ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->pasos_compra ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->pasos_compra ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Seleccione </option>
                                                 <option value="0"> Si </option>
@@ -289,7 +305,8 @@
                                         <label> Contenido usuario </label>
                                         <select name="contenido_usuario_institucion" id="contenido_usuario_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->contenido_usuario ? '0' : '1' }}"> {{ $institution->contenido_usuario ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->contenido_usuario ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->contenido_usuario ? 'selected' : '' }}> No </option>                                               
                                             @else
                                                 <option value="" selected> Seleccione </option>
                                                 <option value="0"> Si </option>
@@ -301,7 +318,8 @@
                                         <label> Solicitud directa mentoria </label>
                                         <select name="solicitud_directa_mentoria_institucion" id="solicitud_directa_mentoria_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->solicitud_directa_mentoria ? '0' : '1' }}"> {{ $institution->solicitud_directa_mentoria ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->solicitud_directa_mentoria ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->solicitud_directa_mentoria ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Seleccione </option>        
                                                 <option value="0"> Si </option>
@@ -315,7 +333,8 @@
                                         <label> Certificado evento </label>
                                         <select id="certificado_evento_institucion" name="certificado_evento_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->certificado_evento ? '0' : '1' }}"> {{ $institution->certificado_evento ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->certificado_evento ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->certificado_evento ? 'selected' : '' }}> No </option>
                                             @else 
                                                 <option value="" selected> Selecciona </option>
                                                 <option value="0"> Si </option>
@@ -327,7 +346,8 @@
                                         <label> Validacion identificacion </label>
                                         <select id="validacion_identificacion_institucion" name="validacion_identificacion_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->validacion_identificacion ? '0' : '1' }}"> {{ $institution->validacion_identificacion ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->validacion_identificacion ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->validacion_identificacion ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Selecciona </option>
                                                 <option value="0"> Si </option>
@@ -341,7 +361,8 @@
                                         <label> Identificacion Registro </label>
                                         <select name="identificacion_registro_institucion" id="identificacion_registro_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->identificacion_registro ? '0' : '1' }}"> {{ $institution->identificacion_registro ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->identificacion_registro ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->identificacion_registro ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Selecciona </option>
                                                 <option value="0"> Si </option>
@@ -353,7 +374,8 @@
                                         <label> Tipo registro </label>
                                         <select name="tipo_registro_institucion" name="tipo_registro_institucion" class="form-control">
                                             @if (isset($institution))
-                                                <option value="{{ $institution->tipo_registro_institucion == '1' ? '1' : '2' }}"> {{ $institution->tipo_registro_institucion == '1' ? 'Directo' : 'HTML' }} </option>
+                                                <option value="1" {{ $institution->identificacion_registro == 1 ? 'selected' : '' }}> Directo </option>
+                                                <option value="2" {{ $institution->identificacion_registro == 2 ? 'selected' : '' }}> HTML </option>
                                             @else 
                                                 <option value="" selected> Selecciona </option> 
                                                 <option value="1"> Directo </option>
@@ -396,13 +418,14 @@
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Sigla </label>
-                                        <input type="text" name="sigla_institucion" id="sigla_institucion" class="form-control" value="{{ isset($institution) ? $institution->sigla_institucion : '' }}" required>
+                                        <input type="text" name="sigla_institucion" id="sigla_institucion" class="form-control" value="{{ isset($institution) ? $institution->sigla_institucion : '' }}" maxlength="13" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">                                
                                         <label> Privacidad </label>
                                         <select name="privacidad_institucion" id="privacidad_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->privacidad_institucion ? '0' : '1' }}"> {{ $institution->privacidad_institucion ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->privacidad_institucion ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->privacidad_institucion ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Seleccione </option>
                                                 <option value="0"> Si </option>
@@ -455,7 +478,8 @@
                                         <label> Marketplace entidad </label>
                                         <select id="marketplace_entidad_institucion" name="marketplace_entidad_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->marketplace_entidad ? '0' : '1' }}"> {{ $institution->marketplace_entidad ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->marketplace_entidad ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->marketplace_entidad ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value="" selected> Selecciona </option>
                                                 <option value="0"> Si </option>
@@ -467,7 +491,8 @@
                                         <label> Marketplace servicios </label>
                                         <select id="marketplace_servicios_institucion" name="marketplace_servicios_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->marketplace_servicios ? '0' : '1' }}"> {{ $institution->marketplace_servicios ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->marketplace_servicios ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->marketplace_servicios ? 'selected' : '' }}> No </option>
                                             @else 
                                                 <option value="" selected> Selecciona </option>
                                                 <option value="0"> Si </option>
@@ -481,7 +506,8 @@
                                         <label> Revision productos </label>
                                         <select name="revision_productos_marketplace_institucion" id="revision_productos_marketplace_institucion" class="form-control" required>
                                             @if (isset($institution))
-                                                <option value="{{ $institution->revision_productos_marketplace ? '0' : '1' }}"> {{ $institution->revision_productos_marketplace ? 'Si' : 'No' }} </option>
+                                                <option value="0" {{ $institution->revision_productos_marketplace ? 'selected' : '' }}> Si </option>
+                                                <option value="1" {{ !$institution->revision_productos_marketplace ? 'selected' : '' }}> No </option>
                                             @else
                                                 <option value=""> Seleccione </option>
                                                 <option value="0"> Si </option>
@@ -505,54 +531,144 @@
                     </div>
                     <div role="homepage" class="tab-pane fade" id="tab_homepage" aria-labelledby="home-page-tab">
                         <div class="well">
-                            <h3><label>Imagenes</label></h3>
-                            <br>
-                            <div class="row">
-                                <div class="col-md-12 col-sm-12 col-xs-12">
-                                    <label> Logo </label>
-                                    <section id="upload_logo_institucion"></section>
+                            {!! Form::open(array('route' => null, 'id' => 'form-create-homepage-institution', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+                                <h3><label>Imagenes</label></h3>
+                                <br>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Logo </label>
+                                        <section id="upload_logo_institucion"></section>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-12 col-sm-12 col-xs-12">
-                                    <label> Imagen notificación correo </label>
-                                    <section id="upload_imagen_mail_institucion"></section>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Imagen notificación correo </label>
+                                        <section id="upload_imagen_mail_institucion"></section>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-12 col-sm-12 col-xs-12">
-                                    <label> Logo administrador </label>
-                                    <section id="upload_imagen_administrador_institucion"></section>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Logo administrador </label>
+                                        <section id="upload_imagen_administrador_institucion"></section>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-12 col-sm-12 col-xs-12">
-                                    <label> Logo reporte </label>
-                                    <section id="upload_imagen_reporte_institucion"></section>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Logo reporte </label>
+                                        <section id="upload_imagen_reporte_institucion"></section>
+                                    </div>
                                 </div>
-                            </div>
-                            <br>
-                            <div id="render-parameters-institution-tpl">
-                                {{--  Render parameters institution  --}}
-                            </div>
-                            <h3><label>Redes Sociales</label></h3>
-                            <br>
-                            <div class="row">
-                                @if (isset($socialNetwork))
-                                    @foreach ($socialNetwork as $item)
-                                        <div class="col-md-6 col-sm-6 col-xs-12">
-                                            <label> {{ ucfirst($item->descripcion_red_social) }} </label>
-                                            <input type="text" value="" name="{{ $item->nombre_red_social }}_param_institution" id="{{ $item->nombre_red_social }}_param_institution" class="form-control">
-                                        </div>
-                                    @endforeach
-                                @endif
-                            </div>
-                            <div id="render-meta-institution-tpl">
-                                {{--  Render parameters institution  --}}
-                            </div>
+                                <br>
+                                <div id="render-parameters-institution-tpl">
+                                    {{--  Render parameters institution  --}}   
+                                </div>
+                                <h3><label>Redes Sociales</label></h3>
+                                <br>
+                                <div class="row">
+                                    @if (isset($socialNetwork) && count($socialNetworkInsti) <= 0)
+                                        @foreach ($socialNetwork as $item)
+                                            <div class="col-md-6 col-sm-6 col-xs-12">
+                                                <label> {{ ucfirst($item->descripcion_red_social) }} </label>
+                                            <input type="text" value="" name="social_{{ $item->nombre_red_social }}_param_institution-{{ $item->codigo_red_social }}" id="social_{{ $item->nombre_red_social }}_param_institution" class="form-control">
+                                            </div>
+                                        @endforeach       
+                                    @endif
+
+                                    @if (isset($socialNetworkInsti) && count($socialNetworkInsti) > 0)
+                                        @foreach ($socialNetworkInsti as $item)
+                                            <div class="col-md-6 col-sm-6 col-xs-12">
+                                                <label> {{ ucfirst($item->descripcion_red_social) }} </label>
+                                            <input type="text" value="{{ $item->valor_red_social_institucion }}" name="social_{{ $item->nombre_red_social }}_param_institution-{{ $item->codigo_red_social }}" id="social_{{ $item->nombre_red_social }}_param_institution" class="form-control">
+                                            </div>
+                                        @endforeach
+                                    @endif
+                                </div>
+                                <div id="render-meta-institution-tpl">
+                                    {{--  Render parameters institution  --}}
+                                </div>
+                                <div class="text-center">
+                                    <br>
+                                    <button type="submit" class="btn btn-success">Enviar</button>
+                                </div>
+                            {!! Form::close() !!}
+                        </div>
+                        
+                    </div>
+                    <div role="modules" class="tab-pane fade" id="tab_modules" aria-labelledby="tab-modules">
+                        <div class="well">
                             <div id="render-accordion-modules-institution-tpl">
                                 {{-- Render accordion modules --}}
                             </div>
+                        </div>
+                    </div>
+                    <div role="terms" class="tab-pane fade" id="tab_terms" aria-labelledby="tab-terms">
+                        <div class="well">
+                            {!! Form::open(array('route' => null, 'id' => 'form-create-terms-institution', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label>Fecha Final Términos</label>
+                                        <div class="form-group">
+                                        <input type='text' class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" name="fecha_fin_termino_condiciones" id="fecha_fin_termino_condiciones" value="{{ isset($versionTerms) ? $versionTerms->fecha_fin_terminos : '' }}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Términos y condiciones </label>
+                                        <section id="terminos_condiciones" name="terminos_condiciones"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label>Fecha Final Términos</label>
+                                        <div class="form-group">
+                                            <input type='text' class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" name="fecha_fin_politicas_privacidad" id="fecha_fin_politicas_privacidad" value="{{ isset($versionPrivacy) ? $versionPrivacy->fecha_fin_terminos : '' }}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Políticas de privacidad </label>
+                                        <section id="politicas_privacidad" name="politicas_privacidad"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label>Fecha Final Términos</label>
+                                        <div class="form-group">
+                                            <input type='text' class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" name="fecha_fin_politica_ventas" id="fecha_fin_politica_ventas" value="{{ isset($versionVentas) ? $versionVentas->fecha_fin_terminos : '' }}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Políticas de ventas </label>
+                                        <section id="politica_ventas" name="politica_ventas"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label>Fecha Final Términos</label>
+                                        <div class="form-group">
+                                            <input type='text' class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'"name="fecha_fin_politica_mentoria" id="fecha_fin_politica_mentoria" value="{{ isset($versionMentoring) ? $versionMentoring->fecha_fin_terminos : '' }}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Políticas Mentoria </label>
+                                        <section id="politicas_mentoria" name="politicas_mentoria"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label>Fecha Final Términos</label>
+                                        <div class="form-group">
+                                            <input type='text' class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" name="fecha_fin_politica_evaluadores" id="fecha_fin_politica_evaluadores" value="{{ isset($versionEvaluators) ? $versionEvaluators->fecha_fin_terminos : '' }}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Políticas de evaluadores </label>
+                                        <section id="politicas_evaluadores" name="politicas_evaluadores"></section>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <br>
+                                    <button type="submit" class="btn btn-success">Enviar</button>
+                                </div>
+                            {!! Form::close() !!}
                         </div>
                     </div>
                 </div>
@@ -563,28 +679,53 @@
 <script type="text/template" id="template-parameters-institution-tpl">
     <h3><label> Parametros Generales </label></h3>
     <div class="row">
-        <% if (!_.isEmpty(parameters)) { 
-            parameters.forEach(function(element) {
-                if (window._tp.typeParameterInstitution['image_logo_header'] == element.codigo_tipo_parametro) {
-        %>
-                    <div class="col-md-12 col-sm-12 col-xs-12">
-                        <label> <%= element.descripcion_parametro %> </label>
-                        <div id="<%= element.nombre_parametro %>" data-parametro="<%= element.codigo_parametro %>" class="uploader-attachments">
-                            {{-- Render file uploader --}}
+        @if (isset($parametroInstitucion) && count($parametroInstitucion) > 0)
+            @foreach ($parametroInstitucion as $item)
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                    <label data-format="alias">{{ $item->descripcion_parametro }}</label>
+                    <div class="input-group colorpicker-component sample-selector">
+                        <input type="text" value="{{ $item->valor_parametro }}" name="parameters_{{ $item->nombre_parametro }}-{{ $item->codigo_parametro }}" id="parameters_{{ $item->nombre_parametro }}-{{ $item->codigo_parametro }}" class="form-control sample-selector" />
+                        <span class="input-group-addon"><i></i></span>
+                    </div>
+                </div>
+
+               <%  if (window._tp.typeParameterInstitution['image_logo_header'] == {{ $item->codigo_tipo_parametro }} ) { %>
+                <div class="col-md-12 col-sm-12 col-xs-12">
+                    <label> {{ $item->descripcion_parametro }} </label>
+                    <div id="{{ $item->nombre_parametro }}" data-parametro="{{ $item->codigo_parametro }}" class="uploader-attachments">
+                        {{-- Render file uploader --}}
+                    </div>
+                </div>
+               <% } %>
+            @endforeach
+            
+        @else
+            <% if (!_.isEmpty(parameters)) { 
+                parameters.forEach(function(element) {
+                    if (window._tp.typeParameterInstitution['image_logo_header'] == element.codigo_tipo_parametro) {
+            %>
+                        <div class="col-md-12 col-sm-12 col-xs-12">
+                            <label> <%= element.descripcion_parametro %> </label>
+                            <div id="<%= element.nombre_parametro %>" data-parametro="<%= element.codigo_parametro %>" class="uploader-attachments">
+                                {{-- Render file uploader --}}
+                            </div>
                         </div>
-                    </div>
-                <% } else { %>
-                    <div class="col-md-6 col-sm-6 col-xs-12">
-                        <label> <%= element.descripcion_parametro %> </label>
-                        <input type="text" value="" name="<%= element.nombre_parametro %>" id="<%= element.nombre_parametro %>" class="form-control sample-selector colorpicker-element">
-                    </div>
-                <% } %>
-            <% }) %>
-        <% } else { %>
-            <div class="col-md-12 col-sm-12 col-xs-12">
-                <label> No hay parametros </label>
-            </div>
-        <% } %>
+                    <% } else { %>
+                        <div class="col-md-6 col-sm-6 col-xs-12">
+                            <label data-format="alias"><%= element.descripcion_parametro %></label>
+                            <div class="input-group colorpicker-component sample-selector">
+                                <input type="text" value="" name="parameters_<%=  element.nombre_parametro %>-<%= element.codigo_parametro %>" id="parameters_<%=  element.nombre_parametro %>-<%= element.codigo_parametro %>" class="form-control sample-selector" />
+                                <span class="input-group-addon"><i></i></span>
+                            </div>
+                        </div>
+                    <% } %>
+                <% }) %>
+            <% } else { %>
+                <div class="col-md-12 col-sm-12 col-xs-12">
+                    <label> No hay parametros </label>
+                </div>
+            <% } %>
+        @endif
     </div>
 </script>
 
@@ -617,43 +758,113 @@
     <h3><label>Modulos</label></h3>
     <br>
     <div class="row">
-        <div class="col-md-12 col-sm-12 col-xs-12">
-            <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
-                <% if (!_.isEmpty(modulos)) { 
-                    modulos.forEach(function(element) {
-                %>
-                    <div class="panel panel-default">
-                        <div class="panel-heading" role="tab" id="<%=  element.nombre_modulo.toLowerCase() %>_heading">
-                        <h4 class="panel-title">
-                            <a role="button" data-toggle="collapse" data-parent="#accordion" href="#<%=  element.nombre_modulo.toLowerCase() %>_collapse" aria-expanded="true" aria-controls="<%=  element.nombre_modulo.toLowerCase() %>_collapse">
-                                <%= element.descripcion_modulo %>
-                            </a>
-                        </h4>
-                        </div>
-                        <div id="<%=  element.nombre_modulo.toLowerCase() %>_collapse" class="panel-collapse collapse" role="tabpanel" aria-labelledby="<%=  element.nombre_modulo.toLowerCase() %>_heading">
-                        <div class="panel-body">
-                            <div class="row">
-                                <div class="col-md-12 col-sm-12 col-xs-12">
-                                    <label> Estado </label>
-                                    <select name="modulo_institucion_estado_<%= element.codigo_modulo %>" id="modulo_institucion_estado_<%= element.codigo_modulo %>" class="form-control">
-                                        <option value="" selected> Seleccione... </option>
-                                        <option value="{{ App\Models\Core\Estado::getState('active') }}" > Activo </option>
-                                        <option value="{{ App\Models\Core\Estado::getState('inactive') }}" > Inactivo </option>
-                                    </select>
-                                </div>
-                                <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <label><%= element.nombre_modulo %> </label>
-                                    <input type="text" name="<%=  element.nombre_modulo.toLowerCase() %>_modulos_institucion" id="<%=  element.nombre_modulo.toLowerCase() %>_modulos_institucion" class="form-control">
+        
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                {!! Form::open(array('route' => null, 'id' => 'form-create-modules-institution', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+                <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                    <% if (!_.isEmpty(modulos)) { 
+                        modulos.forEach(function(element) {
+                    %>
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="<%=  element.nombre_modulo.toLowerCase() %>_heading">
+                            <h4 class="panel-title">
+                                <a role="button" data-toggle="collapse" data-parent="#accordion" href="#<%=  element.nombre_modulo.toLowerCase() %>_collapse" aria-expanded="true" aria-controls="<%=  element.nombre_modulo.toLowerCase() %>_collapse">
+                                    <%= element.descripcion_modulo %>
+                                </a>
+                            </h4>
+                            </div>
+                            <div id="<%=  element.nombre_modulo.toLowerCase() %>_collapse" class="panel-collapse collapse" role="tabpanel" aria-labelledby="<%=  element.nombre_modulo.toLowerCase() %>_heading">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <% if (!_.isEmpty(parametros)) { 
+                                        parametros.forEach(function(elementPlataform) {
+                                            if (!_.isEmpty(valueParameters)) {
+                                                if (elementPlataform.codigo_modulo == element.codigo_modulo) {
+                                                    if (window._tp.typeParameterInstitution['color'] == elementPlataform.codigo_tipo_parametro) {
+                                            %>
+                                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                                        <label data-format="alias"><%= elementPlataform.descripcion_parametro %></label>
+                                                        <div class="input-group colorpicker-component sample-selector">
+                                                            <input type="text" value="<%= elementPlataform.valor_parametro_modulo %>" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>-<%= element.codigo_modulo %>-<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control sample-selector" />
+                                                            <span class="input-group-addon"><i></i></span>
+                                                        </div>
+                                                    </div>
+                                            <% 
+                                                    } else if (window._tp.typeParameterInstitution['image'] == elementPlataform.codigo_tipo_parametro) {
+                                            %>
+                                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                                        <label data-format="alias"> Imagen </label>
+                                                        <div id="imagen_modulos_institucion_<%= element.codigo_modulo %>" data-parametro="<%= elementPlataform.codigo_parametro %>" data-modulo="<%= element.codigo_modulo %>" class="uploader-attachments">
+                                                            {{-- Render file uploader --}}
+                                                        </div>                 
+                                                    </div>
+                                            <%
+                                                    } else if (window._tp.typeParameterInstitution['value'] == elementPlataform.codigo_tipo_parametro) {
+                                            %>
+                                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                                        <label><%= elementPlataform.descripcion_parametro %> </label>
+                                                        <input type="text" value="<%= elementPlataform.valor_parametro_modulo %>" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>-<%= element.codigo_modulo %>-<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control">
+                                                    </div>
+                                            <%
+                                                    }                                        
+                                                }
+                                            } else {
+                                                if (window._tp.typeParameterInstitution['color'] == elementPlataform.codigo_tipo_parametro) {
+                                                %>
+                                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                                        <label data-format="alias"><%= elementPlataform.descripcion_parametro %></label>
+                                                        <div class="input-group colorpicker-component sample-selector">
+                                                            <input type="text" value="" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>-<%= element.codigo_modulo %>-<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control sample-selector" />
+                                                            <span class="input-group-addon"><i></i></span>
+                                                        </div>
+                                                    </div>
+                                                <%
+                                                } else if (window._tp.typeParameterInstitution['image'] == elementPlataform.codigo_tipo_parametro) {
+
+                                                %>
+                                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                                        <label data-format="alias"> Imagen </label>
+                                                        <div id="imagen_modulos_institucion_<%= element.codigo_modulo %>" data-parametro="<%= elementPlataform.codigo_parametro %>" data-modulo="<%= element.codigo_modulo %>" class="uploader-attachments">
+                                                            {{-- Render file uploader --}}
+                                                        </div>                 
+                                                    </div>
+                                                <%
+                                                } else if (window._tp.typeParameterInstitution['value'] == elementPlataform.codigo_tipo_parametro) {
+
+                                                %>
+                                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                                        <label><%= elementPlataform.descripcion_parametro %> </label>
+                                                        <input type="text" value="" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>-<%= element.codigo_modulo %>-<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control">
+                                                    </div>
+                                                <%
+
+                                                }
+                                            }
+                                        });
+                                    }
+                                    %>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Estado </label>
+                                        <select name="modulo_institucion_estado-<%= element.codigo_modulo %>" id="modulo_institucion_estado-<%= element.codigo_modulo %>" class="form-control">
+                                            <option value="{{ App\Models\Core\Estado::getState('active') }}" <% !_.isEmpty(valueParameters) ? 'selected' : '' %> > Activo </option>
+                                            <option value="{{ App\Models\Core\Estado::getState('inactive') }}" <% _.isEmpty(valueParameters) ? 'selected' : '' %>> Inactivo </option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
+                            </div>
                         </div>
-                        </div>
+                    <%
+                        });
+                    }
+                    %>
+                    <div class="text-center">
+                        <br>
+                        <button type="submit" class="btn btn-success">Enviar</button>
                     </div>
-                <%
-                    });
-                }
-                %>
-        </div>
+                {!! Form::close() !!}
+            </div>
+        
     </div>
 </script>
 
