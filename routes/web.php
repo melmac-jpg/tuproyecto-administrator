@@ -337,6 +337,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('categoria', 'CategoriaForoController', ['except' => ['edit']]);
 	});
 
+
 	/*
 	* Prefix Notificaciones
 	*/
