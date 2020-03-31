@@ -267,13 +267,22 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
 		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
-		if(isset($filters['role']) && !empty($filters['role'])){
-			$query->join('seguridad.rol_usuario as mentor', function($join) use($filters){
-				$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
-					->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
-					->where('mentor.role_id', '=', Rol::getRol( $filters['role'] ));
-	        });
-		}
+		if(isset($filters['role']) && !empty($filters['role']) ){
+
+			switch ($filters['role']) {
+				case 'mentor':
+					$query->join('seguridad.rol_usuario as mentor', function($join) use($filters){
+						$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
+							->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
+							->where('mentor.role_id', '=', Rol::getRol( $filters['role'] ));
+					});
+					break;
+				
+				default:
+					break;
+			};
+			
+		};
 
 		$query->whereRaw("trim(lower(correo_electronico)) = trim(lower('$filters[email]'))");
 		$query->whereRaw("trim(lower(correo_electronico)) != ''");

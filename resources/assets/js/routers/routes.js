@@ -84,6 +84,7 @@ app || (app = {});
             'entidad/industria/create': 'getIndustryCreate',
             'entidad/industria/:industrium/edit': 'getIndustryEdit',
             'entidad/:entidad' : 'getProjectDetail',
+            'foro(/)' : 'getForumMain',
             'foro/categoria(/)' : 'getForoCategoryMain',
             'reportes/gestion': 'getGestionMain',
             'notificacion/output' : 'getNotificationOutputMain',
@@ -1059,7 +1060,7 @@ app || (app = {});
         },
 
         /**
-        * get Mentor
+        * get Mentoria List
         */
         getMentorMain: function(){
 
@@ -1663,6 +1664,22 @@ app || (app = {});
                 }
             });
             this.MarketplaceVoucherView.render();
+        },
+
+        /**
+        * get Forum List
+        */
+       getForumMain: function(){
+
+        if ( this.forumListView instanceof Backbone.View ){
+            this.forumListView.stopListening();
+            this.forumListView.undelegateEvents();
+        }
+
+        this.forumListView = new app.ForumListView();
+
+        // Render list mentoring
+        this.forumListView.render();
         },
 
         /**
