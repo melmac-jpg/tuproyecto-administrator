@@ -252,10 +252,13 @@ class UsuarioController extends Controller
     public function verifyEmail(Request $request)
     {
         if ($request->ajax()) {
+
+          
             try {
                 if($request->has('email') && !empty($request->email))
                 {
                     $user = Usuario::getUserMail($request->all());
+                  
                     if($user instanceof Usuario)
                     {
                         $lastname = '';
