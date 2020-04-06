@@ -4,9 +4,9 @@ namespace App\Models\Aprende;
 
 use Illuminate\Database\Eloquent\Model;
 
-use DB, Auth, Validator;
+use DB, Auth, Validator, AWS, TuProyecto;
 
-use App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Seguridad\Modulo;
+use App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\TipoAdjunto, App\Models\Seguridad\Modulo, App\Models\Core\Adjunto, App\Models\Aprende\AdjuntoCurso;
 
 class Curso extends Model
 {
@@ -190,6 +190,99 @@ class Curso extends Model
 		return $object;
 	}
 
+	public static function getAttachedCourse($course) {
+		try {
+			$code_course = $course;
+			if(!$code_course || !is_numeric($code_course)) {
+				abort(404);
+			}
+
+			$curse = Curso::find($code_course);
+			if (!$curse instanceof Curso) {
+				abort(404);
+			}
+
+			$attach = [];
+			$query = AdjuntoCurso::query();
+			$query->join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_curso.codigo_adjunto');
+			$query->where('adjunto_curso.codigo_curso', '=', $code_course);
+			$query->where('adjunto_curso.codigo_estado', '=', Estado::getState('active'));
+			$data = $query->get();
+
+			if (count($data) > 0) {
+				foreach ($data as $item) {
+					$attach[] = Curso::buildAttached($item);
+				}
+			} else {
+				return [];
+			}
+
+			return $attach;
+		} catch (\Exception $e) {
+			abort(404);
+			return 'Algo salio mal';
+		}
+	}
+
+	public static function buildAttached($course) {
+		$object = new \stdClass();
+		$object->uuid = TuProyecto::encryptSrcParams([$course->codigo_adjunto]);
+		$object->codigo_adjunto = $course->codigo_adjunto;
+		$object->codigo_tipo_adjunto = $course->codigo_tipo_adjunto;
+		$object->direccion_adjunto = $course->direccion_adjunto;
+		$object->privacidad_adjunto = $course->privaciodad_adjunto;
+		$object->name = $course->nombre_adjunto;
+
+		return $object;
+	}
+
+	public static function uploadAttachCourse($file_path, $file_name, $course) {
+		if ($file_path) {
+			$s3 = AWS::createClient('s3');
+
+			// Dynamic bucket
+			$bucket = 'static.tuproyecto.com';
+			if(!$s3->doesBucketExist($bucket)) {
+				$s3->createBucket(['Bucket' => $bucket]);
+			}
+
+			$name = explode('.', $file_name);
+
+			$key = sprintf('%s/%s/%d/%s', 'documents', 'cursos', $course, $name[0].'-'.date('YmdHis').'.'.$name[1]);
+
+			// Upload file to S3
+			$result = $s3->putObject([
+				'Bucket' =>  $bucket,
+				'Key'    =>  $key,
+				'Body'   =>  fopen($file_path, 'rb'),
+				'ACL'    => 'public-read'
+			]);
+
+			if ($result['ObjectURL']) {
+				$attach = new Adjunto();
+				$attach->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('document');
+				$attach->direccion_adjunto = $result['ObjectURL'];
+				$attach->nombre_adjunto = $file_name;
+				$attach->fecha_adjunto = date('Y-m-d');
+				$attach->save();
+
+				if ($attach instanceof Adjunto) {
+					$attachCourse = new AdjuntoCurso();
+					$attachCourse->codigo_curso = $course;
+					$attachCourse->codigo_adjunto = $attach->codigo_adjunto;
+					$attachCourse->codigo_estado = Estado::getState('active');
+					$attachCourse->save();
+				}
+			}
+
+			$response = new \stdClass();
+			$response->success = true;
+			$response->file_path = $result['ObjectURL'];
+
+			return $response;
+		}
+	}
+	
 	/**
 	 * Get the institutions course for the blog post.
 	 */
