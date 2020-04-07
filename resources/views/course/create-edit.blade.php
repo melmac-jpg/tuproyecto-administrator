@@ -152,6 +152,24 @@
 										</div>
 									</div>
 								</div>
+								@if (isset($course))
+									<ul id="attachs-course" class="nav nav-tabs bar_tabs" role="tablist">
+										<li role="presentation" class="active"><a href="#attachs_course" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Adjuntos</a>
+										</li>
+									</ul>
+									<div id="section-attachs-courses-content" class="tab-content">
+										<div role="tabpanel" class="tab-pane fade active in" id="attachs_course" aria-labelledby="home-tab">
+											<div class="row">
+												<div class="col-md-12 form-group">
+													<label>Adjuntar archivos</label>
+													<section id="upload-attach-course">
+														{{-- Uploader files --}}
+													</section>
+												</div>
+											</div>
+										</div>
+									</div>
+								@endif
 								<br>
 								<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
 									<button type="submit" class="btn btn-success btn-block">{{ (isset($course)) ? 'Editar' : 'Guardar' }}</button>

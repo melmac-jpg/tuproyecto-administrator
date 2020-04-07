@@ -684,6 +684,8 @@ app || (app = {});
             });
 
             this.courseCreateEditView.render();
+
+            $('#upload-attach-course').html(this.courseCreateEditView.renderUploaderFile());
         },
 
         /**

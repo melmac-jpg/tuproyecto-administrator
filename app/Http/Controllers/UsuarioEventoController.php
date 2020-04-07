@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 
 use Datatables, Log, DB, SendEmail;
 
+use App\Models\Param\Institucion;
+
 use App\Models\Core\UsuarioEvento, App\Models\Core\Evento, App\Models\Core\UsuarioInstitucion, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\AsistenciaSesion;
 
 class UsuarioEventoController extends Controller
@@ -72,18 +74,26 @@ class UsuarioEventoController extends Controller
               $userEvent->fecha_usuario_evento = date('Y-m-d H:m:s');
               $userEvent->save();
 
-              $dataMail = [];
-              $dataMail['_template'] = 'emails.event.invitation';
-              $dataMail['_inst'] = session('institution')->codigo_institucion;
-              $dataMail['_subject'] = 'Invitación a Evento';
-              $dataMail['_to'] = $user->correo_electronico;
-              $dataMail['_name_user'] = $user->nombre_usuario;
-              $dataMail['_name_event'] = $event->nombre_evento;
-              $dataMail['_url_action'] = '/calendario/evento/';
-              $dataMail['_url_link'] = trim(strtolower($event->url_evento));
-              $dataMail['label_action'] = 'Ver detalle del evento';
-              SendEmail::notification($dataMail);
-
+              switch (session('institution')->codigo_institucion) {
+                case Institucion::institution('compensar');
+                   Log::info(sprintf('%s:%s', 'UsuarioEventoController:store', "Event Invitation email is disabled"));
+                break;
+        
+                default:
+                  $dataMail = [];
+                  $dataMail['_template'] = 'emails.event.invitation';
+                  $dataMail['_inst'] = session('institution')->codigo_institucion;
+                  $dataMail['_subject'] = 'Invitación a Evento';
+                  $dataMail['_to'] = $user->correo_electronico;
+                  $dataMail['_name_user'] = $user->nombre_usuario;
+                  $dataMail['_name_event'] = $event->nombre_evento;
+                  $dataMail['_url_action'] = '/calendario/evento/';
+                  $dataMail['_url_link'] = trim(strtolower($event->url_evento));
+                  $dataMail['label_action'] = 'Ver detalle del evento';
+                  SendEmail::notification($dataMail);
+                break;
+              }
+              
               activity()
               ->performedOn($userEvent)
               ->withProperties([
@@ -133,17 +143,26 @@ class UsuarioEventoController extends Controller
               $userEvent->save();
             }
 
-            $dataMail = [];
-            $dataMail['_template'] = 'emails.event.invitation';
-            $dataMail['_inst'] = session('institution')->codigo_institucion;
-            $dataMail['_subject'] = 'Invitación a Evento';
-            $dataMail['_to'] = $user->correo_electronico;
-            $dataMail['_name_user'] = $user->nombre_usuario;
-            $dataMail['_name_event'] = $event->nombre_evento;
-            $dataMail['_url_action'] = '/calendario/evento/';
-            $dataMail['_url_link'] = trim(strtolower($event->url_evento));
-            $dataMail['label_action'] = 'Ver detalle del evento';
-            SendEmail::notification($dataMail);
+            switch (session('institution')->codigo_institucion) {
+              case Institucion::institution('compensar');
+                 Log::info(sprintf('%s:%s', 'UsuarioEventoController:store', "Event Invitation email is disabled"));
+              break;
+      
+              default:
+                $dataMail = [];
+                $dataMail['_template'] = 'emails.event.invitation';
+                $dataMail['_inst'] = session('institution')->codigo_institucion;
+                $dataMail['_subject'] = 'Invitación a Evento';
+                $dataMail['_to'] = $user->correo_electronico;
+                $dataMail['_name_user'] = $user->nombre_usuario;
+                $dataMail['_name_event'] = $event->nombre_evento;
+                $dataMail['_url_action'] = '/calendario/evento/';
+                $dataMail['_url_link'] = trim(strtolower($event->url_evento));
+                $dataMail['label_action'] = 'Ver detalle del evento';
+                SendEmail::notification($dataMail);
+              break;
+
+            }
 
             activity()
               ->performedOn($userEvent)
@@ -235,19 +254,25 @@ class UsuarioEventoController extends Controller
               $userEvent->fecha_usuario_evento = date('Y-m-d H:m:s');
               $userEvent->save();
             }
-
-            $dataMail = [];
-            $dataMail['_template'] = 'emails.event.invitation';
-            $dataMail['_inst'] = session('institution')->codigo_institucion;
-            $dataMail['_subject'] = 'Invitación a Evento';
-            $dataMail['_to'] = $user->correo_electronico;
-            $dataMail['_name_user'] = $user->nombre_usuario;
-            $dataMail['_name_event'] = $event->nombre_evento;
-            $dataMail['_url_action'] = '/calendario/evento/';
-            $dataMail['_url_link'] = trim(strtolower($event->url_evento));
-            $dataMail['label_action'] = 'Ver detalle del evento';
-            SendEmail::notification($dataMail);
-
+            switch (session('institution')->codigo_institucion) {
+              case Institucion::institution('compensar');
+                 Log::info(sprintf('%s:%s', 'UsuarioEventoController:store', "Event Invitation email is disabled"));
+              break;
+      
+              default:
+                $dataMail = [];
+                $dataMail['_template'] = 'emails.event.invitation';
+                $dataMail['_inst'] = session('institution')->codigo_institucion;
+                $dataMail['_subject'] = 'Invitación a Evento';
+                $dataMail['_to'] = $user->correo_electronico;
+                $dataMail['_name_user'] = $user->nombre_usuario;
+                $dataMail['_name_event'] = $event->nombre_evento;
+                $dataMail['_url_action'] = '/calendario/evento/';
+                $dataMail['_url_link'] = trim(strtolower($event->url_evento));
+                $dataMail['label_action'] = 'Ver detalle del evento';
+                SendEmail::notification($dataMail);
+              break;
+            }
             activity()
             ->performedOn($userEvent)
             ->withProperties([
