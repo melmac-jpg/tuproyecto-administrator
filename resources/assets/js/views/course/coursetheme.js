@@ -12,7 +12,7 @@ app || (app = {});
     app.CourseThemeView = Backbone.View.extend({
         template: _.template( ($('#item-theme-course-tpl').html() || '') ),
         events: {
-            'submit #form-add-themes-course' : 'onAddTheme',
+            'submit #form-add-themes-course' : 'onAddTheme'
         },
         parameters: {
             dataFilter: {}

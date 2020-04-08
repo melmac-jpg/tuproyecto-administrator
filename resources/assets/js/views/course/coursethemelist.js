@@ -16,6 +16,7 @@ app || (app = {});
             'change .dd': 'onGetNestable',
             'click .active-theme': 'onModalConfirm',
             'click .inactive-theme': 'onModalConfirm',
+            'click .edit-course-theme': 'onEdit',
             'click .attachment-accordion': 'onGetAttachment',
             'click .add-attachment-theme': 'onModalAttachment'
 		},
@@ -156,6 +157,26 @@ app || (app = {});
                 direct: false
             });
         },
+
+        /*
+        * Modal edit content
+        */
+       onEdit: function (e) {
+        e.preventDefault();
+
+        console.log("Edit THEME!", this.model.toJSON());
+
+        this.editCourseTheme = new app.CourseThemeWindow({
+            model: this.model,
+            parameters: {
+                data:{
+                   
+                }
+            }
+        });
+
+        this.editCourseTheme.render();
+    },
 
         /**
         * Modal course content

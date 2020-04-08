@@ -125,6 +125,7 @@ class TemaCursoController extends Controller
     public function update(Request $request, $id)
     {
 		if($request->ajax()){
+            $data = $request->all();
 			$courseTheme = TemaCurso::find($id);
 			if(!$courseTheme instanceof TemaCurso){
 				return response()->json(['success' => false, 'errors' => 'El codigo del tema no existe en el sistema, verifique!!']);
@@ -132,12 +133,14 @@ class TemaCursoController extends Controller
 
 			DB::beginTransaction();
 			try {
-
+                
+                $courseTheme->nombre_tema_curso = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_tema_curso);
+                $courseTheme->objetivo_tema_curso = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->objetivo_tema_curso);
 				$courseTheme->codigo_estado = $request->has('change_state') ? $request->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active') : $courseTheme->codigo_estado;
 				$courseTheme->save();
 
-				$message = $courseTheme->codigo_estado == Estado::getState('active') ? 'activado' : 'inactivado';
-
+				$changedState = $courseTheme->codigo_estado == Estado::getState('active') ? 'activado' : 'inactivado';
+                $message = $request->has('change_state') ? $changedState : 'actualizado';
 				// Commit Transaction
 				DB::commit();
 				return response()->json(['success' => true, 'message' => 'El tema ha sido '.$message.' correctamente!!', 'codigo_tema_curso' => $courseTheme->codigo_tema_curso, 'codigo_curso' => $courseTheme->codigo_curso, 'codigo_estado' => $courseTheme->codigo_estado]);

@@ -337,6 +337,20 @@
 		</div>
 	</script>
 
+	{{-- Template modal edit  theme course --}}
+	<script type="text/template" id="theme-modal-tpl">
+		<label>Título <span class="required">*</span></label>
+		<section id="name-course-theme">
+			{{-- Render component pulse-editor --}}
+			<input type="hidden" name="nombre_tema_curso" required>
+		</section>
+		<label>Descripción</span></label>
+		<section id="description-course-theme">
+			{{-- Render component pulse-editor --}}
+			<input type="hidden" name="objetivo_tema_curso">
+		</section>
+	</script>
+
 	{{-- template theme course --}}
 	<script type="text/template" id="item-theme-course-tpl">
 		<% typeof(codigo_tema_curso) !== "undefined" || (codigo_tema_curso = this.model.cid);  %>
@@ -355,6 +369,9 @@
 					</div>
 					<div class="col-lg-1 col-md-2 col-sm-2 col-xs-4">
 						<div class="text-center">
+							<button title="Editar tema" class="btn btn-default btn-xs primary edit-course-theme close-hover-circle">
+							<i class="glyphicon glyphicon-pencil blue"></i>
+							</button>
 							<% if(codigo_estado == window._tp.getState['active']) { %>
 							<button title="Inactivar tema" class="btn btn-default btn-xs active-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
 							<% }else{ %>
@@ -404,7 +421,7 @@
 					<% if( typeof(codigo_estado) === "undefined" || (codigo_estado == window._tp.getState['active']) ) { %>
 						<button title="Inactivar adjunto" class="btn btn-default btn-xs active-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
 					<% }else{ %>
-						<button title="Activar tema" class="btn btn-default btn-xs inactive-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
+						<button title="Activar adjunto" class="btn btn-default btn-xs inactive-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
 					<% } %>
 				</div>
 			</div>
@@ -424,6 +441,8 @@
 
 		</div>
 	</script>
+
+
 
 	{{-- section option attachment --}}
 	<script type="text/template" id="attachment-type-tpl">
