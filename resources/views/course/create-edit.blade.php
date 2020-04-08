@@ -363,7 +363,7 @@
 						</div>
 						<div class="media-body">
 							<h4 class="panel-title ellipsis">
-								<%- nombre_tema_curso %>
+								<%= nombre_tema_curso %>
 							</h4>
 						</div>
 					</div>
@@ -383,7 +383,7 @@
 			</a>
 			<div id="collapse<%- codigo_tema_curso %>" class="panel-collapse collapse" role="tabpanel" aria-labelledby="heading<%- codigo_tema_curso %>" aria-expanded="false" style="height: 0px;">
 				<div class="panel-body">
-					<p class="text-justify"><%- objetivo_tema_curso %></p>
+					<p class="text-justify"><%= objetivo_tema_curso %></p>
 					<div class="text-left">
 						<button title="Agregar adjunto" class="btn btn-default btn-xs add-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-plus green"></i> Agregar</button>
 					</div>
