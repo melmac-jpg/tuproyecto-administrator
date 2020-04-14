@@ -22574,7 +22574,7 @@ app || (app = {});
                     { data: 'fecha_evento',    name: 'fecha_evento'  }
                 ],
                 order: [
-                    [ 0, 'asc' ]
+                    [ 1, 'desc' ]
                 ],
                 columnDefs: [
                     {

@@ -160,7 +160,7 @@ class Convocatoria extends Model
 
 		// Order
    		$query->orderBy('convocatoria_institucion.codigo_estado','asc');
-   		$query->orderBy('convocatoria.fecha_creacion_convocatoria','asc');
+   		$query->orderBy('convocatoria.fecha_creacion_convocatoria','desc');
 
 
 		// Get total posts
@@ -193,7 +193,7 @@ class Convocatoria extends Model
  		}
 
 		// Order
-   		$query->orderBy('nombre_convocatoria','asc');
+   		$query->orderBy('fecha_creacion_convocatoria','desc');
 		return $query->get()->take(50);
 	}
 

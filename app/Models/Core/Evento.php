@@ -94,6 +94,8 @@ class Evento extends BaseModel
 
 	public static function getEvents(array $filters = [])
 	{
+
+		
 		$query = Evento::query();
 		$query->select('evento.codigo_evento', 'nombre_evento', 'fecha_evento', 'evento_institucion.codigo_estado', 'evento.codigo_usuario');
 		$query->join('core.evento_institucion', function ($join){
@@ -118,7 +120,7 @@ class Evento extends BaseModel
       $query->where('evento.codigo_usuario', '=', Auth::user()->codigo_usuario);
     }
 
-		$query->orderBy('fecha_evento', 'desc');
+		$query->orderBy('evento.codigo_evento','desc');
 		return $query->get();
 	}
 
@@ -163,7 +165,7 @@ class Evento extends BaseModel
  		}
 
 		// Order
-   		$query->orderBy('nombre_evento','asc');
+		$query->orderBy('evento.codigo_evento','desc');
 		return $query->get();
 	}
 
