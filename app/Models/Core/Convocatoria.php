@@ -159,7 +159,7 @@ class Convocatoria extends Model
     }
 
 		// Order
-   		$query->orderBy('convocatoria_institucion.codigo_estado','asc');
+   		//$query->orderBy('convocatoria_institucion.codigo_estado','asc');
 		$query->orderBy('fecha_creacion_convocatoria','desc');
 		$query->orderBy('hora_creacion_convocatoria','desc');
 
