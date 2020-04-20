@@ -67,6 +67,9 @@ class Kernel extends ConsoleKernel
 
         // Bolivar
         Commands\Bolivar\ReportUsersProgram::class,
+
+        // Terpel
+        Commands\Terpel\sendInvitation::class,
     ];
 
     /**
