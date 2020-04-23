@@ -83,7 +83,7 @@ class EventoController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()){
-          $data = $request->all();          
+          $data = $request->all();
           $event = new Evento;
           if ($event->isValid($data)) {
             DB::beginTransaction();
