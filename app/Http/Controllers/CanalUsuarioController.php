@@ -55,7 +55,6 @@ class CanalUsuarioController extends Controller
     public function store(Request $request)
     {
 		if($request->ajax()){
-
 			if(empty($request->correo_electronico)){
 				return response()->json(['success' => false, 'errors' => 'Debe ingresar un correo electrónico.']);
 			}
@@ -138,7 +137,36 @@ class CanalUsuarioController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        if ($request->ajax()) {
+            DB::beginTransaction();
+            $channelUser = CanalUsuario::find($request->codigo_canal_usuario);
+
+            if (!$channelUser instanceof CanalUsuario) {
+                abort(404);
+            }
+
+            try {
+
+                if ($request->action === 'activate') {
+                    $channelUser->codigo_estado = Estado::getState('active');
+                } else {
+                    $channelUser->codigo_estado = Estado::getState('inactive');
+                }
+
+                $channelUser->save();
+
+                $response = $request->action === 'activate' ? 'activado ' : 'inactivado ';
+
+                // Commit Transaction
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'Usuario '.$response.'en el canal']);
+
+            } catch (\Exception $e) {
+                DB::rollback();
+                Log::error(sprintf('%s:%s', 'CanalUsuarioController:update', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+        }
     }
 
     /**

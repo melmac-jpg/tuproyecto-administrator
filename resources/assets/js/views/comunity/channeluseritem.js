@@ -13,7 +13,8 @@ app || (app = {});
         tagName: 'li',
         template: _.template( ($('#user-role-list-tpl').html() || '') ),
         events: {
-            'click .danger': 'onModalConfirm'
+            'click .danger': 'onModalConfirm',
+            'click .activate': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}
@@ -57,13 +58,18 @@ app || (app = {});
             e.stopPropagation();
 
             var _this = this,
-                collection = this.model.collection;
+                collection = this.model.collection,
+                type = $(e.currentTarget).data('type')
+                body_message = $(e.currentTarget).data('message'),
+                attributes = this.model.toJSON();
 
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
-                    template: _.template($("#confirm-user-tpl").html() || ""),
-                    titleConfirm: "Eliminar usuario",
+                    template: !body_message ? _.template($("#confirm-user-tpl").html() || "") : _.template($("#confirm-activation-user-tpl").html() || ""),
+                    titleConfirm: type === 'delete' ? 'Eliminar usuario' : 'Activación de usuario',
+                    bodyMessage: body_message ? body_message : null,
+                    type: type,
                     callBack: function (respState, resp, dataFilter) {
 
                         if( respState ) {
