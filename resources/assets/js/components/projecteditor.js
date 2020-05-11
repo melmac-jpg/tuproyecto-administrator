@@ -18,7 +18,7 @@ class ProjectEditor extends Component {
         // initialize attributes
         let data = props.formCreate ? formToJson(props.formCreate) : {};
         this.defaultValue = props.content.get(props.nameField) || data[props.nameField] || '';
-        // props.content.set(props.nameField, this.defaultValue, { silent:true });
+        props.content.set(props.nameField, this.defaultValue, { silent:true });
 
         // set default states
         this.state = {
@@ -218,7 +218,7 @@ ProjectEditor.propTypes = {
     formCreate: PropTypes.any.isRequired,
     className: PropTypes.string,
     content: PropTypes.instanceOf(Backbone.Model),
-    nameField: PropTypes.string.isRequired,
+    nameField: PropTypes.string,
     defaultValue: PropTypes.string,
     value: PropTypes.string,
     placeholder: PropTypes.string,
@@ -231,6 +231,7 @@ ProjectEditor.propTypes = {
 
 ProjectEditor.defaultProps = {
     formCreate: '',
+    nameField:'',
     className: '',
     placeholder: '¡Edita tu contenido aquí!',
     required: false,
