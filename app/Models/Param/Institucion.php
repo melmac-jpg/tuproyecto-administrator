@@ -38,14 +38,16 @@ class Institucion extends Model
 			case 'copo': return 68;
 			case 'dinamiza': return 69;
 			case 'sacudete': return 70;
-			case 'serviuniversity': return 74;
+			case 'serviu': return 74;
+			case 'sja': return 57;
+			case 'propace': return 75;
 			default: return 'Not institution identified';
 		endswitch;
     }
 
     public static function getInstitution()
     {
-   		$institution = self::institution('compensar');
+   		$institution = self::institution('sja');
 		if (strpos(Request::getHost(), 'terpel') !== false) {
 			$institution = self::institution('terpel');
   		}elseif (strpos(Request::getHost(), 'innpulsa') !== false) {
