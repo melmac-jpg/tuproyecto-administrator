@@ -548,13 +548,13 @@
                                 </div>
                                 <div class="row">
                                     <div class="col-md-12 col-sm-12 col-xs-12">
-                                        <label> Logo administrador  <i> (Tamaño Requerido: 130x60) </label>
+                                        <label> Logo administrador  <i> (Tamaño Requerido: 130x60) </i></label>
                                         <section id="upload_imagen_administrador_institucion"></section>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-12 col-sm-12 col-xs-12">
-                                        <label> Logo reporte  <i> (Tamaño Requerido: 130x60) </label>
+                                        <label> Logo reporte  <i> (Tamaño Requerido: 130x60) </i></label>
                                         <section id="upload_imagen_reporte_institucion"></section>
                                     </div>
                                 </div>
