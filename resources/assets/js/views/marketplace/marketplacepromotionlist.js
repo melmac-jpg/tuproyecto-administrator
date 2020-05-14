@@ -175,7 +175,7 @@ app || (app = {});
                                     return '<a href="#" title="Activar" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-id="'+ full.codigo_promocion +'" data-name="'+ full.tipo +'" data-action="activar"> <i class="fa fa-toggle-off"></i></a>';
                                 }
                             } else {
-                                return `${full.tipo} no ha sido aprobada`
+                                return full.tipo + ' no ha sido aprobada';
                             }
                         }
                     },
