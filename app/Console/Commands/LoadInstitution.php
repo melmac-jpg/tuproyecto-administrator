@@ -58,7 +58,7 @@ class LoadInstitution extends Command
      */
     public function handle()
     {
-        $codigo_institucion_i = 57;
+        $codigo_institucion_i = 46;
         
         $permiso_rol = array();
         $permiso_rol ['25'] = array(8,2,9,16,19,18,20); // Marketplace
@@ -70,7 +70,8 @@ class LoadInstitution extends Command
         $tipos_identificacion = array(1,3);
 
         $activar_menu = false;
-        $activar_mentoria = false;
+        // $activar_menu_admin = true;
+        $activar_mentoria = true;
         $activar_marketplace = false; 
         $activar_foro = false; 
         $activar_eventos = false; 

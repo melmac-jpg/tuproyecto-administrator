@@ -47,7 +47,7 @@ class Institucion extends Model
 
     public static function getInstitution()
     {
-   		$institution = self::institution('sja');
+   		$institution = self::institution('serviu');
 		if (strpos(Request::getHost(), 'terpel') !== false) {
 			$institution = self::institution('terpel');
   		}elseif (strpos(Request::getHost(), 'innpulsa') !== false) {
@@ -78,8 +78,12 @@ class Institucion extends Model
 			$institution = self::institution('compensar');
 		}elseif (strpos(Request::getHost(), 'cenisoft') !== false) {
 			$institution = self::institution('cenisoft');
-		}elseif (strpos(Request::getHost(), 'serviuniversity') !== false) {
-			$institution = self::institution('serviuniversity');
+		}elseif (strpos(Request::getHost(), 'serviu') !== false) {
+			$institution = self::institution('serviu');
+		}elseif (strpos(Request::getHost(), 'sja') !== false) {
+			$institution = self::institution('sja');
+		}elseif (strpos(Request::getHost(), 'propace') !== false) {
+			$institution = self::institution('propace');
 		}
 
 		$institution = self::findOrFail($institution);
