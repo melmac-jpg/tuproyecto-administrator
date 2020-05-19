@@ -71,12 +71,13 @@ class LoadInstitution extends Command
 
         $activar_menu = false;
         // $activar_menu_admin = true;
-        $activar_mentoria = true;
+        $activar_mentoria = false;
         $activar_marketplace = false; 
         $activar_foro = false; 
         $activar_eventos = false; 
         $activar_proyectos = false; 
-        $activar_usuario = false; 
+        $activar_usuario = false;
+        $activar_blog = true;
         
         $institucion = Institucion::find($codigo_institucion_i);
         if($institucion instanceof Institucion){
@@ -462,6 +463,18 @@ class LoadInstitution extends Command
                         \Log::info("Tipo identificacion ".$tipos_identificacion[$l]."\n");
                     }                
                 } 
+            }
+
+            if($activar_blog){   
+                $oldtipo_cont_institucion = TipoContInstitucion::where('codigo_tipo_contenido',12)->where('codigo_institucion',$codigo_institucion)->first();
+                if(!$oldtipo_cont_institucion instanceof TipoContInstitucion){             
+                    $tipo_cont_institucion = new TipoContInstitucion;
+                    $tipo_cont_institucion->codigo_tipo_contenido = 12;
+                    $tipo_cont_institucion->codigo_estado = 8;
+                    $tipo_cont_institucion->codigo_institucion = $codigo_institucion;
+                    $tipo_cont_institucion->save();                
+                    \Log::info("Tipo contenido 12 \n");
+                }
             }
 
             $rol_usuario = RolUsuario::where('user_id',45379)->where('codigo_institucion',$codigo_institucion)->first();
