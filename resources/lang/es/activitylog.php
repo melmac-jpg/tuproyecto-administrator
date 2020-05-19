@@ -65,7 +65,9 @@ return [
 
 	'promotion' => [
 		'approve' => 'Se ha aprobado <strong>:title</strong> No. <a class="blue" href="/marketplace/promociones/:promotion_id">:promotion_id</a>',
-		'back' => 'Se ha rechazado <strong>:title</strong> No. <a class="blue" href="/marketplace/promociones/:promotion_id">:promotion_id</a>'
+		'back' => 'Se ha rechazado <strong>:title</strong> No. <a class="blue" href="/marketplace/promociones/:promotion_id">:promotion_id</a>',
+		'activate' => 'Se ha activado <strong>:title</strong> No. <a class="blue" href="/marketplace/promociones/:promotion_id">:promotion_id</a>',
+		'inactive' => 'Se ha desactivado <strong>:title</strong> No. <a class="blue" href="/marketplace/promociones/:promotion_id">:promotion_id</a>',
 	],
 
 	'reports' => 'Se ha generado el reporte <strong>:report</strong>',

@@ -30235,13 +30235,15 @@ app || (app = {});
     app.MarketplacePromotionListView = Backbone.View.extend({
         el: '#marketplace-promotion-content',
         templateConfirm: _.template( ($('#active-confirm-tpl').html() || '') ),
+        templateActivation: _.template( ($('#activation-promotion-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateRefuse: _.template( ($('#comment-refused-promotion-tpl').html() || '') ),
         events: {
             'click .btn-clear': 'clear',
             'click .btn-search': 'search',
             'click .btn-back': 'onModalRefused',
-            'click .btn-approve': 'onModalConfirm'
+            'click .btn-approve': 'onModalConfirm',
+            'click .confirm-turn': 'onChangeState',
         },
         parameters: {
             dataFilter: {}
@@ -30389,6 +30391,30 @@ app || (app = {});
                                 full.tipo = 'el anuncio';
                             }
 
+                            if(full.codigo_estado != window._tp.getState['pending']) {
+                                if (full.codigo_estado == window._tp.getState['active']) {
+                                    return '<a href="#" title="Desactivar" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-id="'+ full.codigo_promocion +'" data-name="' + full.tipo + '" data-action="desactivar"> <i class="fa fa-toggle-on"></i></a>';
+                                } else {
+                                    return '<a href="#" title="Activar" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-id="'+ full.codigo_promocion +'" data-name="'+ full.tipo +'" data-action="activar"> <i class="fa fa-toggle-off"></i></a>';
+                                }
+                            } else {
+                                return full.tipo + ' no ha sido aprobada';
+                            }
+                        }
+                    },
+                    {
+                        targets: 5,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            if(full.tipo_promocion == window._tp.getTypePromo['promotion']){
+                                full.tipo = 'la promoción';
+                            }
+
+                            if(full.tipo_promocion == window._tp.getTypePromo['advertisement']){
+                                full.tipo = 'el anuncio';
+                            }
+
                             return _this.templateButtonsAction( {full: full} )
                         }
                     }
@@ -30397,6 +30423,85 @@ app || (app = {});
                     //
                 }
             });
+        },
+
+        onChangeState: function(e) {
+            e.preventDefault();
+
+            var _this = this,
+                target = $(e.currentTarget),
+                name = target.data('name'),
+                action = target.data('action'),
+                data = {
+                    turn: $(e.currentTarget).data('turn'),
+                    action: action,
+                    change_state: true,
+                    codigo_promocion: target.data('id')
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.promotionModel,
+                parameters: {
+                    template: this.templateConfirm( {
+                        codigo_promocion: target.data('id'),
+                        action: target.data('turn') ? 'Activar' : 'Desactivar',
+                        tipo: name
+                    } ),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.promotionModel.save( data, {patch: true, wait:true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                _.extend(_this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( _.extend({title:'Estado...'}, _this.configAlert) );
+                                        _this.promotionsSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( _.extend({title:'Error!'}, _this.configAlert) );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
         },
 
         /**
@@ -43519,21 +43624,21 @@ app || (app = {});
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "texto_registro_institucion",
-                required: true
+                required: false
             }, null), document.getElementById('texto-registro-institution-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "contenido_registro_institucion",
-                required: true
+                required: false
             }, null), document.getElementById('contenido-registro-institution-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "recomendaciones_marketplace_institucion",
-                required: true
+                required: false
             }, null), document.getElementById('recomendaciones_marketplace_institucion'));
 
          },
@@ -43565,21 +43670,21 @@ app || (app = {});
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "texto_registro_institucion",
-                required: true
+                required: false
             }, null), document.getElementById('texto-registro-institution-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "contenido_registro_institucion",
-                required: true
+                required: false
             }, null), document.getElementById('contenido-registro-institution-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "recomendaciones_marketplace",
-                required: true
+                required: false
             }, null), document.getElementById('recomendaciones_marketplace_institucion'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {

@@ -47453,7 +47453,7 @@ var ProjectEditor = function (_Component) {
 
         var data = props.formCreate ? (0, _misc.formToJson)(props.formCreate) : {};
         _this.defaultValue = props.content.get(props.nameField) || data[props.nameField] || '';
-        // props.content.set(props.nameField, this.defaultValue, { silent:true });
+        props.content.set(props.nameField, _this.defaultValue, { silent: true });
 
         // set default states
         _this.state = {
@@ -47696,7 +47696,7 @@ ProjectEditor.propTypes = {
     formCreate: _propTypes2.default.any.isRequired,
     className: _propTypes2.default.string,
     content: _propTypes2.default.instanceOf(_backbone2.default.Model),
-    nameField: _propTypes2.default.string.isRequired,
+    nameField: _propTypes2.default.string,
     defaultValue: _propTypes2.default.string,
     value: _propTypes2.default.string,
     placeholder: _propTypes2.default.string,
@@ -47709,6 +47709,7 @@ ProjectEditor.propTypes = {
 
 ProjectEditor.defaultProps = {
     formCreate: '',
+    nameField: '',
     className: '',
     placeholder: '¡Edita tu contenido aquí!',
     required: false,

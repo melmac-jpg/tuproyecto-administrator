@@ -9,6 +9,7 @@
 		"algolia/algoliasearch-client-php": "1.7.*",
 		"arielcr/numero-a-letras": "dev-master",
 		"artisaninweb/laravel-soap": "0.3.*",
+		"arturgrigio/google-laravel-calendar-2": "^1.1",
 		"aws/aws-sdk-php-laravel": "~3.0",
 		"barryvdh/laravel-dompdf": "^0.8.4",
 		"guzzlehttp/guzzle": "~5.3|~6.0",

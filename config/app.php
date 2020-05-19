@@ -176,7 +176,8 @@ return [
         Maatwebsite\Excel\ExcelServiceProvider::class,
         Zizaco\Entrust\EntrustServiceProvider::class,
         Yajra\Datatables\DatatablesServiceProvider::class,
-        Intervention\Image\ImageServiceProvider::class
+        Intervention\Image\ImageServiceProvider::class,
+        Arturgrigio\GoogleCalendar\GoogleCalendarServiceProvider::class
     ],
 
     /*
@@ -231,6 +232,7 @@ return [
         'Entrust'   => Zizaco\Entrust\EntrustFacade::class,
         'Datatables'=> Yajra\Datatables\Datatables::class,
         'AWS'       => Aws\Laravel\AwsFacade::class,
-        'Image'     => Intervention\Image\Facades\Image::class
+        'Image'     => Intervention\Image\Facades\Image::class,
+        'GoogleCalendar' => Arturgrigio\GoogleCalendar\GoogleCalendarFacade::class
     ],
 ];

@@ -21,6 +21,7 @@ class Kernel extends ConsoleKernel
         Commands\PercentageAccompaniments::class,
         Commands\DuplicateSurvey::class,
         Commands\LoadExcel::class,
+        Commands\LoadInstitution::class,        
 
         // Reports
         Commands\Reports\Users::class,

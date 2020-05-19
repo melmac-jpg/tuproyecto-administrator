@@ -84,6 +84,16 @@ class PromocionController extends Controller
                             $data['_comment'] = $request->comment_refused_promotion;
                             SendEmail::notification($data);
 							break;
+						case 'activar':
+							$message = 'activado';
+							$codigo_estado = Estado::getState('active');
+							$activityLog = 'activitylog.promotion.activate';
+						break;
+						case 'desactivar':
+							$message = 'desactivado';
+							$codigo_estado = Estado::getState('inactive');
+							$activityLog = 'activitylog.promotion.inactive';
+						break;
 					}
 				}
 

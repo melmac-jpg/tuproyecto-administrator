@@ -468,21 +468,21 @@ app || (app = {});
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "texto_registro_institucion",
-                required: true
+                required: false
             }, null), document.getElementById('texto-registro-institution-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "contenido_registro_institucion",
-                required: true
+                required: false
             }, null), document.getElementById('contenido-registro-institution-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "recomendaciones_marketplace_institucion",
-                required: true
+                required: false
             }, null), document.getElementById('recomendaciones_marketplace_institucion'));
 
          },
@@ -514,21 +514,21 @@ app || (app = {});
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "texto_registro_institucion",
-                required: true
+                required: false
             }, null), document.getElementById('texto-registro-institution-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "contenido_registro_institucion",
-                required: true
+                required: false
             }, null), document.getElementById('contenido-registro-institution-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "recomendaciones_marketplace",
-                required: true
+                required: false
             }, null), document.getElementById('recomendaciones_marketplace_institucion'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
