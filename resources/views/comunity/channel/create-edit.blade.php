@@ -249,7 +249,8 @@
 							</button>
 							<ul class="dropdown-menu dropdown-menu-right" role="menu">
 								<li>
-									<a href="#" title="Eliminar usuario" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
+									<a href="#" title="Eliminar usuario" class="danger" data-type="delete" ><i class="fa fa-trash"></i> Eliminar</a>
+									<a href="#" title="<%- codigo_estado === window._tp.getState['inactive'] ? 'Activar usuario' : 'Inactivar usuario' %>" class="activate" data-type="activation" data-message="<%- codigo_estado === window._tp.getState['inactive'] ? 'activate' : 'inactivate' %>" ><i class="fa fa-power-off"></i> <%- codigo_estado === window._tp.getState['inactive'] ? 'Activar' : 'Inactivar' %> </a>
 								</li>
 							</ul>
 						</div>

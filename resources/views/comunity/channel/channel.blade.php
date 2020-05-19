@@ -11,6 +11,10 @@
 			<p>¿Está seguro que desea eliminar este usuario?</p>
 		</script>
 
+		<script type="text/template" id="confirm-activation-user-tpl">
+			<p>¿Está seguro que desea <%- message === 'activate' ? 'activar' : 'inactivar' %> este usuario?</p>
+		</script>
+
 		<script type="text/template" id="confirm-channel-tpl">
 			<% if( count > 0 && codigo_estado == window._tp.getState['active'] ){ %>
 				<p>El canal <strong><%- channel %></strong> contiene <strong><%- count %></strong> usuarios inscritos,  ¿realmente desea <%- action %>?</p>
