@@ -23,6 +23,7 @@ use App\Models\Param\Institucion,
     App\Models\Core\TipoEventoCalendario,
     App\Models\Core\PaisInstitucion,
     App\Models\Core\TipoIdInstitucion,
+    App\Models\Param\TipoContInstitucion,
     App\Models\Seguridad\RolUsuario;
 
 class LoadInstitution extends Command
@@ -58,7 +59,7 @@ class LoadInstitution extends Command
      */
     public function handle()
     {
-        $codigo_institucion_i = 46;
+        $codigo_institucion_i = 23;
         
         $permiso_rol = array();
         $permiso_rol ['25'] = array(8,2,9,16,19,18,20); // Marketplace
@@ -71,12 +72,12 @@ class LoadInstitution extends Command
 
         $activar_menu = false;
         // $activar_menu_admin = true;
-        $activar_mentoria = false;
-        $activar_marketplace = false; 
-        $activar_foro = false; 
-        $activar_eventos = false; 
-        $activar_proyectos = false; 
-        $activar_usuario = false;
+        $activar_mentoria = true;
+        $activar_marketplace = true; 
+        $activar_foro = true; 
+        $activar_eventos = true; 
+        $activar_proyectos = true; 
+        $activar_usuario = true;
         $activar_blog = true;
         
         $institucion = Institucion::find($codigo_institucion_i);
@@ -437,7 +438,7 @@ class LoadInstitution extends Command
                         $clase_emprendimiento->codigo_estado = 8;
                         $clase_emprendimiento->codigo_institucion = $codigo_institucion;
                         $clase_emprendimiento->save();                
-                        \Log::info("Tipo evento ".$clases_emprendimientos[$l]."\n");
+                        \Log::info("Clase emprendimiento ".$clases_emprendimientos[$l]."\n");
                     }                
                 }                
 
