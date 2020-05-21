@@ -24,7 +24,9 @@ use App\Models\Param\Institucion,
     App\Models\Core\PaisInstitucion,
     App\Models\Core\TipoIdInstitucion,
     App\Models\Param\TipoContInstitucion,
-    App\Models\Seguridad\RolUsuario;
+    App\Models\Seguridad\RolUsuario,
+    App\Models\Core\ItemEvaluacionCompra,
+    App\Models\Core\TipoComentEvalCompra;
 
 class LoadInstitution extends Command
 {
@@ -360,6 +362,11 @@ class LoadInstitution extends Command
                 \Log::info("Mentoria General ".$codigo_institucion."\n");
             }
             if($activar_marketplace){
+
+                $tipo_comentario_compra = TipoComentEvalCompra::where('codigo_institucion',$codigo_institucion)->first();
+                if($tipo_comentario_compra instanceof TipoComentEvalCompra){
+                    
+                }
 
                 for($k = 0; $k < count($categorias_producto); $k++){            
                     $oldcat_pro_institucion = CategoriaProductoInsti::where('codigo_categoria_producto',$categorias_producto[$k])->where('codigo_institucion',$codigo_institucion)->first();
