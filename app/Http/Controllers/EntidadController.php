@@ -232,7 +232,6 @@ class EntidadController extends Controller
             }
 
             $entity = Entidad::find($codigo_entidad);
-
         }
 
         if(!$entity instanceof Entidad) {
@@ -263,9 +262,11 @@ class EntidadController extends Controller
 
         }
         $entity->save();
-
-        $dateEntity->codigo_etapa_proyecto = $data['etapa_usuario'];
-        $dateEntity->save();
+        
+        if (isset($data['etapa_usuario'])) {
+          $dateEntity->codigo_etapa_proyecto = $data['etapa_usuario'];
+          $dateEntity->save();
+        }
 
         $user->fill($data);
         $user->save();
