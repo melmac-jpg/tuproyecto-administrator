@@ -83,10 +83,11 @@ class Convocatoria extends Model
 			case 'award_innova': return 121;
 			case 'participants_only': return 122;
 			case 'empodera': return 198;
-      case 'application_proccess_entrepreneurship': return 341;
-      case 'reg_mentores_provedores': return 350;
-	  case 'reg_entidades_provedores': return 351;
-	  case 'disena_cambio': return 203;
+			case 'application_proccess_entrepreneurship': return 341;
+			case 'reg_mentores_provedores': return 350;
+			case 'reg_entidades_provedores': return 351;
+			case 'disena_cambio': return 203;
+			case 'empodera__2020': return 471;
 			default: return 'Not program identified';
 		endswitch;
 	}

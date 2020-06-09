@@ -19,6 +19,7 @@ app || (app = {});
         templateProgramMentoresProvedoresUser: _.template( ($('#program-mentores-provedores-user-tpl').html() || '') ),
         templateProgramEntidadProvedoresUser: _.template( ($('#program-entity-provedores-tpl').html() || '') ),
         templateProgramEntity: _.template( ($('#program-entity-tpl').html() || '') ),
+        templateProgramEmpodera2020: _.template( ($('#program-empodera-2020-tpl').html() || '') ),
         templateProgramRegister: _.template( ($('#program-register-tpl').html() || '') ),
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         templateError: _.template( ($('#turn-error-tpl').html() || '') ),
@@ -38,7 +39,8 @@ app || (app = {});
             'click .forward_email_four_challenge': 'onForwardFourChallenge',
             'click .slc': 'onSelectAllItems',
             'click .btn-search-aldea' : 'searchAldea',
-            'click .btn-notify' : 'onNotifyMultiple'
+            'click .btn-notify' : 'onNotifyMultiple',
+            'click .btn-notify-empodera-2020': 'onNotifyEmpodera2020'
         },
         parameters: {
             dataFilter: {},
@@ -171,6 +173,14 @@ app || (app = {});
                         this.renderAldeaEmpodera();
                         break;
 
+                    case window._tp.getProgram['empodera__2020']:
+                        this.$('#grid-container').html( this.templateProgramEmpodera2020( this.model.toJSON()) );
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderEmpodera2020();
+                    break;
                     case window._tp.getProgram['reg_entidades_provedores']:
                         this.$('#grid-container').html( this.templateProgramEntidadProvedoresUser( this.model.toJSON()) );
                         this.$searchordenNumber = this.$('#number_register');
@@ -321,6 +331,83 @@ app || (app = {});
                 this.gridSearchTable.rows().deselect();
                 this.dataSelection = this.gridSearchTable.rows().data();
             }
+        },
+
+        renderEmpodera2020: function () {
+            var _this = this;
+            this.$gridSearchTable = this.$('#participants-search-table-empodera-2020');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.email = _this.$searchordenEmail.val();
+                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.city = _this.$searchordenCity.val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'puntaje', name: 'puntaje'},
+                    { data: 'seleccion', name: 'seleccion' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 7,
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
+                        }
+                    },
+                    {
+                        targets: 8,
+                        orderable: false,
+                        "visible": true,
+                        className: 'select-checkbox',
+                        render: function ( data, type, full, row ) {
+                            return '';
+                        }
+                    }
+                ]
+            });
         },
 
 
@@ -967,6 +1054,101 @@ app || (app = {});
 
         onNotifyMultiple: function(e) {
             e.preventDefault();
+            var dataUser = [];
+            var seleccionados = this.gridSearchTable.rows({ selected: true }).data();
+            var dataUsersSelected = $.map(this.gridSearchTable.rows('.selected').data(), function (item) {
+                return item;
+            });
+            var _this = this;
+            dataUsersSelected.forEach(function (data, index) {
+                dataUser.push([data.codigo_registro_fase_usuario, data.visualizacion_usuario]);
+            });
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+            if(!seleccionados.length) {
+                this.acceptConfirm = new app.ConfirmWindow({
+                    parameters: {
+                        template: this.templateError(this.model.toJSON()),
+                        titleConfirm: "Error",
+                        onConfirm: function () {
+                            window.Misc.removeSpinner({
+                                'wrap': _this.$el,
+                                'direct': false
+                            });
+                            var conf = {
+                                'text': text,
+                                'type': type
+                            };
+                            _.extend(_this.configAlert, conf);
+                            window.Misc.showAlertBox(_this.configAlert);
+                        }
+                    }
+                });
+            } else {
+                this.acceptConfirm = new app.ConfirmWindow({
+                    parameters: {
+                        template: this.templateConfirm(this.model.toJSON()),
+                        titleConfirm: "Confirmación",
+                        onConfirm: function() {
+                            $.post( window.Misc.urlFull( Route.route('convocatoria.usuario.store') ), {
+                                '_token': $('meta[name=csrf-token]').attr('content'),
+                                data: {
+                                    codigo_registro_fase_usuario: dataUser,
+                                    turn: true
+                                }
+                            }).success(function (resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ) {
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox(_this.configAlert);
+                                        _this.gridSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox(_this.configAlert);
+                                    }
+                                }
+                            });
+                        }
+                    }
+                });
+            }
+            this.acceptConfirm.render();
+        },
+
+        onNotifyEmpodera2020: function(e) {
+            e.preventDefault();
+
             var dataUser = [];
             var seleccionados = this.gridSearchTable.rows({ selected: true }).data();
             var dataUsersSelected = $.map(this.gridSearchTable.rows('.selected').data(), function (item) {
