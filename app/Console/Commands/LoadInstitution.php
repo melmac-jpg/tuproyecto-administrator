@@ -61,7 +61,7 @@ class LoadInstitution extends Command
      */
     public function handle()
     {
-        $codigo_institucion_i = 23;
+        $codigo_institucion_i = 75;
         
         $permiso_rol = array();
         $permiso_rol ['25'] = array(8,2,9,16,19,18,20); // Marketplace
@@ -71,16 +71,20 @@ class LoadInstitution extends Command
         $tipos_evento = array(4,5,6,7,8,9,10,11);
         $clases_emprendimientos = array(2,4);
         $tipos_identificacion = array(1,3);
+        $tipos_documentos = array(10,5,3);
+        // 10 Hoja de vida, 1 Persona
+        // 5 Imagen, 2 Entidad
+        // 3 Brochure, 2 Entidad
 
-        $activar_menu = false;
+        $activar_menu = true;
         // $activar_menu_admin = true;
-        $activar_mentoria = true;
-        $activar_marketplace = true; 
-        $activar_foro = true; 
-        $activar_eventos = true; 
-        $activar_proyectos = true; 
-        $activar_usuario = true;
-        $activar_blog = true;
+        $activar_mentoria = false;
+        $activar_marketplace = false; 
+        $activar_foro = false; 
+        $activar_eventos = false; 
+        $activar_proyectos = false; 
+        $activar_usuario = false;
+        $activar_blog = false;
         
         $institucion = Institucion::find($codigo_institucion_i);
         if($institucion instanceof Institucion){
@@ -136,23 +140,85 @@ class LoadInstitution extends Command
             
             if($activar_menu){
                 $registro_items = array();            
-                array_push($registro_items, array("codigo_item_menu" => 24,"tipo" => 1,"orden" => 1,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 25,"tipo" => 1,"orden" => 2,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 26,"tipo" => 1,"orden" => 3,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 27,"tipo" => 1,"orden" => 4,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 24,"tipo" => 1,"orden" => 1,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 25,"tipo" => 1,"orden" => 2,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 26,"tipo" => 1,"orden" => 3,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 27,"tipo" => 1,"orden" => 4,"menu" => 2));
 
-                array_push($registro_items, array("codigo_item_menu" => 10,"tipo" => 2,"orden" => 1,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 30,"tipo" => 2,"orden" => 2,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 35,"tipo" => 2,"orden" => 3,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 12,"tipo" => 2,"orden" => 1,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 29,"tipo" => 2,"orden" => 2,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 31,"tipo" => 2,"orden" => 3,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 22,"tipo" => 2,"orden" => 1,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 28,"tipo" => 2,"orden" => 2,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 32,"tipo" => 2,"orden" => 3,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 11,"tipo" => 2,"orden" => 1,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 36,"tipo" => 2,"orden" => 2,"menu" => 2));
-                array_push($registro_items, array("codigo_item_menu" => 23,"tipo" => 2,"orden" => 3,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 10,"tipo" => 2,"orden" => 1,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 30,"tipo" => 2,"orden" => 2,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 35,"tipo" => 2,"orden" => 3,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 12,"tipo" => 2,"orden" => 1,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 29,"tipo" => 2,"orden" => 2,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 31,"tipo" => 2,"orden" => 3,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 22,"tipo" => 2,"orden" => 1,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 28,"tipo" => 2,"orden" => 2,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 32,"tipo" => 2,"orden" => 3,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 11,"tipo" => 2,"orden" => 1,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 36,"tipo" => 2,"orden" => 2,"menu" => 2));
+                // array_push($registro_items, array("codigo_item_menu" => 23,"tipo" => 2,"orden" => 3,"menu" => 2));
+
+                // $menu_plataforma = array();
+                // $menu_plataforma ['24'] = array(10,30,35); // Ecosistema
+                // $menu_plataforma ['25'] = array(12,29,31); // Comunidad
+                // $menu_plataforma ['26'] = array(22,28,32); // Conocimiento
+                // $menu_plataforma ['27'] = array(11,36,23); // Acciones
+
+                // foreach($menu_plataforma as $key => $value) {
+                //     $codigo_padre = $key;
+                //     $hijos = $value;                
+                //     $menu_institucion_padre = MenuInstitucion::where('codigo_item_menu',$codigo_padre)->where('codigo_institucion',$codigo_institucion)->where('codigo_menu',2)->first();
+                //     if($menu_institucion_padre instanceof MenuInstitucion){
+                //         $codigo_menu_institucion_padre = $menu_institucion_padre->codigo_menu_institucion;
+                //     }
+                //     else{
+                //         // Insero al papa
+                //         $pmenu_institucion = new MenuInstitucion;
+                //         $pmenu_institucion->codigo_institucion = $codigo_institucion;
+                //         $pmenu_institucion->codigo_menu = 2;
+                //         $pmenu_institucion->codigo_estado = 8;
+                //         $pmenu_institucion->codigo_item_menu = $codigo_padre;
+                //         $pmenu_institucion->tipo_menu_institucion = 1;
+                //         // $pmenu_institucion->orden_menu_institucion = $orden;
+                //         $pmenu_institucion->save();
+                //         $codigo_menu_institucion_padre = $pmenu_institucion->codigo_menu_institucion; 
+                //         \Log::info("Inserto el menu_institucion ".$codigo_menu_institucion_padre."\n");
+                //     }
+
+                //     foreach($hijos as $hijo){
+                //         $codigo_hijo = $hijo;
+                //         $menu_institucion_hijo = MenuInstitucion::where('codigo_item_menu',$codigo_hijo)->where('codigo_institucion',$codigo_institucion)->where('codigo_menu',2)->first();
+                //         if($menu_institucion_hijo instanceof MenuInstitucion){
+                //             $codigo_menu_institucion_hijo = $menu_institucion_hijo->codigo_menu_institucion;
+                //         }else{
+                //             // Inserto el hijo
+                //             $hmenu_institucion = new MenuInstitucion;
+                //             $hmenu_institucion->codigo_institucion = $codigo_institucion;
+                //             $hmenu_institucion->codigo_menu = 2;
+                //             $hmenu_institucion->codigo_estado = 8;
+                //             $hmenu_institucion->codigo_item_menu = $codigo_hijo;
+                //             $hmenu_institucion->tipo_menu_institucion = 2;
+                //             // $hmenu_institucion->orden_menu_institucion = $orden;
+                //             $hmenu_institucion->save();
+                //             $codigo_menu_institucion_hijo = $hmenu_institucion->codigo_menu_institucion;
+                //         }
+
+                //         $submenu_institucion_pladre = SubMenuInstitucion::where('par_codigo_menu_institucion',$codigo_menu_institucion_padre)->where('codigo_menu_institucion',$codigo_menu_institucion_hijo)->first();
+                //         if(!$submenu_institucion_pladre instanceof SubMenuInstitucion){
+                //             $hmenu_institucion = new SubMenuInstitucion;
+                //             $hmenu_institucion->par_codigo_menu_institucion = $codigo_menu_institucion_padre;
+                //             $hmenu_institucion->codigo_menu_institucion = $codigo_menu_institucion_hijo;
+                //             $hmenu_institucion->codigo_estado = 8;                        
+                //             $hmenu_institucion->save();
+                //             \Log::info("Inserto el submenu plataforma ".$codigo_padre."\n");
+                //         }else{
+                //             // \Log::info("El Submenu ".$codigo_padre." ya existe \n");
+                //         }
+                //     }
+                // }
+
+                // \Log::info("\n");
+                // \Log::info("termino la plataforma \n");
 
                 array_push($registro_items, array("codigo_item_menu" => 51,"tipo" => 1,"orden" => 1,"menu" => 4));
                 array_push($registro_items, array("codigo_item_menu" => 52,"tipo" => 1,"orden" => 2,"menu" => 4));
@@ -222,13 +288,7 @@ class LoadInstitution extends Command
                         // validar si esta activo y si no lo estaa activar
                     }
                 }
-
-                $menu_plataforma = array();
-                $menu_plataforma ['24'] = array(10,30,35); // Ecosistema
-                $menu_plataforma ['25'] = array(12,29,31); // Comunidad
-                $menu_plataforma ['26'] = array(22,28,32); // Conocimiento
-                $menu_plataforma ['27'] = array(11,36,23); // Acciones
-
+                
                 $menu_administracion = array();
                 $menu_administracion ['51'] = array(61, 62, 80, 81); // Seguridad
                 $menu_administracion ['52'] = array(63, 64, 65, 84); // Convocatoria
@@ -243,63 +303,7 @@ class LoadInstitution extends Command
                 // $menu_administracion ['55'] = array(); // Contenido
                 // $menu_administracion ['97'] = array(); // Notificaciones
                 $menu_administracion ['59'] = array(77, 90,91,102,110,112); // Reportes        
-                
-                foreach($menu_plataforma as $key => $value) {
-                    $codigo_padre = $key;
-                    $hijos = $value;                
-                    $menu_institucion_padre = MenuInstitucion::where('codigo_item_menu',$codigo_padre)->where('codigo_institucion',$codigo_institucion)->where('codigo_menu',2)->first();
-                    if($menu_institucion_padre instanceof MenuInstitucion){
-                        $codigo_menu_institucion_padre = $menu_institucion_padre->codigo_menu_institucion;
-                    }
-                    else{
-                        // Insero al papa
-                        $pmenu_institucion = new MenuInstitucion;
-                        $pmenu_institucion->codigo_institucion = $codigo_institucion;
-                        $pmenu_institucion->codigo_menu = 2;
-                        $pmenu_institucion->codigo_estado = 8;
-                        $pmenu_institucion->codigo_item_menu = $codigo_padre;
-                        $pmenu_institucion->tipo_menu_institucion = 1;
-                        // $pmenu_institucion->orden_menu_institucion = $orden;
-                        $pmenu_institucion->save();
-                        $codigo_menu_institucion_padre = $pmenu_institucion->codigo_menu_institucion; 
-                        \Log::info("Inserto el menu_institucion ".$codigo_menu_institucion_padre."\n");
-                    }
-
-                    foreach($hijos as $hijo){
-                        $codigo_hijo = $hijo;
-                        $menu_institucion_hijo = MenuInstitucion::where('codigo_item_menu',$codigo_hijo)->where('codigo_institucion',$codigo_institucion)->where('codigo_menu',2)->first();
-                        if($menu_institucion_hijo instanceof MenuInstitucion){
-                            $codigo_menu_institucion_hijo = $menu_institucion_hijo->codigo_menu_institucion;
-                        }else{
-                            // Inserto el hijo
-                            $hmenu_institucion = new MenuInstitucion;
-                            $hmenu_institucion->codigo_institucion = $codigo_institucion;
-                            $hmenu_institucion->codigo_menu = 2;
-                            $hmenu_institucion->codigo_estado = 8;
-                            $hmenu_institucion->codigo_item_menu = $codigo_hijo;
-                            $hmenu_institucion->tipo_menu_institucion = 2;
-                            // $hmenu_institucion->orden_menu_institucion = $orden;
-                            $hmenu_institucion->save();
-                            $codigo_menu_institucion_hijo = $hmenu_institucion->codigo_menu_institucion;
-                        }
-
-                        $submenu_institucion_pladre = SubMenuInstitucion::where('par_codigo_menu_institucion',$codigo_menu_institucion_padre)->where('codigo_menu_institucion',$codigo_menu_institucion_hijo)->first();
-                        if(!$submenu_institucion_pladre instanceof SubMenuInstitucion){
-                            $hmenu_institucion = new SubMenuInstitucion;
-                            $hmenu_institucion->par_codigo_menu_institucion = $codigo_menu_institucion_padre;
-                            $hmenu_institucion->codigo_menu_institucion = $codigo_menu_institucion_hijo;
-                            $hmenu_institucion->codigo_estado = 8;                        
-                            $hmenu_institucion->save();
-                            \Log::info("Inserto el submenu plataforma ".$codigo_padre."\n");
-                        }else{
-                            // \Log::info("El Submenu ".$codigo_padre." ya existe \n");
-                        }
-                    }
-                }
-
-                \Log::info("\n");
-                \Log::info("termino la plataforma \n");
-
+                                
                 foreach($menu_administracion as $key_1 => $value_1) {
                     $codigo_padre = $key_1;
                     $hijos = $value_1;                
