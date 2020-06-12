@@ -436,6 +436,8 @@ class ReportMonitoreo extends Command
       $query->orderBy('fecha_registro_convocatoria', 'asc');
       $query->orderBy('hora_registro_convocatoria','asc');
       $data = $query->get();
+
+      dd($data);
       // Prepare file
       $filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
