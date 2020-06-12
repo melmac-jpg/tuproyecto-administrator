@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Illuminate\Support\Collection as Collection;
 
-use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto;
+use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto, AWS;
 
 use Custom\Innpulsa, Custom\Dinamiza;
 
@@ -46,15 +46,14 @@ class FaseUsuarioController extends Controller
 				switch ($program->codigo_orientacion_convocatoria) {
 					case OrientacionConvocatoria::getOrientation('user'):
 						switch ($program->codigo_convocatoria){
-						case Convocatoria::getProgram('reg_mentores_provedores'):
-							$respuesta = RegistroFaseUsuario::getProgramUserAndRol($program, $request->all());
-						break;
+							case Convocatoria::getProgram('reg_mentores_provedores'):
+								$respuesta = RegistroFaseUsuario::getProgramUserAndRol($program, $request->all());
+							break;
 							default :
 								$respuesta = RegistroFaseUsuario::getProgramUser($program, $request->all());
 							break;
 						}
 						break;
-
 					case OrientacionConvocatoria::getOrientation('entity'):
 						switch ($program->codigo_convocatoria){
 							case Convocatoria::getProgram('reg_entidades_provedores'):
@@ -65,6 +64,9 @@ class FaseUsuarioController extends Controller
 							break;
 							case Convocatoria::getProgram('empodera'):
 								$respuesta =  Innpulsa::getParticipantsEmpodera($program, $request->all());
+							break;
+							case Convocatoria::getProgram('empodera__2020'):
+								$respuesta =  Innpulsa::getParticipantsEmpodera2020($program, $request->all());
 							break;
 							default :
 								$respuesta = RegistroFaseUsuario::getProgramEntity($program, $request->all());
@@ -156,340 +158,469 @@ class FaseUsuarioController extends Controller
 					}
 					$query->where('codigo_convocatoria', $program->codigo_convocatoria);
 					$query->orderBy('codigo_registro_convocatoria', 'desc');
-          $registerProgram = $query->first();
+          			$registerProgram = $query->first();
 
 					// Set turn on-off
 					$registerPhase->visualizacion_usuario = $request->turn;
-          switch ($program->codigo_institucion) {
-            case Institucion::institution('innpulsa'):
-              switch ($phase->codigo_fase) {
-                case Fase::getIdPhase('one_challenge'):
-                  // Scoring of the survey
-                  $scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
-                  if($scoringSurvey instanceof UsuarioEncuesta){
-                    if($scoringSurvey->puntaje_total_encuesta <= $phase->rango_inferior_evaluacion) {
-                      if($request->turn || $request->data['turn']){
-                        $data = [];
-                        $data['_template'] = 'emails.program.notification';
-                        $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
-                        // Data Template
-                        $data['comment'] = Lang::get('program.mail.body');
-                        $data['_to'] = $dataUser->correo_electronico;
-                        $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
-                        $data['_inst'] = session('institution')->codigo_institucion;
-                        $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
-                        SendEmail::notification($data);
+          		switch ($program->codigo_institucion) {
+            		case Institucion::institution('innpulsa'):
+              			switch ($phase->codigo_fase) {
+                			case Fase::getIdPhase('one_challenge'):
+								// Scoring of the survey
+								$scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
+								if($scoringSurvey instanceof UsuarioEncuesta){
+									if($scoringSurvey->puntaje_total_encuesta <= $phase->rango_inferior_evaluacion) {
+										if($request->turn || $request->data['turn']){
+											$data = [];
+											$data['_template'] = 'emails.program.notification';
+											$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
+											// Data Template
+											$data['comment'] = Lang::get('program.mail.body');
+											$data['_to'] = $dataUser->correo_electronico;
+											$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+											$data['_inst'] = session('institution')->codigo_institucion;
+											$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+											SendEmail::notification($data);
 
-                        $registerPhase->visualizacion_usuario = true;
-                        $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-                        $registerPhase->notificacion_registro_fase_usuario = true;
-                        $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
-                        $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
-                      }
-                    }else{
-                      // phase 1 complete
-                      // Previous Insert Register
-                      $register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase', Fase::getIdPhase('challenge_1.2'))->where('codigo_registro_convocatoria', $registerPhase->codigo_registro_convocatoria)->first();
+											$registerPhase->visualizacion_usuario = true;
+											$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+											$registerPhase->notificacion_registro_fase_usuario = true;
+											$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+											$registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
+										}
+									}else{
+									// phase 1 complete
+									// Previous Insert Register
+									$register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase', Fase::getIdPhase('challenge_1.2'))->where('codigo_registro_convocatoria', $registerPhase->codigo_registro_convocatoria)->first();
 
-                      if(!$register instanceof RegistroFaseUsuario ){
-                        $registerPhase->codigo_estado = Estado::getState('forward');
+										if(!$register instanceof RegistroFaseUsuario ){
+											$registerPhase->codigo_estado = Estado::getState('forward');
 
-                        // Insert Register Phase User
-                        $register = new RegistroFaseUsuario;
-                        $register->codigo_fase = Fase::getIdPhase('challenge_1.2');
-                        $register->codigo_usuario = $registerPhase->codigo_usuario;
-                        $register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
-                        $register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
-                        $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-                        $register->codigo_estado = Estado::getState('active');
-                        $register->visualizacion_usuario = false;
-                        $register->save();
+											// Insert Register Phase User
+											$register = new RegistroFaseUsuario;
+											$register->codigo_fase = Fase::getIdPhase('challenge_1.2');
+											$register->codigo_usuario = $registerPhase->codigo_usuario;
+											$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
+											$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
+											$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+											$register->codigo_estado = Estado::getState('active');
+											$register->visualizacion_usuario = false;
+											$register->save();
 
-                        $juries = collect([70994,352236,235272,236782, 290465]);
+											$juries = collect([70994,352236,235272,236782, 290465]);
 
-                        // Insert Assignment
-                        $assignment = new AsignacionJurado;
-                        if($dataUser->distrito_ciudad == "CUNDINAMARCA"){
-                          $assignment->codigo_usuario =  286451;
-                        }else{
-                          $assignment->codigo_usuario =  $juries->random();
-                        }
-                        $assignment->codigo_estado = Estado::getState('active');
-                        $assignment->fecha_asignacion_jurado = date('Y-m-d');
-                        $assignment->hora_asignacion_jurado = date('H:i:s');
-                        $assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
-                        $assignment->save();
+											// Insert Assignment
+											$assignment = new AsignacionJurado;
+											if($dataUser->distrito_ciudad == "CUNDINAMARCA"){
+											$assignment->codigo_usuario =  286451;
+											}else{
+											$assignment->codigo_usuario =  $juries->random();
+											}
+											$assignment->codigo_estado = Estado::getState('active');
+											$assignment->fecha_asignacion_jurado = date('Y-m-d');
+											$assignment->hora_asignacion_jurado = date('H:i:s');
+											$assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+											$assignment->save();
 
-                        $registerPhase->visualizacion_usuario = false;
-                        $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-                        $registerPhase->notificacion_registro_fase_usuario = true;
-                        $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
-                        $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
-                      }
-                    }
-                  }
+											$registerPhase->visualizacion_usuario = false;
+											$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+											$registerPhase->notificacion_registro_fase_usuario = true;
+											$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+											$registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
+										}
+									}
+								}
 
-                break;
+                			break;
 
-                case Fase::getIdPhase('one_challenge_empodera'):
+							case Fase::getIdPhase('one_challenge_empodera'):
 
-                  // Scoring of the survey
-                  $scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
-                  if($scoringSurvey instanceof UsuarioEncuesta){
-                    if($scoringSurvey->puntaje_total_encuesta <= $phase->rango_inferior_evaluacion) {
-                      if($request->turn){
-                        $data = [];
-                        $data['_template'] = 'emails.program.notification';
-                        $data['_subject'] = 'Conoce los resultados de tu aplicación - iNNpulsa Empodera';
-                        // Data Template
-                        $data['comment'] = Lang::get('program.mail.body');
-                        $data['_to'] = $dataUser->correo_electronico;
-                        $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
-                        $data['_inst'] = session('institution')->codigo_institucion;
-                        $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
-                        // SendEmail::notification($data);
+								// Scoring of the survey
+								$scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
+								if($scoringSurvey instanceof UsuarioEncuesta){
+									if($scoringSurvey->puntaje_total_encuesta <= $phase->rango_inferior_evaluacion) {
+										if($request->turn){
+											$data = [];
+											$data['_template'] = 'emails.program.notification';
+											$data['_subject'] = 'Conoce los resultados de tu aplicación - iNNpulsa Empodera';
+											// Data Template
+											$data['comment'] = Lang::get('program.mail.body');
+											$data['_to'] = $dataUser->correo_electronico;
+											$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+											$data['_inst'] = session('institution')->codigo_institucion;
+											$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+											// SendEmail::notification($data);
 
-                        $registerPhase->visualizacion_usuario = true;
-                        $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-                        $registerPhase->notificacion_registro_fase_usuario = true;
-                        $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
-                        $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
-                      }
-                    }else{
-                      // phase 1 complete
-                      // Previous Insert Register
-                      $register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase', Fase::getIdPhase('challenge_1.2'))->where('codigo_registro_convocatoria', $registerPhase->codigo_registro_convocatoria)->first();
+											$registerPhase->visualizacion_usuario = true;
+											$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+											$registerPhase->notificacion_registro_fase_usuario = true;
+											$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+											$registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
+										}
+									}else{
+									// phase 1 complete
+									// Previous Insert Register
+									$register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase', Fase::getIdPhase('challenge_1.2'))->where('codigo_registro_convocatoria', $registerPhase->codigo_registro_convocatoria)->first();
 
-                      if(!$register instanceof RegistroFaseUsuario ){
-                        $registerPhase->codigo_estado = Estado::getState('forward');
+										if(!$register instanceof RegistroFaseUsuario ){
+											$registerPhase->codigo_estado = Estado::getState('forward');
 
-                        // Insert Register Phase User
-                        $register = new RegistroFaseUsuario;
-                        $register->codigo_fase = Fase::getIdPhase('challenge_empodera_1.2');
-                        $register->codigo_usuario = $registerPhase->codigo_usuario;
-                        $register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
-                        $register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
-                        $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-                        $register->codigo_estado = Estado::getState('active');
-                        $register->visualizacion_usuario = false;
-                        $register->save();
+											// Insert Register Phase User
+											$register = new RegistroFaseUsuario;
+											$register->codigo_fase = Fase::getIdPhase('challenge_empodera_1.2');
+											$register->codigo_usuario = $registerPhase->codigo_usuario;
+											$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
+											$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
+											$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+											$register->codigo_estado = Estado::getState('active');
+											$register->visualizacion_usuario = false;
+											$register->save();
 
-                        $juries = collect([72034, 352236, 179348, 190705]);
+											$juries = collect([72034, 352236, 179348, 190705]);
 
-                        // Insert Assignment
-                        $assignment = new AsignacionJurado;
-                        $assignment->codigo_usuario =  $juries->random();
-                        $assignment->codigo_estado = Estado::getState('active');
-                        $assignment->fecha_asignacion_jurado = date('Y-m-d');
-                        $assignment->hora_asignacion_jurado = date('H:i:s');
-                        $assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
-                        $assignment->save();
+											// Insert Assignment
+											$assignment = new AsignacionJurado;
+											$assignment->codigo_usuario =  $juries->random();
+											$assignment->codigo_estado = Estado::getState('active');
+											$assignment->fecha_asignacion_jurado = date('Y-m-d');
+											$assignment->hora_asignacion_jurado = date('H:i:s');
+											$assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+											$assignment->save();
 
-                        $registerPhase->visualizacion_usuario = false;
-                        $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-                        $registerPhase->notificacion_registro_fase_usuario = true;
-                        $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
-                        $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
-                      }
-                    }
-                  }
+											$registerPhase->visualizacion_usuario = false;
+											$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+											$registerPhase->notificacion_registro_fase_usuario = true;
+											$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+											$registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
+										}
+									}
+								}
 
-                  break;
+							break;
 
-                case Fase::getIdPhase('challenge_1.2'):
+							case Fase::getIdPhase('challenge_1.2'):
 
-                  // Scoring of the evaluation
-                  $scoringEvaluation = ResultadoEvaluation::join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado')
-                    ->where('asignacion_jurado.codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
-                    ->where('resultado_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'))->first();
-                  if(!$scoringEvaluation instanceof ResultadoEvaluation) {
-                    DB::rollback();
-                    return response()->json(['success' => true, 'message' => 'El emprendimiento no ha sido evaluado en reto 1.2']);
-                  }
+								// Scoring of the evaluation
+								$scoringEvaluation = ResultadoEvaluation::join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado')
+									->where('asignacion_jurado.codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+									->where('resultado_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'))->first();
+								if(!$scoringEvaluation instanceof ResultadoEvaluation) {
+									DB::rollback();
+									return response()->json(['success' => true, 'message' => 'El emprendimiento no ha sido evaluado en reto 1.2']);
+								}
 
-                  // Previous Insert Register
-                  $register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase',Fase::getIdPhase('two_challenge'))->where('codigo_registro_convocatoria',$registerPhase->codigo_registro_convocatoria)->first();
+								// Previous Insert Register
+								$register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase',Fase::getIdPhase('two_challenge'))->where('codigo_registro_convocatoria',$registerPhase->codigo_registro_convocatoria)->first();
 
-                  if(!$register instanceof RegistroFaseUsuario ){
-                    if($scoringEvaluation->puntaje_total_eval_emprendi >= $phase->rango_inferior_evaluacion && $scoringEvaluation->puntaje_total_eval_emprendi <= $phase->rango_superior_evaluacion) {
-                      // phase 1.2 complete
-                      $registerPhase->codigo_estado = Estado::getState('forward');
+								if(!$register instanceof RegistroFaseUsuario ){
+									if($scoringEvaluation->puntaje_total_eval_emprendi >= $phase->rango_inferior_evaluacion && $scoringEvaluation->puntaje_total_eval_emprendi <= $phase->rango_superior_evaluacion) {
+										// phase 1.2 complete
+										$registerPhase->codigo_estado = Estado::getState('forward');
 
-                      // Insert Register Phase User
-                      $register = new RegistroFaseUsuario;
-                      $register->codigo_fase = Fase::getIdPhase('two_challenge');
-                      $register->codigo_usuario = $registerPhase->codigo_usuario;
-                      $register->fecha_registro_fase_usuario = date('Y-m-d');
-                      $register->hora_registro_fase_usuario = date('H:i:s');
-                      $register->codigo_estado = Estado::getState('active');
-                      $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-                      $register->visualizacion_usuario = false;
-                      $register->save();
-                    }
+										// Insert Register Phase User
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = Fase::getIdPhase('two_challenge');
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = date('Y-m-d');
+										$register->hora_registro_fase_usuario = date('H:i:s');
+										$register->codigo_estado = Estado::getState('active');
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->visualizacion_usuario = false;
+										$register->save();
+									}
 
-                    $data = [];
-                    $data['_template'] = 'emails.program.notification';
-                    $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
-                    // Data Template
-                    $data['comment'] = Lang::get('program.mail.body');
-                    $data['_to'] = $dataUser->correo_electronico;
-                    $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
-                    $data['_inst'] = session('institution')->codigo_institucion;
-                    $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
-                    // SendEmail::notification($data);
+									$data = [];
+									$data['_template'] = 'emails.program.notification';
+									$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
+									// Data Template
+									$data['comment'] = Lang::get('program.mail.body');
+									$data['_to'] = $dataUser->correo_electronico;
+									$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+									$data['_inst'] = session('institution')->codigo_institucion;
+									$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+									// SendEmail::notification($data);
 
-                    $onePhase = RegistroFaseUsuario::where('codigo_fase', Fase::getIdPhase('one_challenge'))->where('codigo_usuario',$registerPhase->codigo_usuario)->first();
-                    $onePhase->visualizacion_usuario = true;
-                    $onePhase->save();
+									$onePhase = RegistroFaseUsuario::where('codigo_fase', Fase::getIdPhase('one_challenge'))->where('codigo_usuario',$registerPhase->codigo_usuario)->first();
+									$onePhase->visualizacion_usuario = true;
+									$onePhase->save();
 
-                    $registerPhase->visualizacion_usuario = true;
-                    $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-                    $registerPhase->notificacion_registro_fase_usuario = true;
-                    $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
-                    $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
-                    $registerPhase->rango_superior_eval_fase = $phase->rango_superior_evaluacion;
-                  }
+									$registerPhase->visualizacion_usuario = true;
+									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+									$registerPhase->notificacion_registro_fase_usuario = true;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+									$registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
+									$registerPhase->rango_superior_eval_fase = $phase->rango_superior_evaluacion;
+								}
 
-                  break;
+							break;
 
-                case Fase::getIdPhase('challenge_empodera_1.2'):
+							case Fase::getIdPhase('challenge_empodera_1.2'):
 
-                  // Scoring of the evaluation
-                  $scoringEvaluation = ResultadoEvaluation::join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado')
-                    ->where('asignacion_jurado.codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
-                    ->where('resultado_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'))->first();
-                  if(!$scoringEvaluation instanceof ResultadoEvaluation) {
-                    DB::rollback();
-                    return response()->json(['success' => true, 'message' => 'El emprendimiento no ha sido evaluado en reto 1.2']);
-                  }
+								// Scoring of the evaluation
+								$scoringEvaluation = ResultadoEvaluation::join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado')
+									->where('asignacion_jurado.codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+									->where('resultado_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'))->first();
+								if(!$scoringEvaluation instanceof ResultadoEvaluation) {
+									DB::rollback();
+									return response()->json(['success' => true, 'message' => 'El emprendimiento no ha sido evaluado en reto 1.2']);
+								}
 
-                  // Previous Insert Register
-                  $register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase',Fase::getIdPhase('two_challenge_empodera'))->where('codigo_registro_convocatoria',$registerPhase->codigo_registro_convocatoria)->first();
+								// Previous Insert Register
+								$register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase',Fase::getIdPhase('two_challenge_empodera'))->where('codigo_registro_convocatoria',$registerPhase->codigo_registro_convocatoria)->first();
 
-                  if(!$register instanceof RegistroFaseUsuario ){
-                    if($scoringEvaluation->puntaje_total_eval_emprendi >= $phase->rango_inferior_evaluacion && $scoringEvaluation->puntaje_total_eval_emprendi <= $phase->rango_superior_evaluacion) {
-                      // phase 1.2 complete
-                      $registerPhase->codigo_estado = Estado::getState('forward');
+								if(!$register instanceof RegistroFaseUsuario ){
+									if($scoringEvaluation->puntaje_total_eval_emprendi >= $phase->rango_inferior_evaluacion && $scoringEvaluation->puntaje_total_eval_emprendi <= $phase->rango_superior_evaluacion) {
+										// phase 1.2 complete
+										$registerPhase->codigo_estado = Estado::getState('forward');
 
-                      // Insert Register Phase User
-                      $register = new RegistroFaseUsuario;
-                      $register->codigo_fase = Fase::getIdPhase('two_challenge_empodera');
-                      $register->codigo_usuario = $registerPhase->codigo_usuario;
-                      $register->fecha_registro_fase_usuario = date('Y-m-d');
-                      $register->hora_registro_fase_usuario = date('H:i:s');
-                      $register->codigo_estado = Estado::getState('active');
-                      $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-                      $register->visualizacion_usuario = false;
-                      $register->save();
-                    }
+										// Insert Register Phase User
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = Fase::getIdPhase('two_challenge_empodera');
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = date('Y-m-d');
+										$register->hora_registro_fase_usuario = date('H:i:s');
+										$register->codigo_estado = Estado::getState('active');
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->visualizacion_usuario = false;
+										$register->save();
+									}
 
-                    $data = [];
-                    $data['_template'] = 'emails.program.notification';
-                    $data['_subject'] = 'Conoce los resultados de tu aplicación - iNNpulsa Empodera';
-                    // Data Template
-                    $data['comment'] = Lang::get('program.mail.body');
-                    $data['_to'] = $dataUser->correo_electronico;
-                    $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
-                    $data['_inst'] = session('institution')->codigo_institucion;
-                    $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
-                    // SendEmail::notification($data);
+									$data = [];
+									$data['_template'] = 'emails.program.notification';
+									$data['_subject'] = 'Conoce los resultados de tu aplicación - iNNpulsa Empodera';
+									// Data Template
+									$data['comment'] = Lang::get('program.mail.body');
+									$data['_to'] = $dataUser->correo_electronico;
+									$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+									$data['_inst'] = session('institution')->codigo_institucion;
+									$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+									// SendEmail::notification($data);
 
-                    $onePhase = RegistroFaseUsuario::where('codigo_fase', Fase::getIdPhase('one_challenge_empodera'))->where('codigo_usuario',$registerPhase->codigo_usuario)->first();
-                    $onePhase->visualizacion_usuario = true;
-                    $onePhase->save();
+									$onePhase = RegistroFaseUsuario::where('codigo_fase', Fase::getIdPhase('one_challenge_empodera'))->where('codigo_usuario',$registerPhase->codigo_usuario)->first();
+									$onePhase->visualizacion_usuario = true;
+									$onePhase->save();
 
-                    $registerPhase->visualizacion_usuario = true;
-                    $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-                    $registerPhase->notificacion_registro_fase_usuario = true;
-                    $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
-                    $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
-                    $registerPhase->rango_superior_eval_fase = $phase->rango_superior_evaluacion;
-                  }
+									$registerPhase->visualizacion_usuario = true;
+									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+									$registerPhase->notificacion_registro_fase_usuario = true;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+									$registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
+									$registerPhase->rango_superior_eval_fase = $phase->rango_superior_evaluacion;
+								}
 
-                  break;
+							break;
 
-                case Fase::getIdPhase('two_challenge'):
-                  // Validar adjunto
-                  $attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto_rfu.codigo_adjunto', '=', 'adjunto.codigo_adjunto')->where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
-                  if(!$attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
-                    DB::rollback();
-                    return response()->json(['success' => false, 'errors' => "Debe adjuntar carta de notificatión. {$registerPhase->numero_registro_convocatoria}"]);
-                  }
+							case Fase::getIdPhase('two_challenge'):
+								// Validar adjunto
+								$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto_rfu.codigo_adjunto', '=', 'adjunto.codigo_adjunto')->where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
+								if(!$attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
+									DB::rollback();
+									return response()->json(['success' => false, 'errors' => "Debe adjuntar carta de notificatión. {$registerPhase->numero_registro_convocatoria}"]);
+								}
 
-                  // Prepare email notification
-                  $data = [];
-                  $data['promoted'] = false;
+								// Prepare email notification
+								$data = [];
+								$data['promoted'] = false;
 
-                  // Valid promoted
-                  $registerPhase->codigo_estado = Estado::getState('rejected');
-                  if(doubleval($registerPhase->valor_asignacion_rfu) > 0)
-                  {
-                    // phase 2 complete
-                    $registerPhase->codigo_estado = Estado::getState('forward');
+								// Valid promoted
+								$registerPhase->codigo_estado = Estado::getState('rejected');
+								if(doubleval($registerPhase->valor_asignacion_rfu) > 0)
+								{
+									// phase 2 complete
+									$registerPhase->codigo_estado = Estado::getState('forward');
 
-                    // Insert Register Phase User
-                    $register = new RegistroFaseUsuario;
-                    $register->codigo_fase = Fase::getIdPhase('three_challenge');
-                    $register->codigo_usuario = $registerPhase->codigo_usuario;
-                    $register->fecha_registro_fase_usuario = date('Y-m-d');
-                    $register->hora_registro_fase_usuario = date('H:i:s');
-                    $register->codigo_estado = Estado::getState('no_linked');
-                    $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-                    $register->visualizacion_usuario = false;
-                    $register->valor_asignacion_rfu = $registerPhase->valor_asignacion_rfu;
-                    $register->save();
+									// Insert Register Phase User
+									$register = new RegistroFaseUsuario;
+									$register->codigo_fase = Fase::getIdPhase('three_challenge');
+									$register->codigo_usuario = $registerPhase->codigo_usuario;
+									$register->fecha_registro_fase_usuario = date('Y-m-d');
+									$register->hora_registro_fase_usuario = date('H:i:s');
+									$register->codigo_estado = Estado::getState('no_linked');
+									$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+									$register->visualizacion_usuario = false;
+									$register->valor_asignacion_rfu = $registerPhase->valor_asignacion_rfu;
+									$register->save();
 
-                    $usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+									$usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
 
-                    $detalleVoucher = new DetalleVoucher;
-                    $detalleVoucher->codigo_estado = Estado::getState('pending');
-                    $detalleVoucher->codigo_usuario = $usuario_entidad->owner_id;
-                    $detalleVoucher->codigo_voucher = Voucher::getVoucher('innpulsa');
-                    $detalleVoucher->valor_detalle_voucher = $registerPhase->valor_asignacion_rfu;
-                    $detalleVoucher->saldo_detalle_voucher = $registerPhase->valor_asignacion_rfu;
-                    $detalleVoucher->fecha_detalle_voucher = date('Y-m-d');
-                    $detalleVoucher->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
-                    $detalleVoucher->save();
+									$detalleVoucher = new DetalleVoucher;
+									$detalleVoucher->codigo_estado = Estado::getState('pending');
+									$detalleVoucher->codigo_usuario = $usuario_entidad->owner_id;
+									$detalleVoucher->codigo_voucher = Voucher::getVoucher('innpulsa');
+									$detalleVoucher->valor_detalle_voucher = $registerPhase->valor_asignacion_rfu;
+									$detalleVoucher->saldo_detalle_voucher = $registerPhase->valor_asignacion_rfu;
+									$detalleVoucher->fecha_detalle_voucher = date('Y-m-d');
+									$detalleVoucher->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+									$detalleVoucher->save();
 
-                    // Prepare email notification
-                    $data['promoted'] = true;
-                  }
+									// Prepare email notification
+									$data['promoted'] = true;
+								}
 
-                  $registerPhase->visualizacion_usuario = true;
-                  $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-                  $registerPhase->notificacion_registro_fase_usuario = true;
-                  $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+								$registerPhase->visualizacion_usuario = true;
+								$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+								$registerPhase->notificacion_registro_fase_usuario = true;
+								$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 
-                  // register program validate phase 3
-                  $registerProgram->bloqueo_nueva_aplicacion = true;
-                  $registerProgram->save();
+								// register program validate phase 3
+								$registerProgram->bloqueo_nueva_aplicacion = true;
+								$registerProgram->save();
 
-                  // Send email notification
-                  $data['_template'] = 'emails.program.innpulsa.reto3';
-                  $data['_subject'] = 'Conoce los resultados reto2 "Conversa con Expertos" - ALDEA';
-                  $data['_to'] = $dataUser->correo_electronico;
-                  $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
-                  $data['_inst'] = session('institution')->codigo_institucion;
-                  $data['_attach'] = [
-                    $attachedrfu->direccion_adjunto => $attachedrfu->nombre_adjunto
-                  ];
-                  // Data Template
-                  $data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
+								// Send email notification
+								$data['_template'] = 'emails.program.innpulsa.reto3';
+								$data['_subject'] = 'Conoce los resultados reto2 "Conversa con Expertos" - ALDEA';
+								$data['_to'] = $dataUser->correo_electronico;
+								$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+								$data['_inst'] = session('institution')->codigo_institucion;
+								$data['_attach'] = [
+									$attachedrfu->direccion_adjunto => $attachedrfu->nombre_adjunto
+								];
+								// Data Template
+								$data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
 
-                  // Copy
-                  $data['to_copy'] = 'desarrollo@tuproyecto.com';
-                  $data['to_copy_name'] = 'Desarrollo - TuProyecto';
-                  SendEmail::notification($data);
+								// Copy
+								$data['to_copy'] = 'desarrollo@tuproyecto.com';
+								$data['to_copy_name'] = 'Desarrollo - TuProyecto';
+								SendEmail::notification($data);
 
-                  break;
-              }
-              $registerPhase->save();
-              break;
-          }
-				}
-//					 Commit Transaction
-					DB::commit();
-					return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'visualizacion_usuario' => $request->turn, 'codigo_estado' => $registerPhase->codigo_estado, 'count' => $count]);
+							break;
+
+							case Fase::getIdPhase('empodera___2020'):
+								// Scoring of the survey
+								$scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
+
+								// Scoring of the evaluation
+								$scoringEvaluation = ResultadoEvaluation::join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado')->where('asignacion_jurado.codigo_registro_fase_usuario', '=', $registerPhase->codigo_registro_fase_usuario)->first();
+
+								if (!$scoringSurvey instanceof UsuarioEncuesta && !$scoringEvaluation instanceof ResultadoEvaluation) {
+									abort(404);
+								}
+
+								$totalScoring = $scoringSurvey->puntaje_total_encuesta + $scoringEvaluation->puntaje_total_eval_emprendi;
+
+								if ($totalScoring > $phase->rango_inferior_evaluacion) {
+									if($request->turn || $request->data['turn']){
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+
+										// New phase
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = Fase::getIdPhase('empodera___2020_second__phase');
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
+										$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->codigo_estado = Estado::getState('active');
+										$register->visualizacion_usuario = false;
+										$register->save();
+
+										$data = [
+											'title' => 'iNNpulsa Empodera 2020',
+											'date' => Tuproyecto::dateFormat(date('Y-m-d'), 'daymonthnameyear'),
+											'name' => ucwords(strtolower($dataUser->user_name)),
+											'entity' => ucwords(strtolower($dataUser->entity_description)),
+											'mail' => $dataUser->correo_electronico,
+											'address' => $dataUser->direccion,
+											'city' => $dataUser->nombre_ciudad,
+											'short_name' => $dataUser->short_name,
+											'code_application' => $registerPhase->codigo_registro_convocatoria,
+											'url_application' => App::environment('local') ? 'http://localhost/plataforma/public/proyecto/'.$dataUser->nickname_usuario.'/documentos' : session('institution')->url_institucion.'/proyecto'.$dataUser->nickname_usuario.'/documentos'
+										];
+
+										// Build PDF
+										$pdf = App::make('dompdf.wrapper');
+										$pdf->loadHTML(view('reports.program.innpulsa.empodera2020.notification', $data));
+
+										$s3 = AWS::createClient('s3');
+
+										$bucket = 'static.tuproyecto.com';
+
+										$filename = sprintf('%s_%s.pdf', 'iNNpulsaEmpodera__2020', $registerPhase->codigo_registro_convocatoria);
+										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
+
+										$result = $s3->putObject([
+										'Bucket' =>  $bucket,
+										'Key'    =>  $key,
+										'Body'   =>  $pdf->output(),
+										'ACL'    => 'public-read'
+										]);
+
+										// Sending Email
+										$data = [];
+										$data['_template'] = 'emails.program.notification';
+										$data['_subject'] = 'Conoce los resultados de tu aplicación Empodera 2020';
+										// Data Template
+										$data['comment'] = Lang::get('program.mail.body');
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+										$data['_inst'] = session('institution')->codigo_institucion;
+										$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+										$data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
+										SendEmail::notification($data);
+									}
+								} else {
+									$registerPhase->visualizacion_usuario = true;
+									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+									$registerPhase->notificacion_registro_fase_usuario = true;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+									$data = [
+										'title' => 'iNNpulsa Empodera 2020',
+										'date' => Tuproyecto::dateFormat(date('Y-m-d'), 'daymonthnameyear'),
+										'name' => ucwords(strtolower($dataUser->user_name)),
+										'entity' => ucwords(strtolower($dataUser->entity_description)),
+										'mail' => $dataUser->correo_electronico,
+										'address' => $dataUser->direccion,
+										'city' => $dataUser->nombre_ciudad,
+										'short_name' => $dataUser->short_name,
+										'code_application' => $registerPhase->codigo_registro_convocatoria,
+										'questions' => Innpulsa::getItemEvaluation($registerPhase->codigo_registro_fase_usuario)
+									];
+
+									// Build PDF
+									$pdf = App::make('dompdf.wrapper');
+									$pdf->loadHTML(view('reports.program.innpulsa.empodera2020.notificacion_refuse', $data));
+
+									$s3 = AWS::createClient('s3');
+
+									$bucket = 'static.tuproyecto.com';
+
+									$filename = sprintf('%s_%s.pdf', 'iNNpulsaEmpodera__2020', $registerPhase->codigo_registro_convocatoria);
+									$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
+
+									$result = $s3->putObject([
+									'Bucket' =>  $bucket,
+									'Key'    =>  $key,
+									'Body'   =>  $pdf->output(),
+									'ACL'    => 'public-read'
+									]);
+
+									// Sending Email
+									$data = [];
+									$data['_template'] = 'emails.program.notification';
+									$data['_subject'] = 'Conoce los resultados de tu aplicación Empodera 2020';
+									// Data Template
+									$data['comment'] = Lang::get('program.mail.body');
+									$data['_to'] = $dataUser->correo_electronico;
+									$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+									$data['_inst'] = session('institution')->codigo_institucion;
+									$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+									$data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
+									SendEmail::notification($data);
+								}
+							break;
+						}
+						
+					$registerPhase->save();
+					break;
+          	}
+		}
+			//Commit Transaction
+			DB::commit();
+			return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'visualizacion_usuario' => $request->turn, 'codigo_estado' => $registerPhase->codigo_estado, 'count' => $count]);
 			} catch (\Exception $e) {
 				DB::rollback();
 				Log::error(sprintf('%s:%s', 'Email reporte notification', $e->getMessage()));
@@ -558,6 +689,7 @@ class FaseUsuarioController extends Controller
 					DB::rollback();
 					return response()->json(['success' => false, 'errors' => "El código de registro fase ($codigo_registro_fase_usuario) no se encuentra en el sistema."]);
 				}
+			
 				$phase = Fase::find($registerPhase->codigo_fase);
 				if(!$phase instanceof Fase) {
 					DB::rollback();
@@ -957,6 +1089,146 @@ class FaseUsuarioController extends Controller
 								$data['_inst'] = session('institution')->codigo_institucion;
 								$data['url_action'] = sprintf('/encuesta/aplicar/aldea-reto4/%s?url_fase=%s', TuProyecto::encryptSrcParams([$registerPhase->codigo_usuario]), $phase_4->url_fase);
 								SendEmail::notification($data);
+							break;
+
+							case Fase::getIdPhase('empodera___2020'):
+								// Scoring of the survey
+								$scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
+
+								// Scoring of the evaluation
+								$scoringEvaluation = ResultadoEvaluation::join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado')->where('asignacion_jurado.codigo_registro_fase_usuario', '=', $registerPhase->codigo_registro_fase_usuario)->first();
+
+								if (!$scoringSurvey instanceof UsuarioEncuesta && !$scoringEvaluation instanceof ResultadoEvaluation) {
+									abort(404);
+								}
+
+								$totalScoring = $scoringSurvey->puntaje_total_encuesta + $scoringEvaluation->puntaje_total_eval_emprendi;
+								if ($totalScoring > $phase->rango_inferior_evaluacion) {
+									if($request->turn || $request->data['turn']){									
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										
+										// New phase
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = Fase::getIdPhase('empodera___2020_second__phase');
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
+										$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->codigo_estado = Estado::getState('active');
+										$register->visualizacion_usuario = false;
+										$register->save();
+
+										$data = [
+											'title' => 'iNNpulsa Empodera 2020',
+											'date' => Tuproyecto::dateFormat(date('Y-m-d'), 'daymonthnameyear'),
+											'name' => ucwords(strtolower($dataUser->user_name)),
+											'entity' => ucwords(strtolower($dataUser->entity_description)),
+											'mail' => $dataUser->correo_electronico,
+											'address' => $dataUser->direccion,
+											'city' => $dataUser->nombre_ciudad,
+											'short_name' => $dataUser->short_name,
+											'code_application' => $registerPhase->codigo_registro_convocatoria,
+											'url_application' => App::environment('local') ? 'http://localhost/plataforma/public/proyecto/'.$dataUser->nickname_usuario.'/documentos' : session('institution')->url_institucion.'/proyecto'.$dataUser->nickname_usuario.'/documentos'
+										];
+
+										// Build PDF
+										$pdf = App::make('dompdf.wrapper');
+										$pdf->loadHTML(view('reports.program.innpulsa.empodera2020.notification', $data));
+
+										$s3 = AWS::createClient('s3');
+
+										$bucket = 'static.tuproyecto.com';
+
+										$filename = sprintf('%s_%s.pdf', 'iNNpulsaEmpodera__2020', $registerPhase->codigo_registro_convocatoria);
+										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
+
+										$result = $s3->putObject([
+										'Bucket' =>  $bucket,
+										'Key'    =>  $key,
+										'Body'   =>  $pdf->output(),
+										'ACL'    => 'public-read'
+										]);
+
+										// Sending Email
+										$data = [];
+										$data['_template'] = 'emails.program.notification';
+										$data['_subject'] = 'Conoce los resultados de tu aplicación Empodera 2020';
+										// Data Template
+										$data['comment'] = Lang::get('program.mail.body');
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+										$data['_inst'] = session('institution')->codigo_institucion;
+										$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+										$data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
+										SendEmail::notification($data);
+									} else {
+										$registerPhase->visualizacion_usuario = false;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+									}
+								} else {
+									if($request->turn || $request->data['turn']){
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = false;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										$data = [
+											'title' => 'iNNpulsa Empodera 2020',
+											'date' => Tuproyecto::dateFormat(date('Y-m-d'), 'daymonthnameyear'),
+											'name' => ucwords(strtolower($dataUser->user_name)),
+											'entity' => ucwords(strtolower($dataUser->entity_description)),
+											'mail' => $dataUser->correo_electronico,
+											'address' => $dataUser->direccion,
+											'city' => $dataUser->nombre_ciudad,
+											'short_name' => $dataUser->short_name,
+											'code_application' => $registerPhase->codigo_registro_convocatoria,
+											'questions' => Innpulsa::getItemEvaluation($registerPhase->codigo_registro_fase_usuario)
+										];
+
+										// Build PDF
+										$pdf = App::make('dompdf.wrapper');
+										$pdf->loadHTML(view('reports.program.innpulsa.empodera2020.notificacion_refuse', $data));
+
+										$s3 = AWS::createClient('s3');
+
+										$bucket = 'static.tuproyecto.com';
+
+										$filename = sprintf('%s_%s.pdf', 'iNNpulsaEmpodera__2020', $registerPhase->codigo_registro_convocatoria);
+										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
+
+										$result = $s3->putObject([
+										'Bucket' =>  $bucket,
+										'Key'    =>  $key,
+										'Body'   =>  $pdf->output(),
+										'ACL'    => 'public-read'
+										]);
+
+										// Sending Email
+										$data = [];
+										$data['_template'] = 'emails.program.notification';
+										$data['_subject'] = 'Conoce los resultados de tu aplicación Empodera 2020';
+										// Data Template
+										$data['comment'] = Lang::get('program.mail.body');
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+										$data['_inst'] = session('institution')->codigo_institucion;
+										$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+										$data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
+										SendEmail::notification($data);
+									} else {
+										$registerPhase->visualizacion_usuario = false;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = false;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+									}
+									
+								}
 							break;
 						}
 						$registerPhase->save();

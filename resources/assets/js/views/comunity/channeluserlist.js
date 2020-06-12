@@ -141,6 +141,7 @@ app || (app = {});
 		* @param Object UserChannelModel Model instance
 		*/
 		addOne: function (UserChannelModel) {
+
             if (UserChannelModel.changed && UserChannelModel.changed.success != false) {
                 var view = new app.ChannelUserItemView({
                     model: UserChannelModel,

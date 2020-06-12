@@ -62,7 +62,7 @@ Route::group(['middleware' => 'auth'], function()
 			Route::get('categories', ['as' => 'categories', 'uses' => 'CategoriaCanalController@categories']);
 		});
 		Route::group(['prefix' => 'canal', 'as' => 'canal.'], function() {
-			Route::resource('usuario', 'CanalUsuarioController', ['only' => ['index', 'store', 'destroy']]);
+			Route::resource('usuario', 'CanalUsuarioController', ['only' => ['index', 'store', 'destroy', 'update']]);
 			Route::resource('profesion', 'VinculoCanalController', ['only' => ['index', 'store', 'destroy']]);
 		});
 		Route::resource('categoria', 'CategoriaCanalController', ['except' => ['destroy']]);

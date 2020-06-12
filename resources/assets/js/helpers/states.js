@@ -249,7 +249,8 @@
 				'participants_only': 122,
 				'register': 196,
                 'reg_mentores_provedores': 350,
-                'reg_entidades_provedores': 351
+				'reg_entidades_provedores': 351,
+				'empodera__2020': 471
 		    },
 
 		    getStateAgreement: {
