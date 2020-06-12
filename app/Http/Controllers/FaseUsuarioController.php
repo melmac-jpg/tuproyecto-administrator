@@ -42,6 +42,7 @@ class FaseUsuarioController extends Controller
 				}
 
 				$respuesta = null;
+
 				switch ($program->codigo_orientacion_convocatoria) {
 					case OrientacionConvocatoria::getOrientation('user'):
 						switch ($program->codigo_convocatoria){
