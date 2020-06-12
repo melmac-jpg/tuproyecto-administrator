@@ -562,6 +562,7 @@
 							<th>Registro</th>
 							<th>&nbsp;</th>
 							<th>&nbsp;</th>
+							<th>Acciones</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -1077,12 +1078,21 @@
 				<i class="fa fa-ellipsis-v"></i>
 			</button>
 			<ul class="dropdown-menu dropdown-menu-right" role="menu">
-				<li><a href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.exportar', {'usersurvey': full.codigo_usuario_encuesta})) %>" title="Ver pdf" target="_blank"><i class="fa fa-file-pdf-o"></i> PDF</a>
-				</li>
-				<li><a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" target="_blank"><i class="fa fa-file-text"></i> Aplicación</a>
-				</li>
-				<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
-				</li>
+				<% if( typeof full.codigo_usuario_encuesta != 'undefined' && full.codigo_usuario_encuesta ) { %>
+					<li><a href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.exportar', {'usersurvey': full.codigo_usuario_encuesta})) %>" title="Ver pdf" target="_blank"><i class="fa fa-file-pdf-o"></i> PDF</a>
+					</li>
+				<% } %>
+				
+				<% if( typeof full.url_encuesta != 'undefined' && typeof full.codigo_usuario_encuesta != 'undefined' && full.url_encuesta && full.codigo_usuario_encuesta ) { %>
+					<li><a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" target="_blank"><i class="fa fa-file-text"></i> Aplicación</a>
+					</li>
+				<% } %>
+				
+				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario ) { %>
+					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
+					</li>
+				<% } %>
+				
 				<% if(full.codigo_fase == window._tp.getPhases['two_challenge'] || full.codigo_fase == window._tp.getPhases['three_challenge'] || full.codigo_fase == window._tp.getPhases['four_challenge'] ) { %>
 					<li>
 						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>" title="Documentador"><i class="fa fa-pencil-square-o"></i> Documentador</a>
@@ -1092,6 +1102,13 @@
 				<% if(full.codigo_fase == window._tp.getPhases['three_challenge'] || full.codigo_fase == window._tp.getPhases['four_challenge']) { %>
 					<li>
 						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.registro_fase_reto_3})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
+					</li>
+				<% } %>
+				<% console.log(full) %>
+				<% if(full.codigo_fase == window._tp.getPhases['empodera2020_two'] && typeof full.codigo_registro_fase_usuario !== 'undefined' && full.codigo_registro_fase_usuario) { %>
+					<li>
+				
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
 					</li>
 				<% } %>
 

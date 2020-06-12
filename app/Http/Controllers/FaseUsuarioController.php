@@ -42,12 +42,13 @@ class FaseUsuarioController extends Controller
 				}
 
 				$respuesta = null;
+
 				switch ($program->codigo_orientacion_convocatoria) {
 					case OrientacionConvocatoria::getOrientation('user'):
 						switch ($program->codigo_convocatoria){
-              case Convocatoria::getProgram('reg_mentores_provedores'):
-                $respuesta = RegistroFaseUsuario::getProgramUserAndRol($program, $request->all());
-              break;
+						case Convocatoria::getProgram('reg_mentores_provedores'):
+							$respuesta = RegistroFaseUsuario::getProgramUserAndRol($program, $request->all());
+						break;
 							default :
 								$respuesta = RegistroFaseUsuario::getProgramUser($program, $request->all());
 							break;
@@ -56,9 +57,9 @@ class FaseUsuarioController extends Controller
 
 					case OrientacionConvocatoria::getOrientation('entity'):
 						switch ($program->codigo_convocatoria){
-              case Convocatoria::getProgram('reg_entidades_provedores'):
-                $respuesta = RegistroFaseUsuario::getProgramEntityRol($program, $request->all());
-              break;
+							case Convocatoria::getProgram('reg_entidades_provedores'):
+								$respuesta = RegistroFaseUsuario::getProgramEntityRol($program, $request->all());
+							break;
 							case Convocatoria::getProgram('invitation_entrepreneurs'):
 								$respuesta =  Innpulsa::getParticipants($program, $request->all());
 							break;
