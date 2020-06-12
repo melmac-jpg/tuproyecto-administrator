@@ -188,9 +188,9 @@ class FaseUsuarioController extends Controller
 											$registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
 										}
 									}else{
-									// phase 1 complete
-									// Previous Insert Register
-									$register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase', Fase::getIdPhase('challenge_1.2'))->where('codigo_registro_convocatoria', $registerPhase->codigo_registro_convocatoria)->first();
+										// phase 1 complete
+										// Previous Insert Register
+										$register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase', Fase::getIdPhase('challenge_1.2'))->where('codigo_registro_convocatoria', $registerPhase->codigo_registro_convocatoria)->first();
 
 										if(!$register instanceof RegistroFaseUsuario ){
 											$registerPhase->codigo_estado = Estado::getState('forward');
@@ -257,9 +257,9 @@ class FaseUsuarioController extends Controller
 											$registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
 										}
 									}else{
-									// phase 1 complete
-									// Previous Insert Register
-									$register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase', Fase::getIdPhase('challenge_1.2'))->where('codigo_registro_convocatoria', $registerPhase->codigo_registro_convocatoria)->first();
+										// phase 1 complete
+										// Previous Insert Register
+										$register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase', Fase::getIdPhase('challenge_1.2'))->where('codigo_registro_convocatoria', $registerPhase->codigo_registro_convocatoria)->first();
 
 										if(!$register instanceof RegistroFaseUsuario ){
 											$registerPhase->codigo_estado = Estado::getState('forward');
