@@ -11,7 +11,7 @@ use TuProyecto;
 
 use DB, Lang, App, Log, View, Auth, Input, SendEmail;
 
-use App\Models\Seguridad\Usuario, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CartaCompromisoCompra, App\Models\Core\CartaInstitucionDocumento, App\Models\Param\Institucion, Custom\Innpulsa;
+use App\Models\Seguridad\Usuario, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Fase, App\Models\Core\Estado, App\Models\Core\CartaCompromisoCompra, App\Models\Core\CartaInstitucionDocumento, App\Models\Param\Institucion, Custom\Innpulsa;
 
 class CartaCompromisoController extends Controller
 {
@@ -166,14 +166,30 @@ class CartaCompromisoController extends Controller
                 // Notify
                 if(in_array($commitmentPurchase->codigo_estado, [Estado::getState('closed')]))
                 {
-            		$data = [];
-					$data['_template'] = 'emails.program.innpulsa.cartacompromiso';
-					$data['_inst'] = session('institution')->codigo_institucion;
-                	$data['_subject'] = 'Bienvenido al Reto 3 de Aldea ¡Conéctate con tu asesor! - ALDEA';
-                    $data['_to'] = $user->correo_electronico;
-					$data['_to_name'] = ucwords(strtolower($user->user_name));
-					$data['_url_action'] = '/marketplace';
-					SendEmail::notification($data);
+
+
+                    switch ($registerPhase->codigo_fase) {
+                        case Fase::getIdPhase('three_challenge'): 
+                            $data = [];
+                            $data['_template'] = 'emails.program.innpulsa.cartacompromiso';
+                            $data['_inst'] = session('institution')->codigo_institucion;
+                            $data['_subject'] = 'Bienvenido al Reto 3 de Aldea ¡Conéctate con tu asesor! - ALDEA';
+                            $data['_to'] = $user->correo_electronico;
+                            $data['_to_name'] = ucwords(strtolower($user->user_name));
+                            $data['_url_action'] = '/marketplace';
+					        SendEmail::notification($data);
+                        break;    
+                        case Fase::getIdPhase('empodera2020_two'): 
+                            $data = [];
+                            $data['_template'] = 'emails.program.innpulsa.cartacompromiso';
+                            $data['_inst'] = session('institution')->codigo_institucion;
+                            $data['_subject'] = 'Bienvenido a la etapa 2 de Empodera';
+                            $data['_to'] = $user->correo_electronico;
+                            $data['_to_name'] = ucwords(strtolower($user->user_name));
+                            $data['_url_action'] = '/comunidad';
+					        SendEmail::notification($data);
+                        break;   
+                    }  
 
 					// Other actions institution
 					switch (session('institution')->codigo_institucion) {

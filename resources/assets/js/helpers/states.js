@@ -27,15 +27,7 @@
 		        'rejected': 25,
                 'finalized': 29,
                 'to_finalize': 30
-			},
-			
-			typeParameterInstitution: {
-				'color': 1,
-				'image_logo_header':  2,
-				'image':  3,
-				'value':  4,
-				'video':  5
-			},
+		    },
 
 			typeEvent: {
 		        'mentoring': 1,
@@ -170,6 +162,12 @@
 		        'multiple': 3,
 		        'upload': 4,
 		        'matriz': 5
+			},
+			
+			typeCriteriaEvaluation: {
+		        'selector': 1,
+		        'boolean': 2,
+		        'stars': 3
 		    },
 
 		    classQuestionSurvey: {
@@ -237,12 +235,14 @@
 		        'two_challenge': 137,
 		        'three_challenge': 138,
 		        'four_challenge': 139,
-		        'challenge_1.2': 150
+				'challenge_1.2': 150,
+				'empodera2020_two':250
 		    },
 
 		    getProgram: {
 				'invitation_entrepreneurs': 113,
 				'empodera': 198,
+				'empodera2020': 471 ,
                 'specialized_service_advisors': 185,
 		        'club_best': 115,
 		        'award_innova': 121,
