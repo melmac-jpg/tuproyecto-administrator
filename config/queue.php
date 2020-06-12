@@ -55,6 +55,7 @@ return [
             'secret' => 'TgP1lpXEbWkaZxk3VRgGfSbewsUYHdUETZgen6YT',
             'queue'  => 'https://sqs.us-west-2.amazonaws.com/867364628170/AdminSQS',
             'region' => 'us-west-2',
+            'expire' => 60
         ],
 
         'iron' => [
