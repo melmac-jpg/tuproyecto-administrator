@@ -508,12 +508,12 @@ class FaseUsuarioController extends Controller
 
 										// New phase
 										$register = new RegistroFaseUsuario;
-										$register->codigo_fase = Fase::getIdPhase('empodera___2020_second__phase');
+										$register->codigo_fase = Fase::getIdPhase('empodera__2020_intermediate__phase');
 										$register->codigo_usuario = $registerPhase->codigo_usuario;
 										$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
 										$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-										$register->codigo_estado = Estado::getState('no_linked');
+										$register->codigo_estado = Estado::getState('active');
 										$register->visualizacion_usuario = false;
 										$register->save();
 
@@ -1104,21 +1104,20 @@ class FaseUsuarioController extends Controller
 
 								$totalScoring = $scoringSurvey->puntaje_total_encuesta + $scoringEvaluation->puntaje_total_eval_emprendi;
 								if ($totalScoring > $phase->rango_inferior_evaluacion) {
-									if($request->turn || $request->data['turn']){									
+									if($request->turn || $request->data['turn']){
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 										$registerPhase->notificacion_registro_fase_usuario = true;
 										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 
-										
 										// New phase
 										$register = new RegistroFaseUsuario;
-										$register->codigo_fase = Fase::getIdPhase('empodera___2020_second__phase');
+										$register->codigo_fase = Fase::getIdPhase('empodera__2020_intermediate__phase');
 										$register->codigo_usuario = $registerPhase->codigo_usuario;
 										$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
 										$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-										$register->codigo_estado = Estado::getState('no_linked');
+										$register->codigo_estado = Estado::getState('active');
 										$register->visualizacion_usuario = false;
 										$register->save();
 

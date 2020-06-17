@@ -70,6 +70,7 @@ class Fase extends BaseModel
 		case 'reg_entidades_provedores': return 228;
 		case 'empodera___2020': return 249;
 		case 'empodera___2020_second__phase': return 250;
+		case 'empodera__2020_intermediate__phase': return 251;
 		default: return 'Not phase identified';
 		endswitch;
     }
