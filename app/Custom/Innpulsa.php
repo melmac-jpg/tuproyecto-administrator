@@ -1761,6 +1761,10 @@ class Innpulsa
 			$query->where('person.codigo_ciudad', $filters['city']);
 		}
 
+		if(isset($filters['phase']) && !empty($filters['phase'])){
+			$query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
+		}
+
 		$query->groupBy('usuario_encuesta.puntaje_total_encuesta', 'person.tipo_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'registro_convocatoria.numero_registro_convocatoria', 'ciudad.nombre_ciudad', 'ciudad.distrito_ciudad', 'pais.codigo_pais', 'person.nombre_usuario', 'encuesta.codigo_encuesta', 'registro_fase_usuario.codigo_registro_fase_usuario', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "entity.nombre_usuario", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico");
 
 		return Datatables::of($query)
