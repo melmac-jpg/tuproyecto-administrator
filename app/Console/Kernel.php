@@ -65,6 +65,7 @@ class Kernel extends ConsoleKernel
         // Compensar
         Commands\Compensar\Users::class,
         Commands\Compensar\LoadUsers::class,
+        Commands\Compensar\LoadProducts::class,
 
         // Bolivar
         Commands\Bolivar\ReportUsersProgram::class,
