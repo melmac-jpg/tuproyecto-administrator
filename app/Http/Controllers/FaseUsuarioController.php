@@ -13,7 +13,7 @@ use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto, AWS;
 
 use Custom\Innpulsa, Custom\Dinamiza;
 
-use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
+use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
 
 class FaseUsuarioController extends Controller
 {
@@ -622,6 +622,26 @@ class FaseUsuarioController extends Controller
 									$data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
 									SendEmail::notification($data);
 								}
+							break;
+
+							case Fase::getIdPhase('empodera__2020_intermediate__phase'):
+								$evalItemEmpren = EvaluacionItemEmprendimiento::where('codigo_item_evaluacion', '=', 171)->first();
+								if(!$evalItemEmpren instanceof EvaluacionItemEmprendimiento) {
+									DB::rollback();
+									return response()->json(['success' => false, 'errors' => 'No se encontro el adjunto']);
+								}
+
+								// New phase
+								$register = new RegistroFaseUsuario;
+								$register->codigo_fase = Fase::getIdPhase('empodera___2020_second__phase');
+								$register->codigo_usuario = $registerPhase->codigo_usuario;
+								$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
+								$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
+								$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+								$register->codigo_estado = Estado::getState('no_linked');
+								$register->visualizacion_usuario = false;
+								$register->save();
+
 							break;
 						}
 						
@@ -1248,8 +1268,26 @@ class FaseUsuarioController extends Controller
 										$registerPhase->notificacion_registro_fase_usuario = false;
 										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 									}
-									
 								}
+							break;
+							case Fase::getIdPhase('empodera__2020_intermediate__phase'):
+								$evalItemEmpren = EvaluacionItemEmprendimiento::where('codigo_item_evaluacion', '=', 171)->first();
+								if(!$evalItemEmpren instanceof EvaluacionItemEmprendimiento) {
+									DB::rollback();
+									return response()->json(['success' => false, 'errors' => 'No se encontro el adjunto']);
+								}
+
+								// New phase
+								$register = new RegistroFaseUsuario;
+								$register->codigo_fase = Fase::getIdPhase('empodera___2020_second__phase');
+								$register->codigo_usuario = $registerPhase->codigo_usuario;
+								$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
+								$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
+								$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+								$register->codigo_estado = Estado::getState('no_linked');
+								$register->visualizacion_usuario = false;
+								$register->save();
+
 							break;
 						}
 						$registerPhase->save();
