@@ -93,6 +93,7 @@ class LoadInstitution extends Command
             
             // Instertar rol
             $old_role = Rol::where('name',$codigo_institucion)->first();
+            \Log::info("Log ed error ".$codigo_institucion." \n");
             if(!$old_role instanceof Rol){
                 $rol = new Rol;
                 $rol->codigo_estado = 8;

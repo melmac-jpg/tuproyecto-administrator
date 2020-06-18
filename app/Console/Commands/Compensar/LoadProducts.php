@@ -4,7 +4,7 @@ namespace App\Console\Commands\Compensar;
 
 use Illuminate\Console\Command;
 
-use Log, Storage, Excel, DB;
+use Log, Storage, Excel, DB, SendEmail;
 
 use App\Models\Seguridad\Usuario,
     App\Models\Seguridad\RolUsuario,
@@ -13,7 +13,6 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\Persona, 
     App\Models\Core\UsuarioInstitucion,
     App\Models\Param\TerminosCondiciones,
-    App\Models\Param\AceptacionTerminos,
     App\Models\Core\DatoEntidad,
     App\Models\Core\Producto,
     App\Models\Core\ActividadServicio,
@@ -114,6 +113,20 @@ class LoadProducts extends Command
                 
                 $numero_celular = trim($resul['numero_celular']);
                 $fecha_nacimiento = trim($resul['fecha_nacimiento']);
+                
+                $fecha_nacimiento = substr(trim($resul['fecha_nacimiento']),0,10);
+                
+                if($fecha_nacimiento!= ""){
+                    $porciones = explode("-", $fecha_nacimiento);
+                    if(count($porciones)==3){
+                        if(!checkdate($porciones[1], $porciones[2], $porciones[0])){
+                            $fecha_nacimiento = null;
+                        }
+                    }else{
+                        $fecha_nacimiento = null;
+                    }            
+                }
+                
                 $genero = trim($resul['sexo']);
                 $codigo_genero = "";
                 if($genero == 'M'){
@@ -177,39 +190,50 @@ class LoadProducts extends Command
 
                     $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
 
-                    $terms = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('terms'), $codigo_institucion);
-                    if($terms instanceof TerminosCondiciones) {
-                        $acceptanceTerms = new AceptacionTerminos();
-                        $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
-                        $acceptanceTerms->codigo_version_terminos = $terms->codigo_version_terminos;
-                        $acceptanceTerms->codigo_estado = Estado::getState('active');
-                        $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
-                        $acceptanceTerms->save();
-                    }
+                    // $terms = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('terms'), $codigo_institucion);
+                    // if($terms instanceof TerminosCondiciones) {
+                    //     $acceptanceTerms = new TerminosCondiciones();
+                    //     $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
+                    //     $acceptanceTerms->codigo_version_terminos = $terms->codigo_version_terminos;
+                    //     $acceptanceTerms->codigo_estado = Estado::getState('active');
+                    //     $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                    //     $acceptanceTerms->save();
+                    // }
 
-                    // Privacy
-                    $privacy = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('privacy'), $codigo_institucion);
-                    if($privacy instanceof TerminosCondiciones) {
-                        $acceptanceTerms = new AceptacionTerminos();
-                        $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
-                        $acceptanceTerms->codigo_version_terminos = $privacy->codigo_version_terminos;
-                        $acceptanceTerms->codigo_estado = Estado::getState('active');
-                        $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
-                        $acceptanceTerms->save();
-                    }
+                    // // Privacy
+                    // $privacy = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('privacy'), $codigo_institucion);
+                    // if($privacy instanceof TerminosCondiciones) {
+                    //     $acceptanceTerms = new TerminosCondiciones();
+                    //     $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
+                    //     $acceptanceTerms->codigo_version_terminos = $privacy->codigo_version_terminos;
+                    //     $acceptanceTerms->codigo_estado = Estado::getState('active');
+                    //     $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                    //     $acceptanceTerms->save();
+                    // }
 
                     $npersona = new Persona;
                     $npersona->codigo_usuario = $codigo_usuario;
                     $npersona->genero_persona = $codigo_genero;
-                    if($primer_apellido_usuario!="")
+                    if($primer_apellido!="")
                         $npersona->primer_apellido_persona = $primer_apellido;
-                    if($segundo_apellido_usuario!="")
+                    if($segundo_apellido!="")
                         $npersona->segundo_apellido_persona = $segundo_apellido;
                    
                     $npersona->save();
+
+                    // Send notification
+                    $data = [];
+                    $data['_inst'] = 30;
+                    $data['_to'] = $correo_representante_legal;
+                    $data['_to_name'] = ucwords(strtolower($nombre));
+                    $data['_subject'] = "Confirmación de registro marketplace";
+                    $data['_template'] = 'emails.user.createusermarketplace';
+                    $data['_change_password']  = "/password/email";
+                    $data['_marketplace']  = "/marketplace";
+
+                    SendEmail::notification($data);
                     
                     \Log::info("CREA usuario: ".$correo_representante_legal."\n");                    
-                    exit();
                 }
                 else{                  
                     $codigo_usuario = $usuario->codigo_usuario;                    
@@ -247,30 +271,42 @@ class LoadProducts extends Command
                         $nusuario_institucion->save();
                         $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
 
-                        $terms = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('terms'), $codigo_institucion);
-                        if($terms instanceof TerminosCondiciones) {
-                            $acceptanceTerms = new AceptacionTerminos();
-                            $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
-                            $acceptanceTerms->codigo_version_terminos = $terms->codigo_version_terminos;
-                            $acceptanceTerms->codigo_estado = Estado::getState('active');
-                            $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
-                            $acceptanceTerms->direccion_ip = $ip;
-                            $acceptanceTerms->save();
-                        }
+                        // $terms = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('terms'), $codigo_institucion);
+                        // if($terms instanceof TerminosCondiciones) {
+                        //     $acceptanceTerms = new TerminosCondiciones();
+                        //     $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
+                        //     $acceptanceTerms->codigo_version_terminos = $terms->codigo_version_terminos;
+                        //     $acceptanceTerms->codigo_estado = Estado::getState('active');
+                        //     $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                        //     $acceptanceTerms->direccion_ip = $ip;
+                        //     $acceptanceTerms->save();
+                        // }
 
-                        // Privacy
-                        $privacy = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('privacy'), $codigo_institucion);
-                        if($privacy instanceof TerminosCondiciones) {
-                            $acceptanceTerms = new AceptacionTerminos();
-                            $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
-                            $acceptanceTerms->codigo_version_terminos = $privacy->codigo_version_terminos;
-                            $acceptanceTerms->codigo_estado = Estado::getState('active');
-                            $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
-                            $acceptanceTerms->direccion_ip = $ip;
-                            $acceptanceTerms->save();
-                        }
+                        // // Privacy
+                        // $privacy = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('privacy'), $codigo_institucion);
+                        // if($privacy instanceof TerminosCondiciones) {
+                        //     $acceptanceTerms = new TerminosCondiciones();
+                        //     $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
+                        //     $acceptanceTerms->codigo_version_terminos = $privacy->codigo_version_terminos;
+                        //     $acceptanceTerms->codigo_estado = Estado::getState('active');
+                        //     $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                        //     $acceptanceTerms->direccion_ip = $ip;
+                        //     $acceptanceTerms->save();
+                        // }
 
                         \Log::info("VINCULO usuario: ".$correo_representante_legal."\n");
+
+                        // Send notification
+                        $data = [];
+                        $data['_inst'] = 30;
+                        $data['_to'] = $correo_representante_legal;
+                        $data['_to_name'] = ucwords(strtolower($nombre));
+                        $data['_subject'] = "Confirmación de registro marketplace";
+                        $data['_template'] = 'emails.user.createusermarketplace';
+                        $data['_change_password']  = "/password/email";
+                        $data['_marketplace']  = "/marketplace";
+
+                        SendEmail::notification($data);
                     }
                     else{
                         $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
@@ -289,7 +325,18 @@ class LoadProducts extends Command
 
                 $telefono_empresa = trim($resul['telefono_empresa']);
                 $direccion_empresa = trim($resul['direccion_empresa']);
-                $inicio_operacion = trim($resul['inicio_operacion']);
+                $inicio_operacion = substr(trim($resul['inicio_operacion']),0,10);
+                
+                if($inicio_operacion!= ""){
+                    $porciones = explode("-", $inicio_operacion);
+                    if(count($porciones)==3){
+                        if(!checkdate($porciones[1], $porciones[2], $porciones[0])){
+                            $inicio_operacion = null;
+                        }
+                    }else{
+                        $inicio_operacion = null;
+                    }            
+                }
                 
                 $industria = trim($resul['industria']);
                 $dato_industria = CategoriaProyecto::where('nombre_categoria_proyecto','=',$industria)->first();
@@ -343,18 +390,25 @@ class LoadProducts extends Command
                         $usuario_empresa->telefono_usuario = $telefono_empresa;
                         $usuario_empresa->movil_usuario = $telefono_empresa;
                         $usuario_empresa->direccion_usuario = $direccion_empresa;
-                        $usuario_empresa->fecha_nacimiento_usuario = $inicio_operacion;
+                        if($inicio_operacion!=null)
+                            $usuario_empresa->fecha_nacimiento_usuario = $inicio_operacion;
                         $usuario_empresa->pagina_web_usuario = $web;
                         $usuario_empresa->save();
                     }   
-                    
+                                        
                     $empresa->codigo_tipo_identificacion = $codigo_tipo_identificacion_entidad;
-                    $empresa->cubrimiento_entidad = $codigo_cubrimiento;
-                    $empresa->descripcion_entidad = $resumen_empresa;
-                    $empresa->facebook_entidad = $facebook;
-                    $empresa->twitter_entidad = $twitter;
-                    $empresa->instagram_entidad = $instagram;
-                    $empresa->linkedin_entidad = $linkedin;                    
+                    if($codigo_cubrimiento!="")
+                        $empresa->cubrimiento_entidad = $codigo_cubrimiento;
+                    if($resumen_empresa!="")
+                        $empresa->descripcion_entidad = $resumen_empresa;
+                    if($facebook!="")
+                        $empresa->facebook_entidad = $facebook;
+                    if($twitter!="")
+                        $empresa->twitter_entidad = $twitter;
+                    if($instagram!="")
+                        $empresa->instagram_entidad = $instagram;
+                    if($linkedin!="")
+                        $empresa->linkedin_entidad = $linkedin;                    
                     $empresa->save();
 
                     \Log::info("Ya existe empresa: ".$codigo_empresa." -> ".$proponente." -> ".$empresa->nombre_usuario."\n");
@@ -369,13 +423,18 @@ class LoadProducts extends Command
                         $nusuario_entidad->nickname_usuario = $nickname_entidad;
                         $nusuario_entidad->codigo_ciudad = $codigo_ciudad_empresa;		
                         $nusuario_entidad->identificacion_usuario = $nit;
-                        $nusuario_entidad->telefono_usuario = $telefono_empresa;
-                        $nusuario_entidad->movil_usuario = $telefono_empresa;
-                        $nusuario_entidad->direccion_usuario = $direccion_empresa;
-                        $nusuario_entidad->fecha_nacimiento_usuario = $inicio_operacion;
-                        $nusuario_entidad->tipo_usuario = 2;
+                        if($telefono_empresa!="")                        
+                            $nusuario_entidad->telefono_usuario = $telefono_empresa;
+                        if($telefono_empresa!="")
+                            $nusuario_entidad->movil_usuario = $telefono_empresa;
+                        if($direccion_empresa!="")
+                            $nusuario_entidad->direccion_usuario = $direccion_empresa;
+                        if($inicio_operacion!=null)
+                            $nusuario_entidad->fecha_nacimiento_usuario = $inicio_operacion;                        
+                        $nusuario_entidad->tipo_usuario = 2;                        
                         $nusuario_entidad->codigo_estado = 8;
-                        $nusuario_entidad->pagina_web_usuario = $web;
+                        if($web!="")
+                            $nusuario_entidad->pagina_web_usuario = $web;
                         $nusuario_entidad->save();
 
                         $codigo_usuario_entidad = $nusuario_entidad->codigo_usuario;						
@@ -463,10 +522,12 @@ class LoadProducts extends Command
                     $codigo_categoria_producto_institucion = 364;
                 }else if($categoria == "JUGUETES"){
                     $codigo_categoria_producto_institucion = 365;
+                }else if($categoria == "ARTESANÍAS"){
+                    $codigo_categoria_producto_institucion = 372;
                 }else{
-                    $codigo_categoria_producto_institucion = 365;
+                    $codigo_categoria_producto_institucion = 338;
                 }
-
+                
                 $precio = trim($resul['precio']);
                 $imagen = trim($resul['imagen']);              
                                            
