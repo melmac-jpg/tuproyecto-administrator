@@ -517,6 +517,17 @@ class FaseUsuarioController extends Controller
 										$register->visualizacion_usuario = false;
 										$register->save();
 
+										$assignment = new AsignacionJurado;
+										$assignment->codigo_usuario = 403;
+										$assignment->codigo_estado = Estado::getState('active');
+										$assignment->fecha_asignacion_jurado = date('Y-m-d');
+										$assignment->hora_asignacion_jurado = date('H:m:s');
+										$assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+										$assignment->fecha_evaluacion_jurado = date('Y-m-d');
+										$assignment->lugar_evaluacion_jurado = 'Virtual';
+										$assignment->asignacion_cerrada = false;
+										$assignment->save();
+
 										$data = [
 											'title' => 'iNNpulsa Empodera 2020',
 											'date' => Tuproyecto::dateFormat(date('Y-m-d'), 'daymonthnameyear'),
@@ -1120,6 +1131,17 @@ class FaseUsuarioController extends Controller
 										$register->codigo_estado = Estado::getState('active');
 										$register->visualizacion_usuario = false;
 										$register->save();
+
+										$assignment = new AsignacionJurado;
+										$assignment->codigo_usuario = 403;
+										$assignment->codigo_estado = Estado::getState('active');
+										$assignment->fecha_asignacion_jurado = date('Y-m-d');
+										$assignment->hora_asignacion_jurado = date('H:m:s');
+										$assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+										$assignment->fecha_evaluacion_jurado = date('Y-m-d');
+										$assignment->lugar_evaluacion_jurado = 'Virtual';
+										$assignment->asignacion_cerrada = false;
+										$assignment->save();
 
 										$data = [
 											'title' => 'iNNpulsa Empodera 2020',
