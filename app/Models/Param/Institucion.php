@@ -41,7 +41,8 @@ class Institucion extends Model
 			case 'serviu': return 74;
 			case 'sja': return 57;
 			case 'propace': return 75;
-			case 'hilandoempresa': return 23;			
+			case 'hilandoempresa': return 23;
+			case 'bwee': return 73;
 			default: return 'Not institution identified';
 		endswitch;
     }
@@ -51,7 +52,9 @@ class Institucion extends Model
    		$institution = self::institution('innpulsa');
 		if (strpos(Request::getHost(), 'terpel') !== false) {
 			$institution = self::institution('terpel');
-  		}elseif (strpos(Request::getHost(), 'innpulsa') !== false) {
+  		}elseif (strpos(Request::getHost(), 'hilandoempresa') !== false) {
+			$institution = self::institution('hilandoempresa');
+		}elseif (strpos(Request::getHost(), 'innpulsa') !== false) {
 			$institution = self::institution('innpulsa');
 		}elseif (strpos(Request::getHost(), 'medellinstartupcity') !== false) {
 			$institution = self::institution('medellinstartupcity');
@@ -85,8 +88,8 @@ class Institucion extends Model
 			$institution = self::institution('sja');
 		}elseif (strpos(Request::getHost(), 'propace') !== false) {
 			$institution = self::institution('propace');
-		}elseif (strpos(Request::getHost(), 'hilandoempresa') !== false) {
-			$institution = self::institution('hilandoempresa');
+		}elseif (strpos(Request::getHost(), 'bwee') !== false) {
+			$institution = self::institution('bwee');
 		}
 
 		$institution = self::findOrFail($institution);
