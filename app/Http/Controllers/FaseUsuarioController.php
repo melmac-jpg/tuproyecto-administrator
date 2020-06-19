@@ -13,7 +13,7 @@ use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto, AWS;
 
 use Custom\Innpulsa, Custom\Dinamiza;
 
-use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
+use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
 
 class FaseUsuarioController extends Controller
 {
@@ -508,14 +508,25 @@ class FaseUsuarioController extends Controller
 
 										// New phase
 										$register = new RegistroFaseUsuario;
-										$register->codigo_fase = Fase::getIdPhase('empodera___2020_second__phase');
+										$register->codigo_fase = Fase::getIdPhase('empodera__2020_intermediate__phase');
 										$register->codigo_usuario = $registerPhase->codigo_usuario;
 										$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
 										$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-										$register->codigo_estado = Estado::getState('no_linked');
+										$register->codigo_estado = Estado::getState('active');
 										$register->visualizacion_usuario = false;
 										$register->save();
+
+										$assignment = new AsignacionJurado;
+										$assignment->codigo_usuario = 403;
+										$assignment->codigo_estado = Estado::getState('active');
+										$assignment->fecha_asignacion_jurado = date('Y-m-d');
+										$assignment->hora_asignacion_jurado = date('H:m:s');
+										$assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+										$assignment->fecha_evaluacion_jurado = date('Y-m-d');
+										$assignment->lugar_evaluacion_jurado = 'Virtual';
+										$assignment->asignacion_cerrada = false;
+										$assignment->save();
 
 										$data = [
 											'title' => 'iNNpulsa Empodera 2020',
@@ -611,6 +622,26 @@ class FaseUsuarioController extends Controller
 									$data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
 									SendEmail::notification($data);
 								}
+							break;
+
+							case Fase::getIdPhase('empodera__2020_intermediate__phase'):
+								$evalItemEmpren = EvaluacionItemEmprendimiento::where('codigo_item_evaluacion', '=', 171)->first();
+								if(!$evalItemEmpren instanceof EvaluacionItemEmprendimiento) {
+									DB::rollback();
+									return response()->json(['success' => false, 'errors' => 'No se encontro el adjunto']);
+								}
+
+								// New phase
+								$register = new RegistroFaseUsuario;
+								$register->codigo_fase = Fase::getIdPhase('empodera___2020_second__phase');
+								$register->codigo_usuario = $registerPhase->codigo_usuario;
+								$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
+								$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
+								$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+								$register->codigo_estado = Estado::getState('no_linked');
+								$register->visualizacion_usuario = false;
+								$register->save();
+
 							break;
 						}
 						
@@ -1104,23 +1135,33 @@ class FaseUsuarioController extends Controller
 
 								$totalScoring = $scoringSurvey->puntaje_total_encuesta + $scoringEvaluation->puntaje_total_eval_emprendi;
 								if ($totalScoring > $phase->rango_inferior_evaluacion) {
-									if($request->turn || $request->data['turn']){									
+									if($request->turn || $request->data['turn']){
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 										$registerPhase->notificacion_registro_fase_usuario = true;
 										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 
-										
 										// New phase
 										$register = new RegistroFaseUsuario;
-										$register->codigo_fase = Fase::getIdPhase('empodera___2020_second__phase');
+										$register->codigo_fase = Fase::getIdPhase('empodera__2020_intermediate__phase');
 										$register->codigo_usuario = $registerPhase->codigo_usuario;
 										$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
 										$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-										$register->codigo_estado = Estado::getState('no_linked');
+										$register->codigo_estado = Estado::getState('active');
 										$register->visualizacion_usuario = false;
 										$register->save();
+
+										$assignment = new AsignacionJurado;
+										$assignment->codigo_usuario = 403;
+										$assignment->codigo_estado = Estado::getState('active');
+										$assignment->fecha_asignacion_jurado = date('Y-m-d');
+										$assignment->hora_asignacion_jurado = date('H:m:s');
+										$assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+										$assignment->fecha_evaluacion_jurado = date('Y-m-d');
+										$assignment->lugar_evaluacion_jurado = 'Virtual';
+										$assignment->asignacion_cerrada = false;
+										$assignment->save();
 
 										$data = [
 											'title' => 'iNNpulsa Empodera 2020',
@@ -1227,8 +1268,26 @@ class FaseUsuarioController extends Controller
 										$registerPhase->notificacion_registro_fase_usuario = false;
 										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 									}
-									
 								}
+							break;
+							case Fase::getIdPhase('empodera__2020_intermediate__phase'):
+								$evalItemEmpren = EvaluacionItemEmprendimiento::where('codigo_item_evaluacion', '=', 171)->first();
+								if(!$evalItemEmpren instanceof EvaluacionItemEmprendimiento) {
+									DB::rollback();
+									return response()->json(['success' => false, 'errors' => 'No se encontro el adjunto']);
+								}
+
+								// New phase
+								$register = new RegistroFaseUsuario;
+								$register->codigo_fase = Fase::getIdPhase('empodera___2020_second__phase');
+								$register->codigo_usuario = $registerPhase->codigo_usuario;
+								$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
+								$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
+								$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+								$register->codigo_estado = Estado::getState('no_linked');
+								$register->visualizacion_usuario = false;
+								$register->save();
+
 							break;
 						}
 						$registerPhase->save();
