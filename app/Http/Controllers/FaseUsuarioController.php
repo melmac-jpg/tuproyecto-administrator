@@ -518,7 +518,7 @@ class FaseUsuarioController extends Controller
 										$register->save();
 
 										$assignment = new AsignacionJurado;
-										$assignment->codigo_usuario = 403;
+										$assignment->codigo_usuario = 45379;
 										$assignment->codigo_estado = Estado::getState('active');
 										$assignment->fecha_asignacion_jurado = date('Y-m-d');
 										$assignment->hora_asignacion_jurado = date('H:m:s');
@@ -1153,7 +1153,7 @@ class FaseUsuarioController extends Controller
 										$register->save();
 
 										$assignment = new AsignacionJurado;
-										$assignment->codigo_usuario = 403;
+										$assignment->codigo_usuario = 45379;
 										$assignment->codigo_estado = Estado::getState('active');
 										$assignment->fecha_asignacion_jurado = date('Y-m-d');
 										$assignment->hora_asignacion_jurado = date('H:m:s');
