@@ -231,7 +231,7 @@ class LoadProducts extends Command
                     $data['_change_password']  = "/password/email";
                     $data['_marketplace']  = "/marketplace";
 
-                    SendEmail::notification($data);
+                    // SendEmail::notification($data);
                     
                     \Log::info("CREA usuario: ".$correo_representante_legal."\n");                    
                 }
@@ -306,7 +306,7 @@ class LoadProducts extends Command
                         $data['_change_password']  = "/password/email";
                         $data['_marketplace']  = "/marketplace";
 
-                        SendEmail::notification($data);
+                        // SendEmail::notification($data);
                     }
                     else{
                         $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;

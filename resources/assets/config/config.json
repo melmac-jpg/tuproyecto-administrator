@@ -26,7 +26,7 @@
     "assetsPath": "/resources/assets",
     "publicPath": "/public",
     "relativePath": "../",
-    "BASE_PATHNAME": "/plataforma/public",
+    "BASE_PATHNAME": "/administrator/public",
     "certs": [
         {
             "domain": "redcoomeva.com",
@@ -75,7 +75,12 @@
             "key": "/usr/local/apache/ssl/comunidademprendepais/comunidademprendepais.key",
             "cert": "/usr/local/apache/ssl/comunidademprendepais/STAR_comunidademprendepais_com.crt",
             "ca": "/usr/local/apache/ssl/comunidademprendepais/STAR_comunidademprendepais_com.ca-bundle"
+        },
+        {
+            "domain": "emprendimientoinnpulsa.com",
+            "key": "/usr/local/apache/ssl/emprendimientoinnpulsa/emprendimientoinnpulsa.key",
+            "cert": "/usr/local/apache/ssl/emprendimientoinnpulsa/STAR_emprendimientoinnpulsa_com.crt",
+            "ca": "/usr/local/apache/ssl/emprendimientoinnpulsa/intermediate.crt"
         }
-
     ]
 }
