@@ -57,7 +57,15 @@
 		        'group': 3,
 		        'company': 4,
 		        'grouptwo': 5
-		    },
+			},
+			
+			typeParameterInstitution: {
+				'color': 1,
+				'image_logo_header':  2,
+				'image':  3,
+				'value':  4,
+				'video':  5
+			},
 
 			getTypeCourseContent: {
 				'attachment': 1,
