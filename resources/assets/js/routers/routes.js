@@ -520,14 +520,14 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
-                nameField: "contenido_registro_institucion",
+                nameField: "contenido_institucion_registro",
                 required: false
             }, null), document.getElementById('contenido-registro-institution-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
-                nameField: "recomendaciones_marketplace",
+                nameField: "recomendaciones_marketplace_institucion",
                 required: false
             }, null), document.getElementById('recomendaciones_marketplace_institucion'));
 
