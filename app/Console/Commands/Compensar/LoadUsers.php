@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Mail;
 use Log, Lang, Storage, Excel, DB, SendEmail;
 
 use App\Models\Seguridad\Usuario,
+App\Models\Seguridad\RolUsuario,
 App\Models\Core\UsuarioInstitucion,
 App\Models\Core\Persona,
 App\Models\Param\Institucion,
@@ -188,6 +189,25 @@ class LoadUsers extends Command
                                     $npersona->codigo_nivel_educacion = $nivel_academico_usuario;
 
                                 $npersona->save();
+
+                                $userRol = RolUsuario::where('codigo_institucion', 30)->where('role_id', 53)->where('user_id', $codigo_usuario)->first();
+                                if(!$userRol instanceof RolUsuario) {
+                                    $userRol = new RolUsuario;
+                                    $userRol->role_id = 53;
+                                    $userRol->user_id = $codigo_usuario;
+                                    $userRol->codigo_institucion = 30;
+                                    $userRol->save();
+                                }
+
+                                $userRolAsociado = RolUsuario::where('codigo_institucion', 30)->where('role_id', 39)->where('user_id', $codigo_usuario)->first();
+                                if(!$userRolAsociado instanceof RolUsuario) {
+                                    $userRolAsociado = new RolUsuario;
+                                    $userRolAsociado->role_id = 39;
+                                    $userRolAsociado->user_id = $codigo_usuario;
+                                    $userRolAsociado->codigo_institucion = 30;
+                                    $userRolAsociado->save();
+                                }
+
                                 // Send notification
                                 $data = [];
                                 $data['_inst'] = 30;
@@ -234,6 +254,24 @@ class LoadUsers extends Command
                                     $nusuario_institucion->hora_registro_usuario = date('H:m:i');
                                     $nusuario_institucion->save();
                                     $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
+
+                                    $userRol = RolUsuario::where('codigo_institucion', 30)->where('role_id', 53)->where('user_id', $codigo_usuario)->first();
+                                    if(!$userRol instanceof RolUsuario) {
+                                        $userRol = new RolUsuario;
+                                        $userRol->role_id = 53;
+                                        $userRol->user_id = $codigo_usuario;
+                                        $userRol->codigo_institucion = 30;
+                                        $userRol->save();
+                                    }
+
+                                    $userRolAsociado = RolUsuario::where('codigo_institucion', 30)->where('role_id', 39)->where('user_id', $codigo_usuario)->first();
+                                    if(!$userRolAsociado instanceof RolUsuario) {
+                                        $userRolAsociado = new RolUsuario;
+                                        $userRolAsociado->role_id = 39;
+                                        $userRolAsociado->user_id = $codigo_usuario;
+                                        $userRolAsociado->codigo_institucion = 30;
+                                        $userRolAsociado->save();
+                                    }
 
                                     // Send notification
                                     $data = [];
