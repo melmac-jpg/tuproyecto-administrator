@@ -18,13 +18,17 @@ use DB, App, Auth, Input, Lang, SendEmail, TuProyecto, Storage, Datatables;
 
 class Innpulsa
 {
-	public static $challenge_reto1 = 113;
-
-	public static $challenge_empodera_reto_1 = 198;
+	public static $challenge_reto1 = 113;	
 
 	public static $stage_challenge_1 = 134;
 
+	public static $challenge_empodera_reto_1 = 198;
+
 	public static $stage_challenge_empodera_1 = 204;
+
+	public static $challenge_empodera_reto_1_2020 = 471;
+
+	public static $stage_challenge_empodera_1_2020 = 249;
 
 	public static $stage_challenge_2 = 137;
 
