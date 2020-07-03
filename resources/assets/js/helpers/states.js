@@ -244,7 +244,8 @@
 		        'three_challenge': 138,
 		        'four_challenge': 139,
 				'challenge_1.2': 150,
-				'empodera2020_two':250
+				'empodera2020_two': 250,
+				'aldea__20__moment_3': 255
 		    },
 
 		    getProgram: {
@@ -258,7 +259,8 @@
 				'register': 196,
                 'reg_mentores_provedores': 350,
 				'reg_entidades_provedores': 351,
-				'empodera__2020': 471
+				'empodera__2020': 471,
+				'aldea__20': 504
 		    },
 
 		    getStateAgreement: {

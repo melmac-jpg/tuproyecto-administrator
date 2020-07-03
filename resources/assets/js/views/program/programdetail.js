@@ -20,10 +20,12 @@ app || (app = {});
         templateProgramEntidadProvedoresUser: _.template( ($('#program-entity-provedores-tpl').html() || '') ),
         templateProgramEntity: _.template( ($('#program-entity-tpl').html() || '') ),
         templateProgramEmpodera2020: _.template( ($('#program-empodera-2020-tpl').html() || '') ),
+        templateProgramAldea20: _.template( ($('#program-aldea-20-tpl').html() || '') ),
         templateProgramRegister: _.template( ($('#program-register-tpl').html() || '') ),
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         templateError: _.template( ($('#turn-error-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateButtonsActionAldea20: _.template( ($('#buttons-action-aldea20-tpl').html() || '') ),
         templateButtonsActionEntidadProvedor: _.template( ($('#buttons-action-entidad-provedor-tpl').html() || '') ),
         templateButtonsActionDinamiza: _.template( ($('#buttons-action-dinamiza-tpl').html() || '') ),
         templateButtonsSpecializedService: _.template( ($('#buttons-action-specialized-service-tpl').html() || '') ),
@@ -39,6 +41,7 @@ app || (app = {});
             'click .forward_email_four_challenge': 'onForwardFourChallenge',
             'click .slc': 'onSelectAllItems',
             'click .btn-search-aldea' : 'searchAldea',
+            'click .btn-search-aldea_20': 'searchAldea20',
             'click .btn-notify' : 'onNotifyMultiple',
             'click .btn-notify-empodera-2020': 'onNotifyEmpodera2020'
         },
@@ -190,7 +193,15 @@ app || (app = {});
                         this.$searchordenCity = this.$('#city');
                         this.renderProgramEntidadesProvedores();
                         break;
-
+                    case window._tp.getProgram['aldea__20']:
+                        this.$('#grid-container').html( this.templateProgramAldea20( this.model.toJSON()) );
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenCity = this.$('#city');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.renderAldea20();
+                        break;
                     default:
                         this.$('#grid-container').html( this.templateProgramEntity( this.model.toJSON()) );
                         this.$searchordenNumber = this.$('#number_register');
@@ -403,6 +414,85 @@ app || (app = {});
                         targets: 8,
                         orderable: false,
                         "visible": true,
+                        className: 'select-checkbox',
+                        render: function ( data, type, full, row ) {
+                            return '';
+                        }
+                    }
+                ]
+            });
+        },
+
+        renderAldea20: function () {
+            var _this = this;
+            this.$gridSearchTable = this.$('#participants-search-table-aldea-20');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom: "<'row'<'col-sm-5'l><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" + "<'row'<'col-sm-11'i><'col-sm-1'>>",
+                "lengthMenu": [[15, 25, 50, 100], [15, 25, 50, 100]],
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.email = _this.$searchordenEmail.val();
+                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.city = _this.$searchordenCity.val();
+                        data.phase = _this.$searchordenPhase.val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'puntaje', name: 'puntaje'},
+                    { data: 'seleccion', name: 'seleccion' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 7,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsActionAldea20( {full: full} );
+                        }
+                    },
+                    {
+                        targets: 8,
+                        orderable: false,
+                        "visible": false,
                         className: 'select-checkbox',
                         render: function ( data, type, full, row ) {
                             return '';
@@ -901,6 +991,23 @@ app || (app = {});
             } else {
                 $('div.col-sm-1').html('');
                 this.gridSearchTable.column(9).visible(false);
+                this.gridSearchTable.select.style('api');
+                this.gridSearchTable.ajax.reload();
+            }
+        },
+
+        searchAldea20: function(e) {
+            e.preventDefault();
+
+            if(this.$searchordenPhase.val() == _tp.getPhases['aldea__20__moment_3']) {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+                this.gridSearchTable.column(8).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
+            }  else {
+                $('div.col-sm-1').html('');
+                this.gridSearchTable.column(8).visible(false);
                 this.gridSearchTable.select.style('api');
                 this.gridSearchTable.ajax.reload();
             }
