@@ -151,100 +151,100 @@ class CompraController extends Controller
 					// Change state agreement
 					$purchaseAgreement->codigo_estado = Estado::getState('rejection_of_deliverables');
 
-          $module = Modulo::find($request->module);
-          if(!$module instanceof Modulo) {
-            abort(403);
-          }
+					$module = Modulo::find($request->module);
+					if(!$module instanceof Modulo) {
+						abort(403);
+					}
 
 
-          $discussion = new Discusion();
-          $discussion->codigo_estado = Estado::getState('active');
-          $discussion->codigo_usuario = Auth::user()->codigo_usuario;
-          $discussion->texto_discucion = $request->comment_refused_deliverables;
-          $discussion->codigo_modulo = $module->codigo_modulo;
-          $discussion->fecha_discucion = date('Y-m-d H:i:s');
-          $discussion->save();
+					$discussion = new Discusion();
+					$discussion->codigo_estado = Estado::getState('active');
+					$discussion->codigo_usuario = Auth::user()->codigo_usuario;
+					$discussion->texto_discucion = $request->comment_refused_deliverables;
+					$discussion->codigo_modulo = $module->codigo_modulo;
+					$discussion->fecha_discucion = date('Y-m-d H:i:s');
+					$discussion->save();
 
-          $discussionInst = new DiscusionInstitucion();
-          $discussionInst->codigo_discucion = $discussion->codigo_discucion;
-          $discussionInst->codigo_institucion = session('institution')->codigo_institucion;
-          $discussionInst->codigo_estado = Estado::getState('active');
-          $discussionInst->save();
+					$discussionInst = new DiscusionInstitucion();
+					$discussionInst->codigo_discucion = $discussion->codigo_discucion;
+					$discussionInst->codigo_institucion = session('institution')->codigo_institucion;
+					$discussionInst->codigo_estado = Estado::getState('active');
+					$discussionInst->save();
 
-          $resourceDiscussion = new DiscusionAcuerdoCompra();
-          $resourceDiscussion->codigo_acuerdo_compra = $request->codigo_acuerdo_compra;
-          $resourceDiscussion->codigo_discucion = $discussion->codigo_discucion;
-          $resourceDiscussion->codigo_estado = Estado::getState('active');
-          $resourceDiscussion->fecha_discusion = date('Y-m-d H:i:s');
-          $resourceDiscussion->save();
+					$resourceDiscussion = new DiscusionAcuerdoCompra();
+					$resourceDiscussion->codigo_acuerdo_compra = $request->codigo_acuerdo_compra;
+					$resourceDiscussion->codigo_discucion = $discussion->codigo_discucion;
+					$resourceDiscussion->codigo_estado = Estado::getState('active');
+					$resourceDiscussion->fecha_discusion = date('Y-m-d H:i:s');
+					$resourceDiscussion->save();
 
 					$message = 'Se ha enviado la solicitud correctamente.';
 					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, $request->refused_deliverables, null);
 				}
 
 				if($request->approve_deliverables){
-          $queryUserAssigned = AcuerdoCompra::query();
-          $queryUserAssigned->select('asignacion_marketplace.codigo_usuario');
-          $queryUserAssigned->join('core.consumo_voucher', 'consumo_voucher.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
-          $queryUserAssigned->join('core.detalle_voucher', 'detalle_voucher.codigo_detalle_voucher', '=', 'consumo_voucher.codigo_detalle_voucher');
-          $queryUserAssigned->join('core.carta_compormiso_compra', 'carta_compormiso_compra.codigo_registro_fase_usuario', '=', 'detalle_voucher.codigo_registro_fase_usuario');
-          $queryUserAssigned->join('core.asignacion_marketplace', 'asignacion_marketplace.codigo_registro_fase_usuario', '=','carta_compormiso_compra.codigo_registro_fase_usuario');
-          $queryUserAssigned->where('acuerdo_compra.codigo_compra', '=', $purchase->codigo_compra);
-          $queryUserAssigned->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
-          $dataUserAssigned = $queryUserAssigned->first();
+					$queryUserAssigned = AcuerdoCompra::query();
+					$queryUserAssigned->select('asignacion_marketplace.codigo_usuario');
+					$queryUserAssigned->join('core.consumo_voucher', 'consumo_voucher.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
+					$queryUserAssigned->join('core.detalle_voucher', 'detalle_voucher.codigo_detalle_voucher', '=', 'consumo_voucher.codigo_detalle_voucher');
+					$queryUserAssigned->join('core.carta_compormiso_compra', 'carta_compormiso_compra.codigo_registro_fase_usuario', '=', 'detalle_voucher.codigo_registro_fase_usuario');
+					$queryUserAssigned->join('core.asignacion_marketplace', 'asignacion_marketplace.codigo_registro_fase_usuario', '=','carta_compormiso_compra.codigo_registro_fase_usuario');
+					$queryUserAssigned->where('acuerdo_compra.codigo_compra', '=', $purchase->codigo_compra);
+					$queryUserAssigned->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
+					$dataUserAssigned = $queryUserAssigned->first();
 
-				  if ($dataUserAssigned instanceof AcuerdoCompra) {
-            $purchaseAgreement->fecha_aprobacion_entregables = date('Y-m-d');
-            $purchase->codigo_estado = Estado::getState('finalized');
-            $purchaseAgreement->codigo_estado = Estado::getState('finalized');
+					if ($dataUserAssigned instanceof AcuerdoCompra) {
+						$purchaseAgreement->fecha_aprobacion_entregables = date('Y-m-d');
+						$purchase->codigo_estado = Estado::getState('finalized');
+						$purchaseAgreement->codigo_estado = Estado::getState('finalized');
 
-            $purchaseAgreement->save();
-            $encryptPurchase = TuProyecto::encryptSrcParams([$id]);
+						$purchaseAgreement->save();
+						$encryptPurchase = TuProyecto::encryptSrcParams([$id]);
 
-            $data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
+						$data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
 
-            $fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);
+						$fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);
 
-            if (!$fileAgreement instanceof AcuerdoCompra) {
-              return response()->json(['success' => false, 'errors' => 'Falta cargar el acta de aprobación de pago']);
-            }
+						if (!$fileAgreement instanceof AcuerdoCompra) {
+						return response()->json(['success' => false, 'errors' => 'Falta cargar el acta de aprobación de pago']);
+						}
 
-            $pdf = App::make('dompdf.wrapper');
-            $pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
+						$pdf = App::make('dompdf.wrapper');
+						$pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
 
 
-            $s3 = AWS::createClient('s3');
+						$s3 = AWS::createClient('s3');
 
-            $bucket = 'static.tuproyecto.com';
+						$bucket = 'static.tuproyecto.com';
 
-            $filename = sprintf('%s_%s.pdf', 'acta_aprobacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
-            $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
+						$filename = sprintf('%s_%s.pdf', 'acta_aprobacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
+						$key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
 
-            $result = $s3->putObject([
-              'Bucket' => $bucket,
-              'Key' => $key,
-              'Body' => $pdf->output(),
-              'ACL' => 'public-read'
-            ]);
+						$result = $s3->putObject([
+						'Bucket' => $bucket,
+						'Key' => $key,
+						'Body' => $pdf->output(),
+						'ACL' => 'public-read'
+						]);
 
-            $message = 'Se ha aceptado los entregables correctamente.';
-            Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result, $fileAgreement);
-          } else {
-            return response()->json(['success' => false, 'errors' => transtp('marketplace.exception_assign')]);
-          }
+						$message = 'Se ha aceptado los entregables correctamente.';
+						Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result, $fileAgreement);
+					} else {
+						return response()->json(['success' => false, 'errors' => transtp('marketplace.exception_assign')]);
+					}
 				}
 
 				if ($request->has('num_factura')) {
-          if ($purchaseAgreement->codigo_estado ==  Estado::getState('finalized')) {
-            $purchaseAgreement->numero_factura = $request->num_factura;
-            $purchaseAgreement->fecha_radicacion_factura = $request->fecha_rad_factura;
-            $purchaseAgreement->fecha_gestion_factura = $request->fecha_gestion_factura;
-            $purchaseAgreement->numero_radicacion = $request->num_radic_factura;
-            $purchaseAgreement->valor_factura = $request->val_factura;
+					if ($purchaseAgreement->codigo_estado ==  Estado::getState('finalized')) {
+						$purchaseAgreement->numero_factura = $request->num_factura;
+						$purchaseAgreement->fecha_radicacion_factura = $request->fecha_rad_factura;
+						$purchaseAgreement->fecha_gestion_factura = $request->fecha_gestion_factura;
+						$purchaseAgreement->numero_radicacion = $request->num_radic_factura;
+						$purchaseAgreement->valor_factura = $request->val_factura;
 
-            $message = 'Se ha añadido la factura correctamente.';
-          }
-        }
+						$message = 'Se ha añadido la factura correctamente.';
+					}
+				}
 
 				$purchase->save();
 				$purchaseAgreement->save();

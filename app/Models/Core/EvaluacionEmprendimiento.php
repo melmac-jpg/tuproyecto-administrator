@@ -88,6 +88,7 @@ class EvaluacionEmprendimiento extends Model
 
   public static function exportarEvaluacion($id) {
     list($codigo_compra) = TuProyecto::decryptSrcParams($id);
+
     if(!$codigo_compra || !is_numeric($codigo_compra)) {
       abort(403);
     }
@@ -104,7 +105,7 @@ class EvaluacionEmprendimiento extends Model
 
     $queryProduct = Producto::query();
     $queryProduct->where('producto.codigo_producto', '=', $purchase->codigo_producto);
-    $queryProduct->where('producto.codigo_estado', '=', Estado::getState('active'));
+    $queryProduct->whereIn('producto.codigo_estado', [Estado::getState('active'), Estado::getState('pending'), Estado::getState('inactive')]);
     $product = $queryProduct->first();
 
     $queryBuyer = AcuerdoCompra::query();
