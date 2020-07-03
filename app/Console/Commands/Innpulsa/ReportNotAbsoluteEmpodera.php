@@ -63,11 +63,11 @@ class ReportNotAbsoluteEmpodera extends Command
 		$query->whereRaw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) >= 5");
 		$items = $query->get();
 
-		// DB::beginTransaction();
+		DB::beginTransaction();
 		try {
 			// Notification
 			foreach ($items as $registerPhase) {
-				\Log::info("Se inserto asociado: ".$registerPhase->puntaje_total_encuesta."\n");
+				// \Log::info("Aplicación: ".$registerPhase->numero_registro_convocatoria." = ".$registerPhase->puntaje_total_encuesta."\n");
 	        	$this->comment("Notificando: $registerPhase->numero_registro_convocatoria ($registerPhase->puntaje_total_encuesta <= $registerPhase->rango_inferior_evaluacion) $registerPhase->nickname_usuario");
 
 	        	$data = [];
