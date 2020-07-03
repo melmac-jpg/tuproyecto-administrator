@@ -88,6 +88,7 @@ class Convocatoria extends Model
 			case 'reg_entidades_provedores': return 351;
 			case 'disena_cambio': return 203;
 			case 'empodera__2020': return 471;
+			case 'aldea__20': return 504;
 			default: return 'Not program identified';
 		endswitch;
 	}
