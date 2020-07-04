@@ -4,18 +4,11 @@ return [
 	'mail.body' => '<span> Recibe un afectuoso saludo de iNNpulsa Colombia, la agencia del Gobierno Nacional que trabaja para forjar las empresas del futuro, empresas preparadas para asumir el reto de crecer colaborando y conectándose.</span>
 	<br><br>
    <span> El resultado de tu aplicación ya se encuentra disponible, te invitamos a conocerlo ingresando con tu clave y usuario en el siguiente enlace:</span>',
-   'mail.body.empodera2020' => '<span> Recibe un afectuoso saludo de iNNpulsa Colombia, la agencia del Gobierno Nacional que trabaja para forjar las empresas del futuro, empresas preparadas para asumir el reto de crecer colaborando y conectándose.</span>
+   'mail.body.empodera2020' => '<span>Agradecemos por el interés en participar en este proceso de aceleración empresarial. De acuerdo los datos suministrados  en la plataforma para su postulación, nos permitimos informar que para esta ocasión su emprendimiento no ha sido seleccionado para participar en iNNpulsa Empodera.</span>
 	<br><br>
-   <span> Para finalizar tu postulación al programa Empodera, recuerda que debes cumplir con los criterios mínimos de participación. A continuación, re recordamos cuales son estos criterios:</span>
+   <span> Lo invitamos a estar atento a las próximas convocatorias de Empodera, así como de toda la oferta de iNNpulsa y del ecosistema de emprendimiento de Colombia, de tal manera que pueda identificar el programa que más aporte al crecimiento de su emprendimiento.</span>
    <br><br>
-   <ol>
-      <li>Estar legalmente constituido en Colombia como persona jurídica ante una Cámara de
-      Comercio o quien haga sus veces.</li>
-      <li>Tener menos de 7 años de operación comercial, es decir, de haber iniciado ventas.</li>
-      <li>Tener un equipo directivo heterogéneo de por lo menos 2 personas.</li>
-      <li>Tener tracción comercial (ventas) al momento de la postulación.</li>
-      <li>El líder del emprendimiento debe tener dedicación completa al emprendimiento.</li>
-   </ol>',
+   <span> Desde iNNpulsa Colombia avanzamos en apoyar el crecimiento del emprendimiento en Colombia.</span>',
 
 	'mail.body.agreement.restore' => '<h3 style="text-align: center">HOLA</h3>
 		<p>Este acuerdo de negociación requiere ser modificado, revisa los ajustes aquí:</p>',

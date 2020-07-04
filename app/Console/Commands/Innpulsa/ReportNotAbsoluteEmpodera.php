@@ -58,17 +58,16 @@ class ReportNotAbsoluteEmpodera extends Command
 		$query->where('registro_fase_usuario.codigo_fase', Innpulsa::$stage_challenge_empodera_1_2020);
 		$query->where('registro_fase_usuario.visualizacion_usuario', false);
 		$query->whereIn('registro_fase_usuario.codigo_estado', [ Estado::getState('active') ]);
-		// $query->whereRaw('usuario_encuesta.puntaje_total_encuesta <= fase.rango_inferior_evaluacion');
 		$query->whereRaw('usuario_encuesta.puntaje_total_encuesta <= 0');
 		$query->whereRaw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) >= 5");
 		$items = $query->get();
 
-		DB::beginTransaction();
+		// DB::beginTransaction();
 		try {
 			// Notification
 			foreach ($items as $registerPhase) {
-				// \Log::info("Aplicación: ".$registerPhase->numero_registro_convocatoria." = ".$registerPhase->puntaje_total_encuesta."\n");
-	        	$this->comment("Notificando: $registerPhase->numero_registro_convocatoria ($registerPhase->puntaje_total_encuesta <= $registerPhase->rango_inferior_evaluacion) $registerPhase->nickname_usuario");
+				// $this->comment("Notificando: $registerPhase->numero_registro_convocatoria ($registerPhase->puntaje_total_encuesta <= $registerPhase->rango_inferior_evaluacion) $registerPhase->nickname_usuario");
+				$this->comment("Notificando: $registerPhase->numero_registro_convocatoria ($registerPhase->puntaje_total_encuesta <= 0) $registerPhase->nickname_usuario");
 
 	        	$data = [];
 				$data['_template'] = 'emails.program.notification_empodera';
@@ -80,16 +79,16 @@ class ReportNotAbsoluteEmpodera extends Command
 				$data['_inst'] = Institucion::institution('innpulsa');				
 				// SendEmail::notification($data);
 				
-				$registerPhase->visualizacion_usuario = true;
-				$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-				$registerPhase->notificacion_registro_fase_usuario = true;
-				$registerPhase->seg_codigo_usuario = 45352; // Soporte
- 				$registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
-				$registerPhase->save();
+				// $registerPhase->visualizacion_usuario = true;
+				// $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+				// $registerPhase->notificacion_registro_fase_usuario = true;
+				// $registerPhase->seg_codigo_usuario = 45352; // Soporte
+ 				// $registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
+				// $registerPhase->save();
 			}
 
 			// Commit Transaction
-			DB::commit();
+			// DB::commit();
 			$this->info("Rutina finalizada con exito! ({$items->count()}) Notificados.");
 
 		}catch(\Exception $e){
