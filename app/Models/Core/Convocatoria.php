@@ -11,7 +11,7 @@ use Datatables;
 
 use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
 
-use App\Models\Core\Estado;
+use App\Models\Core\Estado, App\Models\Core\Convocatoria;
 
 class Convocatoria extends Model
 {

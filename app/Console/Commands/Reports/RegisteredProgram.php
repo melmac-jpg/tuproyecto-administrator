@@ -88,7 +88,6 @@ class RegisteredProgram extends Command
 
             // Recuperar preguntas
             $arQuestions = $survey->getSurveyQuestions();
-
             switch ($program->codigo_orientacion_convocatoria) {
                 case OrientacionConvocatoria::getOrientation('user'):
                     switch ($program->codigo_convocatoria) {
@@ -212,7 +211,6 @@ class RegisteredProgram extends Command
                             $result = Innpulsa::getResultExportAldeaEmpodera($arQuestions, $program, $this->argument('filters'));
                             $header = $result->headers;
                             $data = $result->data;
-                            
                         break;
                         case Convocatoria::getProgram('application_proccess_entrepreneurship'):
                           $result = Compensar::getResultExportApplicationProccessEntrepreneurship($institution, $arQuestions, $matriz, $program, $this->argument('filters'), $cities, $sectors, $levels);

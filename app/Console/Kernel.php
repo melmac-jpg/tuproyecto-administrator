@@ -49,6 +49,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportEmpodera::class,
         Commands\Innpulsa\loadproducts::class,
         Commands\Innpulsa\CloseAgreement::class,
+        Commands\Innpulsa\ReportEvaluationGeneral::class,
 
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
