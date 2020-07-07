@@ -74,11 +74,13 @@ class ReportNotAbsoluteEmpodera extends Command
 				$data['_subject'] = 'Conoce los resultados de tu aplicación - iNNpulsa Empodera 2020';
 				// Data Template
 				$data['comment'] = trans('program.mail.body.empodera2020');
-				$data['_to'] = $registerPhase->correo_electronico;				
+				// $data['_to'] = $registerPhase->correo_electronico;
+				$data['_to'] = "diego.gomez@tuproyecto.com";
 				$data['_to_name'] = ucwords(strtolower($registerPhase->entrepreneur_name));
 				$data['_inst'] = Institucion::institution('innpulsa');				
-				// SendEmail::notification($data);
-				
+				SendEmail::notification($data);
+				dd("Envio");
+				exit();
 				// $registerPhase->visualizacion_usuario = true;
 				// $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 				// $registerPhase->notificacion_registro_fase_usuario = true;

@@ -4,11 +4,21 @@ return [
 	'mail.body' => '<span> Recibe un afectuoso saludo de iNNpulsa Colombia, la agencia del Gobierno Nacional que trabaja para forjar las empresas del futuro, empresas preparadas para asumir el reto de crecer colaborando y conectándose.</span>
 	<br><br>
    <span> El resultado de tu aplicación ya se encuentra disponible, te invitamos a conocerlo ingresando con tu clave y usuario en el siguiente enlace:</span>',
-   'mail.body.empodera2020' => '<span>Agradecemos por el interés en participar en este proceso de aceleración empresarial. De acuerdo los datos suministrados  en la plataforma para su postulación, nos permitimos informar que para esta ocasión su emprendimiento no ha sido seleccionado para participar en iNNpulsa Empodera.</span>
-	<br><br>
-   <span> Lo invitamos a estar atento a las próximas convocatorias de Empodera, así como de toda la oferta de iNNpulsa y del ecosistema de emprendimiento de Colombia, de tal manera que pueda identificar el programa que más aporte al crecimiento de su emprendimiento.</span>
+   'mail.body.empodera2020' => '<span>Estimado emprendedor</span>
    <br><br>
-   <span> Desde iNNpulsa Colombia avanzamos en apoyar el crecimiento del emprendimiento en Colombia.</span>',
+   <span>Te agradecemos por el interés en participar en este proceso de aceleración empresarial. De acuerdo con los datos suministrados en tu postulación, nos permitimos informar que para esta ocasión tu emprendimiento no ha sido seleccionado para participar en iNNpulsa Empodera, dado que no cumple con alguno(s) criterios de la convocatoria:</span>
+	<br><br>
+   <ol>
+      <li>Estar legalmente constituido en Colombia como persona jurídica ante una Cámara de Comercio o quien haga sus veces.</li>
+      <li>Tener menos de 7 años de operación comercial, es decir, de haber iniciado ventas.</li>
+      <li>Tener un equipo directivo heterogéneo de por lo menos 2 personas.</li>
+      <li>Tener tracción comercial (ventas) al momento de la postulación.</li>
+      <li>El líder del emprendimiento debe tener dedicación completa al emprendimiento.</li>      
+   </ol>
+   <br>
+   <span>Invitamos a estar atento a las próximas convocatorias de Empodera, así como de toda la <a href="http://www.innpulsacolombia.com/convocatorias" target="_blank">oferta</a> de iNNpulsa y del ecosistema de emprendimiento de Colombia, de tal manera que pueda identificar el programa que más aporte al crecimiento de su emprendimiento.</span>
+   <br><br>
+   <span>Desde iNNpulsa Colombia avanzamos en apoyar el crecimiento del emprendimiento en Colombia.</span>',
 
 	'mail.body.agreement.restore' => '<h3 style="text-align: center">HOLA</h3>
 		<p>Este acuerdo de negociación requiere ser modificado, revisa los ajustes aquí:</p>',
