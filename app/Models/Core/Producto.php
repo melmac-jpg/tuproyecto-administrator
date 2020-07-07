@@ -10,7 +10,7 @@ use Datatables;
 
 use TuProyecto;
 
-use App\Models\Core\Estado, App\Models\Seguridad\Usuario ;
+use App\Models\Core\Estado, App\Models\Seguridad\Usuario;
 
 class Producto extends Model
 {
@@ -33,7 +33,24 @@ class Producto extends Model
             case 'presencial': return 3;
             default: return 'Not modality identified';
         }
-    }
+	}
+	
+	public static function getModalitySpanish($modality) {
+		switch ($modality) {
+			case 1:
+				return 'Virtual';
+			break;
+			case 2:
+				return 'Semipresencial';
+			break;
+			case 3:
+				return 'Presencial';
+			break;
+			default:
+				return 'Sin modalidad';
+			break;
+		}
+	}
 
 	/**
 	 * SQL used to validate the state of product.
@@ -169,4 +186,10 @@ class Producto extends Model
 		])
 		->log('activitylog.product.desync');
 	}
+
+	/* Defining Relations */
+	public function usuario()
+    {
+        return $this->hasOne('App\Models\Seguridad\Usuario','codigo_usuario','codigo_usuario');
+    }
 }
