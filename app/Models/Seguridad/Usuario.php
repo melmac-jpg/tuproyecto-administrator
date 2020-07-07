@@ -14,7 +14,7 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
 
 use DB, Cache, Config, Validator, Auth;
 use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado,
-  App\Models\Core\Especialidad, App\Models\Core\SectorEconomico, App\Models\Core\Persona;
+  App\Models\Core\Especialidad, App\Models\Core\SectorEconomico, App\Models\Core\Persona, App\Models\Core\ItemEvaluacionCompra;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
@@ -143,7 +143,25 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
             return Usuario::$maritalStatus[$status];
         }
         return '';
-    }
+	}
+
+	public function getAveragePurchase($type)
+   	{
+   		$query = ItemEvaluacionCompra::query();
+		$query->select('nombre_item_evaluacion_compra', 'item_evaluacion_compra.codigo_item_evaluacion_compra', 'item_evaluacion_compra.descripcion_item_eval_compra',  DB::raw("COALESCE(valor_promedio, 0) as valor_promedio "));
+
+		$query->leftjoin('core.promedio_compra', function($join) {
+			$join->on('item_evaluacion_compra.codigo_item_evaluacion_compra', '=', 'promedio_compra.codigo_item_evaluacion_compra');
+			$join->where('promedio_compra.codigo_usuario', '=', $this->codigo_usuario);
+        });
+
+        $query->where('item_evaluacion_compra.codigo_estado', '=', Estado::getState('active'));
+        $query->where('item_evaluacion_compra.tipo_item_evaluacion_compra', '=', $type);
+        $query->where('item_evaluacion_compra.codigo_institucion', '=', session('institution')->codigo_institucion);
+   		$query->orderby('nombre_item_evaluacion_compra','asc');
+
+   		return $query->get()->toArray();
+   	}
 
 
 	public static function typeUser($type)
