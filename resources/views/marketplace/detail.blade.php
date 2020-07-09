@@ -33,8 +33,18 @@
 							<br>
 							<div class="row">
 								<div class="col-md-12 col-sm-12 col-xs-12">
+									<p><b>Descripción</b></p>
 									<div class="text-justify">
-										<span>{{ strip_tags($producto->descripcion_producto) }}</span>
+										<span>{{ $producto->descripcion_producto !== '' ? strip_tags($producto->descripcion_producto) : 'No hay descripcion' }}</span>
+									</div>
+								</div>
+							</div>
+							<br>
+							<div class="row">
+								<div class="col-md-12 col-sm-12 col-xs-12">
+									<p><b>Resumen</b></p>
+									<div class="text-justify">
+										<span>{{ $producto->resumen_producto !== '' ? strip_tags($producto->resumen_producto) : 'No hay resumen' }}</span>
 									</div>
 								</div>
 							</div>
@@ -77,10 +87,10 @@
 			</div>
 			<div class="x_content">
 				<section id="marketplace-info-evaluation">
-					<div class="col-md-8 col-sm-6 col-xs-12">
-						<h3><strong>Evaluación de producto</strong></h3>
-					</div>
 					@if(count($averagePurchase) > 0)
+						<div class="col-md-8 col-sm-6 col-xs-12">
+							<h3><strong>Evaluación de producto</strong></h3>
+						</div>
 						<div class="row">
 							<div class="col-md-8 col-sm-12 col-xs-12">
 								<div class="row">
