@@ -1233,6 +1233,9 @@
 					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
 					</li>
 				<% } %>
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__moment_3']){ %>
+					<li><a class="review__response__evaluation" data-user="<%- full.codigo_usuario_encuesta %>" data-register="<%- full.codigo_registro_fase_usuario %>" title="Ver respuestas" target="_blank"><i class="fa fa-check-square"></i> Repuestas</a></li>
+				<% } %>
 				
 				<% if(full.codigo_fase == window._tp.getPhases['two_challenge'] || full.codigo_fase == window._tp.getPhases['three_challenge'] || full.codigo_fase == window._tp.getPhases['four_challenge'] ) { %>
 					<li>

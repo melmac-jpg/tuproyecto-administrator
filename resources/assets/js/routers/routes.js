@@ -23,6 +23,7 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
+            'convocatoria/respuestas/evaluacion/:evaluacion': 'getResponseEvaluation',
             'institucion': 'getInstitutionMain',
             'institucion/create': 'getInstitutionCreate',
             'institucion/:institucion/edit': 'getInstitutionEdit',
@@ -1713,6 +1714,10 @@ app || (app = {});
 
             // Render list reports
             this.managementListView.render();
+        },
+
+        getResponseEvaluation: function(evaluation) {
+            console.log('Code evaluation', evaluation);
         }
     }) );
 
