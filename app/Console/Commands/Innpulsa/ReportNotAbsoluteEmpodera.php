@@ -60,26 +60,23 @@ class ReportNotAbsoluteEmpodera extends Command
 		$query->whereIn('registro_fase_usuario.codigo_estado', [ Estado::getState('active') ]);
 		$query->whereRaw('usuario_encuesta.puntaje_total_encuesta < 0');
 		$query->whereRaw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) >= 5");
-		$items = $query->get();
-		$contador_recuperados = 0;
-		$total_noabsolutos = 0;
-		// DB::beginTransaction();
+		$items = $query->get();		
+		DB::beginTransaction();
 		try {
 			// Notification
 			foreach ($items as $registerPhase) {
-				// $this->comment("Notificando: $registerPhase->numero_registro_convocatoria ($registerPhase->puntaje_total_encuesta <= 0) $registerPhase->nickname_usuario");
-				$codigo_usuario_encuesta = $registerPhase->codigo_usuario_encuesta;				
-				$usuario_encuesta = UsuarioEncuesta::find($codigo_usuario_encuesta);
-				if($usuario_encuesta instanceof UsuarioEncuesta){
-					$respuesta_empleo = RespuestaEncuesta::select('codigo_opcion_encuesta')->where('codigo_usuario_encuesta',$codigo_usuario_encuesta)->where('codigo_pregunta_encuesta',4215)->first();			
-					if($respuesta_empleo->codigo_opcion_encuesta == 6896){
-						$nuevo_puntaje = $usuario_encuesta->puntaje_total_encuesta + 15;
-						// $usuario_encuesta->puntaje_total_encuesta = $nuevo_puntaje;						
-						// $usuario_encuesta->save();
-						$this->comment("Aplicación: ".$registerPhase->numero_registro_convocatoria." -> ".$registerPhase->puntaje_total_encuesta." -> ".$nuevo_puntaje." -> ".$codigo_usuario_encuesta);
-						$contador_recuperados++;
-					}
-				}
+				$this->comment("Notificando: $registerPhase->numero_registro_convocatoria ($registerPhase->puntaje_total_encuesta < 0) $registerPhase->nickname_usuario");
+				// $codigo_usuario_encuesta = $registerPhase->codigo_usuario_encuesta;				
+				// $usuario_encuesta = UsuarioEncuesta::find($codigo_usuario_encuesta);
+				// if($usuario_encuesta instanceof UsuarioEncuesta){
+				// 	$respuesta_empleo = RespuestaEncuesta::select('codigo_opcion_encuesta')->where('codigo_usuario_encuesta',$codigo_usuario_encuesta)->where('codigo_pregunta_encuesta',4215)->first();			
+				// 	if($respuesta_empleo->codigo_opcion_encuesta == 6896){
+				// 		$nuevo_puntaje = $usuario_encuesta->puntaje_total_encuesta + 15;
+				// 		// $usuario_encuesta->puntaje_total_encuesta = $nuevo_puntaje;						
+				// 		// $usuario_encuesta->save();
+				// 		// $this->comment("Aplicación: ".$registerPhase->numero_registro_convocatoria." -> ".$registerPhase->puntaje_total_encuesta." -> ".$nuevo_puntaje." -> ".$codigo_usuario_encuesta);
+				// 	}
+				// }
 
 	        	$data = [];
 				$data['_template'] = 'emails.program.notification_empodera';
@@ -89,20 +86,19 @@ class ReportNotAbsoluteEmpodera extends Command
 				$data['_to'] = $registerPhase->correo_electronico;
 				$data['_to_name'] = ucwords(strtolower($registerPhase->entrepreneur_name));
 				$data['_inst'] = Institucion::institution('innpulsa');				
-				// SendEmail::notification($data);
+				SendEmail::notification($data);
 				
-				// $registerPhase->visualizacion_usuario = true;
-				// $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-				// $registerPhase->notificacion_registro_fase_usuario = true;
-				// $registerPhase->seg_codigo_usuario = 45352; // Soporte
- 				// $registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
-				// $registerPhase->save();
+				$registerPhase->visualizacion_usuario = true;
+				$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+				$registerPhase->notificacion_registro_fase_usuario = true;
+				$registerPhase->seg_codigo_usuario = 45352; // Soporte
+ 				$registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
+				$registerPhase->save();
 			}
 
 			// Commit Transaction
-			// DB::commit();
-			$total_noabsolutos = $items->count() - $contador_recuperados;
-			$this->info("Rutina finalizada con exito! ({$items->count()}) Notificados -> ".$total_noabsolutos);
+			DB::commit();
+			$this->info("Rutina finalizada con exito! ({$items->count()}) Notificados");
 
 		}catch(\Exception $e){
 			DB::rollback();
