@@ -96,6 +96,17 @@ class ReportNotAbsoluteEmpodera extends Command
 				$registerPhase->save();
 			}
 
+			// $juries = collect([352236,360448]);
+
+			// 	// Insert Assignment
+			// 	$assignment = new AsignacionJurado;				
+			// 	$assignment->codigo_usuario =  $juries->random();				
+			// 	$assignment->codigo_estado = Estado::getState('active');
+			// 	$assignment->fecha_asignacion_jurado = date('Y-m-d');
+			// 	$assignment->hora_asignacion_jurado = date('H:i:s');
+			// 	$assignment->codigo_registro_fase_usuario = $fase->codigo_registro_fase_usuario;
+			// 	$assignment->save();
+
 			// Commit Transaction
 			DB::commit();
 			$this->info("Rutina finalizada con exito! ({$items->count()}) Notificados");
