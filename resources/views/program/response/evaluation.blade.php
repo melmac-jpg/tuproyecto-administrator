@@ -90,21 +90,32 @@
                                     <th><b> Nombre </b></th>
                                     <th><b> Comentario </b></th>
                                     <th><b> Nota </b></th>
+                                    <th><b> Puntaje </b></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php $total = 0 ?>
-                                @foreach($calificacion_innovacion as $cal)
-                                    <?php $total =  $total + $cal->total_scoring ?>
+                                <?php $total_innovacion = 0 ?>
+                                @if (count($calificacion_innovacion) > 0 )
+                                    @foreach($calificacion_innovacion as $cal)
+                                        <?php $total_innovacion =  $total_innovacion + $cal->total_scoring ?>
+                                        <tr>
+                                            <td>{{ $cal->nombre_usuario }}</td>
+                                            <td>{{ $cal->comentario_resultado_evaluacion }}</td>
+                                            <td>{{ $cal->nombre_opc_eval_pregunta }}</td>
+                                            <td>{{ $cal->total_scoring }}</td>
+                                        </tr>
+                                    @endforeach
+                                @else
                                     <tr>
-                                        <td>{{ $cal->nombre_usuario }}</td>
-                                        <td>{{ $cal->comentario_resultado_evaluacion }}</td>
-                                        <td>{{ $cal->total_scoring }}</td>
+                                        <td>No hay calificacion</td>
+                                        <td>No hay calificacion</td>
+                                        <td>No hay calificacion</td>
+                                        <td>No hay calificacion</td>
                                     </tr>
-                                @endforeach
+                                @endif
                             </tbody>
                         </table>
-                        <p><b>Puntaje Total: {{ $total}}</b></p>
+                        <p><b>Puntaje Total: {{ $total_innovacion}}</b></p>
                     </div>
                 </div>
                 <div role="group_two" class="tab-pane fade" id="tab_group_two" aria-labelledby="group-two-tab">
@@ -144,21 +155,322 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <br>
+                        <p><b>Calificacion potencial</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Nombre </b></th>
+                                    <th><b> Comentario </b></th>
+                                    <th><b> Nota </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php $total_escalabilidad = 0 ?>
+                                @if (count($calificacion_escalabilidad) > 0 )
+                                    @foreach($calificacion_escalabilidad as $cal)
+                                        <?php $total_escalabilidad =  $total_escalabilidad + $cal->total_score ?>
+                                        <tr>
+                                            <td>{{ $cal->nombre_usuario }}</td>
+                                            <td>{{ $cal->comentario_resultado_evaluacion }}</td>
+                                            <td>{{ $cal->nombre_opc_eval_pregunta }}</td>
+                                            <td>{{ $cal->total_score }}</td>
+                                        </tr>
+                                    @endforeach
+                                @else
+                                    <tr>
+                                        <td>No hay calificacion</td>
+                                        <td>No hay calificacion</td>
+                                        <td>No hay calificacion</td>
+                                        <td>No hay calificacion</td>
+                                    </tr>
+                                @endif
+                            </tbody>
+                        </table>
+                        <p><b>Puntaje Total: {{ $total_escalabilidad}}</b></p>
                     </div>
                 </div>
                 <div role="group_three" class="tab-pane fade" id="tab_group_three" aria-labelledby="group-three-tab">
                     <div class="well">
-                        Tercera
+                        <p><b>Alcance mercado</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Pregunta </b></th>
+                                    <th><b> Respuesta </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{!! $alcance_traccion->texto_pregunta_encuesta !!}</td>
+                                    <td>{{ $alcance_traccion->texto_opcion_encuesta }}</td>
+                                    <td>{{ $alcance_traccion->alcance_score }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br>
+                        <p><b>Cuentas</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Pregunta </b></th>
+                                    <th><b> Respuesta </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{!! $cuentas_traccion->texto_pregunta_encuesta !!}</td>
+                                    <td>{{ $cuentas_traccion->texto_opcion_encuesta }}</td>
+                                    <td>{{ $cuentas_traccion->cuentas_score }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br>
+                        <p><b>Estados financieros</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Pregunta </b></th>
+                                    <th><b> Respuesta </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{!! $estados_traccion->texto_pregunta_encuesta !!}</td>
+                                    <td>{{ $estados_traccion->texto_opcion_encuesta }}</td>
+                                    <td>{{ $estados_traccion->estados_score }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br>
+                        <p><b>Indicadores</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Pregunta </b></th>
+                                    <th><b> Respuesta </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{!! isset($indicadores_traccion->texto_pregunta_encuesta) ? $indicadores_traccion->texto_pregunta_encuesta : 'No se encontro la pregunta' !!}</td>
+                                    <td>{{ isset($indicadores_traccion->texto_opcion_encuesta) ? $indicadores_traccion->texto_opcion_encuesta : 'No se encontro la opcion'}}</td>
+                                    <td>{{ isset($indicadores_traccion->indicadores_score) ? $indicadores_traccion->indicadores_score : '0.0' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
                 <div role="group_four" class="tab-pane fade" id="tab_group_four" aria-labelledby="group-four-tab">
                     <div class="well">
-                        Cuarta
+                        <p><b>Experiencia Laboral Lider</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Pregunta </b></th>
+                                    <th><b> Opcion </b></th>
+                                    <th><b> Respuesta </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{!! $experiencia_laboral_equipo->texto_pregunta_encuesta !!}</td>
+                                    <td>{{ $experiencia_laboral_equipo->texto_opcion_encuesta }}</td>
+                                    <td>{{ $experiencia_laboral_equipo->texto_respuesta_encuesta }}</td>
+                                    <td>{{ $experiencia_laboral_equipo->laboral_score }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br>
+                        <p><b>Experiencia en el Sector</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Pregunta </b></th>
+                                    <th><b> Opcion </b></th>
+                                    <th><b> Respuesta </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{!! $experiencia_sector_equipo['texto_pregunta_encuesta'] !!}</td>
+                                    <td>{{ $experiencia_sector_equipo['texto_opcion_encuesta'] }}</td>
+                                    <td>{{ $experiencia_sector_equipo['texto_respuesta_encuesta'] }}</td>
+                                    <td>{{ $experiencia_sector_equipo['sector_scoring'] }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br>
+                        <p><b>Experiencia en el Emprendedora</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Pregunta </b></th>
+                                    <th><b> Opcion </b></th>
+                                    <th><b> Respuesta </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{!! $experiencia_emprendedora_equipo['texto_pregunta_encuesta'] !!}</td>
+                                    <td>{{ $experiencia_emprendedora_equipo['texto_opcion_encuesta'] }}</td>
+                                    <td>{{ $experiencia_emprendedora_equipo['texto_respuesta_encuesta'] }}</td>
+                                    <td>{{ $experiencia_emprendedora_equipo['emprendor_scoring'] }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br>
+                        <p><b>Roles en el equipo</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Pregunta </b></th>
+                                    <th><b> Opcion </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Incluye el equipo emprendedor, mencionando brevemente su cargo, rol, experiencia y participación en el emprendimiento (si la tiene):</td>
+                                    <td>Habilidades que aportan al emprendimiento</td>
+                                    <td>{{ $roles_equipo }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br>
+                        <p><b>Equipo mixto</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Pregunta </b></th>
+                                    <th><b> Opcion </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Incluye el equipo emprendedor, mencionando brevemente su cargo, rol, experiencia y participación en el emprendimiento (si la tiene):</td>
+                                    <td>Sexo</td>
+                                    <td>{{ $genero_equipo }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br>
+                        <p><b>Riego</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Pregunta </b></th>
+                                    <th><b> Opcion </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{!! $riesgo_equipo->texto_pregunta_encuesta !!}</td>
+                                    <td>{{ $riesgo_equipo->texto_opcion_encuesta }}</td>
+                                    <td>{{ $riesgo_equipo->riesgo_score }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br>
+                        <p><b>Toma de decisiones</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Pregunta </b></th>
+                                    <th><b> Opcion </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{!! $decisiones_equipo->texto_pregunta_encuesta !!}</td>
+                                    <td>{{ $decisiones_equipo->texto_opcion_encuesta }}</td>
+                                    <td>{{ $decisiones_equipo->decisiones_score }}</td>
+                                </tr>
+                            </tbody>calificacion_escalabilidad
+                        <br>
+                        <p><b>Calificación equipo</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Nombre </b></th>
+                                    <th><b> Comentario </b></th>
+                                    <th><b> Nota </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php $total_equipo = 0 ?>
+                                @if (count($calificacion_equipo) > 0 )
+                                    @foreach($calificacion_equipo as $cal)
+                                        <?php $total_equipo =  $total_equipo + $cal->total_scoring ?>
+                                        <tr>
+                                            <td>{{ $cal->nombre_usuario }}</td>
+                                            <td>{{ $cal->comentario_resultado_evaluacion }}</td>
+                                            <td>{{ $cal->nombre_opc_eval_pregunta }}</td>
+                                            <td>{{ $cal->total_scoring }}</td>
+                                        </tr>
+                                    @endforeach
+                                @else
+                                    <tr>
+                                        <td>No hay calificacion</td>
+                                        <td>No hay calificacion</td>
+                                        <td>No hay calificacion</td>
+                                        <td>No hay calificacion</td>
+                                    </tr>
+                                @endif
+                            </tbody>
+                        </table>
+                        <p><b>Puntaje Total: {{ $total_equipo}}</b></p>
                     </div>
                 </div>
                 <div role="group_five" class="tab-pane fade" id="tab_group_five" aria-labelledby="group-five-tab">
                     <div class="well">
-                        <p><h2> Entry to five group </h2></p>
+                        <p><b>Criterios de evaluacion</b></p>
+                        <table class="table table-responsive table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><b> Nombre </b></th>
+                                    <th><b> Factor </b></th>
+                                    <th><b> Puntaje </b></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Innovacion</td>
+                                    <td>30%</td>
+                                    <td><b>{{ $total_innovacion_res }}</b</td>
+                                </tr>
+                                <tr>
+                                    <td>Potencial de escalabilidad</td>
+                                    <td>15%</td>
+                                    <td><b>{{ $total_escalabilidad_res }}</b</td>
+                                </tr>
+                                <tr>
+                                    <td>Tracción de mercado</td>
+                                    <td>10%</td>
+                                    <td><b>{{ $total_traccion }}</b</td>
+                                </tr>
+                                <tr>
+                                    <td>Equipo emprendedor</td>
+                                    <td>45%</td>
+                                    <td><b>{{ $total_equipo_res }}</b</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p>Total: <b> {{ $total_score_res }} </b></p>
+                        <br>
+                        <p> Mínimo para pasar a momento 4 <b> 60 / 100 </b> </p>
                     </div>
                 </div>
             </div>
