@@ -43,7 +43,7 @@ class ReportMonitoreo extends Command
         throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
       }
       $query = RegistroConvocatoria::query();
-      $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
+      $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'ue.biografia_usuario as descipcion_proyecto', 'ue.correo_electronico as correo_proyecto', 'ue.telefono_usuario as telefono_proyecto', 'ue.movil_usuario as movil_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
         DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto2.codigo_registro_fase_usuario as register_phase_2',
         DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
         DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
@@ -431,9 +431,10 @@ class ReportMonitoreo extends Command
       $query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
       $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
       $query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
-      $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));      
+      $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
       $query->orderBy('fecha_registro_convocatoria', 'asc');
       $query->orderBy('hora_registro_convocatoria','asc');
+      $query->limit(10);
       $data = $query->get();
 
       // Prepare file
@@ -642,6 +643,17 @@ class ReportMonitoreo extends Command
             'Tienes empresa legalmente constituida (SI/NO)',
             'Tipo de Postulación (Persona Natural / Persona Jurídica) Proyecto-Empresa',
             'Nombre proyecto/Empresa',
+            'Descripcion proyecto/Empresa',
+            'Nombre Contacto Adicional o Postulante',
+            'E-mail',
+            'Teléfono',
+            'Celular',
+            'Ciudad de Registro de la Empresa',
+            'Departamento de Registro de la Empresa',
+            'Dirección Correspondencia',
+            'Puntaje Final Reto 2',
+            'Fecha de Notificación Reto 2 ',
+            'No De Radicado',
             'Ciudad del emprendimiento',
             'Departamento del emprendimiento',
             'Región',
@@ -731,12 +743,17 @@ class ReportMonitoreo extends Command
             // TRANSVERSAL
             'Estado del Empresario',
             // RETO 3
+            'Fecha Envio Carta Compromiso',
             'Fecha de aceptación carta de compromiso',
+            'NIT Asesor',
             'Estado de la llave',
+            'Estado Final de llave de acceso',
+            'Fecha Carta de Notificación - Cierre de la Llave',
             'Número de acuerdos suscritos (validados por iNNpulsa Colombia)',
             'Valor de los acuerdos suscritos (Validados por iNNpulsa Colombia)',
             'Valor recursos liberados',
             'Fecha de finalización servicios',
+            'Nueva Fecha de Finalizacion (Prorrogas)',
             'Valor total de los servicios pagados',
             // RETO 4
             '¿Cómo genera ingresos tu empresa o negocio?',
@@ -747,7 +764,16 @@ class ReportMonitoreo extends Command
             'Tu negocio cuenta con un equipo emprendedor o directivo conformado por los siguientes perfiles:',
             'Indica el número de empleados formales de tu empresa o emprendimiento',
             '¿De las ventas de este año, cúanto ha ganado la empresa?',
-            'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos del año en curso'
+            'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos del año en curso',
+            // Entregables y facturacion
+            'No Factura',
+            'Fecha de Gestión Factura',
+            'No Factura Real',
+            'Fecha Factura Real',
+            'Valor Facura (SubTotal)',
+            'Valor IVA',
+            'Valor Facura Total',
+            'Fuente de Recursos'
           ]);
           $sheet->setBorder('AR4:AU4', 'thin');
           $sheet->setBorder('A4:H4', 'thin');
@@ -830,6 +856,17 @@ class ReportMonitoreo extends Command
               $value->empresa_constituida,
               $value->nombre_clase_emprendimiento,
               $value->nombre_proyecto,
+              $value->descipcion_proyecto,
+              '',
+              $value->correo_proyecto,
+              $value->movil_proyecto,
+              $value->telefono_proyecto,
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
               $value->ciudad_pregunta,
               $value->distrito_pregunta,
               $value->region_pregunta,
@@ -920,12 +957,17 @@ class ReportMonitoreo extends Command
               // TRANSVERSAL
               $value->nombre_estado,
               // RETO 3 - RETO 4
+              '',
               $value->fecha_aceptacion_carta_compormiso_compra,
+              '',
               (($value->llaves_de_acceso > 0 && $value->llaves_de_acceso == $value->valor_acuerdos_validados_innpulsa) ? 'CERRADA' : 'PENDIENTE'),
+              '',
+              '',
               $value->acuerdos_validados_innpulsa,
               $value->valor_acuerdos_validados_innpulsa,
               '',
               $value->fecha_final_actividades_acuerdo,
+              '',
               '',
               // RETO 4
               $value->como_genera_ingreso_empresa,
@@ -936,7 +978,16 @@ class ReportMonitoreo extends Command
               $value->perfil_equipo_emprendedor,
               $value->cantidad_empleados,
               $value->ventas_actuales_negocio,
-              $value->ventas_actuales_producto
+              $value->ventas_actuales_producto,
+              // Entregables y facturacion
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              ''
             ]);
           }
 
