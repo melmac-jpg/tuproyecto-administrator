@@ -42,17 +42,15 @@ class ReportMonitoreo extends Command
       if(!$user instanceof Usuario) {
         throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
       }
-
-      \Log::info("Empezo la consulta \n");
+      \Log::info("empezo consulta \n");
       $query = RegistroConvocatoria::query();
-      $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'ue.biografia_usuario as descipcion_proyecto', 'uo.telefono_usuario as telefono_proyecto', 'uo.movil_usuario as movil_proyecto', 'uo.nombre_usuario', 'uo.direccion_usuario as direccion_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
-        DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'carta_compormiso_compra.fecha_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto2.codigo_registro_fase_usuario as register_phase_2',
+      $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
+        DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto2.codigo_registro_fase_usuario as register_phase_2',
         DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
         DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
         DB::raw("trim(initcap(cue.nombre_ciudad)) as ciudad_usuario_entidad"),
         DB::raw("trim(initcap(cue.distrito_ciudad)) as departamento_usuario_entidad"),
         DB::raw("(uev.nombre_usuario || ' ' || COALESCE(puev.primer_apellido_persona, '') || ' ' || COALESCE(puev.segundo_apellido_persona, '')) as nombre_evaluador"),
-        DB::raw("(uo.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_postulante"),
         DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1913 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
         DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1222 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_documento"),
         DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1245 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_cuenta_con"),
@@ -354,18 +352,6 @@ class ReportMonitoreo extends Command
                 END )
                 AS acuerdos_validados_innpulsa"),
         DB::raw("
-          (
-            SELECT acuerdo_compra.fecha_finalizacion_actividades
-            FROM core.registro_fase_usuario
-            JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
-            JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
-            JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
-            JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
-            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
-            AND acuerdo_compra.codigo_estado IN (7, 29)
-          ) as fecha_finalizacion_actividades
-        "),
-        DB::raw("
                     (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
                         THEN
                         (
@@ -446,15 +432,15 @@ class ReportMonitoreo extends Command
       $query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
       $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
       $query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
-      $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
+      $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));      
       $query->orderBy('fecha_registro_convocatoria', 'asc');
       $query->orderBy('hora_registro_convocatoria','asc');
       $data = $query->get();
-      \Log::info("Termino la consulta \n");
+      \Log::info("termino consulta \n");
       // Prepare file
       $filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
-      \Log::info("Empezo el excel \n");
+      \Log::info("empezo excel \n");
       $file = Excel::create($filename, function($excel) use($data) {
         // Set sheet alignement
         $excel->getDefaultStyle()
@@ -463,60 +449,54 @@ class ReportMonitoreo extends Command
         $excel->sheet('Reporte único', function($sheet)  use($data) {
           // One level titles
           $sheet->appendRow([
-            'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','','','','','','RETO 4','','','','','','','','','ENTREGABLES Y FACTURACION'
+            'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','',
           ]);
-          $sheet->mergeCells('A1:BF1');
-          $sheet->mergeCells('BG1:BV1');
-          $sheet->mergeCells('BW1:CP1');
-          $sheet->mergeCells('CQ1:CU1');
-          $sheet->mergeCells('CW1:DH1');
-          $sheet->mergeCells('DI1:DQ1');
-          $sheet->mergeCells('DR1:DY1');
-          $sheet->cells('A1:BF1', function($cells) {
+          $sheet->mergeCells('A1:AU1');
+          $sheet->mergeCells('AV1:BK1');
+          $sheet->mergeCells('BL1:CE1');
+          $sheet->mergeCells('CF1:CJ1');
+          $sheet->mergeCells('CL1:CR1');
+          $sheet->mergeCells('CS1:DA1');
+          $sheet->cells('A1:AU1', function($cells) {
             $cells->setBackground('#A9F5F2');
             $cells->setAlignment('center');
           });
           $sheet->cell('DB1', function($cell) {
             $cell->setBorder('none', 'none', 'none', 'thin');
           });
-          $sheet->cells('BG1:BV1', function($cells) {
+          $sheet->cells('AV1:BK1', function($cells) {
             $cells->setBackground('#F5D0A9');
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('BW1:CP1', function($cells) {
+          $sheet->cells('BL1:CE1', function($cells) {
             $cells->setBackground('#F5BCA9');
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('CQ1:CU1', function($cells) {
+          $sheet->cells('CF1:CJ1', function($cells) {
             $cells->setBackground('#A9A9F5');
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('CV1', function($cells) {
+          $sheet->cells('CK1', function($cells) {
             $cells->setBackground('#A9F5F2');
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('CW1:DH1', function($cells) {
+          $sheet->cells('CL1:CR1', function($cells) {
             $cells->setBackground('#9FF781');
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('DI1:DQ1', function($cells) {
+          $sheet->cells('CS1:DA1', function($cells) {
             $cells->setBackground('#81BEF7');
-            $cells->setBorder('none', 'thin', 'none', 'thin');
-            $cells->setAlignment('center');
-          });
-          $sheet->cells('DR1:DY1', function($cells){
-            $cells->setBackground('#ff7514');
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
           // Two level titles
           $sheet->appendRow([
-            '','','','','','','','','','','','','','','','','','','',
+            '','','','','','','','',
             'Emprendedor (No tiene empresa legalmente constituida)',
             '','','','','','','','','','','','','',
             'Persona Jurídica',
@@ -533,18 +513,15 @@ class ReportMonitoreo extends Command
             // RETO 4
             '','','','','','','','','',
           ]);
-          $sheet->mergeCells('T2:AG2');
-          $sheet->mergeCells('AH2:BB2');
-          $sheet->setBorder('BC2:BF2', 'thin');
-          $sheet->cells('A2:BF2', function($cells) {
+          $sheet->mergeCells('I2:V2');
+          $sheet->mergeCells('W2:AQ2');
+          $sheet->setBorder('W2:AQ2', 'thin');
+          $sheet->cells('A2:AU2', function($cells) {
             $cells->setBackground('#A9F5F2');
             $cells->setAlignment('center');
           });
-          $sheet->cells('T2:AG2', function($cells) {
+          $sheet->cells('I2:V2', function($cells) {
             $cells->setBorder('thin', 'thin', 'none', 'thin');
-          });
-          $sheet->cells('AH2:BB2', function($cells) {
-            $cells->setBorder('none', 'none', 'none', 'thin');
           });
           $sheet->cells('W2', function ($cells) {
             $cells->setBorder('none', 'none', 'none', 'thin');
@@ -552,57 +529,51 @@ class ReportMonitoreo extends Command
           $sheet->cells('AI2:AO2', function($cells) {
             $cells->setBorder('none', 'none', 'thin', 'thin');
           });
-          $sheet->cells('BG2:BV2', function($cells) {
+          $sheet->cells('AV2:BK2', function($cells) {
             $cells->setBackground('#F5D0A9');
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('BG2:BV2', function($cells) {
+          $sheet->cells('AV2:BK2', function($cells) {
             $cells->setBackground('#F5D0A9');
             $cells->setAlignment('center');
           });
-          $sheet->cells('BW2:CP2', function($cells) {
-            $cells->setBackground('#F5BCA9');
-            $cells->setAlignment('center');
-          });
-          $sheet->cells('DI2:DQ2', function($cells) {
+          $sheet->cells('CS2:DA2', function($cells) {
             $cells->setBackground('#81BEF7');
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('CW2:DH2', function($cells) {
+          $sheet->cells('BL2:CE2', function($cells) {
+            $cells->setBackground('#F5BCA9');
+            $cells->setAlignment('center');
+          });
+          $sheet->cells('CL2:CR2', function($cells) {
             $cells->setBackground('#9FF781');
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('CQ2:CU2', function($cells) {
+          $sheet->cells('CF2:CJ2', function($cells) {
             $cells->setBackground('#A9A9F5');
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('CV2', function($cells) {
+          $sheet->cells('CK2', function($cells) {
             $cells->setBackground('#A9F5F2');
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('CW2:DH2', function($cells) {
+          $sheet->cells('CL2:CR2', function($cells) {
             $cells->setBackground('#9FF781');
             $cells->setAlignment('center');
           });
-          $sheet->cells('DI2:DQ2', function($cells) {
+          $sheet->cells('CS2:DA2', function($cells) {
             $cells->setBackground('#81BEF7');
-            $cells->setAlignment('center');
-            $cells->setBorder('none', 'thin', 'none', 'thin');
-          });
-          $sheet->cells('DR2:DY2', function($cells){
-            $cells->setBackground('#ff7514');
-            $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
           // Three level titles
           $sheet->appendRow([
             '','','','','','','','',
-            '','','','','','','','','','','','','','','','','','','','','','','','','',
+            '','','','','','','','','','','','','','',
             // Datos de Representante Legal
             'Datos de Representante Legal',
             '','','','','','','','','','','',
@@ -610,74 +581,60 @@ class ReportMonitoreo extends Command
             //'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
           ]);
           $sheet->setBorder('AI3:AO3', 'thin');
-          $sheet->mergeCells('AH3:AS3');
-          $sheet->mergeCells('AT3:AZ3');
-          $sheet->cells('AH3:AS3', function($cells) {
+          $sheet->mergeCells('W3:AH3');
+          $sheet->mergeCells('AI3:AO3');
+          $sheet->cells('W3:AH3', function($cells) {
             $cells->setBackground('#A9F5F2');
             $cells->setBorder('none', 'thin', 'thin', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('A3:S3', function($cells) {
-            $cells->setBackground('#A9F5F2');
-            $cells->setBorder('none', 'thin', 'thin', 'none');
-          });
-          $sheet->cells('BW3:CP3', function($cells) {
+          $sheet->cells('BL3:CE3', function($cells) {
             $cells->setBackground('#F5BCA9');
             $cells->setAlignment('center');
           });
           $sheet->cells('CS3:DA3', function($cells) {
             $cells->setBackground('#81BEF7');
-            $cells->setBorder('none', 'none', 'thin', 'none');
+            $cells->setBorder('none', 'thin', 'thin', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('CQ3:CU3', function($cells) {
+          $sheet->cells('AR3:AU3', function($cells) {
+            $cells->setBackground('#A9F5F2');
+            $cells->setBorder('none', 'thin', 'thin', 'thin');
+            $cells->setAlignment('center');
+          });
+          $sheet->cells('CK3', function($cells) {
+            $cells->setBackground('#A9F5F2');
+            $cells->setBorder('none', 'thin', 'thin', 'thin');
+            $cells->setAlignment('center');
+          });
+          $sheet->cells('CF3:CJ3', function($cells) {
             $cells->setBackground('#A9A9F5');
             $cells->setBorder('none', 'thin', 'thin', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('CV3', function($cells) {
-            $cells->setBackground('#A9F5F2');
-            $cells->setBorder('none', 'thin', 'none', 'thin');
-            $cells->setAlignment('center');
-          });
-          $sheet->cells('CW3:DH3', function($cells) {
+          $sheet->cells('CL3:CR3', function($cells) {
             $cells->setBackground('#9FF781');
             $cells->setBorder('none', 'thin', 'thin', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('BG3:BV3', function($cells) {
+          $sheet->cells('AV3:BK3', function($cells) {
             $cells->setBackground('#F5D0A9');
             $cells->setBorder('none', 'thin', 'thin', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('BA3:BB3', function($cells) {
+          $sheet->cells('AP3:AQ3', function($cells) {
             $cells->setBackground('#A9F5F2');
             $cells->setBorder('none', 'none', 'thin', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('BC3:BF3', function($cells) {
-            $cells->setBackground('#A9F5F2');
-            $cells->setBorder('none', 'none', 'thin', 'none');
-            $cells->setAlignment('center');
-          });
-          $sheet->cells('AT3:AZ3', function($cells) {
+          $sheet->cells('AI3:AO3', function($cells) {
             $cells->setBorder('thin', 'none', 'thin', 'thin');
             $cells->setBackground('#A9F5F2');
             $cells->setAlignment('center');
           });
-          $sheet->cells('DI3:DQ3', function($cells) {
-            $cells->setBackground('#81BEF7');
-            $cells->setAlignment('center');
-            $cells->setBorder('none', 'thin', 'none', 'thin');
-          });
-          $sheet->cells('T3:AG3', function($cells) {
+          $sheet->cells('I3:V3', function($cells) {
             $cells->setBackground('#A9F5F2');
             $cells->setBorder('none', 'thin', 'thin', 'thin');
-            $cells->setAlignment('center');
-          });
-          $sheet->cells('DR3:DY3', function($cells){
-            $cells->setBackground('#ff7514');
-            $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
           // Three level titles
@@ -687,17 +644,6 @@ class ReportMonitoreo extends Command
             'Tienes empresa legalmente constituida (SI/NO)',
             'Tipo de Postulación (Persona Natural / Persona Jurídica) Proyecto-Empresa',
             'Nombre proyecto/Empresa',
-            'Descripcion proyecto/Empresa',
-            'Nombre Contacto Adicional o Postulante',
-            'E-mail',
-            'Teléfono',
-            'Celular',
-            'Ciudad de Registro de la Empresa',
-            'Departamento de Registro de la Empresa',
-            'Dirección Correspondencia',
-            'Puntaje Final Reto 2',
-            'Fecha de Notificación Reto 2 ',
-            'No De Radicado',
             'Ciudad del emprendimiento',
             'Departamento del emprendimiento',
             'Región',
@@ -787,17 +733,12 @@ class ReportMonitoreo extends Command
             // TRANSVERSAL
             'Estado del Empresario',
             // RETO 3
-            'Fecha Envio Carta Compromiso',
             'Fecha de aceptación carta de compromiso',
-            'NIT Asesor',
             'Estado de la llave',
-            'Estado Final de llave de acceso',
-            'Fecha Carta de Notificación - Cierre de la Llave',
             'Número de acuerdos suscritos (validados por iNNpulsa Colombia)',
             'Valor de los acuerdos suscritos (Validados por iNNpulsa Colombia)',
             'Valor recursos liberados',
             'Fecha de finalización servicios',
-            'Nueva Fecha de Finalizacion (Prorrogas)',
             'Valor total de los servicios pagados',
             // RETO 4
             '¿Cómo genera ingresos tu empresa o negocio?',
@@ -808,44 +749,33 @@ class ReportMonitoreo extends Command
             'Tu negocio cuenta con un equipo emprendedor o directivo conformado por los siguientes perfiles:',
             'Indica el número de empleados formales de tu empresa o emprendimiento',
             '¿De las ventas de este año, cúanto ha ganado la empresa?',
-            'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos del año en curso',
-            // Entregables y facturacion
-            'No Factura',
-            'Fecha de Gestión Factura',
-            'No Factura Real',
-            'Fecha Factura Real',
-            'Valor Facura (SubTotal)',
-            'Valor IVA',
-            'Valor Facura Total',
-            'Fuente de Recursos'
+            'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos del año en curso'
           ]);
           $sheet->setBorder('AR4:AU4', 'thin');
           $sheet->setBorder('A4:H4', 'thin');
           $sheet->setBorder('I4:V4', 'thin');
-          $sheet->setBorder('W4:AZ4', 'thin');
+          $sheet->setBorder('W4:AO4', 'thin');
           $sheet->setBorder('AP4:AQ4', 'thin');
           $sheet->setBorder('AV4:BK4', 'thin');
-          $sheet->setBorder('BW4:CP4', 'thin');
-          $sheet->setBorder('CQ4:CU4', 'thin');
-          $sheet->setBorder('CV4', 'thin');
-          $sheet->setBorder('CW4:DH4', 'thin');
+          $sheet->setBorder('BL4:CE4', 'thin');
+          $sheet->setBorder('CF4:CJ4', 'thin');
+          $sheet->setBorder('CK4', 'thin');
+          $sheet->setBorder('CL4:CR4', 'thin');
           $sheet->setBorder('CS4:DA4', 'thin');
-          $sheet->setBorder('DI4:DQ4', 'thin');
-          $sheet->setBorder('DR4:DY4', 'thin');
           $sheet->cells('A3:H3', function ($cells) {
             $cells->setBorder('none', 'none', 'thin', 'none');
             $cells->setBackground('#A9F5F2');
           });
-          $sheet->cells('BA4:BC4', function ($cells) {
+          $sheet->cells('AP4:AQ4', function ($cells) {
             $cells->setBorder('none', 'thin', 'thin', 'none');
             $cells->setBackground('#A9F5F2');
           });
-          $sheet->cells('BW4:CP4', function($cells) {
+          $sheet->cells('BL4:CE4', function($cells) {
             $cells->setBackground('#F5BCA9');
             $cells->setBorder('thin', 'thin', 'thin', 'thin');
             $cells->setAlignment('center');
           });
-          $sheet->cells('BC4:BF4', function($cells) {
+          $sheet->cells('AR4:AU4', function($cells) {
             $cells->setBorder('none', 'thin', 'thin', 'none');
             $cells->setBackground('#A9F5F2');
             $cells->setAlignment('center');
@@ -855,26 +785,21 @@ class ReportMonitoreo extends Command
             $cells->setBackground('#81BEF7');
             $cells->setAlignment('center');
           });
-          $sheet->cells('CW4:DH4', function($cells) {
+          $sheet->cells('CL4:CR4', function($cells) {
             $cells->setBorder('none', 'thin', 'thin', 'none');
             $cells->setBackground('#9FF781');
             $cells->setAlignment('center');
           });
-          $sheet->cells('CQ4:CU4', function($cells) {
+          $sheet->cells('CF4:CJ4', function($cells) {
             $cells->setBackground('#A9A9F5');
             $cells->setBorder('none', 'thin', 'thin', 'thin');
-            $cells->setAlignment('center');
-          });
-          $sheet->cells('CV4', function($cells) {
-            $cells->setBackground('#A9F5F2');
-            $cells->setBorder('thin', 'thin', 'thin', 'thin');
             $cells->setAlignment('center');
           });
           $sheet->cells('I4:V4', function ($cells) {
             $cells->setBorder('none', 'thin', 'thin', 'none');
             $cells->setBackground('#A9F5F2');
           });
-          $sheet->cells('BG4:BV4', function($cells) {
+          $sheet->cells('AV4:BK4', function($cells) {
             $cells->setBorder('none', 'thin', 'thin', 'none');
             $cells->setBackground('#F5D0A9');
             $cells->setAlignment('center');
@@ -883,24 +808,14 @@ class ReportMonitoreo extends Command
             $cells->setBorder('none', 'thin', 'thin', 'none');
             $cells->setBackground('#A9F5F2');
           });
-          $sheet->cells('AT4:AZ4', function($cells) {
+          $sheet->cells('CK4', function($cells) {
             $cells->setBorder('none', 'thin', 'thin', 'none');
             $cells->setBackground('#A9F5F2');
             $cells->setAlignment('center');
           });
-          $sheet->cells('DI4:DQ4', function($cells) {
-            $cells->setBackground('#81BEF7');
-            $cells->setBorder('thin', 'thin', 'thin', 'thin');
-            $cells->setAlignment('center');
-          });
-          $sheet->cells('W4:AZ4', function($cells) {
+          $sheet->cells('W4:AO4', function($cells) {
             $cells->setBorder('none', 'thin', 'thin', 'none');
             $cells->setBackground('#A9F5F2');
-            $cells->setAlignment('center');
-          });
-          $sheet->cells('DR4:DY4', function($cells){
-            $cells->setBackground('#ff7514');
-            $cells->setBorder('thin', 'thin', 'thin', 'none');
             $cells->setAlignment('center');
           });
           foreach ($data as $value) {
@@ -917,17 +832,6 @@ class ReportMonitoreo extends Command
               $value->empresa_constituida,
               $value->nombre_clase_emprendimiento,
               $value->nombre_proyecto,
-              $value->descipcion_proyecto,
-              $value->nombre_postulante,
-              $value->correo_electronico,
-              $value->movil_proyecto,
-              $value->telefono_proyecto,
-              $value->ciudad_usuario_entidad,
-              $value->departamento_usuario_entidad,
-              $value->direccion_usuario,
-              !is_null($value->crfu_reto2) ? round( (($value->enterprising_team / 100) * 40) + (($value->market / 100) * 25) + (($value->product / 100) * 25) + (($value->productive_chains / 100) * 10) ) : '',
-              $value->notificacion_cambio_registro_fase2,
-              '',
               $value->ciudad_pregunta,
               $value->distrito_pregunta,
               $value->region_pregunta,
@@ -1008,6 +912,7 @@ class ReportMonitoreo extends Command
               '',
               '',
               '',
+              '',
               // RETO 2 - RETO 3 - RETO 4
               (isset($value->llaves_de_acceso) && !empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? $value->llaves_de_acceso : '',
               (isset($value->llaves_de_acceso) && !empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? \NumeroALetras::convertir($value->llaves_de_acceso) : '',
@@ -1017,18 +922,12 @@ class ReportMonitoreo extends Command
               // TRANSVERSAL
               $value->nombre_estado,
               // RETO 3 - RETO 4
-              $value->fecha_carta_compormiso_compra,
               $value->fecha_aceptacion_carta_compormiso_compra,
-              '',
-              '',
               (($value->llaves_de_acceso > 0 && $value->llaves_de_acceso == $value->valor_acuerdos_validados_innpulsa) ? 'CERRADA' : 'PENDIENTE'),
-              '',
-              '',
               $value->acuerdos_validados_innpulsa,
               $value->valor_acuerdos_validados_innpulsa,
               '',
               $value->fecha_final_actividades_acuerdo,
-              $value->fecha_finalizacion_actividades,
               '',
               // RETO 4
               $value->como_genera_ingreso_empresa,
@@ -1039,22 +938,13 @@ class ReportMonitoreo extends Command
               $value->perfil_equipo_emprendedor,
               $value->cantidad_empleados,
               $value->ventas_actuales_negocio,
-              $value->ventas_actuales_producto,
-              // Entregables y facturacion
-              '',
-              '',
-              '',
-              '',
-              '',
-              '',
-              '',
-              ''
+              $value->ventas_actuales_producto
             ]);
           }
 
         });
       })->string('xlsx');
-      \Log::info("Termino el excel \n");
+      \Log::info("Termino excel \n");
       // Store file to s3
       Storage::put($filepath, $file, 'public');
       // File valid
@@ -1063,7 +953,7 @@ class ReportMonitoreo extends Command
       }
       // Get url
       $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-      \Log::info("CArgo el archivo \n");
+      \Log::info("Almaceno archivo \n");
       // Send mail
       $data = [];
       $data['_template'] = 'emails.report';
@@ -1073,7 +963,7 @@ class ReportMonitoreo extends Command
       $data['_inst'] = Institucion::institution('innpulsa');
       $data['_url'] = $fileurl;
       SendEmail::notification($data);
-      \Log::info("Envio el correo \n");
+      \Log::info("envio correo \n");
     }catch(\Exception $e) {
       \Log::error(sprintf('%s:%s', 'ReportUnicoInnpulsa:Command', $e->getMessage()));
       abort(500);
