@@ -35,20 +35,21 @@ class PromocionController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->ajax()) {
-
 			$promotion = Promocion::find($id);
 			if(!$promotion instanceof Promocion) {
 				throw new \Exception("Promoción no encontrada {$id}");
 			}
 
-			$detailPromotion = DetallePromocion::where('codigo_promocion', $promotion->codigo_promocion)->first();
-			if(!$detailPromotion instanceof DetallePromocion) {
-				throw new \Exception("Detalle Promoción no encontrado {$id}");
+			if( $promotion->tipo_promocion == Promocion::getTypePromo('promotion')) {
+				$detailPromotion = DetallePromocion::where('codigo_promocion', $promotion->codigo_promocion)->first();
+				if(!$detailPromotion instanceof DetallePromocion) {
+					throw new \Exception("Detalle Promoción no encontrado {$id}");
+				}
 			}
 
 			$user = Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')->where('codigo_usuario_institucion', $promotion->codigo_usuario_institucion)->first();
 			if(!$user instanceof Usuario){
-				throw new Exception("El usuario institución no existe {$promotion->codigo_usuario_institucion}");				
+				throw new Exception("El usuario institución no existe {$promotion->codigo_usuario_institucion}");
 			}
 
             DB::beginTransaction();
@@ -100,8 +101,10 @@ class PromocionController extends Controller
 				$promotion->codigo_estado = $codigo_estado;
 				$promotion->save();
 
-				$detailPromotion->codigo_estado = $codigo_estado;
-				$detailPromotion->save();
+				if ($promotion->tipo_promocion == Promocion::getTypePromo('promotion')) {
+					$detailPromotion->codigo_estado = $codigo_estado;
+					$detailPromotion->save();
+				}
 
 				activity()
 					->performedOn($promotion)
@@ -114,8 +117,7 @@ class PromocionController extends Controller
 
                 // Commit Transaction
                 DB::commit();
-                return response()->json(['success' => true, 'message' => "{$tipo} se ha {$message} correctamente.", 'codigo_estado' => $detailPromotion->codigo_estado]);
-            }catch(\Exception $e){
+                return response()->json(['success' => true, 'message' => "{$tipo} se ha {$message} correctamente.", 'codigo_estado' => $promotion->tipo_promocion == Promocion::getTypePromo('promotion') ? $detailPromotion->codigo_estado : $promotion->codigo_estado]);            }catch(\Exception $e){
                 DB::rollback();
                 Log::error(sprintf('%s:%s', 'PromocionController:update', $e->getMessage()));
                 return response()->json(['success' => false, 'errors' => trans('app.exception')]);

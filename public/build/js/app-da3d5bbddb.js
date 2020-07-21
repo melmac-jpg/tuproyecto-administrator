@@ -30396,20 +30396,28 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             if(full.tipo_promocion == window._tp.getTypePromo['promotion']){
                                 full.tipo = 'la promoción';
+                                if(full.codigo_estado != window._tp.getState['pending']) {
+                                    if (full.codigo_estado == window._tp.getState['active']) {
+                                        return '<a href="#" title="Desactivar" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-id="'+ full.codigo_promocion +'" data-name="' + full.tipo + '" data-action="desactivar"> <i class="fa fa-toggle-on"></i></a>';
+                                    } else {
+                                        return '<a href="#" title="Activar" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-id="'+ full.codigo_promocion +'" data-name="'+ full.tipo +'" data-action="activar"> <i class="fa fa-toggle-off"></i></a>';
+                                    }
+                                } else {
+                                    return full.tipo + ' no ha sido aprobada';
+                                }
                             }
 
                             if(full.tipo_promocion == window._tp.getTypePromo['advertisement']){
                                 full.tipo = 'el anuncio';
-                            }
-
-                            if(full.codigo_estado != window._tp.getState['pending']) {
-                                if (full.codigo_estado == window._tp.getState['active']) {
-                                    return '<a href="#" title="Desactivar" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-id="'+ full.codigo_promocion +'" data-name="' + full.tipo + '" data-action="desactivar"> <i class="fa fa-toggle-on"></i></a>';
+                                if(full.estado_anuncio != window._tp.getState['pending']) {
+                                    if (full.estado_anuncio == window._tp.getState['active']) {
+                                        return '<a href="#" title="Desactivar" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-id="'+ full.codigo_promocion +'" data-name="' + full.tipo + '" data-action="desactivar"> <i class="fa fa-toggle-on"></i></a>';
+                                    } else {
+                                        return '<a href="#" title="Activar" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-id="'+ full.codigo_promocion +'" data-name="'+ full.tipo +'" data-action="activar"> <i class="fa fa-toggle-off"></i></a>';
+                                    }
                                 } else {
-                                    return '<a href="#" title="Activar" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-id="'+ full.codigo_promocion +'" data-name="'+ full.tipo +'" data-action="activar"> <i class="fa fa-toggle-off"></i></a>';
+                                    return full.tipo + ' no ha sido aprobada';
                                 }
-                            } else {
-                                return full.tipo + ' no ha sido aprobada';
                             }
                         }
                     },
@@ -30496,6 +30504,8 @@ app || (app = {});
                                     'type': type
                                 }
                                 _.extend(_this.configAlert, config);
+
+                                console.log('Response', resp);
 
                                 //complete proccess
                                 if( resp.success !== undefined ){

@@ -33,7 +33,7 @@ class Promocion extends Model
 	public static function promotions(array $filters = [])
 	{
 		$query = Promocion::query();
-		$query->select('promocion.codigo_promocion', 'usuario.correo_electronico', 'detalle_promocion.codigo_estado', 'tipo_promocion',
+		$query->select('promocion.codigo_promocion', 'usuario.correo_electronico', 'detalle_promocion.codigo_estado', 'promocion.codigo_estado as estado_anuncio', 'tipo_promocion',
 			DB::raw("initcap(nombre_estado) as nombre_estado"),
 			DB::raw("initcap( (CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) ) as nombre_usuario")
 		);
