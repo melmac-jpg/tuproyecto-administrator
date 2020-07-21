@@ -86,6 +86,7 @@ class RegisteredProgram extends Command
             // Preparar Nivel de educación
             $levels = NivelEducacion::pluck('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
 
+            \Log::info("Inicia Consulta \n");
             // Recuperar preguntas
             $arQuestions = $survey->getSurveyQuestions();
             switch ($program->codigo_orientacion_convocatoria) {
@@ -332,7 +333,7 @@ class RegisteredProgram extends Command
                     }
                 break;
             }
-
+            \Log::info("Fin Consulta \n");
             // Prepare file
             $filename = sprintf('%s_%s_%s.xlsx', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
@@ -345,7 +346,7 @@ class RegisteredProgram extends Command
                     $sheet->rows($data);
                  });
             })->string('xlsx');
-
+            \Log::info("Creo excel \n");
             
             // Store file to s3
             Storage::put($filepath, $file, 'public');
@@ -357,7 +358,7 @@ class RegisteredProgram extends Command
 
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-
+            \Log::info("Cargo excel \n");
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';
@@ -367,6 +368,8 @@ class RegisteredProgram extends Command
             $data['_inst'] = $institution->codigo_institucion;
             $data['_url'] = $fileurl;
             SendEmail::notification($data);
+
+            \Log::info("Envio correo \n");
 
         }catch(\Exception $e) {
             Log::error(sprintf('%s:%s', 'RegisteredProgram:command', $e->getMessage()));
