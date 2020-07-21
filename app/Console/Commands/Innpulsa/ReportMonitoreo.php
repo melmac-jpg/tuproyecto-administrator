@@ -42,6 +42,8 @@ class ReportMonitoreo extends Command
       if(!$user instanceof Usuario) {
         throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
       }
+
+      \Log::info("Empezo la consulta \n");
       $query = RegistroConvocatoria::query();
       $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'ue.biografia_usuario as descipcion_proyecto', 'uo.telefono_usuario as telefono_proyecto', 'uo.movil_usuario as movil_proyecto', 'uo.nombre_usuario', 'uo.direccion_usuario as direccion_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
         DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'carta_compormiso_compra.fecha_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto2.codigo_registro_fase_usuario as register_phase_2',
@@ -448,10 +450,11 @@ class ReportMonitoreo extends Command
       $query->orderBy('fecha_registro_convocatoria', 'asc');
       $query->orderBy('hora_registro_convocatoria','asc');
       $data = $query->get();
-
+      \Log::info("Termino la consulta \n");
       // Prepare file
       $filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
+      \Log::info("Empezo el excel \n");
       $file = Excel::create($filename, function($excel) use($data) {
         // Set sheet alignement
         $excel->getDefaultStyle()
@@ -1051,6 +1054,7 @@ class ReportMonitoreo extends Command
 
         });
       })->string('xlsx');
+      \Log::info("Termino el excel \n");
       // Store file to s3
       Storage::put($filepath, $file, 'public');
       // File valid
@@ -1059,6 +1063,7 @@ class ReportMonitoreo extends Command
       }
       // Get url
       $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+      \Log::info("CArgo el archivo \n");
       // Send mail
       $data = [];
       $data['_template'] = 'emails.report';
@@ -1068,6 +1073,7 @@ class ReportMonitoreo extends Command
       $data['_inst'] = Institucion::institution('innpulsa');
       $data['_url'] = $fileurl;
       SendEmail::notification($data);
+      \Log::info("Envio el correo \n");
     }catch(\Exception $e) {
       \Log::error(sprintf('%s:%s', 'ReportUnicoInnpulsa:Command', $e->getMessage()));
       abort(500);
