@@ -199,6 +199,7 @@ class ReportReto3 extends Command
             $query->where('registro_convocatoria.codigo_convocatoria', '=', Innpulsa::$challenge_reto1);
             $query->orderBy('fecha_registro_convocatoria','asc');
             $query->orderBy('hora_registro_convocatoria','asc');
+            $query->limit(10);
             $data = $query->get();
 
             // Prepare file
@@ -240,6 +241,7 @@ class ReportReto3 extends Command
                         'Tienes empresa legalmente constituida (SI/NO)',
                         'Tipo de Postulación (Persona Natural / Persona Jurídica) Proyecto-Empresa',
                         'Nombre proyecto/Empresa',
+                        'Descripción de la Empresa',
                         'Emprendedor (No tiene empresa legalmente constituida)',
                         '','','','','','','','','','','','','',
                         'Persona Jurídica',
@@ -258,7 +260,7 @@ class ReportReto3 extends Command
                         'EMPRESARIO Y ASESOR','','','','','','','','','','','','','','','','','','','','','',
                         'ASESOR DE SERVICIO','','','','','','',''
                     ]);
-                    $sheet->mergeCells('F2:S2');
+                    $sheet->mergeCells('G2:T2');
                     $sheet->mergeCells('T2:AO2');
                     $sheet->mergeCells('AX2:BE2');
                     $sheet->mergeCells('BF2:CA2');
@@ -281,7 +283,7 @@ class ReportReto3 extends Command
 
                     // Three level titles
                     $sheet->appendRow([
-                        '','','','','',
+                        '','','','','','',
                         'Género',
                         'Nombres',
                         'Primer Apellido',
@@ -312,7 +314,7 @@ class ReportReto3 extends Command
                     $sheet->mergeCells('BF3:CA3');
                     $sheet->mergeCells('CB3:CI3');
 
-                    $sheet->cells('F3:AR3', function($cells) {
+                    $sheet->cells('G3:AP3', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
@@ -399,8 +401,8 @@ class ReportReto3 extends Command
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','AP','AQ','AR','AS','AT','AU','AV','AW'], 'rows' => [ [2,4] ] ]);
-                    $sheet->setMergeColumn([ 'columns' => ['F','G','H','I','J','K','L','M','N','O','P','Q','R','S','AN','AO'], 'rows' => [ [3,4] ] ]);
+                    $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E', 'F','AP','AQ','AR','AS','AT','AU','AV','AW'], 'rows' => [ [2,4] ] ]);
+                    $sheet->setMergeColumn([ 'columns' => ['G','H','I','J','K','L','M','N','O','P','Q','R','S','AN','AO'], 'rows' => [ [3,4] ] ]);
 
                     foreach ($data as $value) {
                         $categorias_marketplace = explode(',', $value->categorias_marketplace);
@@ -411,6 +413,7 @@ class ReportReto3 extends Command
                             $value->empresa_constituida,
                             $value->nombre_clase_emprendimiento,
                             $value->nombre_proyecto,
+                            'Prueba de descripcion',
                             isset(Usuario::$gender[$value->genero_persona]) ? Usuario::$gender[$value->genero_persona]: '',
                             $value->nombre_usuario,
                             $value->primer_apellido_persona,
