@@ -52,11 +52,13 @@ class ReportReto3 extends Command
 
             // Prepare data
             $query = RegistroFaseUsuario::query();
-            $query->select('numero_registro_convocatoria', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'nombre_clase_emprendimiento', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_aceptacion_carta_compormiso_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra', 'fecha_aprobacion_asesor_acuerdo_compra', 
-                DB::raw("COALESCE(usentity.nombre_usuario, '') as entity_name"), 'usentity.numero_contrato', 'usentity.fecha_inicio_contrato', 'usentity.fecha_fin_contrato', 'producto.nombre_producto', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'valor_total_compra', 'saldo_detalle_voucher',
+            $query->select('numero_registro_convocatoria', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'nombre_clase_emprendimiento', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.identificacion_usuario as codigo_nit', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_aceptacion_carta_compormiso_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra', 'fecha_aprobacion_asesor_acuerdo_compra','rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2','carta_compormiso_compra.fecha_carta_compormiso_compra', 'acuerdo_compra.fecha_finalizacion_actividades',
+                DB::raw("COALESCE(usentity.nombre_usuario, '') as entity_name"), 'usentity.numero_contrato', 'usentity.fecha_inicio_contrato', 'usentity.fecha_fin_contrato', 'producto.nombre_producto', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'valor_total_compra', 'saldo_detalle_voucher', 'ue.biografia_usuario as descripcion_empresa', 'uo.direccion_usuario as direccion_user', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2',
                 DB::raw("(detalle_voucher.valor_detalle_voucher - detalle_voucher.saldo_detalle_voucher) as valor_total_acuerdos"),
                 DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
                 DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
+                DB::raw("trim(initcap(cien.distrito_ciudad)) as departamento_empresa"),
+                DB::raw("trim(initcap(cien.nombre_ciudad)) as ciudad_empresa"),
                 DB::raw("(CASE WHEN saldo_detalle_voucher = 0 THEN 'CERRADO' ELSE 'PENDIENTE' END) AS estado_llaves_acceso"),
                 DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1913 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
                 DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1222 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_documento"),
@@ -148,13 +150,78 @@ class ReportReto3 extends Command
                                 WHEN (compra.codigo_estado = 6 AND acuerdo_compra.codigo_estado = 7) THEN 'EN AJUSTES'
                             ELSE null END)
                         )
-                    ELSE null END ) AS estado_entregables")
+                    ELSE null END ) AS estado_entregables"),
+                    DB::raw("
+                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 40) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+                            JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+                            JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+                            JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+                            JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+                            WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+                            AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 5
+                        )
+                    ELSE null
+                END )
+                AS enterprising_team"),
+        DB::raw("
+                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+                            JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+                            JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+                            JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+                            JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+                            WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+                            AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 6
+                        )
+                    ELSE null
+                END )
+                AS market"),
+        DB::raw("
+                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+                            JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+                            JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+                            JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+                            JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+                            WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+                            AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 7
+                        )
+                    ELSE null
+                END )
+                AS product"),
+        DB::raw("
+                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 10) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+                            JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+                            JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+                            JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+                            JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+                            WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+                            AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 8
+                        )
+                    ELSE null
+                END )
+                AS productive_chains")
             );
             $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
             $query->join('core.usuario_encuesta', 'registro_convocatoria.codigo_usuario_encuesta', '=', 'usuario_encuesta.codigo_usuario_encuesta');
 
             $query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
             $query->join('core.entidad', 'ue.codigo_usuario', '=', 'entidad.codigo_usuario');
+            $query->leftJoin('core.ciudad as cien', 'cien.codigo_ciudad', '=', 'ue.codigo_ciudad');
             $query->join('seguridad.usuario as uo', 'entidad.seg_codigo_usuario', '=', 'uo.codigo_usuario');
             $query->join('core.persona', 'uo.codigo_usuario', '=', 'persona.codigo_usuario');
             $query->join('core.ciudad', 'uo.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
@@ -211,25 +278,31 @@ class ReportReto3 extends Command
 
                     // One level titles
                     $sheet->appendRow([
-                        'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3','','','','','RETO 3','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',''
+                        'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3','','','','','RETO 3','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','ENTREGABLES Y FACTURACION',
                     ]);
 
-                    $sheet->mergeCells('A1:AR1');
-                    $sheet->mergeCells('AS1:AW1');
-                    $sheet->mergeCells('AX1:CI1');
+                    $sheet->mergeCells('A1:AZ1');
+                    $sheet->mergeCells('BA1:BE1');
+                    $sheet->mergeCells('BF1:CU1');
+                    $sheet->mergeCells('CV1:DB1');
 
-                    $sheet->cells('A1:AR1', function($cells) {
+                    $sheet->cells('A1:AS1', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AS1:BG1', function($cells) {
+                    $sheet->cells('BA1:BE1', function($cells) {
                         $cells->setBackground('#F5D0A9');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AX1:CI1', function($cells) {
+                    $sheet->cells('BF1:CU1', function($cells) {
                         $cells->setBackground('#9FF781');
+                        $cells->setAlignment('center');
+                    });
+
+                    $sheet->cells('CV1:DB1', function($cells) {
+                        $cells->setBackground('#FA8072');
                         $cells->setAlignment('center');
                     });
 
@@ -240,10 +313,11 @@ class ReportReto3 extends Command
                         'Tienes empresa legalmente constituida (SI/NO)',
                         'Tipo de Postulación (Persona Natural / Persona Jurídica) Proyecto-Empresa',
                         'Nombre proyecto/Empresa',
+                        'Descripción de la Empresa',
                         'Emprendedor (No tiene empresa legalmente constituida)',
                         '','','','','','','','','','','','','',
                         'Persona Jurídica',
-                        '','','','','','','','','','','','','','','','','','','','','',
+                        '','','','','','','','','','','','','','','','','','','','','','','','','','','','',
                         'CIIU',
                         'Actividad Económica',
                         'Sector Económico o Industria',
@@ -254,34 +328,47 @@ class ReportReto3 extends Command
                         'Categoría de Servicio  2',
                         'Categoría de Servicio  3',
                         // RETO 4
-                        'EMPRESARIO','','','','','','','',
+                        'EMPRESARIO','','','','','','','','','','',
                         'EMPRESARIO Y ASESOR','','','','','','','','','','','','','','','','','','','','','',
-                        'ASESOR DE SERVICIO','','','','','','',''
+                        'ASESOR DE SERVICIO','','','','','','','',
+                        'No Factura',
+                        'Fecha de Gestión Factura',
+                        'No Factura Real',
+                        'Fecha Factura Real',
+                        'Valor Facura (SubTotal)',
+                        'Valor IVA',
+                        'Valor Facura Total',
+                        'Fuente de Recursos'
                     ]);
-                    $sheet->mergeCells('F2:S2');
-                    $sheet->mergeCells('T2:AO2');
-                    $sheet->mergeCells('AX2:BE2');
-                    $sheet->mergeCells('BF2:CA2');
-                    $sheet->mergeCells('CB2:CI2');
+                    $sheet->mergeCells('G2:AA2');
+                    $sheet->mergeCells('AB2:AU2');
+                    $sheet->mergeCells('BF2:BP2');
+                    $sheet->mergeCells('BQ2:CL2');
+                    $sheet->mergeCells('CM2:CU2');
 
-                    $sheet->cells('A2:AR2', function($cells) {
+                    $sheet->cells('A2:AZ2', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AS2:AW2', function($cells) {
+                    $sheet->cells('BA2:BE2', function($cells) {
                         $cells->setBackground('#F5D0A9');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AX2:CI2', function($cells) {
+                    $sheet->cells('BF2:CU2', function($cells) {
                         $cells->setBackground('#9FF781');
+                        $cells->setAlignment('center');
+                    });
+
+                    $sheet->cells('CV2:DB2', function($cells) {
+                        $cells->setBackground('#FA8072');
                         $cells->setAlignment('center');
                     });
 
                     // Three level titles
                     $sheet->appendRow([
-                        '','','','','',
+                        '','','','','','',
                         'Género',
                         'Nombres',
                         'Primer Apellido',
@@ -292,6 +379,13 @@ class ReportReto3 extends Command
                         'Número de Teléfono',
                         'Número de Celular',
                         'Correo Electrónico',
+                        'Nombre Contacto Adicional o Postulante',
+                        'Ciudad de Registro de la Empresa',
+                        'Departamento de Registro de la Empresa',
+                        'Dirección Correspondencia',
+                        'Puntaje Final Reto 2',
+                        'Fecha de Notificación Reto 2',
+                        'No De Radicado',
                         'Ciudad de Residencia',
                         'Departamento',
                         'Dirección de Correspondencia',
@@ -302,29 +396,29 @@ class ReportReto3 extends Command
                         'Datos de Contacto','','','','','','','',
                         'NIT',
                         'Razón Social','','','','','','','','',
-                        'Vinculación de Clientes','','','','','','','',
+                        'Vinculación de Clientes','','','','','','','','','','',
                         'Acuerdos de Negociación','','','','','','','','','','','','','','','','','','','','','',
                         'PAGO DEL SERVICIO','','','','','','',''
                     ]);
-                    $sheet->mergeCells('T3:AE3');
-                    $sheet->mergeCells('AF3:AM3');
-                    $sheet->mergeCells('AX3:BE3');
-                    $sheet->mergeCells('BF3:CA3');
-                    $sheet->mergeCells('CB3:CI3');
+                    $sheet->mergeCells('AB3:AF3');
+                    $sheet->mergeCells('AG3:AU3');
+                    $sheet->mergeCells('BF3:BP3');
+                    $sheet->mergeCells('BQ3:CL3');
+                    $sheet->mergeCells('CM3:CU3');
 
-                    $sheet->cells('F3:AR3', function($cells) {
+                    $sheet->cells('G3:AZ3', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AX3:CI3', function($cells) {
+                    $sheet->cells('BF3:CT3', function($cells) {
                         $cells->setBackground('#9FF781');
                         $cells->setAlignment('center');
                     });
 
                     // Headers
                     $sheet->appendRow([
-                        '','','','','','','','','','','','','','','','','','','',
+                        '','','','','','','','','','','','','','','','','','','','','','','','','','','',
                         'Género',
                         'Nombres Completos',
                         'Apellidos Completos',
@@ -356,9 +450,11 @@ class ReportReto3 extends Command
                         'Fecha Consulta Centinela',
                         'Resultados Centinela',
                         'Fecha Documentos',
+                        'Fecha Envio Carta Compromiso',
                         'Fecha de Aceptación Carta de Compromiso',
                         'Número del contrato proveedor',
                         'Nombre del proveedor',
+                        'NIT Asesor',
                         'Fecha de legalización del contrato',
                         'Fecha de terminación del contrato',
                         'Categoría de servicio',
@@ -366,6 +462,7 @@ class ReportReto3 extends Command
                         'Nombre del Servicio',
                         'Fecha inicio de actividades',
                         'Fecha de finalización del acuerdo',
+                        'Nueva Fecha de Finalizacion (Prorrogas)',
                         'Duración del Servicio (Meses)',
                         'Valor Final del Servcio',
                         'Aporte Unidad',
@@ -377,6 +474,7 @@ class ReportReto3 extends Command
                         'Valor Total de los Acuerdos por empresa',
                         'Diferencia en valor respecto a llave otorgada',
                         'Estado Acuerdo',
+                        'Fecha Carta de Notificación - Cierre de la Llave',
                         'Estado de llave de acceso',
                         'Responsable proceso de negociación',
                         'Estado entregables enviados por el Asesor',
@@ -389,18 +487,18 @@ class ReportReto3 extends Command
                         'Valor final pagado'
                     ]);
 
-                    $sheet->cells('T4:AM4', function($cells) {
+                    $sheet->cells('W4:AU4', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AX4:CI4', function($cells) {
+                    $sheet->cells('BF4:CU4', function($cells) {
                         $cells->setBackground('#9FF781');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','AP','AQ','AR','AS','AT','AU','AV','AW'], 'rows' => [ [2,4] ] ]);
-                    $sheet->setMergeColumn([ 'columns' => ['F','G','H','I','J','K','L','M','N','O','P','Q','R','S','AN','AO'], 'rows' => [ [3,4] ] ]);
+                    $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','F','AY','AZ','AX','BA','BB','BC','BD','BE','CV','CW','CX','CY','CZ','DA','DB'], 'rows' => [ [2,4] ] ]);
+                    $sheet->setMergeColumn([ 'columns' => ['G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','AA','AV','AW'], 'rows' => [ [3,4] ] ]);
 
                     foreach ($data as $value) {
                         $categorias_marketplace = explode(',', $value->categorias_marketplace);
@@ -411,6 +509,7 @@ class ReportReto3 extends Command
                             $value->empresa_constituida,
                             $value->nombre_clase_emprendimiento,
                             $value->nombre_proyecto,
+                            $value->descripcion_empresa,
                             isset(Usuario::$gender[$value->genero_persona]) ? Usuario::$gender[$value->genero_persona]: '',
                             $value->nombre_usuario,
                             $value->primer_apellido_persona,
@@ -421,6 +520,13 @@ class ReportReto3 extends Command
                             $value->telefono_usuario,
                             $value->movil_usuario,
                             $value->correo_electronico,
+                            $value->nombre_usuario,
+                            $value->ciudad_empresa,
+                            $value->departamento_empresa,
+                            $value->direccion_user,
+                            !is_null($value->crfu_reto2) ? round( (($value->enterprising_team / 100) * 40) + (($value->market / 100) * 25) + (($value->product / 100) * 25) + (($value->productive_chains / 100) * 10) ) : '',
+                            $value->notificacion_cambio_registro_fase2,
+                            '',
                             $value->ciudad_usuario,
                             $value->departamento_usuario,
                             $value->direccion_usuario,
@@ -465,9 +571,11 @@ class ReportReto3 extends Command
                             '',
                             '',
                             $value->fecha_documentos,
+                            $value->fecha_carta_compormiso_compra,
                             $value->fecha_aceptacion_carta_compormiso_compra,
                             $value->numero_contrato,
                             $value->entity_name,
+                            $value->codigo_nit,
                             $value->fecha_inicio_contrato,
                             $value->fecha_fin_contrato,
                             $value->nombre_categoria_producto,
@@ -475,6 +583,7 @@ class ReportReto3 extends Command
                             $value->nombre_cat_padre_producto,
                             $value->fecha_inicio_actividades_acuerdo,
                             $value->fecha_final_actividades_acuerdo,
+                            $value->fecha_finalizacion_actividades,
                             $value->duracion_servicio_meses,
                             $value->valor_total_compra,
                             $value->valor_total_compra,
@@ -486,6 +595,7 @@ class ReportReto3 extends Command
                             $value->valor_total_acuerdos,
                             $value->saldo_detalle_voucher,
                             $value->estado_acuerdo,
+                            '',
                             $value->estado_llaves_acceso,
                             $value->responsable_proceso,
                             $value->estado_entregables,

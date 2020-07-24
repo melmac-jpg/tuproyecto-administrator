@@ -56,10 +56,10 @@ class ReportNotAbsoluteEmpodera extends Command
 		$query->join('core.persona','entrepreneur.codigo_usuario','=','persona.codigo_usuario');
 		$query->where('registro_convocatoria.codigo_convocatoria', Innpulsa::$challenge_empodera_reto_1_2020);
 		$query->where('registro_fase_usuario.codigo_fase', Innpulsa::$stage_challenge_empodera_1_2020);
-		// $query->where('registro_fase_usuario.visualizacion_usuario', false);
+		$query->where('registro_fase_usuario.visualizacion_usuario', false);
 		$query->whereIn('registro_fase_usuario.codigo_estado', [ Estado::getState('active') ]);
 		$query->whereRaw('usuario_encuesta.puntaje_total_encuesta < 0');
-		// $query->whereRaw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) >= 5");
+		$query->whereRaw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) >= 5");
 		$items = $query->get();		
 		DB::beginTransaction();
 		try {
@@ -78,21 +78,21 @@ class ReportNotAbsoluteEmpodera extends Command
 				// 	}
 				// }
 
-	        	// $data = [];
-				// $data['_template'] = 'emails.program.notification_empodera';
-				// $data['_subject'] = 'Conoce los resultados de tu aplicación - iNNpulsa Empodera 2020';
-				// // Data Template
-				// $data['comment'] = trans('program.mail.body.empodera2020');
-				// $data['_to'] = $registerPhase->correo_electronico;
-				// $data['_to_name'] = ucwords(strtolower($registerPhase->entrepreneur_name));
-				// $data['_inst'] = Institucion::institution('innpulsa');				
-				// SendEmail::notification($data);
+	        	$data = [];
+				$data['_template'] = 'emails.program.notification_empodera';
+				$data['_subject'] = 'Conoce los resultados de tu aplicación - iNNpulsa Empodera 2020';
+				// Data Template
+				$data['comment'] = trans('program.mail.body.empodera2020');
+				$data['_to'] = $registerPhase->correo_electronico;
+				$data['_to_name'] = ucwords(strtolower($registerPhase->entrepreneur_name));
+				$data['_inst'] = Institucion::institution('innpulsa');				
+				SendEmail::notification($data);
 				
-				// $registerPhase->visualizacion_usuario = true;
-				// $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-				// $registerPhase->notificacion_registro_fase_usuario = true;
-				// $registerPhase->seg_codigo_usuario = 45352; // Soporte
-				// $registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
+				$registerPhase->visualizacion_usuario = true;
+				$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+				$registerPhase->notificacion_registro_fase_usuario = true;
+				$registerPhase->seg_codigo_usuario = 45352; // Soporte
+				$registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
 				$registerPhase->codigo_estado = 26;
 				$registerPhase->save();
 			}
