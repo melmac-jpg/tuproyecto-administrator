@@ -92,7 +92,8 @@ class ReportNotAbsoluteEmpodera extends Command
 				$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 				$registerPhase->notificacion_registro_fase_usuario = true;
 				$registerPhase->seg_codigo_usuario = 45352; // Soporte
- 				$registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
+				$registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
+				$registerPhase->codigo_estado = 26;
 				$registerPhase->save();
 			}
 

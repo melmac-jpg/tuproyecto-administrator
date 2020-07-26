@@ -33,8 +33,9 @@ class Promocion extends Model
 	public static function promotions(array $filters = [])
 	{
 		$query = Promocion::query();
-		$query->select('promocion.codigo_promocion', 'usuario.correo_electronico', 'detalle_promocion.codigo_estado', 'tipo_promocion',
-			DB::raw("initcap(nombre_estado) as nombre_estado"),
+		$query->select('promocion.codigo_promocion', 'usuario.correo_electronico', 'tipo_promocion',
+			DB::raw("( CASE WHEN detalle_promocion.codigo_estado IS NULL THEN promocion.codigo_estado ELSE detalle_promocion.codigo_estado END ) as codigo_estado"),
+			DB::raw("( CASE WHEN estado.nombre_estado IS NULL THEN estpro.nombre_estado ELSE estado.nombre_estado END ) as nombre_estado"),
 			DB::raw("initcap( (CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) ) as nombre_usuario")
 		);
 		$query->join('core.usuario_institucion', function($join){
@@ -51,6 +52,7 @@ class Promocion extends Model
 			->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 		$query->leftJoin('core.estado', 'detalle_promocion.codigo_estado', '=', 'estado.codigo_estado');
+		$query->leftJoin('core.estado as estpro', 'estpro.codigo_estado', '=', 'promocion.codigo_estado');
 
 		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])){
 			$query->where('detalle_promocion.codigo_estado', '=', $filters['codigo_estado']);

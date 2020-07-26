@@ -179,7 +179,7 @@ class AsignacionJurado extends Model
         }
       }
 
-        $query->where('registro_fase_usuario.codigo_estado', '!=', Estado::getState('inactive'));
+        $query->whereNotIn('registro_fase_usuario.codigo_estado', [Estado::getState('inactive'), Estado::getState('returned')]);
 
         return Datatables::of($query)
             ->make(true);
