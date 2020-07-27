@@ -29,6 +29,7 @@ class AsignacionJuradoController extends Controller
 				}
 				return AsignacionJurado::getAssignments($evaluation, $request->all());
 			}else{
+				// dd($request->all());
 				return AsignacionJurado::getRegistersList($request->all());
 			}
 		}
