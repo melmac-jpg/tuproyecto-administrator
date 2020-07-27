@@ -164,7 +164,7 @@ app || (app = {});
                     {
                         name: this.parameters.data['title'],
                         type: this.parameters.data['type'],
-                        barWidth: '40%',
+                        barWidth: '30%',
                         data: valuesEchart
                     }
                 ]
