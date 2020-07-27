@@ -160,6 +160,7 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
+                            console.log('Full data', full);
                             if(full.tipo_promocion == window._tp.getTypePromo['promotion']){
                                 full.tipo = 'la promoción';
                             }
@@ -262,6 +263,8 @@ app || (app = {});
                                     'type': type
                                 }
                                 _.extend(_this.configAlert, config);
+
+                                console.log('Response', resp);
 
                                 //complete proccess
                                 if( resp.success !== undefined ){

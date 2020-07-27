@@ -494,7 +494,7 @@ app || (app = {});
                     {
                         targets: 8,
                         orderable: false,
-                        "visible": false,
+                        "visible": true,
                         className: 'select-checkbox',
                         render: function ( data, type, full, row ) {
                             return '';
@@ -1009,18 +1009,22 @@ app || (app = {});
         searchAldea20: function(e) {
             e.preventDefault();
 
-            if(this.$searchordenPhase.val() == _tp.getPhases['aldea__20__moment_3']) {
-                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
-                this.gridSearchTable.column(8).visible(true);
-                this.gridSearchTable.select.style('multi');
-                this.gridSearchTable.select.selector('td:last-child');
-                this.gridSearchTable.ajax.reload();
-            }  else {
-                $('div.col-sm-1').html('');
-                this.gridSearchTable.column(8).visible(false);
-                this.gridSearchTable.select.style('api');
-                this.gridSearchTable.ajax.reload();
-            }
+            // Code Here
+
+            this.gridSearchTable.ajax.reload();
+
+            // if(this.$searchordenPhase.val() == _tp.getPhases['aldea__20__moment_3']) {
+            //     $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+            //     this.gridSearchTable.column(8).visible(true);
+            //     this.gridSearchTable.select.style('multi');
+            //     this.gridSearchTable.select.selector('td:last-child');
+            //     this.gridSearchTable.ajax.reload();
+            // }  else {
+            //     $('div.col-sm-1').html('');
+            //     this.gridSearchTable.column(8).visible(false);
+            //     this.gridSearchTable.select.style('api');
+            //     this.gridSearchTable.ajax.reload();
+            // }
         },
 
         searchEmpodera: function(e) {

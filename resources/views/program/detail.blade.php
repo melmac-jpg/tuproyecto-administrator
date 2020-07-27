@@ -649,6 +649,7 @@
 					</tbody>
 				</table>
 			</div>
+			<button class="btn btn-success btn-notify-empodera-2020">Notificar</button>
 		</div>
 	</script>
 
