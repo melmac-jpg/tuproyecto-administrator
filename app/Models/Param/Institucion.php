@@ -49,7 +49,7 @@ class Institucion extends Model
 
     public static function getInstitution()
     {
-   		$institution = self::institution('compensar');
+   		$institution = self::institution('innpulsa');
 		if (strpos(Request::getHost(), 'terpel') !== false) {
 			$institution = self::institution('terpel');
   		}elseif (strpos(Request::getHost(), 'hilandoempresa') !== false) {
@@ -105,15 +105,15 @@ class Institucion extends Model
 			case 'plataforma':
 				return 2;
 			break;
-			
+
 			default:
 				return null;
 			break;
 		}
 	}
-	
+
 	public static function getInstitutions(array $filters = []) {
-		
+
 		$institution = Institucion::query();
 		$institution->select('institucion.codigo_institucion', 'institucion.nombre_institucion', 'institucion.codigo_estado');
 
@@ -161,16 +161,16 @@ class Institucion extends Model
 		$home = '';
 		switch ($institution) {
             case 'muro':
-                $home = 'Comunidad';    
+                $home = 'Comunidad';
             break;
             case 'cursos':
-                $home = 'Cursos';    
+                $home = 'Cursos';
             break;
             case 'programas':
-                $home = 'Convocatoria';    
+                $home = 'Convocatoria';
             break;
 		}
-		
+
 		return $home;
 	}
 
@@ -186,7 +186,7 @@ class Institucion extends Model
 		$query->where('parametro.codigo_tipo_campo', '=', self::getTypeCamp($type));
 		$query->where('parametro.codigo_estado', '=', Estado::getState('active'));
 		$query->orderBy('codigo_tipo_parametro', 'ASC');
-		
+
 		return $query->get();
 	}
 
