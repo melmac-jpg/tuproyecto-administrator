@@ -79,14 +79,14 @@ class ReportNotAbsolute extends Command
 				$data['_inst'] = Institucion::institution('innpulsa');
 				$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto', $registerPhase->nickname_usuario, 'convocatorias');
 				SendEmail::notification($data);
-				*/
+				
 				$registerPhase->visualizacion_usuario = true;
 				$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 				$registerPhase->notificacion_registro_fase_usuario = true;
 				$registerPhase->seg_codigo_usuario = 45352; // Soporte
 				$registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
 				$registerPhase->codigo_estado = 26;
-				$registerPhase->save();
+				$registerPhase->save();*/
 			}
 
 			// Commit Transaction
