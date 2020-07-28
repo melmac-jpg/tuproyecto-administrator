@@ -97,10 +97,13 @@ Route::group(['middleware' => 'auth'], function()
 			Route::resource('documentador', 'DocumentadorController', ['only' => ['index', 'show', 'update']]);
 			Route::resource('compromiso', 'CartaCompromisoController', ['only' => ['index', 'show', 'update']]);
 			Route::post('orden', ['as' => 'orden', 'uses' => 'FaseController@order']);
-      Route::post('orderAdjuntoFase', ['as' => 'orderAdjuntoFase', 'uses' => 'FaseController@orderAdjuntoFase']);
+     	 	Route::post('orderAdjuntoFase', ['as' => 'orderAdjuntoFase', 'uses' => 'FaseController@orderAdjuntoFase']);
 			Route::get('notificacion/{usuario}', ['as' => 'notificacion', 'uses' => 'FaseUsuarioController@notification']);
-      Route::resource('recurso', 'FaseRecursoController', ['only' => ['index', 'store', 'update']]);
-    });
+      		Route::resource('recurso', 'FaseRecursoController', ['only' => ['index', 'store', 'update']]);
+		});
+		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function() {
+			Route::resource('evaluacion', 'RespuestaEvaluacionController', ['only' => ['show']]);
+		});
 		Route::resource('fase', 'FaseController', ['only' => ['index', 'store', 'update']]);
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index','store', 'update']]);
 		Route::resource('reporte', 'Reportes\ConvocatoriaController', ['only' => ['index']]);

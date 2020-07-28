@@ -646,8 +646,63 @@ class FaseUsuarioController extends Controller
 								$register->save();
 
 							break;
+
+							case Fase::getIdPhase('aldea__20_first__moment'):
+								// Scoring of the survey
+								$scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
+
+								if(!$scoringSurvey instanceof UsuarioEncuesta){
+									DB::rollback();
+									return response()->json(['success' => false, 'errors' => 'No se encontro el usuario encuesta']);
+								}
+
+								$second__moment = Fase::find( Fase::getIdPhase('aldea__20_second__moment') );
+								if(!$second__moment instanceof Fase) {
+									DB::rollback();
+									return response()->json(['success' => false, 'errors' => 'No se encontro el momento 1']);
+								}
+
+								if($request->turn || $request->data['turn']){
+									if($scoringSurvey->puntaje_total_encuesta >= $phase->rango_inferior_evaluacion) {
+										$registerPhase->codigo_estado = Estado::getState('returned');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										// Insert Register Phase User
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = $second__moment->codigo_fase;
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = date('Y-m-d');
+										$register->hora_registro_fase_usuario = date('H:i:s');
+										$register->codigo_estado = Estado::getState('active');
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->visualizacion_usuario = false;
+										$register->save();
+									} else {
+										$registerPhase->codigo_estado = Estado::getState('returned');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										$data = [];
+										$data['_template'] = 'emails.program.innpulsa.moment__one__refused';
+										$data['_subject'] = 'Notificacion Momento 1';
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+										$data['_entity_name'] = $dataUser->entity_name;
+										$data['_inst'] = session('institution')->codigo_institucion;
+										SendEmail::notification($data);
+									}
+								} else {
+									$registerPhase->visualizacion_usuario = false;
+									$registerPhase->notificacion_registro_fase_usuario = false;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+								}
+							break;
 						}
-						
 					$registerPhase->save();
 					break;
           	}
@@ -1033,7 +1088,10 @@ class FaseUsuarioController extends Controller
 								{
 									// phase 2 complete
 									$registerPhase->codigo_estado = Estado::getState('forward');
-
+									$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+									if(!$dataUser instanceof Usuario) {
+										return response()->json(['success' => false, 'errors' => 'La entidad no pertenece a un usuario registrado.']);
+									}
 									// Insert Register Phase User
 									$register = new RegistroFaseUsuario;
 									$register->codigo_fase = Fase::getIdPhase('three_challenge');
@@ -1292,6 +1350,61 @@ class FaseUsuarioController extends Controller
 								$register->save();
 
 							break;
+							case Fase::getIdPhase('aldea__20_first__moment'):
+								// Scoring of the survey
+								$scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
+
+								if(!$scoringSurvey instanceof UsuarioEncuesta){
+									DB::rollback();
+									return response()->json(['success' => false, 'errors' => 'No se encontro el usuario encuesta']);
+								}
+
+								$second__moment = Fase::find( Fase::getIdPhase('aldea__20_second__moment') );
+								if(!$second__moment instanceof Fase) {
+									DB::rollback();
+									return response()->json(['success' => false, 'errors' => 'No se encontro el momento 1']);
+								}
+
+								if($request->turn || $request->data['turn']){
+									if($scoringSurvey->puntaje_total_encuesta >= $phase->rango_inferior_evaluacion) {
+										$registerPhase->codigo_estado = Estado::getState('returned');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										// Insert Register Phase User
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = $second__moment->codigo_fase;
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = date('Y-m-d');
+										$register->hora_registro_fase_usuario = date('H:i:s');
+										$register->codigo_estado = Estado::getState('active');
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->visualizacion_usuario = false;
+										$register->save();
+									} else {
+										$registerPhase->codigo_estado = Estado::getState('returned');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										$data = [];
+										$data['_template'] = 'emails.program.innpulsa.moment__one__refused';
+										$data['_subject'] = 'Notificacion Momento 1';
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+										$data['_entity_name'] = $dataUser->entity_name;
+										$data['_inst'] = session('institution')->codigo_institucion;
+										SendEmail::notification($data);
+									}
+								} else {
+									$registerPhase->visualizacion_usuario = false;
+									$registerPhase->notificacion_registro_fase_usuario = false;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+								}
+							break;
 						}
 						$registerPhase->save();
 					break;
@@ -1323,7 +1436,6 @@ class FaseUsuarioController extends Controller
 									$register->save();
 								}
 
-//
 								$registerPhase->codigo_estado = Estado::getState('finalized');
 								$registerPhase->visualizacion_usuario = true;
 								$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');

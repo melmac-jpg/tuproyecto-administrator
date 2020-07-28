@@ -1,0 +1,173 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use TuProyecto;
+use Custom\Innpulsa;
+
+class RespuestaEvaluacionController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        dd('Entry Index function');
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Request $request, $id)
+    {
+        // Decrypt src-params
+        list($codigo_usuario_encuesta) = TuProyecto::decryptSrcParams($id);
+        if(!$codigo_usuario_encuesta || !is_numeric($codigo_usuario_encuesta)) {
+            return response()->json(['success' => false, 'errors' => 'That code is not number']);
+        }
+
+        list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->register);
+        if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
+            return response()->json(['success' => false, 'errors' => 'That code is not number']);
+        }
+
+        $program = $request->program;
+
+        // Innovacion
+        $propiedad_innovacion = Innpulsa::getResponseEvaluationAldea20__three__moment__innovacion($codigo_usuario_encuesta, 'propiedad');
+        $motivo_innovacion = Innpulsa::getResponseEvaluationAldea20__three__moment__innovacion($codigo_usuario_encuesta, 'motivo');
+        $tipo_innovacion = Innpulsa::getResponseEvaluationAldea20__three__moment__innovacion($codigo_usuario_encuesta, 'tipo');
+        $calificacion_innovacion = Innpulsa::Calificacion__Aldea20__three_moment__innovacion($codigo_registro_fase_usuario);
+        $total_innovacion = ( $propiedad_innovacion->propiedad_score +  $motivo_innovacion->motivo_score + $tipo_innovacion->tipo_score);
+
+        $total_cal_innovacion = 0;
+        if (count($calificacion_innovacion) > 0) {
+            foreach($calificacion_innovacion as $cal) {
+                $total_cal_innovacion = $total_cal_innovacion + $cal->total_scoring;
+            }
+        }
+
+        $total_innovacion = $total_innovacion + ($total_cal_innovacion * 0.6);
+        $total_innovacion_res = $total_innovacion * 0.3;
+
+        // Escalabilidad
+
+        $idioma_escalabilidad = Innpulsa::getResponseEvaluationAldea20__three__moment__escalabilidad($codigo_usuario_encuesta, 'idioma');
+        $metas_escalabilidad = Innpulsa::getResponseEvaluationAldea20__three__moment__escalabilidad($codigo_usuario_encuesta, 'metas');
+        $calificacion_escalabilidad = Innpulsa::Calificacion__potential__Aldea20__three_moment__equipo($codigo_registro_fase_usuario);
+        $total_escalabilidad = ( $idioma_escalabilidad->idioma_score + $metas_escalabilidad->metas_score );
+
+        $total_cal_escalabilidad = 0;
+        if (count($calificacion_escalabilidad) > 0) {
+            foreach($calificacion_escalabilidad as $cal) {
+                $total_cal_escalabilidad = $total_cal_escalabilidad + $cal->total_score;
+            }
+        }
+
+        $total_escalabilidad = $total_escalabilidad + ($total_cal_escalabilidad * 0.8);
+        $total_escalabilidad_res = $total_escalabilidad * 0.15;
+
+        // Traccion
+
+        $alcance_traccion = Innpulsa::getResponseEvaluationAldea20__three__moment__traccion($codigo_usuario_encuesta, 'alcance');
+        $cuentas_traccion = Innpulsa::getResponseEvaluationAldea20__three__moment__traccion($codigo_usuario_encuesta, 'cuentas');
+        $estados_traccion = Innpulsa::getResponseEvaluationAldea20__three__moment__traccion($codigo_usuario_encuesta, 'estados');
+        $indicadores_traccion = Innpulsa::getResponseEvaluationAldea20__three__moment__traccion($codigo_usuario_encuesta, 'indicadores');
+        $total_traccion = ( $alcance_traccion->alcance_score + $cuentas_traccion->cuentas_score + $estados_traccion->estados_score + $indicadores_traccion->indicadores_score );
+        $total_traccion = $total_traccion * 0.1;
+
+        // Equipo
+        $experiencia_laboral_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($codigo_usuario_encuesta, 'laboral');
+        $experiencia_sector_equipo = Innpulsa::getSectorExprerienceAldea20__three__moment__equipo($codigo_usuario_encuesta);
+        $experiencia_emprendedora_equipo = Innpulsa::getEmprendorExprerienceAldea20__three__moment__equipo($codigo_usuario_encuesta);
+        $roles_equipo = Innpulsa::getRolesAldea20__three__moment__equipo($codigo_usuario_encuesta);
+        $genero_equipo = Innpulsa::getGenderAldea20__three__moment__equipo($codigo_usuario_encuesta);
+        $riesgo_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($codigo_usuario_encuesta, 'riesgo');
+        $decisiones_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($codigo_usuario_encuesta, 'decisiones');
+        $calificacion_equipo = Innpulsa::Calificacion__Aldea20__three_moment__equipo($codigo_registro_fase_usuario);
+        $total_equipo = ( $experiencia_laboral_equipo->laboral_score + $experiencia_sector_equipo['sector_scoring'] + $experiencia_emprendedora_equipo['emprendor_scoring'] + $roles_equipo + $genero_equipo + $riesgo_equipo->riesgo_score + $decisiones_equipo->decisiones_score );
+
+        $total_cal_equipo= 0;
+        if (count($calificacion_equipo) > 0) {
+            foreach($calificacion_equipo as $cal) {
+                $total_cal_equipo = $total_cal_equipo + (int)$cal->total_scoring;
+            }
+        }
+
+        $total_equipo = $total_equipo + ($total_cal_equipo * 0.3);
+        $total_equipo_res = $total_equipo * 0.45;
+
+        $total_score = ( $total_equipo_res + $total_traccion + $total_escalabilidad_res + $total_innovacion_res );
+        $total_score_res = $total_score * 10;
+
+        return view('program.response.evaluation',
+        compact(
+            'propiedad_innovacion', 'motivo_innovacion', 'tipo_innovacion', 'calificacion_innovacion', 'program',
+            'idioma_escalabilidad', 'metas_escalabilidad', 'calificacion_escalabilidad',
+            'alcance_traccion', 'cuentas_traccion', 'estados_traccion', 'indicadores_traccion',
+            'experiencia_laboral_equipo', 'experiencia_sector_equipo', 'experiencia_emprendedora_equipo', 'roles_equipo', 'genero_equipo', 'riesgo_equipo', 'decisiones_equipo', 'calificacion_equipo',
+            'total_score_res', 'total_equipo_res', 'total_traccion', 'total_escalabilidad_res', 'total_innovacion_res'
+        ));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}

@@ -43,7 +43,8 @@ app || (app = {});
             'click .btn-search-aldea' : 'searchAldea',
             'click .btn-search-aldea_20': 'searchAldea20',
             'click .btn-notify' : 'onNotifyMultiple',
-            'click .btn-notify-empodera-2020': 'onNotifyEmpodera2020'
+            'click .btn-notify-empodera-2020': 'onNotifyEmpodera2020',
+            'click .review__response__evaluation': 'onReviewReponse'
         },
         parameters: {
             dataFilter: {},
@@ -486,13 +487,14 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
+                            console.log('Full Data', full);
                             return _this.templateButtonsActionAldea20( {full: full} );
                         }
                     },
                     {
                         targets: 8,
                         orderable: false,
-                        "visible": false,
+                        "visible": true,
                         className: 'select-checkbox',
                         render: function ( data, type, full, row ) {
                             return '';
@@ -500,6 +502,14 @@ app || (app = {});
                     }
                 ]
             });
+        },
+
+        onReviewReponse: function(e) {
+            e.preventDefault();
+            var code_user = $(e.currentTarget).data('user'),
+                code_register = $(e.currentTarget).data('register'),
+                program = this.model.toJSON().codigo_convocatoria;
+            window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.respuestas.evaluacion.show', {'evaluacion': code_user, 'program': program, 'register': code_register}) ) );
         },
 
 
@@ -999,18 +1009,22 @@ app || (app = {});
         searchAldea20: function(e) {
             e.preventDefault();
 
-            if(this.$searchordenPhase.val() == _tp.getPhases['aldea__20__moment_3']) {
-                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
-                this.gridSearchTable.column(8).visible(true);
-                this.gridSearchTable.select.style('multi');
-                this.gridSearchTable.select.selector('td:last-child');
-                this.gridSearchTable.ajax.reload();
-            }  else {
-                $('div.col-sm-1').html('');
-                this.gridSearchTable.column(8).visible(false);
-                this.gridSearchTable.select.style('api');
-                this.gridSearchTable.ajax.reload();
-            }
+            // Code Here
+
+            this.gridSearchTable.ajax.reload();
+
+            // if(this.$searchordenPhase.val() == _tp.getPhases['aldea__20__moment_3']) {
+            //     $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+            //     this.gridSearchTable.column(8).visible(true);
+            //     this.gridSearchTable.select.style('multi');
+            //     this.gridSearchTable.select.selector('td:last-child');
+            //     this.gridSearchTable.ajax.reload();
+            // }  else {
+            //     $('div.col-sm-1').html('');
+            //     this.gridSearchTable.column(8).visible(false);
+            //     this.gridSearchTable.select.style('api');
+            //     this.gridSearchTable.ajax.reload();
+            // }
         },
 
         searchEmpodera: function(e) {
