@@ -389,6 +389,8 @@ class LoadProducts extends Command
                         $usuario_empresa->codigo_ciudad = $codigo_ciudad_empresa;
                         $usuario_empresa->telefono_usuario = $telefono_empresa;
                         $usuario_empresa->movil_usuario = $telefono_empresa;
+                        if($resumen_empresa!="")
+                            $usuario_empresa->biografia_usuario = $resumen_empresa;
                         $usuario_empresa->direccion_usuario = $direccion_empresa;
                         if($inicio_operacion!=null)
                             $usuario_empresa->fecha_nacimiento_usuario = $inicio_operacion;
@@ -423,6 +425,8 @@ class LoadProducts extends Command
                         $nusuario_entidad->nickname_usuario = $nickname_entidad;
                         $nusuario_entidad->codigo_ciudad = $codigo_ciudad_empresa;		
                         $nusuario_entidad->identificacion_usuario = $nit;
+                        if($resumen_empresa!="")
+                            $nusuario_entidad->biografia_usuario = $resumen_empresa;
                         if($telefono_empresa!="")                        
                             $nusuario_entidad->telefono_usuario = $telefono_empresa;
                         if($telefono_empresa!="")
