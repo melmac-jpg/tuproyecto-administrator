@@ -53,7 +53,7 @@ class ReportReto3 extends Command
             // Prepare data
             $query = RegistroFaseUsuario::query();
             $query->select('numero_registro_convocatoria', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'nombre_clase_emprendimiento', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.identificacion_usuario as codigo_nit', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_aceptacion_carta_compormiso_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra', 'fecha_aprobacion_asesor_acuerdo_compra','rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2','carta_compormiso_compra.fecha_carta_compormiso_compra', 'acuerdo_compra.fecha_finalizacion_actividades',
-                DB::raw("COALESCE(usentity.nombre_usuario, '') as entity_name"), 'usentity.numero_contrato', 'usentity.fecha_inicio_contrato', 'usentity.fecha_fin_contrato', 'producto.nombre_producto', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'valor_total_compra', 'saldo_detalle_voucher', 'ue.biografia_usuario as descripcion_empresa', 'uo.direccion_usuario as direccion_user', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2',
+                DB::raw("COALESCE(usentity.nombre_usuario, '') as entity_name"), 'usentity.numero_contrato', 'usentity.fecha_inicio_contrato', 'usentity.fecha_fin_contrato', 'producto.nombre_producto', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'valor_total_compra', 'saldo_detalle_voucher', 'ue.biografia_usuario as descripcion_empresa', 'uo.direccion_usuario as direccion_user', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'acuerdo_compra.fecha_radicacion_factura', 'acuerdo_compra.numero_factura', 'acuerdo_compra.fecha_gestion_factura', 'acuerdo_compra.valor_factura',
                 DB::raw("(detalle_voucher.valor_detalle_voucher - detalle_voucher.saldo_detalle_voucher) as valor_total_acuerdos"),
                 DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
                 DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
@@ -70,6 +70,8 @@ class ReportReto3 extends Command
                 DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1954 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as lugar_expedicion_documento"),
                 DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
                 DB::raw("(SELECT nombre_sector_economico FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer JOIN core.sector_economico ON sector_interes.codigo_sector_economico = sector_economico.codigo_sector_economico WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as actividad_economica"),
+                DB::raw("(CASE WHEN evaluacion_compra.tipo_evaluacion_compra = 2 THEN evaluacion_compra.promedio_evaluacion ELSE null END) as promedio_empresario"),
+                DB::raw("(CASE WHEN evaluacion_compra.tipo_evaluacion_compra = 1 THEN evaluacion_compra.promedio_evaluacion ELSE null END) as promedio_asesor"),
                 DB::raw("
                     (CASE WHEN carta_compormiso_compra.codigo_carta_compormiso_compra IS NOT NULL
                         THEN
@@ -248,6 +250,7 @@ class ReportReto3 extends Command
             $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
             $query->leftJoin('core.consumo_voucher', 'detalle_voucher.codigo_detalle_voucher', '=', 'consumo_voucher.codigo_detalle_voucher');
             $query->leftJoin('core.compra', 'consumo_voucher.codigo_compra', '=', 'compra.codigo_compra');
+            $query->leftJoin('core.evaluacion_compra', 'evaluacion_compra.codigo_compra', '=', 'compra.codigo_compra');
             $query->leftJoin('core.acuerdo_compra', 'compra.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
             $query->leftJoin('core.producto', 'compra.codigo_producto', '=', 'producto.codigo_producto');
 
@@ -599,13 +602,13 @@ class ReportReto3 extends Command
                             $value->estado_llaves_acceso,
                             $value->responsable_proceso,
                             $value->estado_entregables,
+                            $value->promedio_empresario,
+                            $value->promedio_asesor,
+                            $value->fecha_radicacion_factura,
+                            $value->numero_factura,
                             '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            ''
+                            $value->fecha_gestion_factura,
+                            $value->valor_factura
                         ]);
                     }
                 });
