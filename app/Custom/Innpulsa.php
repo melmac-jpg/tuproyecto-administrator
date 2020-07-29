@@ -2093,7 +2093,10 @@ class Innpulsa
 		$query->select('encuesta.codigo_encuesta', 'fase.codigo_fase', 'usuario_encuesta.codigo_usuario_encuesta', 'registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico",
 			DB::raw("initcap((CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END)) as nombre_usuario"), 'numero_registro_convocatoria',
 			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
-			DB::raw("COALESCE((sum(resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi + usuario_encuesta.puntaje_total_encuesta)), usuario_encuesta.puntaje_total_encuesta) as puntaje")
+			DB::raw("
+				(COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
+				WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)) AS puntaje"
+			)
 		);
 
 		$query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
@@ -2147,7 +2150,7 @@ class Innpulsa
 			$query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
 		}
 
-		$query->groupBy('usuario_encuesta.puntaje_total_encuesta', 'fase.codigo_fase', 'usuario_encuesta.codigo_usuario_encuesta', 'person.tipo_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'registro_convocatoria.numero_registro_convocatoria', 'ciudad.nombre_ciudad', 'ciudad.distrito_ciudad', 'pais.codigo_pais', 'person.nombre_usuario', 'encuesta.codigo_encuesta', 'registro_fase_usuario.codigo_registro_fase_usuario', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "entity.nombre_usuario", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico");
+		$query->groupBy('usuario_encuesta.puntaje_total_encuesta', 'registro_convocatoria.codigo_usuario_encuesta', 'registro_convocatoria.codigo_registro_convocatoria', 'fase.codigo_fase', 'usuario_encuesta.codigo_usuario_encuesta', 'person.tipo_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'registro_convocatoria.numero_registro_convocatoria', 'ciudad.nombre_ciudad', 'ciudad.distrito_ciudad', 'pais.codigo_pais', 'person.nombre_usuario', 'encuesta.codigo_encuesta', 'registro_fase_usuario.codigo_registro_fase_usuario', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "entity.nombre_usuario", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico");
 
 		return Datatables::of($query)
 			->addColumn('codigo_registro_fase_usuario', function ($data) {
@@ -2934,12 +2937,11 @@ class Innpulsa
 
 	public static function getEmprendorExprerienceAldea20__three__moment__equipo($register) {
 		$query = RespuestaEncuesta::query();
-		$query->select('pregunta_encuesta.texto_pregunta_encuesta', 'opcion_encuesta.texto_opcion_encuesta', 'item_opcion_encuesta.nombre_item_opcion_encuesta',
-		DB::raw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER'));
+		$query->select('pregunta_encuesta.texto_pregunta_encuesta', 'opcion_encuesta.texto_opcion_encuesta', 'item_opcion_encuesta.nombre_item_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta');
 		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
 		$query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
 		$query->leftJoin('core.item_opcion_encuesta', function($join) {
-			$join->on('item_opcion_encuesta.codigo_item_opcion_encuesta', '=', DB::raw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER'));
+			$join->on(DB::raw('item_opcion_encuesta.codigo_item_opcion_encuesta::varchar(255)'), '=', 'respuesta_encuesta.texto_respuesta_encuesta');
 		});
 		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $register);
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
@@ -2954,7 +2956,7 @@ class Innpulsa
 			$response['texto_opcion_encuesta'] = $item->texto_opcion_encuesta;
 			$response['texto_respuesta_encuesta'] = $item->nombre_item_opcion_encuesta;
 
-			if ($item->texto_respuesta_encuesta == 123 || $item->texto_respuesta_encuesta == 124 || $item->texto_respuesta_encuesta == 125) {
+			if ((int)$item->texto_respuesta_encuesta == 123 || (int)$item->texto_respuesta_encuesta == 124 || (int)$item->texto_respuesta_encuesta == 125) {
 				$data = '1.00';
 				$response['emprendor_scoring'] = $data;
 
@@ -2979,7 +2981,7 @@ class Innpulsa
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
 		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7263);
 		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7270, 7271, 7272]);
-		$query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER IN (108, 109, 116, 113)');
+		$query->whereIn(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), [108, 109, 116, 113]);
 		$data = $query->first();
 
 		if ($data->cantidad == 3) {
@@ -3003,7 +3005,7 @@ class Innpulsa
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
 		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7252);
 		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7270, 7271, 7272]);
-		$query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER = 86');
+		$query->where(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), '=', '86');
 		$data = $query->first();
 
 		if ($data->gender >= 1 && $data->gender <= 2) {
