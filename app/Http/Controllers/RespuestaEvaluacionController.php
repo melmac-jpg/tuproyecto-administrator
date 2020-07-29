@@ -107,7 +107,6 @@ class RespuestaEvaluacionController extends Controller
         $experiencia_laboral_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($codigo_usuario_encuesta, 'laboral');
         $experiencia_sector_equipo = Innpulsa::getSectorExprerienceAldea20__three__moment__equipo($codigo_usuario_encuesta);
         $experiencia_emprendedora_equipo = Innpulsa::getEmprendorExprerienceAldea20__three__moment__equipo($codigo_usuario_encuesta);
-        dd($experiencia_emprendedora_equipo);
         $roles_equipo = Innpulsa::getRolesAldea20__three__moment__equipo($codigo_usuario_encuesta);
         $genero_equipo = Innpulsa::getGenderAldea20__three__moment__equipo($codigo_usuario_encuesta);
         $riesgo_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($codigo_usuario_encuesta, 'riesgo');

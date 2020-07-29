@@ -2978,7 +2978,7 @@ class Innpulsa
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
 		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7263);
 		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7270, 7271, 7272]);
-		$query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER IN (108, 109, 116, 113)');
+		$query->whereIn(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), [108, 109, 116, 113]);
 		$data = $query->first();
 
 		if ($data->cantidad == 3) {
@@ -3002,7 +3002,7 @@ class Innpulsa
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
 		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7252);
 		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7270, 7271, 7272]);
-		$query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER = 86');
+		$query->where(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), '=', '86');
 		$data = $query->first();
 
 		if ($data->gender >= 1 && $data->gender <= 2) {
