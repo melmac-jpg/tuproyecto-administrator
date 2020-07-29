@@ -55,12 +55,12 @@ class ReportNotAbsolute extends Command
 		$query->join('core.entidad','entrepreneurship.codigo_usuario','=','entidad.codigo_usuario');
 		$query->join('seguridad.usuario as entrepreneur','entidad.seg_codigo_usuario','=','entrepreneur.codigo_usuario');
 		$query->join('core.persona','entrepreneur.codigo_usuario','=','persona.codigo_usuario');
-		$query->where('registro_convocatoria.codigo_convocatoria', Innpulsa::$challenge_reto1);
-		$query->where('registro_fase_usuario.codigo_fase', Innpulsa::$stage_challenge_1);
+		$query->where('registro_convocatoria.codigo_convocatoria', Innpulsa::$challenge_aldea_2020);
+		$query->where('registro_fase_usuario.codigo_fase', Innpulsa::$stage_challenge_aldea_2020);
 		$query->where('registro_fase_usuario.visualizacion_usuario', false);
 		$query->whereIn('registro_fase_usuario.codigo_estado', [ Estado::getState('active') ]);
-		$query->whereRaw('usuario_encuesta.puntaje_total_encuesta <= fase.rango_inferior_evaluacion');
-		$query->whereRaw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) >= 5");
+		$query->whereRaw('usuario_encuesta.puntaje_total_encuesta < fase.rango_inferior_evaluacion');
+		//$query->whereRaw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) >= 5");
 		$items = $query->get();
 
 		DB::beginTransaction();
@@ -69,7 +69,7 @@ class ReportNotAbsolute extends Command
 			foreach ($items as $registerPhase) {
 	        	$this->comment("Notificando: $registerPhase->numero_registro_convocatoria ($registerPhase->puntaje_total_encuesta <= $registerPhase->rango_inferior_evaluacion) $registerPhase->nickname_usuario");
 
-	        	$data = [];
+	        	/*$data = [];
 				$data['_template'] = 'emails.program.notification';
 				$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
 				// Data Template
@@ -79,13 +79,14 @@ class ReportNotAbsolute extends Command
 				$data['_inst'] = Institucion::institution('innpulsa');
 				$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto', $registerPhase->nickname_usuario, 'convocatorias');
 				SendEmail::notification($data);
-
+				
 				$registerPhase->visualizacion_usuario = true;
 				$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 				$registerPhase->notificacion_registro_fase_usuario = true;
 				$registerPhase->seg_codigo_usuario = 45352; // Soporte
- 				$registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
-				$registerPhase->save();
+				$registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
+				$registerPhase->codigo_estado = 26;
+				$registerPhase->save();*/
 			}
 
 			// Commit Transaction
