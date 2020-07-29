@@ -60,7 +60,7 @@ class ReportNotAbsolute extends Command
 		$query->where('registro_fase_usuario.visualizacion_usuario', false);
 		$query->whereIn('registro_fase_usuario.codigo_estado', [ Estado::getState('active') ]);
 		$query->whereRaw('usuario_encuesta.puntaje_total_encuesta < fase.rango_inferior_evaluacion');
-		//$query->whereRaw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) >= 5");
+		$query->whereRaw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) >= 5");
 		$items = $query->get();
 
 		DB::beginTransaction();
@@ -69,17 +69,20 @@ class ReportNotAbsolute extends Command
 			foreach ($items as $registerPhase) {
 	        	$this->comment("Notificando: $registerPhase->numero_registro_convocatoria ($registerPhase->puntaje_total_encuesta <= $registerPhase->rango_inferior_evaluacion) $registerPhase->nickname_usuario");
 
-	        	/*$data = [];
+	        	$data = [];
 				$data['_template'] = 'emails.program.notification';
 				$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
 				// Data Template
-				$data['comment'] = trans('program.mail.body');
-				$data['_to'] = $registerPhase->correo_electronico;
+				$data['comment'] = trans('program.mail.body', ['emprendimiento' => 'Prueba de proyecto']);
+				// $data['_to'] = $registerPhase->correo_electronico;
+				$data['_to'] = "diego.gomez@tuproyecto.com";
 				$data['_to_name'] = ucwords(strtolower($registerPhase->entrepreneur_name));
 				$data['_inst'] = Institucion::institution('innpulsa');
 				$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto', $registerPhase->nickname_usuario, 'convocatorias');
 				SendEmail::notification($data);
-				
+				dd("Hasta aqui!!");
+				exit();
+				/*
 				$registerPhase->visualizacion_usuario = true;
 				$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 				$registerPhase->notificacion_registro_fase_usuario = true;
