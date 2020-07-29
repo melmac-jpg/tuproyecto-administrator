@@ -65,7 +65,7 @@ class RespuestaEvaluacionController extends Controller
         $motivo_innovacion = Innpulsa::getResponseEvaluationAldea20__three__moment__innovacion($codigo_usuario_encuesta, 'motivo');
         $tipo_innovacion = Innpulsa::getResponseEvaluationAldea20__three__moment__innovacion($codigo_usuario_encuesta, 'tipo');
         $calificacion_innovacion = Innpulsa::Calificacion__Aldea20__three_moment__innovacion($codigo_registro_fase_usuario);
-        $total_innovacion = ( $propiedad_innovacion->propiedad_score +  $motivo_innovacion->motivo_score + $tipo_innovacion->tipo_score);
+        $total_innovacion = ( ( isset($propiedad_innovacion->propiedad_score) ? $propiedad_innovacion->propiedad_score : 0 ) + ( isset($motivo_innovacion->motivo_score) ? $motivo_innovacion->motivo_score : 0 ) + ( isset($tipo_innovacion->tipo_score) ? $tipo_innovacion->tipo_score : 0 ) );
 
         $total_cal_innovacion = 0;
         if (count($calificacion_innovacion) > 0) {
@@ -82,7 +82,7 @@ class RespuestaEvaluacionController extends Controller
         $idioma_escalabilidad = Innpulsa::getResponseEvaluationAldea20__three__moment__escalabilidad($codigo_usuario_encuesta, 'idioma');
         $metas_escalabilidad = Innpulsa::getResponseEvaluationAldea20__three__moment__escalabilidad($codigo_usuario_encuesta, 'metas');
         $calificacion_escalabilidad = Innpulsa::Calificacion__potential__Aldea20__three_moment__equipo($codigo_registro_fase_usuario);
-        $total_escalabilidad = ( $idioma_escalabilidad->idioma_score + $metas_escalabilidad->metas_score );
+        $total_escalabilidad = ( ( isset($idioma_escalabilidad->idioma_score) ? $idioma_escalabilidad->idioma_score : 0 ) + ( isset($metas_escalabilidad->metas_score) ? $metas_escalabilidad->metas_score : 0 ) );
 
         $total_cal_escalabilidad = 0;
         if (count($calificacion_escalabilidad) > 0) {
@@ -100,19 +100,20 @@ class RespuestaEvaluacionController extends Controller
         $cuentas_traccion = Innpulsa::getResponseEvaluationAldea20__three__moment__traccion($codigo_usuario_encuesta, 'cuentas');
         $estados_traccion = Innpulsa::getResponseEvaluationAldea20__three__moment__traccion($codigo_usuario_encuesta, 'estados');
         $indicadores_traccion = Innpulsa::getResponseEvaluationAldea20__three__moment__traccion($codigo_usuario_encuesta, 'indicadores');
-        $total_traccion = ( $alcance_traccion->alcance_score + $cuentas_traccion->cuentas_score + $estados_traccion->estados_score + $indicadores_traccion->indicadores_score );
+        $total_traccion = ( ( isset($alcance_traccion->alcance_score) ? $alcance_traccion->alcance_score : 0 ) + ( isset($cuentas_traccion->cuentas_score) ? $cuentas_traccion->cuentas_score : 0 ) + ( isset($estados_traccion->estados_score) ? $estados_traccion->estados_score : 0 ) + ( isset($indicadores_traccion->indicadores_score) ? $indicadores_traccion->indicadores_score : 0 ) );
         $total_traccion = $total_traccion * 0.1;
 
         // Equipo
         $experiencia_laboral_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($codigo_usuario_encuesta, 'laboral');
         $experiencia_sector_equipo = Innpulsa::getSectorExprerienceAldea20__three__moment__equipo($codigo_usuario_encuesta);
         $experiencia_emprendedora_equipo = Innpulsa::getEmprendorExprerienceAldea20__three__moment__equipo($codigo_usuario_encuesta);
+        dd($experiencia_emprendedora_equipo);
         $roles_equipo = Innpulsa::getRolesAldea20__three__moment__equipo($codigo_usuario_encuesta);
         $genero_equipo = Innpulsa::getGenderAldea20__three__moment__equipo($codigo_usuario_encuesta);
         $riesgo_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($codigo_usuario_encuesta, 'riesgo');
         $decisiones_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($codigo_usuario_encuesta, 'decisiones');
         $calificacion_equipo = Innpulsa::Calificacion__Aldea20__three_moment__equipo($codigo_registro_fase_usuario);
-        $total_equipo = ( $experiencia_laboral_equipo->laboral_score + $experiencia_sector_equipo['sector_scoring'] + $experiencia_emprendedora_equipo['emprendor_scoring'] + $roles_equipo + $genero_equipo + $riesgo_equipo->riesgo_score + $decisiones_equipo->decisiones_score );
+        $total_equipo = ( ( isset($experiencia_laboral_equipo->laboral_score) ? $experiencia_laboral_equipo->laboral_score : 0 ) + ( isset($experiencia_sector_equipo['sector_scoring']) ? $experiencia_sector_equipo['sector_scoring'] : 0 ) + ( isset($experiencia_emprendedora_equipo['emprendor_scoring']) ? $experiencia_emprendedora_equipo['emprendor_scoring'] : 0 ) + ( isset($roles_equipo) ? $roles_equipo : 0 ) + ( isset($genero_equipo) ? $genero_equipo : 0 ) + ( isset($riesgo_equipo->riesgo_score) ? $riesgo_equipo->riesgo_score : 0 ) + ( isset($decisiones_equipo->decisiones_score) ?  $decisiones_equipo->decisiones_score : 0 ) );
 
         $total_cal_equipo= 0;
         if (count($calificacion_equipo) > 0) {
@@ -120,6 +121,7 @@ class RespuestaEvaluacionController extends Controller
                 $total_cal_equipo = $total_cal_equipo + (int)$cal->total_scoring;
             }
         }
+
 
         $total_equipo = $total_equipo + ($total_cal_equipo * 0.3);
         $total_equipo_res = $total_equipo * 0.45;

@@ -2934,12 +2934,11 @@ class Innpulsa
 
 	public static function getEmprendorExprerienceAldea20__three__moment__equipo($register) {
 		$query = RespuestaEncuesta::query();
-		$query->select('pregunta_encuesta.texto_pregunta_encuesta', 'opcion_encuesta.texto_opcion_encuesta', 'item_opcion_encuesta.nombre_item_opcion_encuesta',
-		DB::raw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER'));
+		$query->select('pregunta_encuesta.texto_pregunta_encuesta', 'opcion_encuesta.texto_opcion_encuesta', 'item_opcion_encuesta.nombre_item_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta');
 		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
 		$query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
 		$query->leftJoin('core.item_opcion_encuesta', function($join) {
-			$join->on('item_opcion_encuesta.codigo_item_opcion_encuesta', '=', DB::raw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER'));
+			$join->on(DB::raw('item_opcion_encuesta.codigo_item_opcion_encuesta::varchar(255)'), '=', 'respuesta_encuesta.texto_respuesta_encuesta');
 		});
 		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $register);
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
@@ -2954,7 +2953,7 @@ class Innpulsa
 			$response['texto_opcion_encuesta'] = $item->texto_opcion_encuesta;
 			$response['texto_respuesta_encuesta'] = $item->nombre_item_opcion_encuesta;
 
-			if ($item->texto_respuesta_encuesta == 123 || $item->texto_respuesta_encuesta == 124 || $item->texto_respuesta_encuesta == 125) {
+			if ((int)$item->texto_respuesta_encuesta == 123 || (int)$item->texto_respuesta_encuesta == 124 || (int)$item->texto_respuesta_encuesta == 125) {
 				$data = '1.00';
 				$response['emprendor_scoring'] = $data;
 
