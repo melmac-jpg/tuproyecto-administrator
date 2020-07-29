@@ -186,15 +186,6 @@
                               </div>
                             </div>
                           @endif
-
-                          <div class="row">
-                            <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-                              <label> Acta de aprobación de pago </label>
-                              <div id="wrapper-uploader-agreement">
-                                {{-- uploader-agreement-tpl" --}}
-                              </div>
-                            </div>
-                          </div>
                           <br>
                           <div class="row">
                             <div class="col-md-12 col-sm-12 col-xs-12 text-center">
@@ -486,8 +477,8 @@
 			<button class="btn btn-success btn-approve">Aceptar</button>
 			<button class="btn btn-danger btn-refused">Rechazar</button>
 		<% } %>
-    <% if(codigo_estado == window._tp.getState['finalized'] && state_agreement == window._tp.getStateAgreement['finalized']) { %>
+    <!-- <% if(codigo_estado == window._tp.getState['finalized'] && state_agreement == window._tp.getStateAgreement['finalized']) { %>
           <a href="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/acuerdos/acta_aprobacion_entregables_<%- codigo_acuerdo_compra + '.pdf' %>" class="btn btn-info btn-export"> Ver acta de aprobacion</a>
-    <% } %>
+    <% } %> -->
 	</script>
 @stop

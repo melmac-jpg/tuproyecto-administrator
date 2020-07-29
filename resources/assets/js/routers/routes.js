@@ -120,7 +120,7 @@ app || (app = {});
             // Program Resources
             this.programList = new app.ProgramList();
 
-            // Institution Resources 
+            // Institution Resources
             this.institutionList = new app.InstitutionList();
 
             // Program phases
@@ -537,14 +537,14 @@ app || (app = {});
                 nameField: "terminos_condiciones",
                 required: true
             }, null), document.getElementById('terminos_condiciones'));
-            
+
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "politicas_privacidad",
                 required: true
             }, null), document.getElementById('politicas_privacidad'));
-            
+
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
@@ -570,7 +570,7 @@ app || (app = {});
             $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());
             $('#upload_imagen_administrador_institucion').html(this.institutionCreateEdit.renderUploaderFileImageAdmin());
             $('#upload_imagen_reporte_institucion').html(this.institutionCreateEdit.renderUploaderFileImageReport());
-            
+
          },
 
 
@@ -1616,7 +1616,7 @@ app || (app = {});
             this.marketplaceEvaluationView = new app.MarketplaceEvaluationView({model: this.evaluationPurchaseModel});
             this.evaluationPurchaseModel.fetch();
 
-            $('#wrapper-uploader-agreement').html(this.marketplaceEvaluationView.renderUploaderFileBill());
+            //$('#wrapper-uploader-agreement').html(this.marketplaceEvaluationView.renderUploaderFileBill());
         },
 
         /**
