@@ -33,6 +33,7 @@ class Innpulsa
 
 	public static $challenge_aldea_2020 = 504;
 	public static $stage_challenge_aldea_2020 = 253;
+	public static $stage_challenge3_aldea_2020 = 255;
 
 	public static $email_user_institution = 'moises.carrillo@innpulsacolombia.com';
 

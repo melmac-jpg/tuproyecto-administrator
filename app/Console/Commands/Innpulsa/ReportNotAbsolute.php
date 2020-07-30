@@ -47,7 +47,7 @@ class ReportNotAbsolute extends Command
         $this->info("Buscando no absolutos.");
 
 		$query = RegistroFaseUsuario::query();
-		$query->select('registro_fase_usuario.codigo_registro_fase_usuario', 'numero_registro_convocatoria', 'puntaje_total_encuesta', 'rango_inferior_evaluacion', 'entrepreneurship.nickname_usuario', DB::raw("(entrepreneur.nombre_usuario || ' ' || persona.primer_apellido_persona) as entrepreneur_name"), 'entrepreneur.correo_electronico', DB::raw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) as dias"));
+		$query->select('fecha_registro_convocatoria','entrepreneurship.nombre_usuario','registro_fase_usuario.codigo_registro_fase_usuario', 'numero_registro_convocatoria', 'puntaje_total_encuesta', 'rango_inferior_evaluacion', 'entrepreneurship.nickname_usuario', DB::raw("(entrepreneur.nombre_usuario || ' ' || persona.primer_apellido_persona) as entrepreneur_name"), 'entrepreneur.correo_electronico', DB::raw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) as dias"));
 		$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
 		$query->join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria');
 		$query->join('core.usuario_encuesta', 'registro_convocatoria.codigo_usuario_encuesta', '=', 'usuario_encuesta.codigo_usuario_encuesta');
@@ -68,21 +68,22 @@ class ReportNotAbsolute extends Command
 			// Notification
 			foreach ($items as $registerPhase) {
 	        	$this->comment("Notificando: $registerPhase->numero_registro_convocatoria ($registerPhase->puntaje_total_encuesta <= $registerPhase->rango_inferior_evaluacion) $registerPhase->nickname_usuario");
+				$fecha_nueva_postulacion = "";
+				if($registerPhase->fecha_registro_convocatoria != "")
+					$fecha_nueva_postulacion = date("Y-m-d",strtotime($registerPhase->fecha_registro_convocatoria."+ 180 days"));
 
 	        	$data = [];
 				$data['_template'] = 'emails.program.notification';
-				$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
+				$data['_subject'] = 'Conoce los resultados de tu aplicación - PROGRAMA ALDEA';
 				// Data Template
-				$data['comment'] = trans('program.mail.body', ['emprendimiento' => 'Prueba de proyecto']);
-				// $data['_to'] = $registerPhase->correo_electronico;
-				$data['_to'] = "diego.gomez@tuproyecto.com";
+				$data['comment'] = trans('program.mail.body', ['emprendimiento' => $registerPhase->nombre_usuario, 'fecha_proxima_aplicacion' => $fecha_nueva_postulacion]);
+				$data['_to'] = $registerPhase->correo_electronico;
 				$data['_to_name'] = ucwords(strtolower($registerPhase->entrepreneur_name));
 				$data['_inst'] = Institucion::institution('innpulsa');
-				$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto', $registerPhase->nickname_usuario, 'convocatorias');
-				SendEmail::notification($data);
-				dd("Hasta aqui!!");
-				exit();
-				/*
+				//$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto', $registerPhase->nickname_usuario, 'convocatorias');
+				$data['_url_action'] = sprintf("/%s/%s", 'convocatoria', 'aldea-20');
+				/*SendEmail::notification($data);
+								
 				$registerPhase->visualizacion_usuario = true;
 				$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 				$registerPhase->notificacion_registro_fase_usuario = true;

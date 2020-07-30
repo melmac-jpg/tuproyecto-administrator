@@ -80,6 +80,9 @@ class AssignmentEmpodera extends Command
                     $new_assignment->hora_asignacion_jurado = date('H:i:s');
                     $new_assignment->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
                     $new_assignment->save();
+                }else{
+                    $assignment->fecha_asignacion_jurado = '2020-12-31';
+                    $assignment->save();
                 }
                 // Commit Transaction
 			}

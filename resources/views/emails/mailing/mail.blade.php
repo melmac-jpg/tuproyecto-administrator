@@ -131,6 +131,14 @@
       </tr>
     </table>
   
+    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
+      <tr>
+        <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;" valign="top" align="center">
+          <a href="https://disenaelcambio.fundacionterpel.org/convocatoria/disena-el-cambio-2020"><img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/206d2df11a23fcaf88359ba4e7a7ab2287e81cca65c9f60c701a09220c8da903deed41e303aba6befbd672d6315983055d38138509dd62124d66b24ff0a787c4.png" alt="" width="600"></a>
+        </td>
+      </tr>
+    </table>
+  
     <table class="module" role="module" data-type="text" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tr>
         <td style="padding:0px 0px 0px 0px;"
@@ -141,22 +149,6 @@
 <tbody><tr><td role="module-content" style="padding: 0px 0px 0px 0px;" bgcolor="#ffffff"><div>
 
 </div></td></tr></tbody></table>
-        </td>
-      </tr>
-    </table>
-  
-    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
-      <tr>
-        <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;" valign="top" align="center">
-          <img class="max-width" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:40% !important;width:40%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/bf14ba4e8ee9181ec95f261cd57c06f0e4213bdedb58b5499519f4a6b6ce6487e497a14662a85bdb4f9c91a01c36b930ce0a833cfd87cc0244e28f76f6549f5c.png" alt="" width="240" border="0">
-        </td>
-      </tr>
-    </table>
-  
-    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
-      <tr>
-        <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;" valign="top" align="center">
-          <img class="max-width" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/dca20fe3e4402290b2b018027f151235348ba8b469c6a36058bea4dfff7b6b015345b58634a4b25659c9bcd26693bd00cd39f5f60005b9dd0c2978efdbf222b6.png" alt="" width="600" border="0">
         </td>
       </tr>
     </table>
@@ -174,106 +166,18 @@
 <div class="p-block_kit_renderer" data-qa="block-kit-renderer">
 <div class="p-block_kit_renderer__block_wrapper p-block_kit_renderer__block_wrapper--first">
 <div class="p-rich_text_block" dir="auto">
-<h3 class="p-rich_text_section" style="text-align: center;"><br />
-<strong><span style="font-size:20px;"><span style="color:#ff0066;"><span style="font-family:arial,helvetica,sans-serif;">&iexcl;Participa en el reto Fundaci&oacute;n Terpel 2020!</span></span></span></strong></h3>
-
-<div class="p-rich_text_section" style="text-align: center;"><br />
-<span style="font-family:arial,helvetica,sans-serif;"><span style="font-size:14px;">Basta con inscribir tu proyecto y podr&aacute;s aportar a esta experiencia.</span></span></div>
-
-<div class="p-rich_text_section" style="text-align: center;"><br />
-<span style="font-size:20px;"><strong><span style="color:#ff0066;">&iexcl;Post&uacute;late!</span></strong></span></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-
-<div aria-expanded="false" class="c-virtual_list__item" data-qa="virtual-list-item" id="1585755575.040900" role="listitem" style="top: 22131px;" tabindex="-1">
-<div class="c-message_kit__background c-message_kit__background--hovered p-message_pane_message__message c-message_kit__message" data-qa="message_container" data-qa-placeholder="false" data-qa-unprocessed="false" role="document">
-<div class="c-message_kit__hover c-message_kit__hover--hovered" data-qa-hover="true" role="document">
-<div class="c-message_kit__actions c-message_kit__actions--default" style="position: relative;">
-<div class="c-message_kit__gutter">
-<div class="c-message_kit__gutter__left">&nbsp;</div>
+<h3 class="p-rich_text_section" style="text-align: center;"><span style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400;">Estimado/a docente, su participación es muy importante para nosotros.</span><br style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;">
+<br style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;">
+<span style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400;">Le invitamos a postular su proyecto.</span><br style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;">
+<br style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;">
+<span style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400;">Visitanos en:&nbsp;</span><a href="https://disenaelcambio.fundacionterpel.org/" style="color: rgb(6, 89, 200); text-decoration-line: underline; font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; background-color: rgb(255, 255, 255);">https://disenaelcambio.fundacionterpel.org</a></h3>
 </div>
 </div>
 </div>
 </div>
 </div>
 </div>
-
-<p style="text-align: center;"><span style="font-size:14px;"><strong><span style="font-family:arial,helvetica,sans-serif;"><a href="https://disenaelcambio.fundacionterpel.org/blog/conoce-reto/terminos-y-condiciones"><span style="color:#808080;">Conoce </span><span style="color:#ff0033;">aqu&iacute; </span><span style="color:#808080;">los t&eacute;rminos y condiciones de Dise&ntilde;a el Cambio 2020.</span></a></span></strong></span></p>
-
-<p style="text-align: center;">&nbsp;</p>
 </div>
-
-        </td>
-      </tr>
-    </table>
-  
-    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
-      <tr>
-        <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;" valign="top" align="center">
-          <a href="https://disenaelcambio.fundacionterpel.org/convocatoria/disena-el-cambio-2020"><img class="max-width" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:70% !important;width:70%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/569f1f83ea7e6f3161c3abd7862878055bb7ade3e27b452ca4a6a9d11fab9033acffd0f01dec210e8cad2c5fe69d03da484c1059f17b2982cc46d466644ba6e2.png" alt="" width="420" border="0"></a>
-        </td>
-      </tr>
-    </table>
-  
-    <table class="module" role="module" data-type="text" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
-      <tr>
-        <td style="padding:10px 40px 10px 40px;line-height:22px;text-align:inherit;"
-            height="100%"
-            valign="top"
-            bgcolor="">
-            <div>
-<div style="text-align: center;"><span style="font-size:14px;"><strong><span style="color:#696969;"><span style="font-family:arial,helvetica,sans-serif;">Ellos hicieron parte del cambio, </span></span><span style="color:#ff0066;"><span style="font-family:arial,helvetica,sans-serif;">¡Si yo puedo, tú puedes!</span></span></strong></span></div>
-</div>
-        </td>
-      </tr>
-    </table>
-  
-    <table class="module"
-           role="module"
-           data-type="spacer"
-           border="0"
-           cellpadding="0"
-           cellspacing="0"
-           width="100%"
-           style="table-layout: fixed;">
-      <tr>
-        <td style="padding:0px 0px 30px 0px;"
-            role="module-content"
-            bgcolor="">
-        </td>
-      </tr>
-    </table>
-  
-    <table class="module"
-           role="module"
-           data-type="divider"
-           border="0"
-           cellpadding="0"
-           cellspacing="0"
-           width="100%"
-           style="table-layout: fixed;">
-      <tr>
-        <td style="padding:0px 0px 0px 0px;"
-            role="module-content"
-            height="100%"
-            valign="top"
-            bgcolor="">
-          <table border="0"
-                 cellpadding="0"
-                 cellspacing="0"
-                 align="center"
-                 width="100%"
-                 height="1px"
-                 style="line-height:1px; font-size:1px;">
-            <tr>
-              <td
-                style="padding: 0px 0px 1px 0px;"
-                bgcolor="#d4d4d4"></td>
-            </tr>
-          </table>
         </td>
       </tr>
     </table>
@@ -372,37 +276,6 @@
       <tr>
         <td style="padding:0px;margin:0px;border-spacing:0;">
             
-    <table class="module"
-           role="module"
-           data-type="divider"
-           border="0"
-           cellpadding="0"
-           cellspacing="0"
-           width="100%"
-           style="table-layout: fixed;">
-      <tr>
-        <td style="padding:0px 0px 0px 0px;"
-            role="module-content"
-            height="100%"
-            valign="top"
-            bgcolor="">
-          <table border="0"
-                 cellpadding="0"
-                 cellspacing="0"
-                 align="center"
-                 width="100%"
-                 height="1px"
-                 style="line-height:1px; font-size:1px;">
-            <tr>
-              <td
-                style="padding: 0px 0px 1px 0px;"
-                bgcolor="#c9c9c9"></td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
-  
     <table class="module" role="module" data-type="text" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tr>
         <td style="padding:0px 0px 0px 0px;background-color:#f9f9f9;"
@@ -426,22 +299,6 @@
                 </table>
               </center>
             <![endif]-->
-        </td>
-      </tr>
-    </table>
-  
-    <table class="module"
-           role="module"
-           data-type="spacer"
-           border="0"
-           cellpadding="0"
-           cellspacing="0"
-           width="100%"
-           style="table-layout: fixed;">
-      <tr>
-        <td style="padding:0px 0px 30px 0px;"
-            role="module-content"
-            bgcolor="">
         </td>
       </tr>
     </table>
