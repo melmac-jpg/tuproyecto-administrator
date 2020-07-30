@@ -349,6 +349,17 @@
 			{{-- Render component pulse-editor --}}
 			<input type="hidden" name="objetivo_tema_curso">
 		</section>
+		<label>Orden</label>
+		<section id="order-course-theme">
+			<select name="slc_order_course" id="slc_order_course" class="form-control">
+				<option value="0" selected><%- orden_tema == null ? 'Selecciona...' : orden_tema  %> </option>
+				<% for(var i = 1; i <= totalTheme; i++ ) { %>
+					<% if(orden_tema != i){ %>
+						<option value="<%- i %>"><%- i %></option>
+					<% } %>
+				<% } %>
+			</select>
+		</section>
 	</script>
 
 	{{-- template theme course --}}

@@ -47,7 +47,7 @@ app || (app = {});
 
 		// view render
 		render : function () {
-			var attributes = this.model.toJSON();
+            var attributes = this.model.toJSON();
 			this.$el.html( this[this.parameters.template](attributes) );
 
             // Reference to elements
@@ -170,8 +170,9 @@ app || (app = {});
             model: this.model,
             parameters: {
                 data:{
-                   
-                }
+                    //
+                },
+                totalthemes: this.parameters.totalthemes
             }
         });
 

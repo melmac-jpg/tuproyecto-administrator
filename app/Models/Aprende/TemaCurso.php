@@ -6,6 +6,7 @@ use Validator, Input;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Core\Estado;
+use DB;
 
 class TemaCurso extends Model
 {
