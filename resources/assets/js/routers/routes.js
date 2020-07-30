@@ -673,7 +673,7 @@ app || (app = {});
             this.courseModel.fetch();
 
             // Collection themes
-            this.courseThemesList.fetch( {data: {course: course}} );
+            this.courseThemesList.fetch( {data: {course: course}, reset: true} );
 
             // Render list course
             this.courseCreateEditView = new app.CourseCreateEditView({
@@ -683,7 +683,7 @@ app || (app = {});
                     codigo_curso: course
                 }
             });
-
+            console.log(this.courseModel);
             this.courseCreateEditView.render();
 
             $('#upload-attach-course').html(this.courseCreateEditView.renderUploaderFile());

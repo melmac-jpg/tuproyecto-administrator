@@ -116,6 +116,7 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
+            console.log(this.parameters);
 
             this.courseThemeView = new app.CourseThemeView({
                 el: this.$wrapperCourseThemes,
