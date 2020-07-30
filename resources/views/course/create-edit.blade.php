@@ -94,11 +94,19 @@
 											@endforeach
 										</select>
 									</div>
-									<div class="col-md-4 col-sm-4 col-xs-12">
-										<div id="url-external-course">
-											{{-- Render input template id="url-external-course-tpl" --}}
+									@if(isset($course))
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Orden <span class="required">*</span></label>
+											<select name="orden_curso" id="orden_curso" class="form-control">
+												<option value="{{ $course->orden_curso != null ? $course->orden_curso : '' }}"> {{ $course->orden_curso != null ? $course->orden_curso : 'Selecciona...'}} </option>
+												@for ($i = 1; $i <= $course->total_cursos; $i++)
+													@if($course->orden_curso != $i)
+														<option value="{{ $i }}" >{{ $i }}</option>
+													@endif
+												@endfor
+											</select>
 										</div>
-									</div>
+									@endif
 								</div>
 								<div class="row">
 									<div class="col-md-4 col-sm-4 col-xs-12">
@@ -107,6 +115,11 @@
 											<label class="checkbox-inline">
 												<input type="checkbox" name="curso_gratis" id="curso_gratis" {{ (isset($course)) ? $course->curso_gratis ? 'checked' : '' : '' }} class="flat"> <strong>Curso abierto</strong>
 											</label>
+										</div>
+									</div>
+									<div class="col-md-4 col-sm-4 col-xs-12">
+										<div id="url-external-course">
+											{{-- Render input template id="url-external-course-tpl" --}}
 										</div>
 									</div>
 								</div>

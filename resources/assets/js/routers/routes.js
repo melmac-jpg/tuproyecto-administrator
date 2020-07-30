@@ -683,7 +683,7 @@ app || (app = {});
                     codigo_curso: course
                 }
             });
-
+            console.log(this.courseModel);
             this.courseCreateEditView.render();
 
             $('#upload-attach-course').html(this.courseCreateEditView.renderUploaderFile());

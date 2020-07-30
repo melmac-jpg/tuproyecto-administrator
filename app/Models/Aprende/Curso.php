@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use DB, Auth, Validator, AWS, TuProyecto;
 
-use App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\TipoAdjunto, App\Models\Seguridad\Modulo, App\Models\Core\Adjunto, App\Models\Aprende\AdjuntoCurso;
+use App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\TipoAdjunto, App\Models\Seguridad\Modulo, App\Models\Core\Adjunto, App\Models\Aprende\AdjuntoCurso, App\Models\Aprende\CursoInstitucion;
 
 class Curso extends Model
 {
@@ -65,7 +65,7 @@ class Curso extends Model
 	public static function getCourses(array $filters = [])
    	{
 		$query = Curso::query();
-		$query->select('curso.codigo_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso', 'tipo_curso.nombre_tipo_curso', 'codigo_privacidad_contenido', 'curso.codigo_categoria_curso', 'categoria_curso.nombre_categoria_curso', 'curso_institucion.codigo_estado');
+		$query->select('curso.codigo_curso', 'curso.orden_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso', 'tipo_curso.nombre_tipo_curso', 'codigo_privacidad_contenido', 'curso.codigo_categoria_curso', 'categoria_curso.nombre_categoria_curso', 'curso_institucion.codigo_estado');
     	$query->join('aprende.categoria_curso', 'curso.codigo_categoria_curso', '=', 'categoria_curso.codigo_categoria_curso');
     	$query->join('aprende.tipo_curso', 'curso.tipo_curso', '=', 'tipo_curso.codigo_tipo_curso');
 		$query->join('aprende.curso_institucion', function($join) {
@@ -114,7 +114,7 @@ class Curso extends Model
 	public static function getCourse($course_code)
    	{
 		$query = Curso::query();
-		$query->select('curso.codigo_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso', 'tipo_curso.url_tipo_curso', 'codigo_privacidad_contenido', 'curso.codigo_categoria_curso', DB::raw('lower(categoria_curso.url_categoria_curso) as nombre_categoria_curso'), 'curso_institucion.codigo_estado', 'curso_institucion.codigo_institucion', 'contador_inscritos', 'curso_gratis', 'seo.*');
+		$query->select('curso.codigo_curso', 'curso.orden_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso', 'tipo_curso.url_tipo_curso', 'codigo_privacidad_contenido', 'curso.codigo_categoria_curso', DB::raw('lower(categoria_curso.url_categoria_curso) as nombre_categoria_curso'), 'curso_institucion.codigo_estado', 'curso_institucion.codigo_institucion', 'contador_inscritos', 'curso_gratis', 'seo.*');
     	$query->join('aprende.categoria_curso', 'curso.codigo_categoria_curso', '=', 'categoria_curso.codigo_categoria_curso');
     	$query->join('aprende.tipo_curso', 'curso.tipo_curso', '=', 'tipo_curso.codigo_tipo_curso');
 		$query->join('aprende.curso_institucion', function($join) {
@@ -175,6 +175,8 @@ class Curso extends Model
 		$object->codigo_institucion = $course->codigo_institucion;
 		$object->contador_inscritos = $course->contador_inscritos;
 		$object->curso_gratis = $course->curso_gratis;
+		$object->orden_curso = $course->orden_curso;
+		$object->total_cursos = CursoInstitucion::where('codigo_institucion', '=', session('institution')->codigo_institucion)->where('codigo_estado', '=', Estado::getState('active'))->count();
 
 		// SEO
 		$object->nombre_facebook = $course->nombre_facebook;

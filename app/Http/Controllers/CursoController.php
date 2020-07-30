@@ -201,6 +201,7 @@ class CursoController extends Controller
 				$course->codigo_usuario = Auth::user()->codigo_usuario;
 				$course->url_externa_curso = $request->url_externa_curso ? $request->url_externa_curso : '';
 				$course->curso_gratis = $request->curso_gratis ? TRUE : FALSE;
+				$course->orden_curso = $request->orden_curso != "" ? $request->orden_curso : null;
 				$course->save();
 
 				$codigo_estado = $request->has('change_state') ? ($institutionCourse->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionCourse->codigo_estado;
