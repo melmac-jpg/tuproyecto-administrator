@@ -18,7 +18,7 @@ use DB, App, Auth, Input, Lang, SendEmail, TuProyecto, Storage, Datatables;
 
 class Innpulsa
 {
-	public static $challenge_reto1 = 113;	
+	public static $challenge_reto1 = 113;
 	public static $stage_challenge_1 = 134;
 	public static $stage_challenge_2 = 137;
 	public static $stage_challenge_3 = 138;
@@ -3030,5 +3030,35 @@ class Innpulsa
 		$query->where('evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 177);
 
 		return $query->get();
+	}
+
+	public static function get__Response__Keys__4501__Aldea20($codigo_usuario_encuesta) {
+		$query = OpcionPreguntaEncuesta::query();
+		$query->select('texto_opcion_encuesta', 'codigo_opcion_encuesta',
+		DB::raw('(
+			SELECT respuesta_encuesta.codigo_opcion_encuesta
+			FROM core.respuesta_encuesta
+			WHERE respuesta_encuesta.codigo_pregunta_encuesta = 4501 AND respuesta_encuesta.codigo_usuario_encuesta = '.$codigo_usuario_encuesta.') as option_selected'));
+		$query->where('opcion_encuesta.codigo_pregunta_encuesta', '=', 4501);
+
+		return $query->get();
+	}
+
+	public static function get__Balance__Aldea20($codigo_usuario_encuesta) {
+		$query = RespuestaEncuesta::query();
+		$query->select('codigo_opcion_encuesta');
+		$query->where('codigo_usuario_encuesta', '=', $codigo_usuario_encuesta);
+		$query->where('codigo_pregunta_encuesta', '=', 4501);
+		$data = $query->first();
+
+		$queryBalance = Voucher::query();
+		$queryBalance->select('saldo_voucher');
+		if($data->codigo_opcion_encuesta == 7641) {
+			$queryBalance->where('voucher.codigo_voucher', '=', 'V20200707-1');
+		} else {
+			$queryBalance->where('voucher.codigo_voucher', '=', 'V20200707-2');
+		}
+
+		return $queryBalance->first();
 	}
 }
