@@ -97,19 +97,20 @@ Route::group(['middleware' => 'auth'], function()
 			Route::resource('documentador', 'DocumentadorController', ['only' => ['index', 'show', 'update']]);
 			Route::resource('compromiso', 'CartaCompromisoController', ['only' => ['index', 'show', 'update']]);
 			Route::post('orden', ['as' => 'orden', 'uses' => 'FaseController@order']);
-     	 	Route::post('orderAdjuntoFase', ['as' => 'orderAdjuntoFase', 'uses' => 'FaseController@orderAdjuntoFase']);
+			Route::post('orderAdjuntoFase', ['as' => 'orderAdjuntoFase', 'uses' => 'FaseController@orderAdjuntoFase']);
 			Route::get('notificacion/{usuario}', ['as' => 'notificacion', 'uses' => 'FaseUsuarioController@notification']);
-      		Route::resource('recurso', 'FaseRecursoController', ['only' => ['index', 'store', 'update']]);
+			Route::resource('recurso', 'FaseRecursoController', ['only' => ['index', 'store', 'update']]);
 		});
 		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function() {
-			Route::resource('evaluacion', 'RespuestaEvaluacionController', ['only' => ['show']]);
+			Route::resource('evaluacion', 'RespuestaEvaluacionController', ['only' => ['index', 'show', 'update']]);
 		});
+
 		Route::resource('fase', 'FaseController', ['only' => ['index', 'store', 'update']]);
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index','store', 'update']]);
 		Route::resource('reporte', 'Reportes\ConvocatoriaController', ['only' => ['index']]);
 		Route::resource('categoria', 'CategoriaProcesoController', ['except' => ['destroy']]);
-    Route::resource('convocatoriacategoria', 'ConvocatoriaCategoriaController', ['only' => ['index', 'store', 'destroy']]);
-    Route::resource('convocatoriaetapa', 'ConvocatoriaEtapaController', ['only' => ['index', 'store', 'destroy']]);
+		Route::resource('convocatoriacategoria', 'ConvocatoriaCategoriaController', ['only' => ['index', 'store', 'destroy']]);
+		Route::resource('convocatoriaetapa', 'ConvocatoriaEtapaController', ['only' => ['index', 'store', 'destroy']]);
 
 
 		Route::group(['prefix' => 'registro', 'as' => 'registro.'], function()

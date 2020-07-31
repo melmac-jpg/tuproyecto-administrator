@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use TuProyecto;
+use TuProyecto, DB;
 use Custom\Innpulsa;
 use App\Models\Core\RespuestaEncuesta;
 
@@ -37,7 +37,7 @@ class RespuestaEvaluacionController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        dd('Entra');
     }
 
     /**
@@ -166,7 +166,25 @@ class RespuestaEvaluacionController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        // Decrypt src-params
+        list($codigo_usuario_encuesta) = TuProyecto::decryptSrcParams($id);
+        if(!$codigo_usuario_encuesta || !is_numeric($codigo_usuario_encuesta)) {
+            return response()->json(['success' => false, 'errors' => 'That code is not number']);
+        }
+
+        DB::beginTransaction();
+        try {
+            $repuesta_encuesta = RespuestaEncuesta::where('codigo_usuario_encuesta', '=', $codigo_usuario_encuesta)->where('codigo_pregunta_encuesta', '=', 4501)->first();
+            $repuesta_encuesta->codigo_opcion_encuesta = $request->capitulo_aldea;
+            $repuesta_encuesta->save();
+
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Llaves editadas correctamente']);
+        } catch(\Exception $e){
+            DB::rollback();
+            Log::error(sprintf('%s:%s', 'ConvocatoriaController:store', $e->getMessage()));
+            return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+        }
     }
 
     /**
