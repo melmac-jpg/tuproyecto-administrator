@@ -436,41 +436,77 @@
                 </div>
                 <div role="group_five" class="tab-pane fade" id="tab_group_five" aria-labelledby="group-five-tab">
                     <div class="well">
-                        <p><b>Criterios de evaluacion</b></p>
-                        <table class="table table-responsive table-bordered">
-                            <thead>
-                                <tr>
-                                    <th><b> Nombre </b></th>
-                                    <th><b> Factor </b></th>
-                                    <th><b> Puntaje </b></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Innovacion</td>
-                                    <td>30%</td>
-                                    <td><b>{{ $total_innovacion_res }}</b</td>
-                                </tr>
-                                <tr>
-                                    <td>Potencial de escalabilidad</td>
-                                    <td>15%</td>
-                                    <td><b>{{ $total_escalabilidad_res }}</b</td>
-                                </tr>
-                                <tr>
-                                    <td>Tracción de mercado</td>
-                                    <td>10%</td>
-                                    <td><b>{{ $total_traccion }}</b</td>
-                                </tr>
-                                <tr>
-                                    <td>Equipo emprendedor</td>
-                                    <td>45%</td>
-                                    <td><b>{{ $total_equipo_res }}</b</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <p>Total: <b> {{ $total_score_res }} </b></p>
+                        <div class="row">
+                            <p><b>Criterios de evaluacion</b></p>
+                            <table class="table table-responsive table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th><b> Nombre </b></th>
+                                        <th><b> Factor </b></th>
+                                        <th><b> Puntaje </b></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Innovacion</td>
+                                        <td>30%</td>
+                                        <td><b>{{ $total_innovacion_res }}</b</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Potencial de escalabilidad</td>
+                                        <td>15%</td>
+                                        <td><b>{{ $total_escalabilidad_res }}</b</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Tracción de mercado</td>
+                                        <td>10%</td>
+                                        <td><b>{{ $total_traccion }}</b</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Equipo emprendedor</td>
+                                        <td>45%</td>
+                                        <td><b>{{ $total_equipo_res }}</b</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p>Total: <b> {{ $total_score_res }} - Mínimo para pasar a momento 4 <b> 60 / 100 </b></b></p>
+                        </div>
                         <br>
-                        <p> Mínimo para pasar a momento 4 <b> 60 / 100 </b> </p>
+                        <div class="row">
+                            <p><b>Llaves de acceso</b></p>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xs-12 form-group">
+                                    <p> Capitulo Aldea </p>
+                                    <select name="capitulo_aldea" id="capitulo_aldea" class="form-control">
+                                        @foreach ($response_keys as $key)
+                                            @if ($key->codigo_opcion_encuesta == $key->option_selected)
+                                                <option value="{{ $key->codigo_opcion_encuesta }}" selected>{{ $key->texto_opcion_encuesta }}</option>
+                                            @else
+                                                <option value="{{ $key->codigo_opcion_encuesta }}">{{ $key->texto_opcion_encuesta }}</option>
+                                            @endif
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xs-12 form-group">
+                                    <p>¿Cuál es la ciudad de la sede principal del emprendimiento?</p>
+                                    <label> {{ isset($response_keys_city->texto_respuesta_encuesta) ? $response_keys_city->texto_respuesta_encuesta : 'No se encontro respuesta' }} </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xs-12 form-group">
+                                    <p>Actividad económica (CIIU) registrada en el Registro Único Tributario</p>
+                                    <label> {{ isset($response_keys_ciiu->texto_respuesta_encuesta) ? $response_keys_ciiu->texto_respuesta_encuesta : 'No se encontro respuesta' }} </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xs-12 form-group">
+                                    <p>Saldo de llave de acceso</p>
+                                    <label> {{ $balance_keys->saldo_voucher }} </label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
