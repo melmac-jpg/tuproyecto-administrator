@@ -64,11 +64,13 @@ app || (app = {});
         */
         render: function() {
             this.setElement(this.el);
-
             var attributes = {};
 
             // extend attributes confirm window
             if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model);
+            this.model.set({ totalTheme: this.parameters.totalthemes });
+
+            console.log('Attributes', this.model.toJSON());
 
             // Change modal text and content
             this.$el.find('.content-modal').html(this.template(this.model.toJSON()));
