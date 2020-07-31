@@ -472,13 +472,15 @@
 	</script>
 
 	{{-- template section button action deliverables --}}
-	<script type="text/template" id="button-action-deliverables-tpl">
+  <script type="text/template" id="button-action-deliverables-tpl">
+    <% console.log('estado', codigo_estado) %>
+    <% console.log('state_aggremment', state_agreement) %>
 		<% if(codigo_estado == window._tp.getState['confirmed'] && state_agreement == window._tp.getStateAgreement['to_finalize']) { %>
 			<button class="btn btn-success btn-approve">Aceptar</button>
 			<button class="btn btn-danger btn-refused">Rechazar</button>
 		<% } %>
-    <!-- <% if(codigo_estado == window._tp.getState['finalized'] && state_agreement == window._tp.getStateAgreement['finalized']) { %>
+    <% if(codigo_estado == window._tp.getState['finalized'] && state_agreement == window._tp.getStateAgreement['finalized']) { %>
           <a href="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/acuerdos/acta_aprobacion_entregables_<%- codigo_acuerdo_compra + '.pdf' %>" class="btn btn-info btn-export"> Ver acta de aprobacion</a>
-    <% } %> -->
+    <% } %>
 	</script>
 @stop

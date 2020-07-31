@@ -1,7 +1,8 @@
 @extends('reports.layout', ['title' => $title, 'type' => 'PDF'])
 @section('content')
  <p>
-   Por medio de la presente se certifica que {{ $name_seller }} se encuentra habilitado para el cobro del siguiente servicio en marco del programa Aldea:
+   Por medio de la presente se informa que se han recibido y revisado los entregables presentados por
+   {{ $name_seller }} correspondiente al siguiente servicio en el marco del programa Aldea:
  </p>
   <table class="brtable">
     <tbody>
@@ -65,7 +66,7 @@
     </tbody>
   </table>
   <p>
-    En cumplimiento del proceso establecido de aprobación de entregables, el pasado {{  $date_approval }} se realizó por parte de {{ $name_inst }} la aprobación de los siguientes entregables:
+    En cumplimiento del proceso establecido de aprobación de entregables, el pasado {{  $date_approve_deliverables_asesor }} se realizó por parte de {{ $name_inst }} la aprobación de los siguientes entregables:
   </p>
   <p>
     <strong>LISTA DE ENTREGABLES APROBADOS</strong>
@@ -87,9 +88,7 @@
     <li> Resultado evaluacion comprador {{ $result_evaluation_buyer }}</li>
     <li> Resultado evaluacion vendedor {{ $result_evaluation_seller }}</li>
   </ol>
-  <p>
-    Luego de la prestación del servicio, se otorgó por parte del emprendimiento una calificación promedio {{ $result_evaluation_seller }} puntos. La aprobación de los entregables y la valoración entregada por el empresario permiten validar que la asesoría fue prestada bajo los estándares de calidad y documentación pactada en el acuerdo de negociación suscrito entre las partes.
-  </p>
+  <br>
  <p>
    <strong>APROBADO POR:</strong>
  </p>
@@ -109,4 +108,6 @@
   <p>
     Se expide la presente el día {{ date('d') }} del mes de {{ date('m') }} de {{ date('Y') }}.
   </p>
+  <br>
+  <p><b>Nota Aclaratoria:</b> La siguiente acta no es válida para radicar factura.</p>
 @stop

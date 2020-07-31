@@ -205,31 +205,37 @@ class CompraController extends Controller
 
 						$fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);
 
-						if ($fileAgreement instanceof AcuerdoCompra) {
-
-              $pdf = App::make('dompdf.wrapper');
-              $pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
 
 
-              $s3 = AWS::createClient('s3');
+            $pdf = App::make('dompdf.wrapper');
+            $pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
 
-              $bucket = 'static.tuproyecto.com';
 
-              $filename = sprintf('%s_%s.pdf', 'acta_aprobacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
-              $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
+            $s3 = AWS::createClient('s3');
 
-              $result = $s3->putObject([
-              'Bucket' => $bucket,
-              'Key' => $key,
-              'Body' => $pdf->output(),
-              'ACL' => 'public-read'
-              ]);
+            $bucket = 'static.tuproyecto.com';
+
+            $filename = sprintf('%s_%s.pdf', 'acta_aprobacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
+            $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
+
+            $result = $s3->putObject([
+            'Bucket' => $bucket,
+            'Key' => $key,
+            'Body' => $pdf->output(),
+            'ACL' => 'public-read'
+            ]);
+
+            $message = 'Se ha aceptado los entregables correctamente.';
+
+            if ($fileAgreement instanceof AcuerdoCompra) {
 
               Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result, $fileAgreement);
 
-						}
+          } else {
 
-            $message = 'Se ha aceptado los entregables correctamente.';
+              Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result, null);
+          }
+
 					} else {
 						return response()->json(['success' => false, 'errors' => transtp('marketplace.exception_assign')]);
 					}

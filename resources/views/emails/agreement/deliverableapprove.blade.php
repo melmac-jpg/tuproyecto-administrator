@@ -9,9 +9,11 @@
     <li>
       <a href="{{ $_urldocumentapprove }}"> Acta de aprobación </a>
     </li>
+    @if(isset($_urlagreementaprove) && !empty($_urlagreementaprove))
     <li>
       <a href="{{ $_urlagreementaprove }}"> Acta de aprobación de pago </a>
     </li>
+    @endif
   </ul>
   <p>
     Recuerde que para facturar debe tener en cuenta los documentos señalados anteriormente y adjuntar en el módulo de entregables de la plataforma el documento previo a la radicación de la factura.
