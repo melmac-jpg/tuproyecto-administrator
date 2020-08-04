@@ -13,7 +13,7 @@ use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto, AWS;
 
 use Custom\Innpulsa, Custom\Dinamiza;
 
-use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
+use App\Models\Core\Convocatoria, App\Models\Core\PuntajeRegistroFase, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
 
 class FaseUsuarioController extends Controller
 {
@@ -664,7 +664,7 @@ class FaseUsuarioController extends Controller
 
 								if($request->turn || $request->data['turn']){
 									if($scoringSurvey->puntaje_total_encuesta >= $phase->rango_inferior_evaluacion) {
-										$registerPhase->codigo_estado = Estado::getState('returned');
+										$registerPhase->codigo_estado = Estado::getState('forward');
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 										$registerPhase->notificacion_registro_fase_usuario = true;
@@ -690,6 +690,80 @@ class FaseUsuarioController extends Controller
 										$data = [];
 										$data['_template'] = 'emails.program.innpulsa.moment__one__refused';
 										$data['_subject'] = 'Notificacion Momento 1';
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+										$data['_entity_name'] = $dataUser->entity_name;
+										$data['_inst'] = session('institution')->codigo_institucion;
+										SendEmail::notification($data);
+									}
+								} else {
+									$registerPhase->visualizacion_usuario = false;
+									$registerPhase->notificacion_registro_fase_usuario = false;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+								}
+							break;
+							case Fase::getIdPhase('aldea__20_three__moment'):
+								if($request->turn || $request->data['turn']){
+									$scoreRegisterPhase = PuntajeRegistroFase::where('codigo_registro_fase_usuario', '=', $registerPhase->codigo_registro_fase_usuario)->first();
+									if(!$scoreRegisterPhase instanceof PuntajeRegistroFase) {
+										DB::rollback();
+										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
+										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
+									}
+
+									if($scoreRegisterPhase->valor_puntaje_registro_fase >= $phase->rango_inferior_evaluacion) {
+
+										$registerPhase->codigo_estado = Estado::getState('forward');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										// Insert Register Phase User
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = Fase::getIdPhase('aldea__20_four__moment');
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = date('Y-m-d');
+										$register->hora_registro_fase_usuario = date('H:i:s');
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->visualizacion_usuario = false;
+
+										$balance = Innpulsa::get__Balance__Aldea20($registerPhase->codigo_usuario_encuesta);
+										if($balance->saldo_voucher >= 60000000) {
+											$register->codigo_estado = Estado::getState('active');
+
+											$data = [];
+											$data['_template'] = 'emails.program.innpulsa.moment__three';
+											$data['_subject'] = 'Notificacion Momento 3';
+											$data['_to'] = $dataUser->correo_electronico;
+											$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+											$data['_entity_name'] = $dataUser->entity_name;
+											$data['_inst'] = session('institution')->codigo_institucion;
+											SendEmail::notification($data);
+										} else {
+											$register->codigo_estado = Estado::getState('pendinginstitution');
+
+											$data = [];
+											$data['_template'] = 'emails.program.innpulsa.moment__three_refused';
+											$data['_subject'] = 'Notificacion Momento 3';
+											$data['_to'] = $dataUser->correo_electronico;
+											$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+											$data['_entity_name'] = $dataUser->entity_name;
+											$data['_inst'] = session('institution')->codigo_institucion;
+											SendEmail::notification($data);
+										}
+
+										$register->save();
+									} else {
+										$registerPhase->codigo_estado = Estado::getState('rejected');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										$data = [];
+										$data['_template'] = 'emails.program.innpulsa.moment__three_minimum';
+										$data['_subject'] = 'Notificacion Momento 3';
 										$data['_to'] = $dataUser->correo_electronico;
 										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 										$data['_entity_name'] = $dataUser->entity_name;
@@ -1367,7 +1441,7 @@ class FaseUsuarioController extends Controller
 
 								if($request->turn || $request->data['turn']){
 									if($scoringSurvey->puntaje_total_encuesta >= $phase->rango_inferior_evaluacion) {
-										$registerPhase->codigo_estado = Estado::getState('returned');
+										$registerPhase->codigo_estado = Estado::getState('forward');
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 										$registerPhase->notificacion_registro_fase_usuario = true;
@@ -1384,7 +1458,7 @@ class FaseUsuarioController extends Controller
 										$register->visualizacion_usuario = false;
 										$register->save();
 									} else {
-										$registerPhase->codigo_estado = Estado::getState('returned');
+										$registerPhase->codigo_estado = Estado::getState('rejected');
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 										$registerPhase->notificacion_registro_fase_usuario = true;
@@ -1393,6 +1467,80 @@ class FaseUsuarioController extends Controller
 										$data = [];
 										$data['_template'] = 'emails.program.innpulsa.moment__one__refused';
 										$data['_subject'] = 'Notificacion Momento 1';
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+										$data['_entity_name'] = $dataUser->entity_name;
+										$data['_inst'] = session('institution')->codigo_institucion;
+										SendEmail::notification($data);
+									}
+								} else {
+									$registerPhase->visualizacion_usuario = false;
+									$registerPhase->notificacion_registro_fase_usuario = false;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+								}
+							break;
+							case Fase::getIdPhase('aldea__20_three__moment'):
+								if($request->turn || $request->data['turn']){
+									$scoreRegisterPhase = PuntajeRegistroFase::where('codigo_registro_fase_usuario', '=', $registerPhase->codigo_registro_fase_usuario)->first();
+									if(!$scoreRegisterPhase instanceof PuntajeRegistroFase) {
+										DB::rollback();
+										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
+										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
+									}
+
+									if($scoreRegisterPhase->valor_puntaje_registro_fase >= $phase->rango_inferior_evaluacion) {
+
+										$registerPhase->codigo_estado = Estado::getState('forward');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										// Insert Register Phase User
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = Fase::getIdPhase('aldea__20_four__moment');
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = date('Y-m-d');
+										$register->hora_registro_fase_usuario = date('H:i:s');
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->visualizacion_usuario = false;
+
+										$balance = Innpulsa::get__Balance__Aldea20($registerPhase->codigo_usuario_encuesta);
+										if($balance->saldo_voucher >= 60000000) {
+											$register->codigo_estado = Estado::getState('active');
+
+											$data = [];
+											$data['_template'] = 'emails.program.innpulsa.moment__three';
+											$data['_subject'] = 'Notificacion Momento 3';
+											$data['_to'] = $dataUser->correo_electronico;
+											$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+											$data['_entity_name'] = $dataUser->entity_name;
+											$data['_inst'] = session('institution')->codigo_institucion;
+											SendEmail::notification($data);
+										} else {
+											$register->codigo_estado = Estado::getState('pendinginstitution');
+
+											$data = [];
+											$data['_template'] = 'emails.program.innpulsa.moment__three_refused';
+											$data['_subject'] = 'Notificacion Momento 3';
+											$data['_to'] = $dataUser->correo_electronico;
+											$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+											$data['_entity_name'] = $dataUser->entity_name;
+											$data['_inst'] = session('institution')->codigo_institucion;
+											SendEmail::notification($data);
+										}
+
+										$register->save();
+									} else {
+										$registerPhase->codigo_estado = Estado::getState('rejected');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										$data = [];
+										$data['_template'] = 'emails.program.innpulsa.moment__three_minimum';
+										$data['_subject'] = 'Notificacion Momento 3';
 										$data['_to'] = $dataUser->correo_electronico;
 										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 										$data['_entity_name'] = $dataUser->entity_name;
