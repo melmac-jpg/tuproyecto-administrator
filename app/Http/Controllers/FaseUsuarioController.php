@@ -693,6 +693,7 @@ class FaseUsuarioController extends Controller
 										$data['_to'] = $dataUser->correo_electronico;
 										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 										$data['_entity_name'] = $dataUser->entity_name;
+										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
 										$data['_inst'] = session('institution')->codigo_institucion;
 										SendEmail::notification($data);
 									}
@@ -767,6 +768,7 @@ class FaseUsuarioController extends Controller
 										$data['_to'] = $dataUser->correo_electronico;
 										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 										$data['_entity_name'] = $dataUser->entity_name;
+										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
 										$data['_inst'] = session('institution')->codigo_institucion;
 										SendEmail::notification($data);
 									}
@@ -1471,6 +1473,7 @@ class FaseUsuarioController extends Controller
 										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 										$data['_entity_name'] = $dataUser->entity_name;
 										$data['_inst'] = session('institution')->codigo_institucion;
+										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
 										SendEmail::notification($data);
 									}
 								} else {
@@ -1544,6 +1547,7 @@ class FaseUsuarioController extends Controller
 										$data['_to'] = $dataUser->correo_electronico;
 										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 										$data['_entity_name'] = $dataUser->entity_name;
+										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
 										$data['_inst'] = session('institution')->codigo_institucion;
 										SendEmail::notification($data);
 									}

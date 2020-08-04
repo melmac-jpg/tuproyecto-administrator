@@ -22,6 +22,6 @@
     <p>Cordialmente,</p>
     Equipo ALDEA<br>
     iNNpulsa Colombia <br><br>
-    Solo podrás volver a aplicar a esta convocatoria desde el AAAA MM DD <br>
+    Solo podrás volver a aplicar a esta convocatoria desde el  <b>{{ date("Y-m-d", strtotime($_fecha_aplicacion)) }}</b> <br>
     Para volver a aplicar a esta convocatoria <a href="https://aldeainnpulsa.com/convocatoria/reto1-aldea-innpulsa/aplicar/terminos&sa=D&ust=1595877503520000&usg=AFQjCNE3dZbZSbKVpGSg3uQpPFO5SbRgNg">haz clic aquí.</a>
 @stop
