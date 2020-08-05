@@ -499,10 +499,9 @@ class FaseUsuarioController extends Controller
 									abort(404);
 								}
 								
-								// $totalScoring = $scoringSurvey->puntaje_total_encuesta + $scoringEvaluation->puntaje_total_eval_emprendi;
 								$totalScoring = $scoringEvaluation->puntaje_total_eval_emprendi;
 
-								if ($totalScoring > $phase->rango_inferior_evaluacion) {
+								if ($totalScoring >= $phase->rango_inferior_evaluacion) {
 									if($request->turn || $request->data['turn']){
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
@@ -565,10 +564,10 @@ class FaseUsuarioController extends Controller
 
 										// Sending Email
 										$data = [];
-										$data['_template'] = 'emails.program.notification';
+										$data['_template'] = 'emails.program.notification_empodera';
 										$data['_subject'] = 'Conoce los resultados de tu aplicación Empodera 2020';
 										// Data Template
-										$data['comment'] = Lang::get('mail.body.empodera2020.phase12');
+										$data['comment'] = Lang::get('program.mail.body.empodera2020reg');
 										$data['_to'] = $dataUser->correo_electronico;
 										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 										$data['_inst'] = session('institution')->codigo_institucion;
@@ -615,10 +614,10 @@ class FaseUsuarioController extends Controller
 
 									// Sending Email
 									$data = [];
-									$data['_template'] = 'emails.program.notification';
+									$data['_template'] = 'emails.program.notification_empodera';
 									$data['_subject'] = 'Conoce los resultados de tu aplicación Empodera 2020';
 									// Data Template
-									$data['comment'] = Lang::get('program.mail.body');
+									$data['comment'] = Lang::get('program.mail.body.empodera2020reg');
 									$data['_to'] = $dataUser->correo_electronico;
 									$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 									$data['_inst'] = session('institution')->codigo_institucion;
@@ -1271,8 +1270,8 @@ class FaseUsuarioController extends Controller
 									abort(404);
 								}
 
-								$totalScoring = $scoringSurvey->puntaje_total_encuesta + $scoringEvaluation->puntaje_total_eval_emprendi;
-								if ($totalScoring > $phase->rango_inferior_evaluacion) {
+								$totalScoring = $scoringEvaluation->puntaje_total_eval_emprendi;
+								if ($totalScoring >= $phase->rango_inferior_evaluacion) {
 									if($request->turn || $request->data['turn']){
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
@@ -1334,10 +1333,10 @@ class FaseUsuarioController extends Controller
 
 										// Sending Email
 										$data = [];
-										$data['_template'] = 'emails.program.notification';
+										$data['_template'] = 'emails.program.notification_empodera';
 										$data['_subject'] = 'Conoce los resultados de tu aplicación Empodera 2020';
 										// Data Template
-										$data['comment'] = Lang::get('program.mail.body');
+										$data['comment'] = Lang::get('program.mail.body.empodera2020reg');
 										$data['_to'] = $dataUser->correo_electronico;
 										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 										$data['_inst'] = session('institution')->codigo_institucion;
@@ -1390,10 +1389,10 @@ class FaseUsuarioController extends Controller
 
 										// Sending Email
 										$data = [];
-										$data['_template'] = 'emails.program.notification';
+										$data['_template'] = 'emails.program.notification_empodera';
 										$data['_subject'] = 'Conoce los resultados de tu aplicación Empodera 2020';
 										// Data Template
-										$data['comment'] = Lang::get('program.mail.body');
+										$data['comment'] = Lang::get('program.mail.body.empodera2020reg');
 										$data['_to'] = $dataUser->correo_electronico;
 										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 										$data['_inst'] = session('institution')->codigo_institucion;

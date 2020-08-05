@@ -2097,7 +2097,7 @@ class Innpulsa
 						WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
 						)
 				END) AS puntaje"
-			),
+			)
 		);
 
 		$query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
