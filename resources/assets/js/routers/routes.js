@@ -1716,8 +1716,18 @@ app || (app = {});
             this.managementListView.render();
         },
 
-        getResponseEvaluation: function(evaluation) {
-            console.log('Code evaluation', evaluation);
+        getResponseEvaluation: function(userSurvey) {
+
+            this.ResponseEvaluationModel = new app.RespuestaEvaluacionModel({ codigo_usuario_encuesta: userSurvey });
+
+            this.ResponseEvaluationView = new app.ResponseEvaluationView({
+                model: this.ResponseEvaluationModel,
+                parameters: {
+                    user_survey: userSurvey
+                }
+            });
+
+            this.ResponseEvaluationView.render();
         }
     }) );
 

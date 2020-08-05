@@ -16,6 +16,7 @@ return [
    <span>Solo podrás volver a aplicar a esta convocatoria desde el <strong>:fecha_proxima_aplicacion</strong></span>
    <br><br>
    <span>Para volver a aplicar a esta convocatoria:</span>',
+   'mail.body.empodera2020.phase12' => 'Mensaje de aceptacion',
    'mail.body.empodera2020' => '<span>Estimado emprendedor</span>
    <br><br>
    <span>Te agradecemos por el interés en participar en este proceso de aceleración empresarial. De acuerdo con los datos suministrados en tu postulación, nos permitimos informar que para esta ocasión tu emprendimiento no ha sido seleccionado para participar en iNNpulsa Empodera, dado que no cumple con alguno(s) criterios de la convocatoria:</span>
