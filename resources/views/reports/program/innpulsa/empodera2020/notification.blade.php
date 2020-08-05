@@ -1,8 +1,7 @@
 @extends('reports.layout', ['title' => $title, 'type' => 'PDF'])
 @section('content')
-  <p><b>PAI-{{ $code_application }}</b></p>
+  <p><b>{{ $code_application }}</b></p>
   <p>Bogotá, D.C, {{ $date }}</p>
-  <br>
   <p>Señor(a)</p>
   <p>
       <b>{{ $name }}</b><br>
@@ -15,7 +14,6 @@
   <p><b>Asunto: </b>Notificación resultados programa EMPODERA</p>
   <p>Apreciado(a), {{ $short_name }}</p>
   <p>De antemano queremos agradecerte por permitirnos conocer tu empresa.</p>
-  <br>
   <p class="justify">Una vez evaluada la información consignada en tu postulación al programa EMPODERA te informamos que obtuviste una calificación superior a los 60 puntos mínimos requeridos en la evaluación técnica mencionada en los términos de invitación al programa, por lo cual nos complace informarte que {{ $entity }} ha sido seleccionado para participar en esta versión del programa.</p>
   <p class="justify">Con el fin de continuar con la etapa de evaluación documental, es necesario que adjuntes la documentación relacionada a continuación en el siguiente enlace <a href="{{ $url_application }}">Aquí</a></p>
   <ul>

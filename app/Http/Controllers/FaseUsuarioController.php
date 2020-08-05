@@ -540,7 +540,7 @@ class FaseUsuarioController extends Controller
 											'address' => $dataUser->direccion,
 											'city' => $dataUser->nombre_ciudad,
 											'short_name' => $dataUser->short_name,
-											'code_application' => $registerPhase->codigo_registro_convocatoria,
+											'code_application' => $registerPhase->numero_radicado,
 											'url_application' => App::environment('local') ? 'http://localhost/plataforma/public/proyecto/'.$dataUser->nickname_usuario.'/documentos' : session('institution')->url_institucion.'/proyecto'.$dataUser->nickname_usuario.'/documentos'
 										];
 
@@ -590,7 +590,7 @@ class FaseUsuarioController extends Controller
 										'address' => $dataUser->direccion,
 										'city' => $dataUser->nombre_ciudad,
 										'short_name' => $dataUser->short_name,
-										'code_application' => $registerPhase->codigo_registro_convocatoria,
+										'code_application' => $registerPhase->numero_radicado,
 										'questions' => Innpulsa::getItemEvaluation($registerPhase->codigo_registro_fase_usuario)
 									];
 
@@ -1309,7 +1309,7 @@ class FaseUsuarioController extends Controller
 											'address' => $dataUser->direccion,
 											'city' => $dataUser->nombre_ciudad,
 											'short_name' => $dataUser->short_name,
-											'code_application' => $registerPhase->codigo_registro_convocatoria,
+											'code_application' => $registerPhase->numero_radicado,
 											'url_application' => App::environment('local') ? 'http://localhost/plataforma/public/proyecto/'.$dataUser->nickname_usuario.'/documentos' : session('institution')->url_institucion.'/proyecto'.$dataUser->nickname_usuario.'/documentos'
 										];
 
@@ -1365,7 +1365,7 @@ class FaseUsuarioController extends Controller
 											'address' => $dataUser->direccion,
 											'city' => $dataUser->nombre_ciudad,
 											'short_name' => $dataUser->short_name,
-											'code_application' => $registerPhase->codigo_registro_convocatoria,
+											'code_application' => $registerPhase->numero_radicado,
 											'questions' => Innpulsa::getItemEvaluation($registerPhase->codigo_registro_fase_usuario)
 										];
 
