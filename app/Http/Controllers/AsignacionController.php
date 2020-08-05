@@ -8,10 +8,10 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use TuProyecto;
-use DB, Lang, App, Log, Auth;
+use DB, Lang, App, Log, Auth, SendEmail;
 
 use App\Models\Core\AsignacionJurado, App\Models\Core\Estado, App\Models\Core\RegistroFaseUsuario;
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, Custom\Innpulsa;
 
 class AsignacionController extends Controller
 {
@@ -135,6 +135,30 @@ class AsignacionController extends Controller
                 $response = AsignacionJurado::buildAssignment(AsignacionJurado::getDataJury($assignmentJury));
                 $response->success = true;
                 $response->message = 'Asignación realizada con éxito.';
+
+                switch ($registroFase->codigo_convocatoria) {
+                    case Innpulsa::$program_aldea20:
+                        switch ($registroFase->codigo_fase) {
+                            case Innpulsa::$stage_challenge4_aldea_2020:
+                                $finalCount = AsignacionJurado::where('codigo_registro_fase_usuario', '=', $registroFase->codigo_registro_fase_usuario)->where('codigo_estado', '!=', Estado::getState('removed'))->count();
+                                if($finalCount == $registroFase->numero_maximo_evaluadores) {
+                                    $dataUser = Usuario::getUserByEntity($registroFase->codigo_usuario);
+                                    $date = TuProyecto::dateFormat($assignmentJury->fecha_evaluacion_jurado, 'complete');
+                                    // dd(date('h:i:s A'));
+                                    $data = [];
+                                    $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
+                                    $data['_subject'] = 'Conversatorio Momento 4';
+                                    $data['_to'] = $dataUser->correo_electronico;
+                                    $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+                                    $data['_entity_name'] = $dataUser->entity_name;
+                                    $data['_date'] = $date;
+                                    $data['_inst'] = session('institution')->codigo_institucion;
+                                    SendEmail::notification($data);
+                                }
+                            break;
+                        }
+                    break;
+                }
 
                 activity()
                   ->performedOn($assignmentJury)
