@@ -208,7 +208,7 @@ class FaseUsuarioController extends Controller
 											$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 											$register->codigo_estado = Estado::getState('active');
 											$register->visualizacion_usuario = false;
-											$register->save();																						
+											$register->save();
 
 											$juries = collect([70994, 234396, 286451, 290465, 359269, 359630, 359631]);
 
