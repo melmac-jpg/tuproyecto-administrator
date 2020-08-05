@@ -144,7 +144,7 @@ class AsignacionController extends Controller
                                 if($finalCount == $registroFase->numero_maximo_evaluadores) {
                                     $dataUser = Usuario::getUserByEntity($registroFase->codigo_usuario);
                                     $date = TuProyecto::dateFormat($assignmentJury->fecha_evaluacion_jurado, 'complete');
-                                    // dd(date('h:i:s A'));
+
                                     $data = [];
                                     $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
                                     $data['_subject'] = 'Conversatorio Momento 4';
