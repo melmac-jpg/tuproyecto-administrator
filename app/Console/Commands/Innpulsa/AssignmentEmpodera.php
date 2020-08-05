@@ -61,7 +61,7 @@ class AssignmentEmpodera extends Command
 		$query->whereRaw('usuario_encuesta.puntaje_total_encuesta >= 0');
 		// $query->whereRaw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) >= 5");
 		$items = $query->get();		
-		// DB::beginTransaction();
+		DB::beginTransaction();
 		try {
 			// Notification
 			foreach ($items as $registerPhase) {
@@ -80,14 +80,11 @@ class AssignmentEmpodera extends Command
                     $new_assignment->hora_asignacion_jurado = date('H:i:s');
                     $new_assignment->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
                     $new_assignment->save();
-                }else{
-                    $assignment->fecha_asignacion_jurado = '2020-12-31';
-                    $assignment->save();
                 }
                 // Commit Transaction
 			}
 
-			// DB::commit();
+			DB::commit();
 			$this->info("Rutina finalizada con exito! ({$items->count()}) Notificados");
 
 		}catch(\Exception $e){

@@ -51,7 +51,7 @@ class ValidateResources extends Command
         $this->info("Buscando recursos a el programa");
 
 		$query = RegistroFaseUsuario::query();
-		$query->select('usuario_encuesta.puntaje_total_encuesta','registro_convocatoria.codigo_usuario_encuesta','registro_fase_usuario.codigo_registro_fase_usuario', 'numero_registro_convocatoria', 'puntaje_total_encuesta', 'rango_inferior_evaluacion', 'entrepreneurship.nickname_usuario', DB::raw("(entrepreneur.nombre_usuario || ' ' || persona.primer_apellido_persona) as entrepreneur_name"), 'entrepreneur.correo_electronico', DB::raw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) as dias"));
+		$query->select('registro_convocatoria.codigo_registro_convocatoria','registro_fase_usuario.codigo_usuario','usuario_encuesta.puntaje_total_encuesta','registro_convocatoria.codigo_usuario_encuesta','registro_fase_usuario.codigo_registro_fase_usuario', 'numero_registro_convocatoria', 'puntaje_total_encuesta', 'rango_inferior_evaluacion', 'entrepreneurship.nickname_usuario', DB::raw("(entrepreneur.nombre_usuario || ' ' || persona.primer_apellido_persona) as entrepreneur_name"), 'entrepreneur.correo_electronico', DB::raw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) as dias"));
 		$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
 		$query->join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria');
 		$query->join('core.usuario_encuesta', 'registro_convocatoria.codigo_usuario_encuesta', '=', 'usuario_encuesta.codigo_usuario_encuesta');
@@ -62,7 +62,7 @@ class ValidateResources extends Command
 		$query->where('registro_convocatoria.codigo_convocatoria', Innpulsa::$challenge_aldea_2020);
 		$query->where('registro_fase_usuario.codigo_fase', Innpulsa::$stage_challenge3_aldea_2020);
 		$query->where('registro_fase_usuario.visualizacion_usuario', false);
-		$query->whereIn('registro_fase_usuario.codigo_estado', [ Estado::getState('active') ]);
+		$query->whereIn('registro_fase_usuario.codigo_estado', [ Estado::getState('pendinginstitution') ]);
 		$items = $query->get();		
 		DB::beginTransaction();
 		try {
@@ -75,22 +75,35 @@ class ValidateResources extends Command
 					$codigo_voucher = 'V20200707-1';
 				} else if($capitulo_aldea->codigo_opcion_encuesta == 7642){
 					$codigo_voucher = 'V20200707-2';
-				} else {
-					dd("Hola");
 				}
 
-				$llave_acceso = Voucher::where('codigo_voucher',$codigo_voucher)->first();
-				$saldo_llave_acceso = $llave_acceso->saldo_voucher;
-				if($saldo_llave_acceso < 20000000){
-					// $registerPhase->visualizacion_usuario = true;
-					// $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-					// $registerPhase->notificacion_registro_fase_usuario = true;
-					// $registerPhase->seg_codigo_usuario = 45352; // Soporte
-					// $registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
-					// $registerPhase->codigo_estado = 26;
-					// $registerPhase->save();	
-				}
-				$this->comment("Capitulo: $capitulo_aldea->codigo_opcion_encuesta disponible: $saldo_llave_acceso");				
+				if($codigo_voucher != ""){
+					$llave_acceso = Voucher::where('codigo_voucher',$codigo_voucher)->first();
+					$saldo_llave_acceso = $llave_acceso->saldo_voucher;
+					if($saldo_llave_acceso > 60000000){
+
+						// Insert Register Phase User
+						$register = new RegistroFaseUsuario;
+						$register->codigo_fase = Innpulsa::$stage_challenge4_aldea_2020;
+						$register->codigo_usuario = $registerPhase->codigo_usuario;
+						$register->fecha_registro_fase_usuario = date('Y-m-d');
+						$register->hora_registro_fase_usuario = date('H:i:s');
+						$register->codigo_estado = Estado::getState('active');
+						$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+						$register->visualizacion_usuario = false;
+						$register->save();
+
+						// Update current phase
+						$registerPhase->visualizacion_usuario = true;
+						$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+						$registerPhase->notificacion_registro_fase_usuario = true;
+						$registerPhase->seg_codigo_usuario = 45352; // Soporte
+						$registerPhase->rango_inferior_eval_fase = $registerPhase->rango_inferior_evaluacion;
+						$registerPhase->codigo_estado = 21;
+						$registerPhase->save();	
+					}
+					$this->comment("Capitulo: $capitulo_aldea->codigo_opcion_encuesta disponible: $saldo_llave_acceso");				
+				}				
 			}
 
 			// Commit Transaction
