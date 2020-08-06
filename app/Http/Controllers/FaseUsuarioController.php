@@ -503,11 +503,11 @@ class FaseUsuarioController extends Controller
 
 								if ($totalScoring >= $phase->rango_inferior_evaluacion) {
 									if($request->turn || $request->data['turn']){
+
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 										$registerPhase->notificacion_registro_fase_usuario = true;
 										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
-
 
 										// New phase
 										$register = new RegistroFaseUsuario;
@@ -521,18 +521,18 @@ class FaseUsuarioController extends Controller
 										$register->save();
 
 										$assignment = new AsignacionJurado;
-										$assignment->codigo_usuario = 45379;
+										$assignment->codigo_usuario = 361963;
 										$assignment->codigo_estado = Estado::getState('active');
 										$assignment->fecha_asignacion_jurado = date('Y-m-d');
 										$assignment->hora_asignacion_jurado = date('H:m:s');
 										$assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
-										$assignment->fecha_evaluacion_jurado = date('Y-m-d');
 										$assignment->lugar_evaluacion_jurado = 'Virtual';
 										$assignment->asignacion_cerrada = false;
 										$assignment->save();
 
 										$data = [
 											'title' => 'iNNpulsa Empodera 2020',
+											'header' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/innpulsa-mincomercio-gobiernocolombia-logos.png',
 											'date' => Tuproyecto::dateFormat(date('Y-m-d'), 'daymonthnameyear'),
 											'name' => ucwords(strtolower($dataUser->user_name)),
 											'entity' => ucwords(strtolower($dataUser->entity_description)),
@@ -579,11 +579,13 @@ class FaseUsuarioController extends Controller
 									$registerPhase->visualizacion_usuario = true;
 									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 									$registerPhase->notificacion_registro_fase_usuario = true;
+									$registerPhase->codigo_estado = Estado::getState('rejected');
 									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 
 									$data = [
 										'title' => 'iNNpulsa Empodera 2020',
 										'date' => Tuproyecto::dateFormat(date('Y-m-d'), 'daymonthnameyear'),
+										'header' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/innpulsa-mincomercio-gobiernocolombia-logos.png',
 										'name' => ucwords(strtolower($dataUser->user_name)),
 										'entity' => ucwords(strtolower($dataUser->entity_description)),
 										'mail' => $dataUser->correo_electronico,
@@ -1290,18 +1292,18 @@ class FaseUsuarioController extends Controller
 										$register->save();
 
 										$assignment = new AsignacionJurado;
-										$assignment->codigo_usuario = 45379;
+										$assignment->codigo_usuario = 361963;
 										$assignment->codigo_estado = Estado::getState('active');
 										$assignment->fecha_asignacion_jurado = date('Y-m-d');
 										$assignment->hora_asignacion_jurado = date('H:m:s');
 										$assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
-										$assignment->fecha_evaluacion_jurado = date('Y-m-d');
 										$assignment->lugar_evaluacion_jurado = 'Virtual';
 										$assignment->asignacion_cerrada = false;
 										$assignment->save();
 
 										$data = [
 											'title' => 'iNNpulsa Empodera 2020',
+											'header' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/innpulsa-mincomercio-gobiernocolombia-logos.png',
 											'date' => Tuproyecto::dateFormat(date('Y-m-d'), 'daymonthnameyear'),
 											'name' => ucwords(strtolower($dataUser->user_name)),
 											'entity' => ucwords(strtolower($dataUser->entity_description)),
@@ -1354,10 +1356,12 @@ class FaseUsuarioController extends Controller
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 										$registerPhase->notificacion_registro_fase_usuario = false;
+										$registerPhase->codigo_estado = Estado::getState('rejected');
 										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 
 										$data = [
 											'title' => 'iNNpulsa Empodera 2020',
+											'header' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/innpulsa-mincomercio-gobiernocolombia-logos.png',
 											'date' => Tuproyecto::dateFormat(date('Y-m-d'), 'daymonthnameyear'),
 											'name' => ucwords(strtolower($dataUser->user_name)),
 											'entity' => ucwords(strtolower($dataUser->entity_description)),

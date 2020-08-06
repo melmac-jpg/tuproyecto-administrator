@@ -215,7 +215,11 @@
 				<thead>
 					<tr>
 						<td class="center">
+						@if(isset($header))
+							<img src="{{ $header }}">
+						@else
 							<img src="{{ session('institution')->logo_reporte_institucion ? session('institution')->logo_reporte_institucion : session('institution')->logo_institucion }}">
+						@endif
 						</td>
 					</tr>
 				</thead>
