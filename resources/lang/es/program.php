@@ -16,6 +16,13 @@ return [
    <span>Solo podrás volver a aplicar a esta convocatoria desde el <strong>:fecha_proxima_aplicacion</strong></span>
    <br><br>
    <span>Para volver a aplicar a esta convocatoria:</span>',
+   'mail.body.empodera2020reg' => '<span>Recibe un afectuoso saludo de iNNpulsa Colombia, la agencia del Gobierno Nacional que trabaja para forjar los emprendimientos del futuro, emprendimientos preparados para asumir el reto de crecer colaborando y conectándose.</span>
+   <br><br>
+   <span>De antemano queremos agradecerte por permitirnos conocer tu emprendimiento</span>   
+   <br><br>
+   <span>El resultado de la postulación lo podras encontrar en el documento adjunto a este correo.</span>
+   <br><br>
+   <span>Gracias por mostrar interés en ser parte de EMPODERA. ¡Recuerda que eres el motor de nuestra organización!</span>',
    'mail.body.empodera2020' => '<span>Estimado emprendedor</span>
    <br><br>
    <span>Te agradecemos por el interés en participar en este proceso de aceleración empresarial. De acuerdo con los datos suministrados en tu postulación, nos permitimos informar que para esta ocasión tu emprendimiento no ha sido seleccionado para participar en iNNpulsa Empodera, dado que no cumple con alguno(s) criterios de la convocatoria:</span>

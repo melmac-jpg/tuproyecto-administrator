@@ -590,41 +590,83 @@
 		<div id="program-user-list">
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
-					<div class="row">
-						<div class="col-md-1 col-sm-12 col-xs-12 form-group">
-					        <label>Aplicación</label>
-                            <input type="number" name="number_register" id="number_register" class="form-control">
-                     	</div>
-		                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
-				        	<label>Email</label>
-				            <input type="text" id="email" name="email" class="form-control">
-				        </div>
-				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-				         	<label>Emprendimiento</label>
-				            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
-				        </div>
-				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-				            <label>Ciudad</label>
-				            <select name="city" id="city" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
-							</select>
-				        </div>
-						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-				            <label>Fase</label>
-				            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
-								<% _.each(phases, function (option) { %>
-									<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
-								<% }); %>
-							</select>
-				        </div>
-				    </div>
-                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
-                    <div class="col-md-7 col-md-offset-5">
-                      		<button type="button" class="btn btn-primary btn-search-aldea_20"> Buscar </button>
-							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
-						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
-	                		<button type="button" class="btn btn-success data-export"> Exportar</button>
-		           		@endif
-		            </div>
+				<div class="row">
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Email</label>
+						<input type="text" id="email" name="email" class="form-control">
+					</div>
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Fase</label>
+						<select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+							<% _.each(phases, function (option) { %>
+								<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
+							<% }); %>
+						</select>
+					 </div>
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Notificado</label>
+						<select id="visualizacion" name="visualizacion" class="form-control" tabindex="-1">
+						   <option value="">Selecciona una opción</option>
+						   <option value="true">Si</option>
+						   <option value="false">No</option>
+					  </select>
+					</div>
+
+					<div class="col-md-1 col-sm-12 col-xs-12 form-group">
+						<label>Aplicación</label>
+						<input type="number" name="number_register" id="number_register" class="form-control">
+					 </div>
+					<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+						<label>Emprendimiento</label>
+						<input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+					</div>
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Rango inferior</label>
+						<div class="row">
+							<div class="col-md-8 col-xs-12">
+								<select id="sortby" name="sortby" class="form-control" tabindex="-1">
+									<option value="">Selecciona un operador</option>
+									<option value=">">Mayor</option>
+									   <option value="<">Menor</option>
+									<option value="=">Igual</option>
+									<option value=">=">Mayor igual</option>
+									<option value="<=">Menor igual</option>
+							   </select>
+							  </div>
+							<div class="col-md-4 col-xs-12">
+								<input type="number" name="scoring" id="scoring" step="0.5" class="form-control">
+							</div>
+						</div>
+					</div>
+
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Rango superior</label>
+						<div class="row">
+							<div class="col-md-8 col-xs-12">
+								<select id="sortby_2" name="sortby_2" class="form-control" tabindex="-1">
+									<option value="">Selecciona un operador</option>
+									<option value=">">Mayor</option>
+									   <option value="<">Menor</option>
+									<option value="=">Igual</option>
+									<option value=">=">Mayor igual</option>
+									<option value="<=">Menor igual</option>
+							   </select>
+							  </div>
+							<div class="col-md-4 col-xs-12">
+								<input type="number" name="scoring_2" id="scoring_2" step="0.5" class="form-control">
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
+				<div class="col-md-7 col-md-offset-5">
+					<button type="button" class="btn btn-primary btn-search btn-search-aldea">Buscar</button>
+					<button type="button" class="btn btn-default btn-clear-aldea20">Limpiar</button>
+					@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
+						<button type="button" class="btn btn-success data-export">Exportar</button>
+					@endif
+				</div>
 			    {!! Form::close() !!}
 		   	</div>
 			<br/>
@@ -636,11 +678,12 @@
 							<th>Aplicación</th>
 							<th>Emprendimiento</th>
 							<th>Usuario</th>
-							<th>Ciudad</th>
 							<th>Registro</th>
+							<th>Fase</th>
+							<th>Momento</th>
 							<th>Puntaje</th>
 							<th>Notificación</th>
-							<th>Acciones</th>
+							<th class="text-center">Acciones</th>
 							<th><input type="checkbox" class="slc"></th>
 						</tr>
 					</thead>
