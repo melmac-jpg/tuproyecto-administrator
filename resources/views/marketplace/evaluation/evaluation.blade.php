@@ -186,15 +186,6 @@
                               </div>
                             </div>
                           @endif
-
-                          <div class="row">
-                            <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-                              <label> Acta de aprobación de pago </label>
-                              <div id="wrapper-uploader-agreement">
-                                {{-- uploader-agreement-tpl" --}}
-                              </div>
-                            </div>
-                          </div>
                           <br>
                           <div class="row">
                             <div class="col-md-12 col-sm-12 col-xs-12 text-center">
@@ -481,7 +472,9 @@
 	</script>
 
 	{{-- template section button action deliverables --}}
-	<script type="text/template" id="button-action-deliverables-tpl">
+  <script type="text/template" id="button-action-deliverables-tpl">
+    <% console.log('estado', codigo_estado) %>
+    <% console.log('state_aggremment', state_agreement) %>
 		<% if(codigo_estado == window._tp.getState['confirmed'] && state_agreement == window._tp.getStateAgreement['to_finalize']) { %>
 			<button class="btn btn-success btn-approve">Aceptar</button>
 			<button class="btn btn-danger btn-refused">Rechazar</button>

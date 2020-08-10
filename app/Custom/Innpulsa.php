@@ -18,7 +18,7 @@ use DB, App, Auth, Input, Lang, SendEmail, TuProyecto, Storage, Datatables;
 
 class Innpulsa
 {
-	public static $challenge_reto1 = 113;	
+	public static $challenge_reto1 = 113;
 	public static $stage_challenge_1 = 134;
 	public static $stage_challenge_2 = 137;
 	public static $stage_challenge_3 = 138;
@@ -1700,8 +1700,8 @@ class Innpulsa
 		}else{
 			$data['_subject'] = 'Aceptación entregables';
 			$data['_template'] = 'emails.agreement.deliverableapprove';
-			$data['_urldocumentapprove'] = $awsActaAprobacion['ObjectURL'];
-			$data['_urlagreementaprove'] = $ActaAprobacionPago->direccion_adjunto;
+      $data['_urldocumentapprove'] = $awsActaAprobacion['ObjectURL'];
+			$data['_urlagreementaprove'] = $ActaAprobacionPago ?  $ActaAprobacionPago->direccion_adjunto : null;
 		}
 
 		SendEmail::notification($data);
