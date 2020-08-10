@@ -673,7 +673,7 @@ app || (app = {});
             this.courseModel.fetch();
 
             // Collection themes
-            this.courseThemesList.fetch( {data: {course: course}} );
+            this.courseThemesList.fetch( {data: {course: course}, reset: true} );
 
             // Render list course
             this.courseCreateEditView = new app.CourseCreateEditView({
@@ -683,7 +683,7 @@ app || (app = {});
                     codigo_curso: course
                 }
             });
-
+            console.log(this.courseModel);
             this.courseCreateEditView.render();
 
             $('#upload-attach-course').html(this.courseCreateEditView.renderUploaderFile());
@@ -1716,8 +1716,18 @@ app || (app = {});
             this.managementListView.render();
         },
 
-        getResponseEvaluation: function(evaluation) {
-            console.log('Code evaluation', evaluation);
+        getResponseEvaluation: function(userSurvey) {
+
+            this.ResponseEvaluationModel = new app.RespuestaEvaluacionModel({ codigo_usuario_encuesta: userSurvey });
+
+            this.ResponseEvaluationView = new app.ResponseEvaluationView({
+                model: this.ResponseEvaluationModel,
+                parameters: {
+                    user_survey: userSurvey
+                }
+            });
+
+            this.ResponseEvaluationView.render();
         }
     }) );
 

@@ -133,10 +133,10 @@ class TemaCursoController extends Controller
 
 			DB::beginTransaction();
 			try {
-                
                 $courseTheme->nombre_tema_curso = trim( preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_tema_curso) );
                 $courseTheme->objetivo_tema_curso = trim( preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->objetivo_tema_curso) );
-				$courseTheme->codigo_estado = $request->has('change_state') ? $request->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active') : $courseTheme->codigo_estado;
+                $courseTheme->codigo_estado = $request->has('change_state') ? $request->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active') : $courseTheme->codigo_estado;
+                $courseTheme->orden_tema = $request->slc_order_course != 0 ? $request->slc_order_course  : null;
 				$courseTheme->save();
 
 				$changedState = $courseTheme->codigo_estado == Estado::getState('active') ? 'activado' : 'inactivado';

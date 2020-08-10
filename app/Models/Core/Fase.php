@@ -74,6 +74,8 @@ class Fase extends BaseModel
 		case 'aldea__20_three__moment': return 255;
 		case 'aldea__20_first__moment': return 253;
 		case 'aldea__20_second__moment': return 254;
+		case 'aldea__20_three__moment': return 255;
+		case 'aldea__20_four__moment': return 256;
 		default: return 'Not phase identified';
 		endswitch;
     }

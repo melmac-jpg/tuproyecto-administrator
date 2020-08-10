@@ -44,14 +44,13 @@ class SendEmails extends Command
                         
             $codigo_convocatoria = 203;
             $codigo_fase = 216;
-            $codigo_institucion = 69;
-            $terminos = 76; //39 Aldea, 25, coomeva, 76 Dinamiza, 30 Emprendepais, 5 Terpel
+            $codigo_institucion = 37;
+            $terminos = 5; //39 Aldea, 25, coomeva, 76 Dinamiza, 30 Emprendepais, 5 Terpel
             $ciudades = ["Bogotá D.C.","CUNDINAMARCA","Cundinamarca","Norte de Santander","SANTANDER","Santander","Antioquia","Valle del Cauca", "Valle del cauca","Tolima"];
             $usuario = 'diego.gomez@tuproyecto.com';
-
             $codigo_encuesta = 110;
             
-            $query = Usuario::query();
+            /*$query = Usuario::query();
             $query -> select("usuario.*");                
             $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario'); 
             $query->join('seguridad.aceptacion_terminos', 'usuario_institucion.codigo_usuario_institucion', '=', 'aceptacion_terminos.codigo_usuario_institucion');
@@ -65,21 +64,21 @@ class SendEmails extends Command
             // $query -> where('usuario.correo_electronico', '=', $usuario);
             // $query -> where('usuario.correo_electronico', 'not like', '%@coomeva.com.co%');
             $query -> orderby('usuario.codigo_usuario', 'asc');
-            
+            */
 
-            // $query = RegistroConvocatoria::query();
-            // $query->select('propietario.correo_electronico', 'propietario.nombre_usuario');                
-            // $query->join('seguridad.usuario as u', 'registro_convocatoria.codigo_usuario', '=', 'u.codigo_usuario'); 
-            // $query->join('core.entidad', 'u.codigo_usuario', '=', 'entidad.codigo_usuario');
-            // $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');
-            // $query->join('core.registro_fase_usuario as rfu', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu.codigo_registro_convocatoria');
-            // $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
-            // $query->where('registro_convocatoria.codigo_estado', '=', 8);
-            // $query->where('rfu.codigo_fase', '=', $codigo_fase);
-            // // $query->where('rfu.codigo_estado', '=', 24);
-            // $query->whereNotNull('rfu.valor_asignacion_rfu');            
-            // $query->whereNotNull('propietario.correo_electronico');
-            // $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
+            $query = RegistroConvocatoria::query();
+            $query->select('propietario.correo_electronico', 'propietario.nombre_usuario');                
+            $query->join('seguridad.usuario as u', 'registro_convocatoria.codigo_usuario', '=', 'u.codigo_usuario'); 
+            $query->join('core.entidad', 'u.codigo_usuario', '=', 'entidad.codigo_usuario');
+            $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');
+            $query->join('core.registro_fase_usuario as rfu', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu.codigo_registro_convocatoria');
+            $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
+            $query->where('registro_convocatoria.codigo_estado', '=', 8);
+            $query->where('rfu.codigo_fase', '=', $codigo_fase);
+            // $query->where('rfu.codigo_estado', '=', 24);
+            $query->whereNotNull('rfu.valor_asignacion_rfu');            
+            $query->whereNotNull('propietario.correo_electronico');
+            $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
 
             // $query = UsuarioEncuesta::query();
             // $query->select("u.*");                
@@ -92,17 +91,18 @@ class SendEmails extends Command
 
             \Log::info("Usuarios encontrados ".$users->count());
 
-            $data['_template'] = 'emails.mailing.mail';
-            // $data['_inst_name'] = 'Emprende País - Fundación Bolívar Davivienda';
-            $data['_inst_name'] = 'Dinamiza - Alcaldía de Santiago de Cali';
-            $data['_subject'] = 'Descubre cómo potencializar tu negocio';
+            $data['_template'] = 'emails.mailing.mail';            
+            $data['_inst_name'] = 'Diseña el cambio - Fundación Terpel';
+            $data['_subject'] = ' ¡Postula tu proyecto y participa de Diseña el Cambio!';
                     
             $contador_enviados = 0;
             $enviar = 0;
             $contador = 0;            
             foreach($users as $registrado){                       
-                $email = $registrado->correo_electronico;
+                // $email = $registrado->correo_electronico;
+                $email = "diego.gomez@tuproyecto.com";
                 
+
                 if($registrado->nombre_usuario != ""){
                     $nombre = $registrado->nombre_usuario;
                 }
@@ -119,13 +119,14 @@ class SendEmails extends Command
 
                 // if($enviar == 1){                
                     Mail::send('emails.mailing.mail', $data, function($message) use($data) {
-                        // $message->from('info@emprendepais.com', $data['_inst_name']);
                         $message->from(config('tuproyecto.noreply'), $data['_inst_name']);
                         $message->subject($data['_subject']);
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: Din ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: DC 2020 ".$contador_enviados." -> ".$data['_to']);  
+                    dd("Aqui llego");
+                    exit();
                 // }                
             }
             \Log::info("Se termino el proceso de envio");             

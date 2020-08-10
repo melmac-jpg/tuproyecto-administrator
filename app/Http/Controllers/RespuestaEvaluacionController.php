@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use TuProyecto;
+use TuProyecto, DB;
 use Custom\Innpulsa;
+use App\Models\Core\RespuestaEncuesta;
 
 class RespuestaEvaluacionController extends Controller
 {
@@ -36,7 +37,7 @@ class RespuestaEvaluacionController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        dd('Entra');
     }
 
     /**
@@ -128,13 +129,20 @@ class RespuestaEvaluacionController extends Controller
         $total_score = ( $total_equipo_res + $total_traccion + $total_escalabilidad_res + $total_innovacion_res );
         $total_score_res = $total_score * 10;
 
+        // Llaves de accesso
+        $response_keys = Innpulsa::get__Response__Keys__4501__Aldea20($codigo_usuario_encuesta);
+        $response_keys_city = RespuestaEncuesta::select('texto_respuesta_encuesta')->where('codigo_usuario_encuesta', '=', $codigo_usuario_encuesta)->where('codigo_pregunta_encuesta', '=', 4287)->first();
+        $response_keys_ciiu = RespuestaEncuesta::select('texto_respuesta_encuesta')->where('codigo_usuario_encuesta', '=', $codigo_usuario_encuesta)->where('codigo_pregunta_encuesta', '=', 4296)->first();
+        $balance_keys = Innpulsa::get__Balance__Aldea20($codigo_usuario_encuesta);
+
         return view('program.response.evaluation',
         compact(
             'propiedad_innovacion', 'motivo_innovacion', 'tipo_innovacion', 'calificacion_innovacion', 'program',
             'idioma_escalabilidad', 'metas_escalabilidad', 'calificacion_escalabilidad',
             'alcance_traccion', 'cuentas_traccion', 'estados_traccion', 'indicadores_traccion',
             'experiencia_laboral_equipo', 'experiencia_sector_equipo', 'experiencia_emprendedora_equipo', 'roles_equipo', 'genero_equipo', 'riesgo_equipo', 'decisiones_equipo', 'calificacion_equipo',
-            'total_score_res', 'total_equipo_res', 'total_traccion', 'total_escalabilidad_res', 'total_innovacion_res'
+            'total_score_res', 'total_equipo_res', 'total_traccion', 'total_escalabilidad_res', 'total_innovacion_res',
+            'response_keys', 'response_keys_city', 'response_keys_ciiu', 'balance_keys'
         ));
     }
 
@@ -158,7 +166,25 @@ class RespuestaEvaluacionController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        // Decrypt src-params
+        list($codigo_usuario_encuesta) = TuProyecto::decryptSrcParams($id);
+        if(!$codigo_usuario_encuesta || !is_numeric($codigo_usuario_encuesta)) {
+            return response()->json(['success' => false, 'errors' => 'That code is not number']);
+        }
+
+        DB::beginTransaction();
+        try {
+            $repuesta_encuesta = RespuestaEncuesta::where('codigo_usuario_encuesta', '=', $codigo_usuario_encuesta)->where('codigo_pregunta_encuesta', '=', 4501)->first();
+            $repuesta_encuesta->codigo_opcion_encuesta = $request->capitulo_aldea;
+            $repuesta_encuesta->save();
+
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Llaves editadas correctamente']);
+        } catch(\Exception $e){
+            DB::rollback();
+            Log::error(sprintf('%s:%s', 'ConvocatoriaController:store', $e->getMessage()));
+            return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+        }
     }
 
     /**
