@@ -51,41 +51,51 @@ class ReportMonitoreoAldea20 extends Command
         \Log::info("empezo consulta \n");
         $query = RegistroConvocatoria::query();
         $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
-            DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto2.codigo_registro_fase_usuario as register_phase_2',
+            DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.apellidos_representante_legal', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto2.codigo_registro_fase_usuario as register_phase_2', 'sector_interes.nombre_sector_interes', 'sector_interes.codigo_sector_interes', 'sector_economico.nombre_sector_economico',
             DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
             DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
             DB::raw("trim(initcap(cue.nombre_ciudad)) as ciudad_usuario_entidad"),
             DB::raw("trim(initcap(cue.distrito_ciudad)) as departamento_usuario_entidad"),
             DB::raw("(uev.nombre_usuario || ' ' || COALESCE(puev.primer_apellido_persona, '') || ' ' || COALESCE(puev.segundo_apellido_persona, '')) as nombre_evaluador"),
-            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1913 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
-            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1222 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_documento"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4263 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4313 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_identificacion_rep_legal"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4268 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_documento"),
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1245 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_cuenta_con"),
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1246 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as producto_compite_gana"),
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1250 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as perfil_equipo_emprendedor"),
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1254 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as estado_desarrollo_producto"),
-            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1223 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4269 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
             DB::raw("(SELECT nivel_educacion.nombre_nivel_educacion FROM core.respuesta_encuesta as pgencu LEFT JOIN core.nivel_educacion ON nivel_educacion.codigo_nivel_educacion = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1224 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta ) as nivel_estudio_usuario"),
-            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1225 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
-            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1226 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as movil_usuario"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4272 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4317 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_rep_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4324 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_rep_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4318 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as celular_rep_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4319 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as correo_rep_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4311 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as nombre_representante_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4314 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as identificacion_rep_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4273 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as movil_usuario"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1244 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as cantidad_empleados"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1255 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as describe_producto"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1260 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ventas_actuales_producto"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1286 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as como_genera_ingreso_empresa"),
-            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1928 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_usuario"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4279 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_usuario"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1929 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_postal_usuario"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1965 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ventas_actuales_negocio"),
-            DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1954 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as lugar_expedicion_documento"),
-            DB::raw("(SELECT ciudpreg.nombre_ciudad FROM core.respuesta_encuesta as ciudpregenc JOIN core.ciudad as ciudpreg ON ciudpreg.codigo_ciudad = ciudpregenc.texto_respuesta_encuesta::integer WHERE ciudpregenc.codigo_pregunta_encuesta = 1228 and ciudpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_pregunta"),
-            DB::raw("(SELECT ciuddistripre.distrito_ciudad FROM core.respuesta_encuesta as distrpregenc JOIN core.ciudad as ciuddistripre ON ciuddistripre.codigo_ciudad = distrpregenc.texto_respuesta_encuesta::integer WHERE distrpregenc.codigo_pregunta_encuesta = 1228 and distrpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as distrito_pregunta"),
-            DB::raw("(SELECT ciudregpregenc.region_ciudad FROM core.respuesta_encuesta as regpregenc JOIN core.ciudad as ciudregpregenc ON ciudregpregenc.codigo_ciudad = regpregenc.texto_respuesta_encuesta::integer WHERE regpregenc.codigo_pregunta_encuesta = 1228 and regpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as region_pregunta"),
-            DB::raw("(SELECT codigo_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_ciiu"),
-            DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
+            DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 4270 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as lugar_expedicion_documento"),
+            DB::raw("(SELECT ciudpreg.nombre_ciudad FROM core.respuesta_encuesta as ciudpregenc JOIN core.ciudad as ciudpreg ON ciudpreg.codigo_ciudad = ciudpregenc.texto_respuesta_encuesta::integer WHERE ciudpregenc.codigo_pregunta_encuesta = 4287 and ciudpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_pregunta"),
+            DB::raw("(SELECT ciudpreg.nombre_ciudad FROM core.respuesta_encuesta as ciudpregenc JOIN core.ciudad as ciudpreg ON ciudpreg.codigo_ciudad = ciudpregenc.texto_respuesta_encuesta::integer WHERE ciudpregenc.codigo_pregunta_encuesta = 4315 and ciudpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_expedicion_epresentante"),
+            DB::raw("(SELECT ciudpreg.nombre_ciudad FROM core.respuesta_encuesta as ciudpregenc JOIN core.ciudad as ciudpreg ON ciudpreg.codigo_ciudad = ciudpregenc.texto_respuesta_encuesta::integer WHERE ciudpregenc.codigo_pregunta_encuesta = 4322 and ciudpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_residencia_rep"),
+            DB::raw("(SELECT ciuddistripre.distrito_ciudad FROM core.respuesta_encuesta as distrpregenc JOIN core.ciudad as ciuddistripre ON ciuddistripre.codigo_ciudad = distrpregenc.texto_respuesta_encuesta::integer WHERE distrpregenc.codigo_pregunta_encuesta = 4322 and distrpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as distrito_residencia_rep"),
+            DB::raw("(SELECT ciuddistripre.distrito_ciudad FROM core.respuesta_encuesta as distrpregenc JOIN core.ciudad as ciuddistripre ON ciuddistripre.codigo_ciudad = distrpregenc.texto_respuesta_encuesta::integer WHERE distrpregenc.codigo_pregunta_encuesta = 4287 and distrpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as distrito_pregunta"),
+            DB::raw("(SELECT ciudregpregenc.region_ciudad FROM core.respuesta_encuesta as regpregenc JOIN core.ciudad as ciudregpregenc ON ciudregpregenc.codigo_ciudad = regpregenc.texto_respuesta_encuesta::integer WHERE regpregenc.codigo_pregunta_encuesta = 4287 and regpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as region_pregunta"),
+            DB::raw("(SELECT codigo_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 4296 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_ciiu"),
+            DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 4296 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
             DB::raw("(SELECT nombre_sector_economico FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer JOIN core.sector_economico ON sector_interes.codigo_sector_economico = sector_economico.codigo_sector_economico WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as actividad_economica"),
             DB::raw("
                             ( CASE WHEN usuario_encuesta.puntaje_total_encuesta > 55 THEN
                         CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
                             CASE
-                                WHEN resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi >= 55 AND resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi <= 59.99  THEN 
+                                WHEN resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi >= 55 AND resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi <= 59.99  THEN
                                 'No pasa'
                                 WHEN resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi >= 60 AND resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi <= 85  THEN
                                 'Pasa'
@@ -308,6 +318,8 @@ class ReportMonitoreoAldea20 extends Command
         $query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
         $query->join('core.entidad', 'ue.codigo_usuario', '=', 'entidad.codigo_usuario');
         $query->leftJoin('core.ciudad as cue', 'ue.codigo_ciudad', '=', 'cue.codigo_ciudad');
+        $query->leftJoin('core.sector_interes', 'sector_interes.codigo_sector_interes','=', 'entidad.codigo_sector_interes');
+        $query->leftJoin('core.sector_economico', 'sector_economico.codigo_sector_economico','=', 'sector_interes.codigo_sector_economico');
         // User
         $query->join('seguridad.usuario as uo', 'entidad.seg_codigo_usuario', '=', 'uo.codigo_usuario');
         $query->join('core.persona', 'uo.codigo_usuario', '=', 'persona.codigo_usuario');
@@ -725,7 +737,7 @@ class ReportMonitoreoAldea20 extends Command
                     $categorias_marketplace[] = $category->nombre_cat_padre_producto;
                 }
                 }
-                $ciiu = str_pad($value->codigo_ciiu,4,'0',STR_PAD_LEFT).'-'.$value->ciiu;
+                $ciiu = str_pad($value->codigo_sector_interes,4,'0',STR_PAD_LEFT).'-'.$value->nombre_sector_interes;
                 $sheet->appendRow([
                 $value->numero_registro_convocatoria,
                 $value->fecha_registro_convocatoria . " " .$value->hora_registro_convocatoria,
@@ -752,15 +764,15 @@ class ReportMonitoreoAldea20 extends Command
                 // TRANSVERSAL
                 $value->nombre_representante_legal,
                 $value->apellidos_representante_legal,
-                '',
+                $value->tipo_identificacion_rep_legal,
                 $value->identificacion_rep_legal,
                 $value->ciudad_expedicion_epresentante,
-                '',
-                '',
-                '',
-                '',
-                '',
-                '',
+                $value->telefono_rep_legal,
+                $value->celular_rep_legal,
+                $value->correo_rep_legal,
+                $value->ciudad_residencia_rep,
+                $value->distrito_residencia_rep,
+                $value->direccion_rep_legal,
                 $value->nombre_usuario,
                 $value->primer_apellido_persona,
                 $value->segundo_apellido_persona,
@@ -772,7 +784,7 @@ class ReportMonitoreoAldea20 extends Command
                 $value->identificacion_usuario,
                 $value->nombre_proyecto,
                 $ciiu,
-                $value->actividad_economica,
+                $value->nombre_sector_economico,
                 $value->nombre_categoria_proyecto,
                 $value->nivel_estudio_usuario,
                 // Momento 1
