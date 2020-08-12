@@ -17,12 +17,21 @@
 						    </div>
 						@endif
 					  	<div class="well">
-			                {!! Form::open(['route' => 'reportes.monitoreo.store','id' => 'form-assignment-filter', 'class' =>'']) !!}
-							    <div class="row">
-							    	<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12  text-center">
-	                      				<button type="submit" class="btn btn-block btn-success">Generar</button>
+							{!! Form::open(['route' => 'reportes.monitoreo.store','id' => 'form-assignment-filter', 'class' =>'']) !!}
+								<div class="row">
+									<div class="col-md-3 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12  text-center">
+										<input type="hidden" name="codigo_convocatoria" value="{{ App\Models\Core\Convocatoria::getProgram('invitation_entrepreneurs') }}">
+										<button type="submit" class="btn btn-block btn-success">Generar</button>
 									</div>
-                    			</div>
+								</div>
+							{!! Form::close() !!}
+							{!! Form::open(['route' => 'reportes.monitoreo.store','id' => 'form-assignment-filter', 'class' =>'']) !!}
+								<div class="row">
+									<div class="col-md-3 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12  text-center">
+										<input type="hidden" name="codigo_convocatoria" value="{{ App\Models\Core\Convocatoria::getProgram('aldea__20') }}">
+										<button type="submit" class="btn btn-block btn-success">Generar Aldea 20</button>
+									</div>
+								</div>
 							{!! Form::close() !!}
                 		</div>
 	           		</div>
