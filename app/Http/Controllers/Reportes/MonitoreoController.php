@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 use Log;
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Core\Convocatoria;
 
 class MonitoreoController extends Controller
 {
@@ -39,27 +39,49 @@ class MonitoreoController extends Controller
 	 */
 	public function store(Request $request)
 	{
-		\Artisan::queue('innpulsa:monitoreo', [
-          'user' => \Auth::user()->codigo_usuario
-		]);
-
 		$user = Usuario::find(\Auth::user()->codigo_usuario);
 		if(!$user instanceof Usuario) {
 			throw new \Exception("Error recuperando reporte reto monitoreo ".\Auth::user()->codigo_usuario);
 		}
 
-		activity()
-			->performedOn($user)
-			->withProperties([
-				'attributes' => [
-					'user' => $user->nombre_usuario,
-					'user_id' => $user->codigo_usuario,
-					'report' => 'único'
-				]
-			])
-		->log('activitylog.reports');
+		switch ($request->codigo_convocatoria) {
+			case Convocatoria::getProgram('invitation_entrepreneurs'):
+				\Artisan::queue('innpulsa:monitoreo', [
+					'user' => \Auth::user()->codigo_usuario
+					]);
 
-        return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+				activity()
+					->performedOn($user)
+					->withProperties([
+						'attributes' => [
+							'user' => $user->nombre_usuario,
+							'user_id' => $user->codigo_usuario,
+							'report' => 'único'
+						]
+					])
+				->log('activitylog.reports');
+
+				return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+			break;
+			case Convocatoria::getProgram('aldea__20'):
+				\Artisan::queue('innpulsa:monitoreo20', [
+					'user' => \Auth::user()->codigo_usuario
+					]);
+
+				activity()
+					->performedOn($user)
+					->withProperties([
+						'attributes' => [
+							'user' => $user->nombre_usuario,
+							'user_id' => $user->codigo_usuario,
+							'report' => 'único Aldea 20'
+						]
+					])
+				->log('activitylog.reports');
+
+				return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+			break;
+		}
     }
 
 	/**

@@ -23,7 +23,7 @@ class Kernel extends ConsoleKernel
         Commands\LoadExcel::class,
         Commands\LoadInstitution::class,
         Commands\LoadUserRol::class,
-              
+
         // Reports
         Commands\Reports\Users::class,
         Commands\Reports\UsersModule::class,
@@ -44,6 +44,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportReto3::class,
         Commands\Innpulsa\ReportReto4::class,
         Commands\Innpulsa\ReportMonitoreo::class,
+        Commands\Innpulsa\ReportMonitoreoAldea20::class,
         Commands\Innpulsa\UpdateScoringEmpodera::class,
         Commands\Innpulsa\ReportEvents::class,
         Commands\Innpulsa\ReportEmpodera::class,
@@ -51,7 +52,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\CloseAgreement::class,
         Commands\Innpulsa\ReportEvaluationGeneral::class,
         Commands\Innpulsa\AssignmentEmpodera::class,
-        Commands\Innpulsa\ValidateResources::class,        
+        Commands\Innpulsa\ValidateResources::class,
 
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
