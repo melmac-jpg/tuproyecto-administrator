@@ -30,6 +30,7 @@ class Innpulsa
 
 	public static $challenge_empodera_reto_1_2020 = 471;
 	public static $stage_challenge_empodera_1_2020 = 249;
+	public static $stage_challenge_empodera_1_2_2020 = 251;
 
 	public static $challenge_aldea_2020 = 504;
 	public static $stage_challenge_aldea_2020 = 253;
