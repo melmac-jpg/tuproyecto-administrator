@@ -2089,6 +2089,18 @@ class Innpulsa
 			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
 			DB::raw("
 				(CASE fase.codigo_fase
+					WHEN 256 THEN registro_fase_usuario.codigo_registro_fase_usuario
+					ELSE (
+						SELECT rfud.codigo_registro_fase_usuario
+						FROM core.registro_fase_usuario as rfud
+						WHERE rfud.codigo_usuario = registro_fase_usuario.codigo_usuario
+							AND rfud.codigo_registro_convocatoria = registro_fase_usuario.codigo_registro_convocatoria
+							AND rfud.codigo_fase = 256
+					)
+				END) AS registro_fase_documentador"
+			),
+			DB::raw("
+				(CASE fase.codigo_fase
 					WHEN 255
 						THEN (
 							COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta
