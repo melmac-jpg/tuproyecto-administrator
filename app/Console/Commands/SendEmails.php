@@ -93,7 +93,7 @@ class SendEmails extends Command
 
             $data['_template'] = 'emails.mailing.mail';            
             $data['_inst_name'] = 'Diseña el cambio - Fundación Terpel';
-            $data['_subject'] = ' ¡Postula tu proyecto y participa de Diseña el Cambio!';
+            $data['_subject'] = 'Ampliación de tiempo Convocatoria Diseña el cambio';
                     
             $contador_enviados = 0;
             $enviar = 0;

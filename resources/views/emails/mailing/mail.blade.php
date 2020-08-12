@@ -126,7 +126,23 @@
            style="display: none !important; mso-hide: all; visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0;">
       <tr>
         <td role="module-content">
-          <p></p>
+          <p>Participa con tu instituciÃ³n educativa.</p>
+        </td>
+      </tr>
+    </table>
+  
+    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
+      <tr>
+        <td style="font-size:6px;line-height:10px;background-color:#f9f9f9;padding:40px 0px 30px 0px;" valign="top" align="center">
+          <img class="max-width" src="https://marketing-image-production.s3.amazonaws.com/uploads/d523b5eefd459a03061d6eecf2ce5535ef336a10196fb595622057745cbc9f321299dc6f5ae07f4e0d0c20ddc2b55ace88668983d4a124273cfdff6523f0b8bd.png" alt="" style="display:block;color:#000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" width="600" border="0">
+        </td>
+      </tr>
+    </table>
+  
+    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
+      <tr>
+        <td style="font-size:6px;line-height:10px;background-color:#FFFFFF;padding:0px 0px 0px 0px;" valign="top" align="center">
+          <img class="max-width" src="https://marketing-image-production.s3.amazonaws.com/uploads/3904f0029068f82d7c370341f36c6e957785afeec20fa545153bbffe971bda40708b9f3c300e59573f2ee7c8be8999aa2c353345667be502a0cd0c991338e4b8.png" alt="" style="display:block;color:#000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" width="600" border="0">
         </td>
       </tr>
     </table>
@@ -134,58 +150,46 @@
     <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tr>
         <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;" valign="top" align="center">
-          <a href="https://disenaelcambio.fundacionterpel.org/convocatoria/disena-el-cambio-2020"><img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/206d2df11a23fcaf88359ba4e7a7ab2287e81cca65c9f60c701a09220c8da903deed41e303aba6befbd672d6315983055d38138509dd62124d66b24ff0a787c4.png" alt="" width="600"></a>
+          <img class="max-width" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/14a8d22a852990e09769f78047cc8e8f90448e2354b832a16b224392901b195b60c3e1f5ed97955d82c9eb366f1b0fe35a6c7bba87aa2ec865eca4bb2f2eb416.png" alt="" width="600" border="0">
         </td>
       </tr>
     </table>
   
-    <table class="module" role="module" data-type="text" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
+    <table class="module"
+           role="module"
+           data-type="divider"
+           border="0"
+           cellpadding="0"
+           cellspacing="0"
+           width="100%"
+           style="table-layout: fixed;">
       <tr>
         <td style="padding:0px 0px 0px 0px;"
+            role="module-content"
             height="100%"
             valign="top"
             bgcolor="">
-            <table class="module" role="module" data-type="wysiwyg" style="table-layout: fixed;" data-attributes="%7B%22dropped%22%3Atrue%2C%22padding%22%3A%220%2C0%2C0%2C0%22%2C%22containerbackground%22%3A%22%23ffffff%22%7D" width="100%" cellspacing="0" cellpadding="0" border="0">
-<tbody><tr><td role="module-content" style="padding: 0px 0px 0px 0px;" bgcolor="#ffffff"><div>
-
-</div></td></tr></tbody></table>
+          <table border="0"
+                 cellpadding="0"
+                 cellspacing="0"
+                 align="center"
+                 width="100%"
+                 height="10px"
+                 style="line-height:10px; font-size:10px;">
+            <tr>
+              <td
+                style="padding: 0px 0px 10px 0px;"
+                bgcolor="fffffff"></td>
+            </tr>
+          </table>
         </td>
       </tr>
     </table>
-  
-    <table class="module" role="module" data-type="text" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
-      <tr>
-        <td style="padding:18px 40px 18px 40px;line-height:22px;text-align:inherit;"
-            height="100%"
-            valign="top"
-            bgcolor="">
-            <div>
-<div>
-<div class="c-message_kit__blocks c-message_kit__blocks--rich_text">
-<div class="c-message__message_blocks c-message__message_blocks--rich_text">
-<div class="p-block_kit_renderer" data-qa="block-kit-renderer">
-<div class="p-block_kit_renderer__block_wrapper p-block_kit_renderer__block_wrapper--first">
-<div class="p-rich_text_block" dir="auto">
-<h3 class="p-rich_text_section" style="text-align: center;"><span style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400;">Estimado/a docente, su participación es muy importante para nosotros.</span><br style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;">
-<br style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;">
-<span style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400;">Le invitamos a postular su proyecto.</span><br style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;">
-<br style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;">
-<span style="color: rgb(34, 34, 34); font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400;">Visitanos en:&nbsp;</span><a href="https://disenaelcambio.fundacionterpel.org/" style="color: rgb(6, 89, 200); text-decoration-line: underline; font-family: &quot;Clear Sans&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; background-color: rgb(255, 255, 255);">https://disenaelcambio.fundacionterpel.org</a></h3>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-        </td>
-      </tr>
-    </table>
-  
+  <table border="0" cellPadding="0" cellSpacing="0" class="module" data-role="module-button" data-type="button" role="module" style="table-layout:fixed" width="100%"><tbody><tr><td align="center" bgcolor="#ffffff" class="outer-td" style="padding:10px 30px 10px 30px;background-color:#ffffff"><table border="0" cellPadding="0" cellSpacing="0" class="button-css__deep-table___2OZyb wrapper-mobile" style="text-align:center"><tbody><tr><td align="center" bgcolor="#E0007B" class="inner-td" style="-webkit-border-radius:3px;-moz-border-radius:3px;border-radius:3px;font-size:16px;text-align:center;background-color:inherit"><a style="background-color:#E0007B;height:px;width:px;font-size:18px;line-height:px;font-family:Helvetica, Arial, sans-serif;color:#ffffff;padding:12px 18px 12px 18px;text-decoration:none;-webkit-border-radius:3px;-moz-border-radius:3px;border-radius:50px;border:1px solid #db320a;display:inline-block;border-color:#ffffff" href="https://disenaelcambio.fundacionterpel.org/convocatoria/disena-el-cambio-2020" target="_blank">POSTULA TU PROYECTO AQUÃ</a></td></tr></tbody></table></td></tr></tbody></table>
     <table class="module" role="module" data-type="social" align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tbody>
         <tr>
-          <td valign="top" style="padding:10px 0px 10px 0px;font-size:6px;line-height:10px;">
+          <td valign="top" style="padding:0px 0px 0px 0px;font-size:6px;line-height:10px;">
             <table align="center">
               <tbody>
                 <tr>
@@ -193,7 +197,7 @@
         <a role="social-icon-link"  href="https://www.facebook.com/fundacionterpel/" target="_blank" alt="Facebook"
           data-nolink="false"
           title="Facebook "
-          style="-webkit-border-radius:30px;-moz-border-radius:30px;border-radius:30px;display:inline-block;background-color:#3B579D;">
+          style="-webkit-border-radius:0px;-moz-border-radius:0px;border-radius:0px;display:inline-block;background-color:#3B579D;">
           <img role="social-icon" alt="Facebook" title="Facebook "
             height="30"
             width="30"
@@ -205,7 +209,7 @@
         <a role="social-icon-link"  href="https://twitter.com/fundacionterpel" target="_blank" alt="Twitter"
           data-nolink="false"
           title="Twitter "
-          style="-webkit-border-radius:30px;-moz-border-radius:30px;border-radius:30px;display:inline-block;background-color:#7AC4F7;">
+          style="-webkit-border-radius:0px;-moz-border-radius:0px;border-radius:0px;display:inline-block;background-color:#7AC4F7;">
           <img role="social-icon" alt="Twitter" title="Twitter "
             height="30"
             width="30"
@@ -225,18 +229,36 @@
       </tbody>
     </table>
   
+    <table class="module"
+           role="module"
+           data-type="spacer"
+           border="0"
+           cellpadding="0"
+           cellspacing="0"
+           width="100%"
+           style="table-layout: fixed;">
+      <tr>
+        <td style="padding:0px 0px 30px 0px;"
+            role="module-content"
+            bgcolor="">
+        </td>
+      </tr>
+    </table>
+  
     <table class="module" role="module" data-type="text" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tr>
-        <td style="padding:0px 0px 0px 0px;background-color:#fffafa;"
+        <td style="padding:0px 0px 0px 0px;background-color:#f9f9f9;"
             height="100%"
             valign="top"
-            bgcolor="#fffafa">
-            <div style="text-align: center;"><br style="text-align: center; color: rgb(155, 155, 155); font-family: 'Lucida Sans Unicode', 'Lucida Grande', sans-serif; font-size: 10px; line-height: 15px; background-color: rgb(255, 255, 255);">
-<span style="font-style: normal; font-variant: normal; font-weight: normal; font-size: 10px; line-height: 15px; font-family: 'Lucida Sans Unicode', 'Lucida Grande', sans-serif; text-align: center; color: rgb(214, 0, 82); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: 'lucida sans unicode', 'lucida grande', sans-serif;"><strong>disenaelcambio@terpel.com - comunicaciones@tuproyecto.com</strong></span></span></span></div>
+            bgcolor="#f9f9f9">
+            <div style="text-align: center;"><span style="font-style: normal; font-variant: normal; font-weight: normal; font-size: 12px; line-height: 15px; font-family: 'Lucida Sans Unicode', 'Lucida Grande', sans-serif; text-align: center; color: rgb(155, 155, 155); background-color: rgb(249, 249, 249);"><span style="color: rgb(169, 169, 169);"><span style="font-family: 'lucida sans unicode', 'lucida grande', sans-serif;">Mayor informaciÃ³n:</span></span></span>
 
-<div style="text-align: center;"><span style="font-style: normal; font-variant: normal; font-weight: normal; font-size: 10px; line-height: 15px; font-family: 'Lucida Sans Unicode', 'Lucida Grande', sans-serif; text-align: center; color: rgb(214, 0, 82); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: 'lucida sans unicode', 'lucida grande', sans-serif;">&nbsp;</span></span></span><span style="font-style: normal; font-variant: normal; font-weight: normal; font-size: 10px; line-height: 15px; font-family: 'Lucida Sans Unicode', 'Lucida Grande', sans-serif; text-align: center; color: rgb(169, 169, 169); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: 'lucida sans unicode', 'lucida grande', sans-serif;">Tel:</span></span></span><span style="font-style: normal; font-variant: normal; font-weight: normal; font-size: 10px; line-height: 15px; font-family: 'Lucida Sans Unicode', 'Lucida Grande', sans-serif; text-align: center; color: rgb(214, 0, 82); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: 'lucida sans unicode', 'lucida grande', sans-serif;">&nbsp;<strong>(57 1) 3267878</strong>&nbsp;</span></span></span><span style="font-style: normal; font-variant: normal; font-weight: normal; font-size: 10px; line-height: 15px; font-family: 'Lucida Sans Unicode', 'Lucida Grande', sans-serif; text-align: center; color: rgb(169, 169, 169); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: 'lucida sans unicode', 'lucida grande', sans-serif;">ext</span></span></span><span style="font-style: normal; font-variant: normal; font-weight: normal; font-size: 10px; line-height: 15px; font-family: 'Lucida Sans Unicode', 'Lucida Grande', sans-serif; text-align: center; color: rgb(214, 0, 82); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: 'lucida sans unicode', 'lucida grande', sans-serif;">&nbsp;<strong>1615 - 1616</strong></span></span></span></div>
+<div style="font-size: 14px; text-align: center;"><span style="font-style: normal; font-variant: normal; font-weight: normal; line-height: 15px; font-family: &quot;Lucida Sans Unicode&quot;, &quot;Lucida Grande&quot;, sans-serif; font-size: 10px; color: rgb(214, 0, 82); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: &quot;lucida sans unicode&quot;, &quot;lucida grande&quot;, sans-serif; font-size: 12px;"><span style="font-weight: 600; background: transparent; font-size: inherit; color: inherit;">disenaelcambio@terpel.com - comunicaciones@tuproyecto.com</span></span></span></span></div>
 
-<div style="text-align: center;">&nbsp;</div>
+<div style="font-size: 14px; text-align: center;"><span style="font-style: normal; font-variant: normal; font-weight: normal; line-height: 15px; font-family: &quot;Lucida Sans Unicode&quot;, &quot;Lucida Grande&quot;, sans-serif; font-size: 10px; color: rgb(214, 0, 82); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: &quot;lucida sans unicode&quot;, &quot;lucida grande&quot;, sans-serif; font-size: 12px;">&nbsp;</span></span></span><span style="font-style: normal; font-variant: normal; font-weight: normal; line-height: 15px; font-family: &quot;Lucida Sans Unicode&quot;, &quot;Lucida Grande&quot;, sans-serif; font-size: 10px; color: rgb(169, 169, 169); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: &quot;lucida sans unicode&quot;, &quot;lucida grande&quot;, sans-serif; font-size: 12px;">Tel:</span></span></span><span style="font-style: normal; font-variant: normal; font-weight: normal; line-height: 15px; font-family: &quot;Lucida Sans Unicode&quot;, &quot;Lucida Grande&quot;, sans-serif; font-size: 10px; color: rgb(214, 0, 82); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: &quot;lucida sans unicode&quot;, &quot;lucida grande&quot;, sans-serif; font-size: 12px;">&nbsp;<span style="font-weight: 600; background: transparent; font-size: inherit; color: inherit;">(57 1) 3267878</span>&nbsp;</span></span></span><span style="font-style: normal; font-variant: normal; font-weight: normal; line-height: 15px; font-family: &quot;Lucida Sans Unicode&quot;, &quot;Lucida Grande&quot;, sans-serif; font-size: 10px; color: rgb(169, 169, 169); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: &quot;lucida sans unicode&quot;, &quot;lucida grande&quot;, sans-serif; font-size: 12px;">ext</span></span></span><span style="font-style: normal; font-variant: normal; font-weight: normal; line-height: 15px; font-family: &quot;Lucida Sans Unicode&quot;, &quot;Lucida Grande&quot;, sans-serif; font-size: 10px; color: rgb(214, 0, 82); background-color: rgb(249, 249, 249);"><span style="font-size: 12px;"><span style="font-family: &quot;lucida sans unicode&quot;, &quot;lucida grande&quot;, sans-serif; font-size: 12px;">&nbsp;<span style="font-weight: 600; background: transparent; font-size: inherit; color: inherit;">1615 - 1616</span></span></span></span></div>
+
+<div style="font-size: 14px; text-align: center;">&nbsp;</div>
+</div>
         </td>
       </tr>
     </table>
@@ -249,8 +271,8 @@
             role="module"
             data-type="columns"
             data-version="2"
-            style="padding:10px 5px 10px 5px;background-color:#ffffff;box-sizing:border-box;"
-            bgcolor="#ffffff">
+            style="padding:10px 5px 10px 5px;background-color:#f9f9f9;box-sizing:border-box;"
+            bgcolor="#f9f9f9">
       <tr role='module-content'>
         <td height="100%" valign="top">
             <!--[if (gte mso 9)|(IE)]>
@@ -269,7 +291,7 @@
             cellspacing="0"
             align="left"
             border="0"
-            bgcolor="#ffffff"
+            bgcolor="#f9f9f9"
             class="column column-0 of-1
                   empty"
       >
@@ -282,7 +304,7 @@
             height="100%"
             valign="top"
             bgcolor="#f9f9f9">
-            <div style="text-align: center;"><span style="font-size:11px;"><a href="[unsubscribe]" style="color:#999999;">Si no estás interesado en volver a recibir este correo, haz clic aquí.</a></span></div>  <div style="font-size:12px;line-height:150%;margin:0;text-align:center;">&nbsp;</div>
+            <div style="text-align: center;"><span style="font-size:11px;"><a href="[unsubscribe]" style="color:#999999;">Si no estÃ¡s interesado en volver a recibir este correo, haz clic aquÃ­.</a></span></div>  <div style="font-size:12px;line-height:150%;margin:0;text-align:center;">&nbsp;</div>
         </td>
       </tr>
     </table>
@@ -322,4 +344,22 @@
       </div>
     </center>
   </body>
-</html>
+</html><html><head><META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=utf-8"><meta name="Robots" content="NOINDEX " /></head><body></body>
+                <script type="text/javascript">
+                 var gearPage = document.getElementById('GearPage');
+                 if(null != gearPage)
+                 {
+                     gearPage.parentNode.removeChild(gearPage);
+                     document.title = "Error";
+                 }
+                 </script>
+                 </html><html><head><META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=utf-8"><meta name="Robots" content="NOINDEX " /></head><body></body>
+                <script type="text/javascript">
+                 var gearPage = document.getElementById('GearPage');
+                 if(null != gearPage)
+                 {
+                     gearPage.parentNode.removeChild(gearPage);
+                     document.title = "Error";
+                 }
+                 </script>
+                 </html>
