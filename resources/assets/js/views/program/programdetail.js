@@ -26,6 +26,7 @@ app || (app = {});
         templateError: _.template( ($('#turn-error-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateButtonsActionAldea20: _.template( ($('#buttons-action-aldea20-tpl').html() || '') ),
+        templateButtonsActionEmpodera20: _.template( ($('#buttons-action-empodera20-tpl').html() || '') ),
         templateButtonsActionEntidadProvedor: _.template( ($('#buttons-action-entidad-provedor-tpl').html() || '') ),
         templateButtonsActionDinamiza: _.template( ($('#buttons-action-dinamiza-tpl').html() || '') ),
         templateButtonsSpecializedService: _.template( ($('#buttons-action-specialized-service-tpl').html() || '') ),
@@ -413,7 +414,9 @@ app || (app = {});
                         targets: 7,
                         orderable: false,
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
+                            console.log('Full Data', full);
+                            return _this.templateButtonsActionEmpodera20( {full: full} );
+                            // return '<a href="' + window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
                         }
                     },
                     {
