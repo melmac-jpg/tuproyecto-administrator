@@ -179,7 +179,7 @@ class CartaCompromisoController extends Controller
                             $data['_url_action'] = '/marketplace';
 					        SendEmail::notification($data);
                         break;    
-                        case Fase::getIdPhase('empodera2020_two'): 
+                        case Fase::getIdPhase('empodera__2020_intermediate__phase'): 
                             $data = [];
                             $data['_template'] = 'emails.program.innpulsa.cartacompromiso';
                             $data['_inst'] = session('institution')->codigo_institucion;
