@@ -565,6 +565,8 @@
 							<th>Emprendimiento</th>
 							<th>Usuario</th>
 							<th>Ciudad</th>
+							<th>Estado</th>
+							<th>Fase</th>
 							<th>Registro</th>
 							<th>Puntaje</th>
 							<th>&nbsp;</th>
@@ -1343,7 +1345,7 @@
 
 				<% if(full.codigo_fase == window._tp.getPhases['empodera2020_intermedate']) { %>
 					<li>
-						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.registro_fase_reto_3})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
 					</li>
 					<li>
 						<a href="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/iNNpulsaEmpodera__2020_<%- full.codigo_registro_convocatoria %>.pdf" title="Carta Compromiso"><i class="fa fa-paper-plane"></i> Notificacion </a>
