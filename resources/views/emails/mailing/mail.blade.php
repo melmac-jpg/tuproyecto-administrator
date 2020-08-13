@@ -185,7 +185,7 @@
         </td>
       </tr>
     </table>
-  <table border="0" cellPadding="0" cellSpacing="0" class="module" data-role="module-button" data-type="button" role="module" style="table-layout:fixed" width="100%"><tbody><tr><td align="center" bgcolor="#ffffff" class="outer-td" style="padding:10px 30px 10px 30px;background-color:#ffffff"><table border="0" cellPadding="0" cellSpacing="0" class="button-css__deep-table___2OZyb wrapper-mobile" style="text-align:center"><tbody><tr><td align="center" bgcolor="#E0007B" class="inner-td" style="-webkit-border-radius:3px;-moz-border-radius:3px;border-radius:3px;font-size:16px;text-align:center;background-color:inherit"><a style="background-color:#E0007B;height:px;width:px;font-size:18px;line-height:px;font-family:Helvetica, Arial, sans-serif;color:#ffffff;padding:12px 18px 12px 18px;text-decoration:none;-webkit-border-radius:3px;-moz-border-radius:3px;border-radius:50px;border:1px solid #db320a;display:inline-block;border-color:#ffffff" href="https://disenaelcambio.fundacionterpel.org/convocatoria/disena-el-cambio-2020" target="_blank">POSTULA TU PROYECTO AQUÃ</a></td></tr></tbody></table></td></tr></tbody></table>
+  <table border="0" cellPadding="0" cellSpacing="0" class="module" data-role="module-button" data-type="button" role="module" style="table-layout:fixed" width="100%"><tbody><tr><td align="center" bgcolor="#ffffff" class="outer-td" style="padding:10px 30px 10px 30px;background-color:#ffffff"><table border="0" cellPadding="0" cellSpacing="0" class="button-css__deep-table___2OZyb wrapper-mobile" style="text-align:center"><tbody><tr><td align="center" bgcolor="#E0007B" class="inner-td" style="-webkit-border-radius:3px;-moz-border-radius:3px;border-radius:3px;font-size:16px;text-align:center;background-color:inherit"><a style="background-color:#E0007B;height:px;width:px;font-size:18px;line-height:px;font-family:Helvetica, Arial, sans-serif;color:#ffffff;padding:12px 18px 12px 18px;text-decoration:none;-webkit-border-radius:3px;-moz-border-radius:3px;border-radius:50px;border:1px solid #db320a;display:inline-block;border-color:#ffffff" href="https://disenaelcambio.fundacionterpel.org/convocatoria/disena-el-cambio-2020" target="_blank">POSTULA TU PROYECTO AQUÍ</a></td></tr></tbody></table></td></tr></tbody></table>
     <table class="module" role="module" data-type="social" align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tbody>
         <tr>
@@ -304,7 +304,7 @@
             height="100%"
             valign="top"
             bgcolor="#f9f9f9">
-            <div style="text-align: center;"><span style="font-size:11px;"><a href="[unsubscribe]" style="color:#999999;">Si no estÃ¡s interesado en volver a recibir este correo, haz clic aquÃ­.</a></span></div>  <div style="font-size:12px;line-height:150%;margin:0;text-align:center;">&nbsp;</div>
+            <div style="text-align: center;"><span style="font-size:11px;"><a href="[unsubscribe]" style="color:#999999;">Si no estás interesado en volver a recibir este correo, haz clic aquí.</a></span></div>  <div style="font-size:12px;line-height:150%;margin:0;text-align:center;">&nbsp;</div>
         </td>
       </tr>
     </table>
