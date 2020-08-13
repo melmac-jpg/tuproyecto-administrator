@@ -177,24 +177,30 @@ class CartaCompromisoController extends Controller
                             $data['_to'] = $user->correo_electronico;
                             $data['_to_name'] = ucwords(strtolower($user->user_name));
                             $data['_url_action'] = '/marketplace';
-					        SendEmail::notification($data);
+                            SendEmail::notification($data);
+                            
+                            Innpulsa::notificationLetterEngagement($registerPhase->codigo_registro_fase_usuario, $user);
                         break;    
                         case Fase::getIdPhase('empodera__2020_intermediate__phase'): 
                             $data = [];
-                            $data['_template'] = 'emails.program.innpulsa.cartacompromiso';
+                            $data['_template'] = 'emails.program.innpulsa.cartacompromiso_empodera';
                             $data['_inst'] = session('institution')->codigo_institucion;
                             $data['_subject'] = 'Bienvenido a la etapa 2 de Empodera';
                             $data['_to'] = $user->correo_electronico;
                             $data['_to_name'] = ucwords(strtolower($user->user_name));
                             $data['_url_action'] = '/comunidad';
-					        SendEmail::notification($data);
+                            SendEmail::notification($data);
+                           
+                            $registerPhase->codigo_estado = Estado::getState('no_linked');
+                            $registerPhase->save();
+                            
                         break;   
                     }  
 
 					// Other actions institution
 					switch (session('institution')->codigo_institucion) {
 						case Institucion::institution('innpulsa'):
-							Innpulsa::notificationLetterEngagement($registerPhase->codigo_registro_fase_usuario, $user);
+							// Innpulsa::notificationLetterEngagement($registerPhase->codigo_registro_fase_usuario, $user);
 						break;
 					}
                 }

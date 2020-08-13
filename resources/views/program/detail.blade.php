@@ -565,6 +565,8 @@
 							<th>Emprendimiento</th>
 							<th>Usuario</th>
 							<th>Ciudad</th>
+							<th>Estado</th>
+							<th>Fase</th>
 							<th>Registro</th>
 							<th>Puntaje</th>
 							<th>&nbsp;</th>

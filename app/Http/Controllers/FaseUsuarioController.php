@@ -643,7 +643,7 @@ class FaseUsuarioController extends Controller
 								$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
 								$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
 								$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-								$register->codigo_estado = Estado::getState('no_linked');
+								$register->codigo_estado = Estado::getState('active');
 								$register->visualizacion_usuario = false;
 								$register->save();
 
@@ -1425,7 +1425,7 @@ class FaseUsuarioController extends Controller
 								$register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
 								$register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
 								$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-								$register->codigo_estado = Estado::getState('no_linked');
+								$register->codigo_estado = Estado::getState('active');
 								$register->visualizacion_usuario = false;
 								$register->save();
 

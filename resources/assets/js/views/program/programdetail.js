@@ -379,6 +379,8 @@ app || (app = {});
                     { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'nombre_estado', name: 'nombre_estado' },
+                    { data: 'nombre_fase', name: 'nombre_fase' },
                     { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
                     { data: 'puntaje', name: 'puntaje'},
                     { data: 'seleccion', name: 'seleccion' }
@@ -398,7 +400,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 6,
+                        targets: 8,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -411,16 +413,15 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 7,
+                        targets: 9,
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             console.log('Full Data', full);
                             return _this.templateButtonsActionEmpodera20( {full: full} );
-                            // return '<a href="' + window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
                         }
                     },
                     {
-                        targets: 8,
+                        targets: 10,
                         orderable: false,
                         "visible": true,
                         className: 'select-checkbox',
