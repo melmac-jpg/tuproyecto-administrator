@@ -1311,6 +1311,66 @@
 		</div>
 	</script>
 
+	<script type="text/template" id="buttons-action-empodera20-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<% if( typeof full.codigo_usuario_encuesta != 'undefined' && full.codigo_usuario_encuesta ) { %>
+					<li><a href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.exportar', {'usersurvey': full.codigo_usuario_encuesta})) %>" title="Ver pdf" target="_blank"><i class="fa fa-file-pdf-o"></i> PDF</a>
+					</li>
+				<% } %>
+				
+				<% if( typeof full.url_encuesta != 'undefined' && typeof full.codigo_usuario_encuesta != 'undefined' && full.url_encuesta && full.codigo_usuario_encuesta ) { %>
+					<li><a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" target="_blank"><i class="fa fa-file-text"></i> Aplicación</a>
+					</li>
+				<% } %>
+				
+				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario ) { %>
+					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
+					</li>
+				<% } %>
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__moment_3']){ %>
+					<li><a class="review__response__evaluation" data-user="<%- full.codigo_usuario_encuesta %>" data-register="<%- full.codigo_registro_fase_usuario %>" title="Ver respuestas" target="_blank"><i class="fa fa-check-square"></i> Repuestas</a></li>
+				<% } %>
+				
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__moment_4'] ) { %>
+					<li>
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>" title="Documentador"><i class="fa fa-pencil-square-o"></i> Documentador</a>
+					</li>
+				<% } %>
+
+				<% if(full.codigo_fase == window._tp.getPhases['empodera2020_intermedate']) { %>
+					<li>
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.registro_fase_reto_3})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
+					</li>
+					<li>
+						<a href="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/iNNpulsaEmpodera__2020_<%- full.codigo_registro_convocatoria %>.pdf" title="Carta Compromiso"><i class="fa fa-paper-plane"></i> Notificacion </a>
+					</li>
+					<li>
+						<a href="<%- window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) %>" title="Ver emprendimiento" ><i class="fa fa-file-text"></i> Emprendimiento </a>
+					</li>
+				<% } %>
+				<% console.log(full) %>
+				<% if(full.codigo_fase == window._tp.getPhases['empodera2020_two'] && typeof full.codigo_registro_fase_usuario !== 'undefined' && full.codigo_registro_fase_usuario) { %>
+					<li>
+				
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
+					</li>
+				<% } %>
+
+				@if( Auth::user()->ability('admin,super-admin', 'notification', ['module'  => '/convocatoria']) )
+					<% if(full.codigo_fase == window._tp.getPhases['four_challenge']) { %>
+						<li>
+							<a href="#" title="Carta Compromiso" class="forward_email_four_challenge" data-register="<%- full.codigo_registro_fase_usuario %>" ><i class="fa fa-share"></i> Reenviar email </a>
+						</li>
+					<% } %>
+				@endif
+			</ul>
+		</div>
+	</script>
+
 	{{-- buttons acction --}}
 	<script type="text/template" id="buttons-action-tpl">
 		<div class="btn-group tp_btn-group">
