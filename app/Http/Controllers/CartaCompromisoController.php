@@ -185,7 +185,7 @@ class CartaCompromisoController extends Controller
                             $data = [];
                             $data['_template'] = 'emails.program.innpulsa.cartacompromiso_empodera';
                             $data['_inst'] = session('institution')->codigo_institucion;
-                            $data['_subject'] = 'Bienvenido a la etapa 2 de Empodera';
+                            $data['_subject'] = 'Finaliza tu vinculación a Empodera';
                             $data['_to'] = $user->correo_electronico;
                             $data['_to_name'] = ucwords(strtolower($user->user_name));
                             $data['_url_action'] = '/comunidad';
