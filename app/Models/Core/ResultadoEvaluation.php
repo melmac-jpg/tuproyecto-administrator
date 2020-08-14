@@ -158,6 +158,11 @@ class ResultadoEvaluation extends Model
 				case GrupoItemEval::getGroup('market'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 25%"; break;
 				case GrupoItemEval::getGroup('product'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 25%"; break;
 				case GrupoItemEval::getGroup('productive_chains'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 10%"; break;
+				case GrupoItemEval::getGroup('innovation_component'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 32%"; break;
+				case GrupoItemEval::getGroup('market_2020'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 33%"; break;
+				case GrupoItemEval::getGroup('enterprising_team_2020'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 15%"; break;
+				case GrupoItemEval::getGroup('objetives'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 12%"; break;
+				case GrupoItemEval::getGroup('recomendations'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 8%"; break;
 				default: $itemgroup->nombre_grupo_item_eval = $group->nombre_grupo_item_eval; break;
 			}
 
@@ -171,16 +176,25 @@ class ResultadoEvaluation extends Model
 				$object->promedio_total += ( ($promedio_grupo / 100) * 25);
 			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('productive_chains')]) ) {
 				$object->promedio_total += ( ($promedio_grupo / 100) * 10);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('innovation_component')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 32);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('market_2020')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 33);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team_2020')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 15);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('objetives')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 12);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('recomendations')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 8);
 			}
 
 			// Calificación
 			$itemgroup->totales = [];
 			foreach ($experts as $expert) {
 				$valort_experto = 0;
-
 				$itemt = new \stdClass();
 				$itemt->codigo_usuario = $expert->codigo_usuario;
-				$itemt->valor_experto = sprintf('%s %s', GrupoItemEval::averageGroup($group, $result->codigo_registro_fase_usuario, $expert->codigo_usuario), '%');
+				$itemt->valor_experto = GrupoItemEval::averageGroup($group, $result->codigo_registro_fase_usuario, $expert->codigo_usuario);
 				$itemgroup->totales[] = $itemt;
 			}
 
@@ -213,6 +227,28 @@ class ResultadoEvaluation extends Model
 								$valor_experto = round(($calification->valor_opc_eval_pregunta * 100) / 6.25);
 							}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('productive_chains')]) ) {
 								$valor_experto = round(($calification->valor_opc_eval_pregunta * 100) / 10);
+							}
+							elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('innovation_component')]) ) {
+								$valor_experto = round((($calification->valor_opc_eval_pregunta * 0.32) * 10), 2);
+							}
+							elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('market_2020')]) ) {
+								$valor_experto = round((($calification->valor_opc_eval_pregunta * 0.11) * 10), 2);
+							}
+							elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team_2020')]) ) {
+								switch ($calification->codigo_item_evaluacion) {
+									case 182:
+										$valor_experto = round((($calification->valor_opc_eval_pregunta * 0.10) * 10), 2);
+									break;
+									case 183:
+										$valor_experto = round((($calification->valor_opc_eval_pregunta * 0.05) * 10), 2);
+									break;
+								}
+							}
+							elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('objetives')]) ) {
+								$valor_experto = round(((($calification->valor_opc_eval_pregunta * 0.12) * 100) / 12), 2);
+							}
+							elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('recomendations')]) ) {
+								$valor_experto = round(((($calification->valor_opc_eval_pregunta * 0.08) * 100) / 8), 2);
 							}
 						}
 						$itemx->valor_experto = "$valor_experto %";

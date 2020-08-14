@@ -984,7 +984,34 @@
 		                  			</div>
 		                  		</div>
 		                  	</div>
-	                  	</div>
+						  </div>
+						  
+						  {{-- <div class="form-group">
+		                	<label class="control-label col-md-1" for="">
+		                    </label>
+		                    <div class="col-md-10 col-sm-12 col-xs-12" >
+			                    <div id="result-list-evaluation-moment-4">
+			                    	<!-- start Categories Product -->
+				                  	<div class="table-responsive">
+					                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+				                            <thead>
+												<tr>
+													<th colspan="2" class="text-center">Momento 4</th>
+												</tr>
+												<tr>
+													<th>Pregunta</th>
+												</tr>
+				                            </thead>
+			                               @include('public.noresults', ['message' => 'No hay Evaluaciones'])
+											<tbody >
+												<!-- Render view  -->
+											</tbody>
+					                    </table>
+			                            <!-- end Result Evaluations -->
+		                  			</div>
+		                  		</div>
+		                  	</div>
+	                  	</div> --}}
 
 	                  	<div class="form-group">
 	            			<label class="control-label col-md-1" for=""></label>
