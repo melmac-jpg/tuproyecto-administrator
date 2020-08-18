@@ -7,7 +7,7 @@ use App\Models\Core\PreguntaEncuesta, App\Models\Core\RespuestaEncuesta;
 use App\Models\Core\TipoCampoPregunta;
 use Illuminate\Console\Command;
 use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
-use DB, Log, Excel, Storage, SendEmail;
+use DB, Log, Excel, Storage, SendEmail, DateTime;
 
 class ReportMonitoreoAldea20 extends Command
 {
@@ -391,14 +391,14 @@ class ReportMonitoreoAldea20 extends Command
             $excel->sheet('Reporte único', function($sheet)  use($data) {
             // One level titles
             $sheet->appendRow([
-                'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','MOMENTO 1','','','','','','','','','','','','','','','','','','','MOMENTO 2','','','PRUEBA DE TEXTO','','','','','TRANSVERSAL','PRUEBA DE TEXTO','','','','','','','PRUEBA DE TEXTO','','','','',
+                'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','MOMENTO 1','','','','','','','','','','','','','','','','','','','','MOMENTO 2','','','PRUEBA DE TEXTO','','','','','TRANSVERSAL','PRUEBA DE TEXTO','','','','','','','PRUEBA DE TEXTO','','','','',
             ]);
             $sheet->mergeCells('A1:AU1');
-            $sheet->mergeCells('AV1:BN1');
-            $sheet->mergeCells('BO1:BQ1');
-            $sheet->mergeCells('BR1:BV1');
-            $sheet->mergeCells('BX1:CD1');
-            $sheet->mergeCells('CE1:CM1');
+            $sheet->mergeCells('AV1:BO1');
+            $sheet->mergeCells('BP1:BR1');
+            $sheet->mergeCells('BS1:BW1');
+            $sheet->mergeCells('BY1:CE1');
+            $sheet->mergeCells('CF1:CN1');
             $sheet->cells('A1:AU1', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setAlignment('center');
@@ -406,32 +406,32 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->cell('DB1', function($cell) {
                 $cell->setBorder('none', 'none', 'none', 'thin');
             });
-            $sheet->cells('AV1:BN1', function($cells) {
+            $sheet->cells('AV1:BO1', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BO1:BQ1', function($cells) {
+            $sheet->cells('BP1:BR1', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BR1:BV1', function($cells) {
+            $sheet->cells('BS1:BW1', function($cells) {
                 $cells->setBackground('#A9A9F5');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BW1', function($cells) {
+            $sheet->cells('BX1', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BX1:CD1', function($cells) {
+            $sheet->cells('BY1:CE1', function($cells) {
                 $cells->setBackground('#9FF781');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('CE1:CM1', function($cells) {
+            $sheet->cells('CF1:CN1', function($cells) {
                 $cells->setBackground('#81BEF7');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -471,40 +471,40 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->cells('AI2:AO2', function($cells) {
                 $cells->setBorder('none', 'none', 'thin', 'thin');
             });
-            $sheet->cells('AV2:BQ2', function($cells) {
+            $sheet->cells('AV2:BR2', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('AV2:BN2', function($cells) {
+            $sheet->cells('AV2:BO2', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BO2:BQ2', function($cells) {
+            $sheet->cells('BP2:BR2', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BX2:CD2', function($cells) {
+            $sheet->cells('BY2:CE2', function($cells) {
                 $cells->setBackground('#9FF781');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BR2:BV2', function($cells) {
+            $sheet->cells('BS2:BW2', function($cells) {
                 $cells->setBackground('#A9A9F5');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BW2', function($cells) {
+            $sheet->cells('BX2', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BX2:CD2', function($cells) {
+            $sheet->cells('BY2:CE2', function($cells) {
                 $cells->setBackground('#9FF781');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('CE2:CM2', function($cells) {
+            $sheet->cells('CF2:CN2', function($cells) {
                 $cells->setBackground('#81BEF7');
                 $cells->setAlignment('center');
             });
@@ -526,11 +526,11 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BO3:BQ3', function($cells) {
+            $sheet->cells('BP3:BR3', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('CE3:CM3', function($cells) {
+            $sheet->cells('CF3:CN3', function($cells) {
                 $cells->setBackground('#81BEF7');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -540,22 +540,22 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BW3', function($cells) {
+            $sheet->cells('BX3', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BR3:BV3', function($cells) {
+            $sheet->cells('BS3:BW3', function($cells) {
                 $cells->setBackground('#A9A9F5');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BX3:CD3', function($cells) {
+            $sheet->cells('BY3:CE3', function($cells) {
                 $cells->setBackground('#9FF781');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('AV3:BN3', function($cells) {
+            $sheet->cells('AV3:BO3', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -628,6 +628,7 @@ class ReportMonitoreoAldea20 extends Command
                 'Empresa constituida',
                 'Personería Jurídica',
                 'Menos de 7 años',
+                'Menos de 7 años - Puntaje obtenido',
                 'Más de $100 millones',
                 'Proyecciones año 3 $100M + ventas iniciales',
                 'Equipo emprendedor',
@@ -680,12 +681,12 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->setBorder('I4:V4', 'thin');
             $sheet->setBorder('W4:AO4', 'thin');
             $sheet->setBorder('AP4:AQ4', 'thin');
-            $sheet->setBorder('AV4:BS4', 'thin');
-            $sheet->setBorder('BT4:CM4', 'thin');
-            $sheet->setBorder('CF4:CJ4', 'thin');
-            $sheet->setBorder('BW4', 'thin');
-            $sheet->setBorder('BX4:CD4', 'thin');
-            $sheet->setBorder('CE4:CM4', 'thin');
+            $sheet->setBorder('AV4:BT4', 'thin');
+            $sheet->setBorder('BU4:CN4', 'thin');
+            $sheet->setBorder('CG4:CK4', 'thin');
+            $sheet->setBorder('BX4', 'thin');
+            $sheet->setBorder('BY4:CE4', 'thin');
+            $sheet->setBorder('CF4:CN4', 'thin');
             $sheet->cells('A3:H3', function ($cells) {
                 $cells->setBorder('none', 'none', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
@@ -694,7 +695,7 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
             });
-            $sheet->cells('BO4:BQ4', function($cells) {
+            $sheet->cells('BP4:BR4', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('thin', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -704,17 +705,17 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBackground('#A9F5F2');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('CE4:CM4', function($cells) {
+            $sheet->cells('CF4:CN4', function($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#81BEF7');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BX4:CD4', function($cells) {
+            $sheet->cells('BY4:CE4', function($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#9FF781');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BR4:BV4', function($cells) {
+            $sheet->cells('BS4:BW4', function($cells) {
                 $cells->setBackground('#A9A9F5');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -723,7 +724,7 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
             });
-            $sheet->cells('AV4:BN4', function($cells) {
+            $sheet->cells('AV4:BO4', function($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#F5D0A9');
                 $cells->setAlignment('center');
@@ -732,7 +733,7 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
             });
-            $sheet->cells('BW4', function($cells) {
+            $sheet->cells('BX4', function($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
                 $cells->setAlignment('center');
@@ -803,6 +804,7 @@ class ReportMonitoreoAldea20 extends Command
                 $value->empresa_constituida,
                 $value->personeria_juridica,
                 $value->menos_anos,
+                $this->getDifferenceYears($value->codigo_usuario_encuesta),
                 $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual) : money_format("%i", $value->total_ano_anterior),
                 money_format("%i", $value->mas_de_100),
                 $value->equipo_emprendedor,
@@ -912,4 +914,28 @@ class ReportMonitoreoAldea20 extends Command
         // Get posts
         return $query->get();
     }
+
+    /**
+	 * Get difference of years
+	 */
+
+	 public static function getDifferenceYears($user) {
+        $query = RespuestaEncuesta::query();
+        $query->select('respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.fecha_respuesta_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4283);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+        $data = $query->first();
+
+        $response = 0;
+        if($data instanceof RespuestaEncuesta) {
+            $response__Data = new DateTime($data->texto_respuesta_encuesta);
+            $actual__Date = new DateTime($data->fecha_respuesta_encuesta);
+            $diff__years = $actual__Date->diff($response__Data);
+            if ($diff__years->y > 1 && $diff__years->y < 7) {
+                $response = 10;
+            }
+        }
+
+        return $response;
+	 }
 }
