@@ -984,7 +984,37 @@
 		                  			</div>
 		                  		</div>
 		                  	</div>
-						  </div>
+						</div>
+
+						<% if(codigo_convocatoria == window._tp.getProgram['aldea__20']) { %>
+							<div class="form-group">
+								<label class="control-label col-md-1" for="">
+								</label>
+								<div class="col-md-10 col-sm-12 col-xs-12" >
+									<div id="result_list_program__504">
+										<!-- start Categories Product -->
+										<div class="table-responsive">
+											<table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+												<thead>
+													<tr>
+														<th colspan="2" class="text-center">Resultados obtenidos</th>
+													</tr>
+													<tr>
+														<th>Pregunta</th>
+														<th>Resultado</th>
+													</tr>
+												</thead>
+											@include('public.noresults', ['message' => 'No hay Resultados'])
+												<tbody >
+													<!-- Render view  -->
+												</tbody>
+											</table>
+											<!-- end Result Evaluations -->
+										</div>
+									</div>
+								</div>
+							</div>
+						<% } %>
 
 	                  	<div class="form-group">
 	            			<label class="control-label col-md-1" for=""></label>
@@ -1092,6 +1122,11 @@
 	<script type="text/template" id="result-evaluation-item-tpl">
 		<td><%- nombre_usuario %></td>
 		<td><%- comentario_resultado_evaluacion %></td>
+	</script>
+
+	<script type="text/template" id="result-evaluation-program-item-tpl">
+		<td><%- texto_pregunta_encuesta.replace("<br>", "") %></td>
+		<td><%- !_.isEmpty(respuesta) ? respuesta : 'No se encontro puntaje' %></td>
 	</script>
 
 	<script type="text/template" id="turn-confirm-tpl">

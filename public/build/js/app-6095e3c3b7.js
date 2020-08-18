@@ -7371,6 +7371,27 @@ app || (app = {});
 
 (function (window, document, undefined) {
 
+    app.ResultEvaluationProgramList = Backbone.Collection.extend({
+
+        url: function () {
+            return window.Misc.urlFull( Route.route('resultadoevaluacion.index') );
+        },
+        model: app.ResultEvaluationModel,
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(){
+        }
+   });
+
+})(this, this.document);
+
+//Global App Backbone
+app || (app = {});
+
+(function (window, document, undefined) {
+
     app.ResultEvaluationList = Backbone.Collection.extend({
 
         url: function () {
@@ -36697,6 +36718,7 @@ app || (app = {});
             //Init Attribute
             this.categoryProductsList = new app.CategoryProductsList();
             this.resultEvaluationList = new app.ResultEvaluationList();
+            this.resultEvaluationProgramList = new app.ResultEvaluationProgramList();
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -36736,6 +36758,7 @@ app || (app = {});
             // Initialize attributes
             this.$wrapperCategory = this.$('#categories-list-product');
             this.$wrapperResult = this.$('#result-list-evaluation');
+            this.$wrapperResultProgram__504 = this.$('#result_list_program__504');
             this.$uploaderFile = this.$('#attach-file-program-documenter');
 
             // overwrite model id attribute
@@ -36813,6 +36836,27 @@ app || (app = {});
 
             this.resultEvaluationListView.render();
             this.resultEvaluationList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+
+            switch (this.model.get('codigo_convocatoria')) {
+                case window._tp.getProgram['aldea__20']:
+                    var attributes = {
+                        codigo_convocatoria: this.model.get('codigo_convocatoria'),
+                        register: this.model.get('codigo_registro_fase_usuario')
+                    }
+
+                    this.resultEvaluationProgramView = new app.ResultEvaluationProgramListView({
+                        el: this.$wrapperResultProgram__504,
+                        collection: this.resultEvaluationProgramList,
+                        parameters: {
+                            //
+                        }
+                    });
+
+                    this.resultEvaluationProgramView.render();
+                    this.resultEvaluationProgramList.fetch({ data: attributes, reset: true });
+
+                break;
+            }
         },
 
         /**
@@ -38714,6 +38758,195 @@ app || (app = {});
 
 
 
+/**
+* Class ResultEvaluationItemView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ResultEvaluationProgramItemView = Backbone.View.extend({
+
+        tagName: 'tr',
+        template: _.template( ($('#result-evaluation-program-item-tpl').html() || '') ),
+        events: {
+            // 
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */ 
+        initialize : function(opts){
+
+            // Extend options parameters
+            if( _.isObject(opts.parameters) ){
+                _.extend(this.parameters, opts.parameters);
+            }
+
+            //Init Attributes
+
+            // Events Listener
+            this.listenTo( this.model, "change", this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+
+            this.$el.html( this.template(this.model) )
+
+            return this;
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function (target, resp, opts) {
+            
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
+        },
+
+        /*
+        * Remove View Element
+        */
+        remove: function(){
+            var _this = this;
+            this.$el.fadeOut('slow', function (){
+                $(this).remove();
+            });
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+
+/**
+* Class ResultEvaluationProgramListView extend of Backbone View
+* @author TuProyecto || Desarrollador : @brahian-dev
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ResultEvaluationProgramListView = Backbone.View.extend({
+
+        tagName: 'ul',
+        events: {
+            //
+        },
+        parameters: {
+            //dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts){
+
+            // Extend options parameters
+            if( _.isObject(opts.parameters) ){
+                _.extend(this.parameters, opts.parameters);
+            }
+
+            // Events Listener
+
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+            this.listenTo( this.collection, 'all', this.render ); 
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+            var attributes = {},
+            _this = this;
+
+            // initialize reference
+            this.$noResults = this.$('.no-results-filter');
+
+            return this;
+        },
+
+        /**
+        * Render view comment by model
+        * @param Object ResultEvaluationModel Model instance
+        */
+        addOne: function (ResultEvaluationProgramModel) {
+
+            var view = new app.ResultEvaluationProgramItemView({
+                model: ResultEvaluationProgramModel,
+                parameters: {
+                    dataFilter: this.parameters.dataFilter
+                }
+            });
+
+            this.$el.find('tbody').append( view.render().el );
+        },
+
+        /**
+        * Render all view participant of the collection
+        */
+        addAll: function () {
+            var collection = this.collection.toJSON();
+
+            this.$el.find('tbody').html('');
+            collection[0].response.forEach( this.addOne, this );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            window.Misc.setSpinner( this.$('table') );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( target, resp, opts ) {
+
+            if( target instanceof Backbone.Collection && !target.length ){
+                this.$noResults.fadeIn('fast');
+            }else {
+                this.$noResults.css('display', 'none');
+            }
+
+            window.Misc.removeSpinner({
+                'wrap': this.$('table'),
+                'direct': false
+            });
+        }
+   });
+
+})(jQuery, this, this.document);
 /**
 * Class IndustriesListView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
