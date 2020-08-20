@@ -286,7 +286,9 @@ class RespuestaEncuesta extends Model
 
 									if ($choicey->tipo_campo_opcion == TipoCampoPregunta::getTypeQuestion('select')) {
 										$nombre_item = ItemOpcionEncuesta::where('codigo_opcion_encuesta', $choicey->codigo_opcion_encuesta)->where('codigo_item_opcion_encuesta', (int)$answer->texto_respuesta_encuesta)->first();
-										$respuesta = $nombre_item->nombre_item_opcion_encuesta;
+										if($nombre_item instanceof ItemOpcionEncuesta) {
+											$respuesta = $nombre_item->nombre_item_opcion_encuesta;
+										}
 									}
 
 									$record[] = $respuesta;
