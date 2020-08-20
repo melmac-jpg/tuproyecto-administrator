@@ -208,6 +208,11 @@ class RegisteredProgram extends Command
                             $header = $result->headers;
                             $data = $result->data;
                         break;
+                        // case Convocatoria::getProgram('aldea__20'):
+                        //     $result = Innpulsa::getResultExportAldea20($arQuestions, $program, $this->argument('filters'));
+                        //     $header = $result->headers;
+                        //     $data = $result->data;
+                        // break;
                         case Convocatoria::getProgram('innpulsa_empodera'):
                             $result = Innpulsa::getResultExportAldeaEmpodera($arQuestions, $program, $this->argument('filters'));
                             $header = $result->headers;
@@ -223,7 +228,7 @@ class RegisteredProgram extends Command
                             $header = $result->headers;
                             $data = $result->data;
                         break;
-                        default :
+                        default:
                             // Recuperar Usuarios
                             $query = RegistroFaseUsuario::query();
                             $query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
