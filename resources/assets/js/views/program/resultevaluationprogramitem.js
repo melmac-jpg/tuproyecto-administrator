@@ -1,5 +1,5 @@
 /**
-* Class ResultEvaluationItemView of Backbone View
+* Class ResultEvaluationProgramItemView of Backbone View
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
 */
