@@ -98,229 +98,7 @@ class ReportMonitoreoAldea20 extends Command
             DB::raw("(SELECT ciudregpregenc.region_ciudad FROM core.respuesta_encuesta as regpregenc JOIN core.ciudad as ciudregpregenc ON ciudregpregenc.codigo_ciudad = regpregenc.texto_respuesta_encuesta::integer WHERE regpregenc.codigo_pregunta_encuesta = 4287 and regpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as region_pregunta"),
             DB::raw("(SELECT codigo_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 4296 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_ciiu"),
             DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 4296 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
-            DB::raw("(SELECT nombre_sector_economico FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer JOIN core.sector_economico ON sector_interes.codigo_sector_economico = sector_economico.codigo_sector_economico WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as actividad_economica"),
-            DB::raw("
-                            ( CASE WHEN usuario_encuesta.puntaje_total_encuesta > 55 THEN
-                        CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
-                            CASE
-                                WHEN resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi >= 55 AND resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi <= 59.99  THEN
-                                'No pasa'
-                                WHEN resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi >= 60 AND resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi <= 85  THEN
-                                'Pasa'
-                                WHEN  resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi > 85  THEN
-                                'No pasa'
-                                WHEN resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi < 55  THEN
-                                'No pasa'
-                            ELSE ''
-                            END
-                        END
-                    ELSE 'No absoluto'
-                            END) as result_reto12"),
-            // Reto 2
-            DB::raw("
-                    (CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL
-                        THEN
-                            ( SELECT resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi::VARCHAR(255)
-                                FROM core.resultado_evaluacion_emprendimiento
-                                INNER JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
-                                WHERE rfu_reto12.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
-                                AND asignacion_jurado.codigo_estado != 13
-                            )
-                        ELSE ''
-                    END )
-                    AS total_momento2"),
-            DB::raw("
-                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-                        THEN
-                            ( SELECT asigjug1_reto2.lugar_evaluacion_jurado
-                                FROM core.asignacion_jurado as asigjug1_reto2
-                                WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
-                                AND asigjug1_reto2.codigo_estado != 13
-                                ORDER BY asigjug1_reto2.codigo_asignacion_jurado ASC
-                                LIMIT 1
-                            )
-                        ELSE ''
-                    END )
-                    AS lugar_conversatorio"),
-            DB::raw("
-                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-                        THEN
-                            ( SELECT asigjug1_reto2.fecha_evaluacion_jurado
-                                FROM core.asignacion_jurado as asigjug1_reto2
-                                WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
-                                AND asigjug1_reto2.codigo_estado != 13
-                                ORDER BY asigjug1_reto2.codigo_asignacion_jurado ASC
-                                LIMIT 1
-                            )
-                        ELSE null
-                    END )
-                    AS fecha_conversatorio"),
-            DB::raw("
-                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-                        THEN
-                            ( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
-                                JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
-                                JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
-                                WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
-                                AND asigjug1_reto2.codigo_estado != 13
-                                AND asigjug1_reto2.codigo_especialidad = 24
-                                LIMIT 1
-                            )
-                        ELSE ''
-                    END )
-                    AS expert_investor"),
-            DB::raw("
-                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-                        THEN
-                            ( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
-                                JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
-                                JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
-                                WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
-                                AND asigjug1_reto2.codigo_estado != 13
-                                AND asigjug1_reto2.codigo_especialidad = 23
-                                LIMIT 1
-                            )
-                        ELSE ''
-                    END )
-                    AS expert_business"),
-            DB::raw("
-                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-                        THEN
-                            ( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
-                                JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
-                                JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
-                                WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
-                                AND asigjug1_reto2.codigo_estado != 13
-                                AND asigjug1_reto2.codigo_especialidad = 22
-                                LIMIT 1
-                            )
-                        ELSE ''
-                    END )
-                    AS sector_expert"),
-            DB::raw("
-                        (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-                            THEN
-                            (
-                                SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 40) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
-                                JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
-                                JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
-                                JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
-                                JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
-                                WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
-                                AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-                                AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 5
-                            )
-                        ELSE null
-                    END )
-                    AS enterprising_team"),
-            DB::raw("
-                        (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-                            THEN
-                            (
-                                SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
-                                JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
-                                JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
-                                JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
-                                JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
-                                WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
-                                AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-                                AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 6
-                            )
-                        ELSE null
-                    END )
-                    AS market"),
-            DB::raw("
-                        (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-                            THEN
-                            (
-                                SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
-                                JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
-                                JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
-                                JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
-                                JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
-                                WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
-                                AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-                                AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 7
-                            )
-                        ELSE null
-                    END )
-                    AS product"),
-            DB::raw("
-                        (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-                            THEN
-                            (
-                                SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 10) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
-                                JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
-                                JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
-                                JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
-                                JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
-                                WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
-                                AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-                                AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 8
-                            )
-                        ELSE null
-                    END )
-                    AS productive_chains"),
-    //        DB::raw("
-    //                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-    //                        THEN
-    //                        (
-    //                            SELECT STRING_AGG(cat_padre_producto.nombre_cat_padre_producto::text, ',') FROM core.categoria_producto
-    //                            JOIN core.categoria_producto_insti ON categoria_producto.codigo_categoria_producto = categoria_producto_insti.codigo_categoria_producto
-    //                            JOIN core.recom_producto_eval ON recom_producto_eval.codigo_categoria_producto = categoria_producto_insti.codigo_categoria_producto
-    //                            JOIN core.cat_padre_producto ON cat_padre_producto.codigo_cat_padre_producto = categoria_producto_insti.codigo_cat_padre_producto
-    //                            WHERE rfu_reto2.codigo_registro_fase_usuario = recom_producto_eval.codigo_registro_fase_usuario AND categoria_producto_insti.codigo_institucion = 51 AND categoria_producto_insti.codigo_estado = 8
-    //
-    //                        )
-    //                    ELSE null
-    //                END )
-    //                AS categorias_marketplace"),
-            DB::raw("
-                        (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
-                            THEN
-                            (
-                                SELECT COALESCE(COUNT(acuerdo_compra.codigo_acuerdo_compra), 0)
-                                FROM core.registro_fase_usuario
-                                JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
-                                JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
-                                JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
-                                JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
-                                WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
-                                AND acuerdo_compra.codigo_estado IN (7, 29)
-                            )
-                        ELSE 0
-                    END )
-                    AS acuerdos_validados_innpulsa"),
-            DB::raw("
-                        (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
-                            THEN
-                            (
-                                SELECT COALESCE(SUM(consumo_voucher.valor_consumo_voucher), 0)
-                                FROM core.registro_fase_usuario
-                                JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
-                                JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
-                                JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
-                                JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
-                                WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
-                                AND acuerdo_compra.codigo_estado IN (7, 29)
-                            )
-                        ELSE 0
-                    END )
-                    AS valor_acuerdos_validados_innpulsa"),
-            DB::raw("
-                        (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
-                            THEN
-                            (
-                                SELECT MAX(actividad_acuerdo.fecha_final_actividad_acuerdo)
-                                FROM core.registro_fase_usuario
-                                JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
-                                JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
-                                JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
-                                JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
-                                JOIN core.actividad_acuerdo ON actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra
-                                WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
-                            )
-                        ELSE null END ) AS fecha_final_actividades_acuerdo")
+            DB::raw("(SELECT nombre_sector_economico FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer JOIN core.sector_economico ON sector_interes.codigo_sector_economico = sector_economico.codigo_sector_economico WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as actividad_economica")
         );
         // User entity
         $query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
@@ -391,14 +169,14 @@ class ReportMonitoreoAldea20 extends Command
             $excel->sheet('Reporte único', function($sheet)  use($data) {
             // One level titles
             $sheet->appendRow([
-                'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','MOMENTO 1','','','','','','','','','','','','','','','','','','','','MOMENTO 2','','','PRUEBA DE TEXTO','','','','','TRANSVERSAL','PRUEBA DE TEXTO','','','','','','','PRUEBA DE TEXTO','','','','',
+                'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','MOMENTO 1','','','','','','','','','','','','','','','','','','','','','','','','','','','MOMENTO 2','','','PRUEBA DE TEXTO','','','','','TRANSVERSAL','PRUEBA DE TEXTO','','','','','','','PRUEBA DE TEXTO','','','','',
             ]);
             $sheet->mergeCells('A1:AU1');
-            $sheet->mergeCells('AV1:BO1');
-            $sheet->mergeCells('BP1:BR1');
-            $sheet->mergeCells('BS1:BW1');
-            $sheet->mergeCells('BY1:CE1');
-            $sheet->mergeCells('CF1:CN1');
+            $sheet->mergeCells('AV1:BV1');
+            $sheet->mergeCells('BW1:BY1');
+            $sheet->mergeCells('BZ1:CD1');
+            $sheet->mergeCells('CF1:CL1');
+            $sheet->mergeCells('CM1:CU1');
             $sheet->cells('A1:AU1', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setAlignment('center');
@@ -406,32 +184,32 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->cell('DB1', function($cell) {
                 $cell->setBorder('none', 'none', 'none', 'thin');
             });
-            $sheet->cells('AV1:BO1', function($cells) {
+            $sheet->cells('AV1:BV1', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BP1:BR1', function($cells) {
+            $sheet->cells('BW1:BY1', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BS1:BW1', function($cells) {
+            $sheet->cells('BZ1:CD1', function($cells) {
                 $cells->setBackground('#A9A9F5');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BX1', function($cells) {
+            $sheet->cells('CE1', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BY1:CE1', function($cells) {
+            $sheet->cells('CF1:CL1', function($cells) {
                 $cells->setBackground('#9FF781');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('CF1:CN1', function($cells) {
+            $sheet->cells('CM1:CU1', function($cells) {
                 $cells->setBackground('#81BEF7');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -471,40 +249,40 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->cells('AI2:AO2', function($cells) {
                 $cells->setBorder('none', 'none', 'thin', 'thin');
             });
-            $sheet->cells('AV2:BR2', function($cells) {
+            $sheet->cells('AV2:BY2', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('AV2:BO2', function($cells) {
+            $sheet->cells('AV2:BV2', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BP2:BR2', function($cells) {
+            $sheet->cells('BW2:BY2', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BY2:CE2', function($cells) {
+            $sheet->cells('CF2:CL2', function($cells) {
                 $cells->setBackground('#9FF781');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BS2:BW2', function($cells) {
+            $sheet->cells('BZ2:CD2', function($cells) {
                 $cells->setBackground('#A9A9F5');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BX2', function($cells) {
+            $sheet->cells('CE2', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BY2:CE2', function($cells) {
+            $sheet->cells('CM2:CS2', function($cells) {
                 $cells->setBackground('#9FF781');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('CF2:CN2', function($cells) {
+            $sheet->cells('CM2:CU2', function($cells) {
                 $cells->setBackground('#81BEF7');
                 $cells->setAlignment('center');
             });
@@ -526,11 +304,11 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BP3:BR3', function($cells) {
+            $sheet->cells('BW3:BY3', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('CF3:CN3', function($cells) {
+            $sheet->cells('CM3:CU3', function($cells) {
                 $cells->setBackground('#81BEF7');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -540,22 +318,22 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BX3', function($cells) {
+            $sheet->cells('CE3', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BS3:BW3', function($cells) {
+            $sheet->cells('BZ3:CD3', function($cells) {
                 $cells->setBackground('#A9A9F5');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BY3:CE3', function($cells) {
+            $sheet->cells('CF3:CL3', function($cells) {
                 $cells->setBackground('#9FF781');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('AV3:BO3', function($cells) {
+            $sheet->cells('AV3:BV3', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -626,14 +404,21 @@ class ReportMonitoreoAldea20 extends Command
                 'Nivel de estudio del Emprendedor o Empresario',
                 // Momento 1
                 'Empresa constituida',
+                'Empresa constituida ( Puntaje obtenido )',
                 'Personería Jurídica',
+                'Personería Jurídica ( Puntaje obtenido )',
                 'Menos de 7 años',
-                'Menos de 7 años - Puntaje obtenido',
+                'Menos de 7 años ( Puntaje obtenido )',
                 'Más de $100 millones',
+                'Más de $100 millones ( Puntaje obtenido )',
                 'Proyecciones año 3 $100M + ventas iniciales',
+                'Proyecciones año 3 $100M + ventas iniciales ( Puntaje obtenido )',
                 'Equipo emprendedor',
+                'Equipo emprendedor ( Puntaje obtenido )',
                 'Dedicación 100% líder',
+                'Dedicación 100% líder ( Puntaje obtenido )',
                 'No está buscando trabajo',
+                'No está buscando trabajo ( Puntaje obtenido )',
                 'Rango Evaluacion Momento 1',
                 'Total Puntaje Final Momento 1',
                 'Rango Inferior Momento 1',
@@ -681,12 +466,12 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->setBorder('I4:V4', 'thin');
             $sheet->setBorder('W4:AO4', 'thin');
             $sheet->setBorder('AP4:AQ4', 'thin');
-            $sheet->setBorder('AV4:BT4', 'thin');
-            $sheet->setBorder('BU4:CN4', 'thin');
-            $sheet->setBorder('CG4:CK4', 'thin');
-            $sheet->setBorder('BX4', 'thin');
-            $sheet->setBorder('BY4:CE4', 'thin');
-            $sheet->setBorder('CF4:CN4', 'thin');
+            $sheet->setBorder('AV4:CA4', 'thin');
+            $sheet->setBorder('CB4:CU4', 'thin');
+            $sheet->setBorder('CN4:CR4', 'thin');
+            $sheet->setBorder('CE4', 'thin');
+            $sheet->setBorder('CF4:CL4', 'thin');
+            $sheet->setBorder('CM4:CU4', 'thin');
             $sheet->cells('A3:H3', function ($cells) {
                 $cells->setBorder('none', 'none', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
@@ -695,7 +480,7 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
             });
-            $sheet->cells('BP4:BR4', function($cells) {
+            $sheet->cells('BW4:BY4', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('thin', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -705,17 +490,17 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBackground('#A9F5F2');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('CF4:CN4', function($cells) {
+            $sheet->cells('CM4:CU4', function($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#81BEF7');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BY4:CE4', function($cells) {
+            $sheet->cells('CF4:CL4', function($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#9FF781');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BS4:BW4', function($cells) {
+            $sheet->cells('BZ4:CD4', function($cells) {
                 $cells->setBackground('#A9A9F5');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -724,7 +509,7 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
             });
-            $sheet->cells('AV4:BO4', function($cells) {
+            $sheet->cells('AV4:BV4', function($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#F5D0A9');
                 $cells->setAlignment('center');
@@ -733,7 +518,7 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
             });
-            $sheet->cells('BX4', function($cells) {
+            $sheet->cells('CE4', function($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
                 $cells->setAlignment('center');
@@ -802,14 +587,21 @@ class ReportMonitoreoAldea20 extends Command
                 $value->nivel_estudio_usuario,
                 // Momento 1
                 $value->empresa_constituida,
+                isset($this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response) ? $this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response : 0,
                 $value->personeria_juridica,
+                isset($this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response) ? $this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response : 0,
                 $value->menos_anos,
                 $this->getDifferenceYears($value->codigo_usuario_encuesta),
                 $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual) : money_format("%i", $value->total_ano_anterior),
+                $this->getMasDe100__4336($value->codigo_usuario_encuesta) instanceof RespuestaEncuesta ? 10 : 0,
                 money_format("%i", $value->mas_de_100),
+                $this->getProyecionMas__4342($value->codigo_usuario_encuesta),
                 $value->equipo_emprendedor,
+                isset($this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response) ? $this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response : 0,
                 $value->dedicacion,
+                $this->getDedicacion__4373($value->codigo_usuario_encuesta),
                 $this->getQuestion7323($value->codigo_usuario_encuesta),
+                isset($this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->response) ? $this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->response : 0,
                 '',
                 $value->rango_reto1,
                 $value->puntaje_total_encuesta,
@@ -919,7 +711,7 @@ class ReportMonitoreoAldea20 extends Command
 	 * Get difference of years
 	 */
 
-	 public static function getDifferenceYears($user) {
+	public function getDifferenceYears($user) {
         $query = RespuestaEncuesta::query();
         $query->select('respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.fecha_respuesta_encuesta');
         $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4283);
@@ -937,5 +729,145 @@ class ReportMonitoreoAldea20 extends Command
         }
 
         return $response;
-	 }
+    }
+
+    /**
+     * Get Empresa Constituida
+     */
+
+    public function getEmpresaConstituida__4263($user) {
+        $query = RespuestaEncuesta::query();
+        $query->select(DB::raw('COALESCE( (
+            CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4263 AND respuesta_encuesta.codigo_opcion_encuesta = 7015
+            THEN 10
+            ELSE 0
+            END
+        ), 0) as response'));
+        $query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'respuesta_encuesta.codigo_pregunta_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4263);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+
+        return $query->first();
+    }
+
+    /**
+     * Get Persona Juridica
+     */
+
+    public function getPersonaJuridica__4282($user) {
+        $query = RespuestaEncuesta::query();
+        $query->select(DB::raw('COALESCE( (
+            CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4282 AND respuesta_encuesta.codigo_opcion_encuesta = 7045
+            THEN 10
+            ELSE 0
+            END
+        ), 0) as response'));
+        $query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'respuesta_encuesta.codigo_pregunta_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4282);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+
+        return $query->first();
+    }
+
+    /**
+     * Get Mas de 100
+     */
+
+    public function getMasDe100__4336($user) {
+		$query = RespuestaEncuesta::query();
+		$query->select('respuesta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta');
+		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
+		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4336);
+		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7146, 7147]);
+		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+		$query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER >= 100000000');
+
+		return $query->first();
+    }
+
+    /**
+     * Get Proyecion a mas de 3
+     */
+
+    public function getProyecionMas__4342($user) {
+		$query = RespuestaEncuesta::query();
+		$query->select('respuesta_encuesta.texto_respuesta_encuesta');
+		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
+		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4342);
+		$query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', '=', 7174);
+		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+
+		$total__score = 0;
+		$expected__response = 0;
+		if (self::getMasDe100__4336($user) != null) {
+			$expected__response = (int)self::getMasDe100__4336($user)->texto_respuesta_encuesta + 100000000;
+
+			if((int)$query->first()->texto_respuesta_encuesta >= $expected__response) {
+				$total__score = 10;
+			}
+		}
+
+		return $total__score;
+    }
+
+    /**
+     * Get equipo emprendedor
+     */
+
+    public function getEquipoEmprendedor__4372($user) {
+        $query = RespuestaEncuesta::query();
+        $query->select(DB::raw('COALESCE( (
+            CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4372 AND respuesta_encuesta.texto_respuesta_encuesta::INTEGER >= 2
+            THEN 10
+            ELSE 0
+            END
+        ), 0) as response'));
+        $query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'respuesta_encuesta.codigo_pregunta_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4372);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+
+        return $query->first();
+    }
+
+    /**
+     * Get dedicacion
+     */
+
+    public static function getDedicacion__4373($usuario) {
+		$query = RespuestaEncuesta::query();
+		$query->select('respuesta_encuesta.texto_respuesta_encuesta');
+		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
+		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
+		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7262);
+		$query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', '=', 7269);
+		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $usuario);
+		$query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta IN (102::varchar(255), 105::varchar(255))');
+        $data = $query->first();
+
+        $result = 0;
+        if($data instanceof RespuestaEncuesta) {
+            $result = 10;
+        }
+
+		return $result;
+    }
+    
+    /**
+     * Get esta buscando trabajo
+     */
+
+    public function getBuscandoTrabajo__4392($user) {
+        $query = RespuestaEncuesta::query();
+        $query->select(DB::raw('COALESCE( (
+            CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4392 AND respuesta_encuesta.codigo_opcion_encuesta != 7323
+            THEN 10
+            ELSE 0
+            END
+        ), 0) as response'));
+        $query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'respuesta_encuesta.codigo_pregunta_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4392);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+
+        return $query->first();
+    }
 }
