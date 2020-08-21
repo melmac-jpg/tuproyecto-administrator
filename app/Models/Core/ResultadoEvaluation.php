@@ -10,7 +10,7 @@ use Tuproyecto;
 
 use Illuminate\Support\Collection as Collection;
 
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Core\UsuarioEncuesta, App\Models\Core\RespuestaEncuesta, App\Models\Core\PuntajeRegistroFase;
 
 class ResultadoEvaluation extends Model
 {
@@ -67,7 +67,44 @@ class ResultadoEvaluation extends Model
 		}
 		return $results;
 
-    }
+	}
+	
+	/**
+	 * Build result list program
+	 */
+
+	public static function buildResultEvaluationProgram($program) {
+		$object = new \stdClass();
+		$object->response = [ResultadoEvaluation::getCityOfEntrepreneurship($program->codigo_usuario), ResultadoEvaluation::getTotalScoreMomentThree($program->codigo_registro_fase_usuario)];
+
+		return $object;
+	}
+
+	public static function getCityOfEntrepreneurship($user) {
+		$userSurvey = UsuarioEncuesta::where('codigo_usuario', $user)->where('codigo_encuesta', 126)->first();
+		if(!$userSurvey instanceof UsuarioEncuesta) {
+			abort(404);
+		}
+
+		$query = RespuestaEncuesta::query();
+		$query->select('pregunta_encuesta.texto_pregunta_encuesta', 'ciudad.nombre_ciudad as respuesta');
+		$query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta');
+		$query->join('core.ciudad', 'ciudad.codigo_ciudad', '=', DB::raw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER'));
+		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $userSurvey->codigo_usuario_encuesta);
+		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4287);
+
+		return $query->first();
+	}
+
+	public static function getTotalScoreMomentThree($user) {
+		$query = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $user)->first();
+		
+		$object = new \stdClass();
+		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 3';
+		$object->respuesta = isset($query->valor_puntaje_registro_fase) ? $query->valor_puntaje_registro_fase : null;
+
+		return $object;
+	}
 
     /**
 	 * Build Ressult Evaluation.

@@ -984,34 +984,37 @@
 		                  			</div>
 		                  		</div>
 		                  	</div>
-						  </div>
-						  
-						  {{-- <div class="form-group">
-		                	<label class="control-label col-md-1" for="">
-		                    </label>
-		                    <div class="col-md-10 col-sm-12 col-xs-12" >
-			                    <div id="result-list-evaluation-moment-4">
-			                    	<!-- start Categories Product -->
-				                  	<div class="table-responsive">
-					                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-				                            <thead>
-												<tr>
-													<th colspan="2" class="text-center">Momento 4</th>
-												</tr>
-												<tr>
-													<th>Pregunta</th>
-												</tr>
-				                            </thead>
-			                               @include('public.noresults', ['message' => 'No hay Evaluaciones'])
-											<tbody >
-												<!-- Render view  -->
-											</tbody>
-					                    </table>
-			                            <!-- end Result Evaluations -->
-		                  			</div>
-		                  		</div>
-		                  	</div>
-	                  	</div> --}}
+						</div>
+
+						<% if(codigo_convocatoria == window._tp.getProgram['aldea__20']) { %>
+							<div class="form-group">
+								<label class="control-label col-md-1" for="">
+								</label>
+								<div class="col-md-10 col-sm-12 col-xs-12" >
+									<div id="result_list_program__504">
+										<!-- start Categories Product -->
+										<div class="table-responsive">
+											<table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+												<thead>
+													<tr>
+														<th colspan="2" class="text-center">Resultados obtenidos</th>
+													</tr>
+													<tr>
+														<th>Pregunta</th>
+														<th>Resultado</th>
+													</tr>
+												</thead>
+											@include('public.noresults', ['message' => 'No hay Resultados'])
+												<tbody >
+													<!-- Render view  -->
+												</tbody>
+											</table>
+											<!-- end Result Evaluations -->
+										</div>
+									</div>
+								</div>
+							</div>
+						<% } %>
 
 	                  	<div class="form-group">
 	            			<label class="control-label col-md-1" for=""></label>
@@ -1119,6 +1122,11 @@
 	<script type="text/template" id="result-evaluation-item-tpl">
 		<td><%- nombre_usuario %></td>
 		<td><%- comentario_resultado_evaluacion %></td>
+	</script>
+
+	<script type="text/template" id="result-evaluation-program-item-tpl">
+		<td><%- texto_pregunta_encuesta.replace("<br>", "") %></td>
+		<td><%- !_.isEmpty(respuesta) ? respuesta : 'No se encontro puntaje' %></td>
 	</script>
 
 	<script type="text/template" id="turn-confirm-tpl">
@@ -1297,7 +1305,7 @@
 					</li>
 				<% } %>
 				
-				<% if( typeof full.url_encuesta != 'undefined' && typeof full.codigo_usuario_encuesta != 'undefined' && full.url_encuesta && full.codigo_usuario_encuesta ) { %>
+				<% if( full.codigo_fase == window._tp.getPhases['aldea__20__moment_1'] || full.codigo_fase == window._tp.getPhases['aldea__20__moment_2'] ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" target="_blank"><i class="fa fa-file-text"></i> Aplicación</a>
 					</li>
 				<% } %>

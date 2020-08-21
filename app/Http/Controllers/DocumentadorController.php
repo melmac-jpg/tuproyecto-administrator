@@ -69,14 +69,11 @@ class DocumentadorController extends Controller
 			abort(404);
 		}
 
-		$test = 'Prueba';
-
 		if ($request->ajax()) {
 			$response = ResultadoEvaluation::buildResultEvaluation($register);
-			// dd($response);
 			return response()->json($response);
 		}
-		return view('program.detail', compact('test'));
+		return view('program.detail');
 	}
 
 	/**

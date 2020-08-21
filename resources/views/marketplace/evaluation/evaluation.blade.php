@@ -152,7 +152,7 @@
                                   <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
                                     <thead>
                                     <tr>
-                                      <th colspan="100%" class="text-center">Certificado de Existencia y Representación Legal no mayor a 30 días </th>
+                                      <th colspan="100%" class="text-center">Entregables Compilados</th>
                                     </tr>
                                     <tr>
                                       <th>Acciones</th>
@@ -171,7 +171,7 @@
                                           </div>
                                         </td>
                                         <td class="text-justify text-left" >
-                                          Certificado
+                                          PDF unificado con todos los entregables acordados
                                         </td>
                                         <td class="text-right" >
                                           @if( $entregable_camara->direccion_adjunto != null)
