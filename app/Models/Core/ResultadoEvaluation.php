@@ -75,7 +75,7 @@ class ResultadoEvaluation extends Model
 
 	public static function buildResultEvaluationProgram($program) {
 		$object = new \stdClass();
-		$object->response = [ResultadoEvaluation::getCityOfEntrepreneurship($program->codigo_usuario), ResultadoEvaluation::getTotalScoreMomentThree($program->codigo_registro_fase_usuario)];
+		$object->response = [ResultadoEvaluation::getCityOfEntrepreneurship($program->codigo_usuario), ResultadoEvaluation::getTotalScoreMomentThree($program->codigo_registro_convocatoria)];
 
 		return $object;
 	}
@@ -97,7 +97,8 @@ class ResultadoEvaluation extends Model
 	}
 
 	public static function getTotalScoreMomentThree($user) {
-		$query = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $user)->first();
+		$registerPhase = RegistroFaseUsuario::where('codigo_registro_convocatoria', $user)->where('codigo_fase', Fase::getIdPhase('aldea__20_three__moment'))->first();
+		$query = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
 		
 		$object = new \stdClass();
 		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 3';
