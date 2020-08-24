@@ -69,7 +69,7 @@ class ReportMonitoreoAldea20 extends Command
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4269 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
             DB::raw("(SELECT nivel_educacion.nombre_nivel_educacion FROM core.respuesta_encuesta as pgencu LEFT JOIN core.nivel_educacion ON nivel_educacion.codigo_nivel_educacion = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1224 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta ) as nivel_estudio_usuario"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4272 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
-            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4283 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as menos_anos"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4284 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as menos_anos"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4372 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as equipo_emprendedor"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4336 and pgencu.cor_codigo_opcion_encuesta = 7146 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as total_ano_actual"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4336 and pgencu.cor_codigo_opcion_encuesta = 7147 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as total_ano_anterior"),
@@ -714,7 +714,7 @@ class ReportMonitoreoAldea20 extends Command
 	public function getDifferenceYears($user) {
         $query = RespuestaEncuesta::query();
         $query->select('respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.fecha_respuesta_encuesta');
-        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4283);
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4284);
         $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
         $data = $query->first();
 
