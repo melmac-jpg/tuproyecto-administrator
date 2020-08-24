@@ -10,7 +10,7 @@ use Tuproyecto;
 
 use Illuminate\Support\Collection as Collection;
 
-use App\Models\Seguridad\Usuario, App\Models\Core\UsuarioEncuesta, App\Models\Core\RespuestaEncuesta, App\Models\Core\PuntajeRegistroFase;
+use App\Models\Seguridad\Usuario, App\Models\Core\UsuarioEncuesta, App\Models\Core\Entidad, App\Models\Core\RespuestaEncuesta, App\Models\Core\PuntajeRegistroFase;
 
 class ResultadoEvaluation extends Model
 {
@@ -75,7 +75,17 @@ class ResultadoEvaluation extends Model
 
 	public static function buildResultEvaluationProgram($program) {
 		$object = new \stdClass();
-		$object->response = [ResultadoEvaluation::getCityOfEntrepreneurship($program->codigo_usuario), ResultadoEvaluation::getTotalScoreMomentThree($program->codigo_registro_convocatoria)];
+		$object->response = [ResultadoEvaluation::getCityOfEntrepreneurship($program->codigo_usuario), ResultadoEvaluation::getTotalScoreMomentThree($program->codigo_registro_convocatoria), ResultadoEvaluation::getUserEntity($program->codigo_usuario)];
+
+		return $object;
+	}
+
+	public static function getUserEntity($user) {
+		$entidad = Entidad::select('sector_interes.codigo_sector_interes', 'nombre_sector_interes')->where('codigo_usuario', $user)->join('core.sector_interes', 'sector_interes.codigo_sector_interes', '=', 'entidad.codigo_sector_interes')->first();
+
+		$object = new \stdClass();
+		$object->texto_pregunta_encuesta = 'Codigo CIIU';
+		$object->respuesta = $entidad->codigo_sector_interes.' - '.$entidad->nombre_sector_interes;
 
 		return $object;
 	}
