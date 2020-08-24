@@ -171,7 +171,7 @@ class LoadUsers extends Command
                                 $nusuario_institucion = new UsuarioInstitucion;
                                 $nusuario_institucion->codigo_usuario = $codigo_usuario;
                                 $nusuario_institucion->codigo_institucion = 30;
-                                $nusuario_institucion->codigo_estado = 14;
+                                $nusuario_institucion->codigo_estado = 8;
                                 $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
                                 $nusuario_institucion->hora_registro_usuario = date('H:m:i');
                                 $nusuario_institucion->save();
@@ -248,7 +248,7 @@ class LoadUsers extends Command
                                     $nusuario_institucion = new UsuarioInstitucion;
                                     $nusuario_institucion->codigo_usuario = $codigo_usuario;
                                     $nusuario_institucion->codigo_institucion = 30;
-                                    $nusuario_institucion->codigo_estado = 14;
+                                    $nusuario_institucion->codigo_estado = 8;
                                     $nusuario_institucion->codigo_rol = 3;
                                     $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
                                     $nusuario_institucion->hora_registro_usuario = date('H:m:i');
