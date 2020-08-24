@@ -77,6 +77,9 @@ class Kernel extends ConsoleKernel
 
         // Terpel
         Commands\Terpel\sendInvitation::class,
+
+        // Propace
+        Commands\Propace\LoadUsers::class,
     ];
 
     /**
