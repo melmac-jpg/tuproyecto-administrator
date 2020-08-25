@@ -997,11 +997,12 @@
 											<table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 												<thead>
 													<tr>
-														<th colspan="2" class="text-center">Resultados obtenidos</th>
+														<th colspan="3" class="text-center">Resultados obtenidos</th>
 													</tr>
 													<tr>
 														<th>Pregunta</th>
 														<th>Resultado</th>
+														<th>Puntaje</th>
 													</tr>
 												</thead>
 											@include('public.noresults', ['message' => 'No hay Resultados'])
@@ -1126,7 +1127,8 @@
 
 	<script type="text/template" id="result-evaluation-program-item-tpl">
 		<td><%- texto_pregunta_encuesta.replace("<br>", "") %></td>
-		<td><%- !_.isEmpty(respuesta) ? respuesta : 'No se encontro puntaje' %></td>
+		<td><%- !_.isEmpty(respuesta) ? respuesta : 'No se encontro respuesta' %></td>
+		<td><%- puntaje %></td>
 	</script>
 
 	<script type="text/template" id="turn-confirm-tpl">
