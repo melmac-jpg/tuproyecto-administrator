@@ -218,6 +218,11 @@ class RegisteredProgram extends Command
                             $header = $result->headers;
                             $data = $result->data;
                         break;
+                        case Convocatoria::getProgram('empodera__2020'):
+                            $result = Innpulsa::getResultExportAldeaEmpodera20($arQuestions, $program, $this->argument('filters'));
+                            $header = $result->headers;
+                            $data = $result->data;
+                        break;
                         case Convocatoria::getProgram('application_proccess_entrepreneurship'):
                           $result = Compensar::getResultExportApplicationProccessEntrepreneurship($institution, $arQuestions, $matriz, $program, $this->argument('filters'), $cities, $sectors, $levels);
                           $header = $result->headers;
@@ -273,7 +278,7 @@ class RegisteredProgram extends Command
 
                             // States filter
                             $query->whereIn('registro_fase_usuario.codigo_estado', [
-                                Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected')
+                                Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('linked'), Estado::getState('returned'), Estado::getState('rejected')
                             ]);
 
                             if( isset($filters['email']) && !empty($filters['email']) ) {
@@ -292,10 +297,14 @@ class RegisteredProgram extends Command
                                 $query->where('person.codigo_ciudad', $filters['city']);
                             }
 
+                            if( isset($filters['state']) && !empty($filters['state']) ) {
+                                $query->where('registro_fase_usuario.codigo_estado', $filters['state']);
+                            }
+
                             $query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
                             $query->where('convocatoria.codigo_estado', Estado::getState('active'));
                             $query->orderBy('numero_registro_convocatoria','asc');
-                            $usuarios = $query->get();
+                            $usuarios = $query->distinct()->get();
 
                             // Prepare headers
                             $header = [];
