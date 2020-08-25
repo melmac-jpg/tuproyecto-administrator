@@ -41,6 +41,20 @@ class Innpulsa
 
 	public static $email_user_institution = 'moises.carrillo@innpulsacolombia.com';
 
+	public static function getRegion__Moment_Four__Aldea20($type) {
+		switch($type) {
+			case 'bajo':
+				return 3;
+			break;
+			case 'medioBajo':
+				return 2;
+			break;
+			case 'medio':
+				return 1;
+			break;
+		}
+	}
+
 	public static function getItemEvaluation($code) {
 		$query = RegistroFaseUsuario::query();
 		$query->select('opc_eval_pregunta.nombre_opc_eval_pregunta as description', 'evaluacion_item_emprendimiento.puntaje_resul_eval_empren as score');
@@ -2494,6 +2508,10 @@ class Innpulsa
 			$query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
 		}
 
+		if(isset($filters['state']) && !empty($filters['state'])){
+			$query->where('registro_fase_usuario.codigo_estado', '=', $filters['state']);
+		}
+
 		$query->groupBy('usuario_encuesta.puntaje_total_encuesta', 'nombre_estado', 'fase.codigo_fase', 'person.tipo_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'registro_convocatoria.numero_registro_convocatoria', 'ciudad.nombre_ciudad', 'ciudad.distrito_ciudad', 'pais.codigo_pais', 'person.nombre_usuario', 'encuesta.codigo_encuesta', 'registro_fase_usuario.codigo_registro_fase_usuario', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "entity.nombre_usuario", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico");
 
 		return Datatables::of($query)
@@ -3553,5 +3571,47 @@ class Innpulsa
 		}
 
 		return $queryBalance->first();
+	}
+
+	public static function getScoreDocumenter__4287__aldea20($city) {
+		$city = Ciudad::find((int)$city);
+
+		$score = 0;
+		switch ($city->indice_innovacion) {
+			case Innpulsa::getRegion__Moment_Four__Aldea20('bajo'):
+				$score = 5;
+			break;
+			case Innpulsa::getRegion__Moment_Four__Aldea20('medioBajo'):
+				$score = 3;
+			break;
+			case Innpulsa::getRegion__Moment_Four__Aldea20('medio'):
+				$score = 2;
+			break;
+			default:
+				$score = 0;
+			break;
+		}
+
+		return $score;
+	}
+
+	public static function getScoreDocumenter__CIIU__aldea20($sector) {
+		$query = SectorInteres::find($sector);
+		$score = 0;
+
+		if($query->ciiu_economia_naranja) {
+			$score = 3;
+		}
+
+		return $score;
+	}
+
+	public static function getScoreDocumenter__aldea20($score) {
+		$result = 0;
+		if(isset($score) && $score > 0) {
+			$result = $score * 0.50;
+		}
+
+		return round($result, 2);
 	}
 }
