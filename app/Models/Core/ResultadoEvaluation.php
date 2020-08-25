@@ -137,22 +137,22 @@ class ResultadoEvaluation extends Model
 	public static function getTotalScoreMomentThree($user) {
 		$registerPhase = RegistroFaseUsuario::where('codigo_registro_convocatoria', $user)->where('codigo_fase', Fase::getIdPhase('aldea__20_three__moment'))->first();
 		$query = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
-		
+
 		$object = new \stdClass();
 		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 3';
-		$object->respuesta = isset($query->valor_puntaje_registro_fase) ? round($query->valor_puntaje_registro_fase, 2) : null;
-		$object->puntaje = Innpulsa::getScoreDocumenter__Moment_Three_aldea20($query->valor_puntaje_registro_fase);
+		$object->respuesta = $query instanceof PuntajeRegistroFase ? round($query->valor_puntaje_registro_fase, 2) : null;
+		$object->puntaje = Innpulsa::getScoreDocumenter__Moment_Three_aldea20($object->respuesta);
 
 		return $object;
 	}
 
 	public static function getTotalScoreMomentFour($user) {
 		$query = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $user)->first();
-		
+
 		$object = new \stdClass();
 		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 4';
-		$object->respuesta = isset($query->valor_puntaje_registro_fase) ? ($query->valor_puntaje_registro_fase) / 3 : null;
-		$object->puntaje = $object->puntaje = Innpulsa::getScoreDocumenter__Moment_Four_aldea20($query->valor_puntaje_registro_fase);
+		$object->respuesta = $query instanceof PuntajeRegistroFase ? $query->valor_puntaje_registro_fase : null;
+		$object->puntaje = $object->puntaje = Innpulsa::getScoreDocumenter__Moment_Four_aldea20($object->respuesta);
 
 		return $object;
 	}
@@ -162,7 +162,6 @@ class ResultadoEvaluation extends Model
 	*/
    	public static function buildResultEvaluation($result)
    	{
-		dd($result);
    		$object = new \stdClass();
 		$object->codigo_usuario = $result->codigo_usuario;
         $object->codigo_registro_fase_usuario = $result->codigo_registro_fase_usuario;
@@ -174,7 +173,28 @@ class ResultadoEvaluation extends Model
 		$object->codigo_evaluacion_emprendimiento = $result->codigo_evaluacion_emprendimiento;
 		$object->observaciones_registro_fase_usuario = $result->observaciones_registro_fase_usuario;
 		$object->documentado = $result->documentado;
-		$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
+		switch ($result->codigo_convocatoria) {
+			case Convocatoria::getProgram('aldea__20');
+				$score_aldea = ResultadoEvaluation::getTotal($result);
+				switch (true) {
+					case $score_aldea->puntaje >= 70 && $score_aldea->puntaje <= 74:
+						$object->llaves_acceso = doubleval('20000000');
+					break;
+					case $score_aldea->puntaje >= 75 && $score_aldea->puntaje <= 79:
+						$object->llaves_acceso = doubleval('40000000');
+					break;
+					case $score_aldea->puntaje >= 80 && $score_aldea->puntaje <= 100:
+						$object->llaves_acceso = doubleval('60000000');
+					break;
+					default:
+						$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
+					break;
+				}
+			break;
+			default:
+				$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
+			break;
+		}
 
 		$object->adjunto_carta_notificacion = null;
 		$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_rfu.codigo_adjunto')->where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
@@ -358,17 +378,7 @@ class ResultadoEvaluation extends Model
 			// Add itemgroup
 			$groupsItem[] = $itemgroup;
 		}
-
-		// Store scoring
-		$scoring = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
-
-		if(!$scoring instanceof PuntajeRegistroFase) {
-			$scoring = new PuntajeRegistroFase();
-			$scoring->codigo_registro_fase_usuario = $result->codigo_registro_fase_usuario;
-			$scoring->codigo_estado = Estado::getState('active');
-			$scoring->valor_puntaje_registro_fase = $total;
-			$scoring->save();
-		}
+		$total = $total / 3;
 
 		$object->grupos = $groupsItem;
 		return $object;

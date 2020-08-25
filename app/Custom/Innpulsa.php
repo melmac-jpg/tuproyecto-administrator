@@ -3618,7 +3618,7 @@ class Innpulsa
 	public static function getScoreDocumenter__Moment_Four_aldea20($score) {
 		$result = 0;
 		if(isset($score) && $score > 0) {
-			$result = ( $score / 3 ) * 0.50;
+			$result = $score * 0.50;
 		}
 
 		return round($result, 2);
