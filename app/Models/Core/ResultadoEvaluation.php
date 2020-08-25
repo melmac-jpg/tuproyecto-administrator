@@ -140,8 +140,8 @@ class ResultadoEvaluation extends Model
 		
 		$object = new \stdClass();
 		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 3';
-		$object->respuesta = isset($query->valor_puntaje_registro_fase) ? $query->valor_puntaje_registro_fase : null;
-		$object->puntaje = Innpulsa::getScoreDocumenter__aldea20($query->valor_puntaje_registro_fase);
+		$object->respuesta = isset($query->valor_puntaje_registro_fase) ? round($query->valor_puntaje_registro_fase, 2) : null;
+		$object->puntaje = Innpulsa::getScoreDocumenter__Moment_Three_aldea20($query->valor_puntaje_registro_fase);
 
 		return $object;
 	}
@@ -151,8 +151,8 @@ class ResultadoEvaluation extends Model
 		
 		$object = new \stdClass();
 		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 4';
-		$object->respuesta = isset($query->valor_puntaje_registro_fase) ? $query->valor_puntaje_registro_fase : null;
-		$object->puntaje = $object->puntaje = Innpulsa::getScoreDocumenter__aldea20($query->valor_puntaje_registro_fase);;
+		$object->respuesta = isset($query->valor_puntaje_registro_fase) ? ($query->valor_puntaje_registro_fase) / 3 : null;
+		$object->puntaje = $object->puntaje = Innpulsa::getScoreDocumenter__Moment_Four_aldea20($query->valor_puntaje_registro_fase);
 
 		return $object;
 	}
@@ -162,6 +162,7 @@ class ResultadoEvaluation extends Model
 	*/
    	public static function buildResultEvaluation($result)
    	{
+		dd($result);
    		$object = new \stdClass();
 		$object->codigo_usuario = $result->codigo_usuario;
         $object->codigo_registro_fase_usuario = $result->codigo_registro_fase_usuario;
