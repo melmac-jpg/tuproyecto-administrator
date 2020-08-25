@@ -46,7 +46,7 @@ class MonitoreoController extends Controller
 
 		switch ($request->codigo_convocatoria) {
 			case Convocatoria::getProgram('invitation_entrepreneurs'):
-				\Artisan::queue('innpulsa:monitoreo', [
+				\Artisan::call('innpulsa:monitoreo', [
 					'user' => \Auth::user()->codigo_usuario
 					]);
 
@@ -64,7 +64,7 @@ class MonitoreoController extends Controller
 				return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
 			break;
 			case Convocatoria::getProgram('aldea__20'):
-				\Artisan::queue('innpulsa:monitoreo20', [
+				\Artisan::call('innpulsa:monitoreo20', [
 					'user' => \Auth::user()->codigo_usuario
 					]);
 
