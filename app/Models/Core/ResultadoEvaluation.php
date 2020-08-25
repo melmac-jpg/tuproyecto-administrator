@@ -77,7 +77,26 @@ class ResultadoEvaluation extends Model
 
 	public static function buildResultEvaluationProgram($program) {
 		$object = new \stdClass();
-		$object->response = [ResultadoEvaluation::getCityOfEntrepreneurship($program->codigo_usuario), ResultadoEvaluation::getTotalScoreMomentThree($program->codigo_registro_convocatoria), ResultadoEvaluation::getUserEntity($program->codigo_usuario)];
+		$object->response = [ResultadoEvaluation::getCityOfEntrepreneurship($program->codigo_usuario),
+		ResultadoEvaluation::getTotalScoreMomentThree($program->codigo_registro_convocatoria),
+		ResultadoEvaluation::getTotalScoreMomentFour($program->codigo_registro_fase_usuario),
+		ResultadoEvaluation::getUserEntity($program->codigo_usuario),
+		ResultadoEvaluation::getTotal($program)];
+
+		return $object;
+	}
+
+	public static function getTotal($program) {
+		$total = 0;
+		$total += ResultadoEvaluation::getCityOfEntrepreneurship($program->codigo_usuario)->puntaje;
+		$total += ResultadoEvaluation::getTotalScoreMomentThree($program->codigo_registro_convocatoria)->puntaje;
+		$total += ResultadoEvaluation::getTotalScoreMomentFour($program->codigo_registro_fase_usuario)->puntaje;
+		$total += ResultadoEvaluation::getUserEntity($program->codigo_usuario)->puntaje;
+
+		$object = new \stdClass();
+		$object->texto_pregunta_encuesta = 'Total';
+		$object->respuesta = 'Ponderado Total';
+		$object->puntaje = round($total, 2);
 
 		return $object;
 	}
@@ -122,7 +141,18 @@ class ResultadoEvaluation extends Model
 		$object = new \stdClass();
 		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 3';
 		$object->respuesta = isset($query->valor_puntaje_registro_fase) ? $query->valor_puntaje_registro_fase : null;
-		$object->puntaje = Innpulsa::getScoreDocumenter__Moment_Three__aldea20($query->valor_puntaje_registro_fase);
+		$object->puntaje = Innpulsa::getScoreDocumenter__aldea20($query->valor_puntaje_registro_fase);
+
+		return $object;
+	}
+
+	public static function getTotalScoreMomentFour($user) {
+		$query = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $user)->first();
+		
+		$object = new \stdClass();
+		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 4';
+		$object->respuesta = isset($query->valor_puntaje_registro_fase) ? $query->valor_puntaje_registro_fase : null;
+		$object->puntaje = $object->puntaje = Innpulsa::getScoreDocumenter__aldea20($query->valor_puntaje_registro_fase);;
 
 		return $object;
 	}
@@ -327,8 +357,17 @@ class ResultadoEvaluation extends Model
 			// Add itemgroup
 			$groupsItem[] = $itemgroup;
 		}
-		// dd($total);
-		// dd($object->promedio_total);
+
+		// Store scoring
+		$scoring = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
+
+		if(!$scoring instanceof PuntajeRegistroFase) {
+			$scoring = new PuntajeRegistroFase();
+			$scoring->codigo_registro_fase_usuario = $result->codigo_registro_fase_usuario;
+			$scoring->codigo_estado = Estado::getState('active');
+			$scoring->valor_puntaje_registro_fase = $total;
+			$scoring->save();
+		}
 
 		$object->grupos = $groupsItem;
 		return $object;

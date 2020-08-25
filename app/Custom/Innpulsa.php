@@ -3606,12 +3606,12 @@ class Innpulsa
 		return $score;
 	}
 
-	public static function getScoreDocumenter__Moment_Three__aldea20($score) {
+	public static function getScoreDocumenter__aldea20($score) {
 		$result = 0;
 		if(isset($score) && $score > 0) {
 			$result = $score * 0.50;
 		}
 
-		return $result;
+		return round($result, 2);
 	}
 }
