@@ -46,7 +46,7 @@ class ChangeNumberApplication extends Command
         $this->info("Buscando registros en la convocatoria.");
 
 		$query = RegistroConvocatoria::query();
-		$query->select('registro_convocatoria.numero_registro_convocatoria');
+		$query->select('registro_convocatoria.numero_registro_convocatoria','registro_convocatoria.codigo_registro_convocatoria');
         $query->where('registro_convocatoria.codigo_convocatoria', Innpulsa::$challenge_aldea_2020);
         $query->orderBy('numero_registro_convocatoria','asc');
 		$items = $query->get();
@@ -56,12 +56,14 @@ class ChangeNumberApplication extends Command
             // Notification
             $ultimo_numero = 6865;
 			foreach ($items as $registerPhase) {
-                $numero_registro_convocatoria = $registerPhase->numero_registro_convocatoria;
-                $ultimo_numero = $ultimo_numero + 1;
+                $codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
                 if($registerPhase instanceof RegistroConvocatoria){
-                    $this->info("Registro numero: $numero_registro_convocatoria -> $ultimo_numero");
-                    $registerPhase->numero_registro_convocatoria = $ultimo_numero;
-                    $registerPhase->save();   
+                    $ultimo_numero = $ultimo_numero + 1;
+
+                    RegistroConvocatoria::where('codigo_registro_convocatoria', '=', $codigo_registro_convocatoria)
+                    ->update(['numero_registro_convocatoria' => $ultimo_numero]);
+
+                    $this->info("Registro numero: $codigo_registro_convocatoria -> $ultimo_numero");
                 } else {
                     dd("Aqui encontre un error");
                 }				
