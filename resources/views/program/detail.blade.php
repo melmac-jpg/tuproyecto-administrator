@@ -1136,7 +1136,7 @@
 
 	<script type="text/template" id="result-evaluation-program-item-tpl">
 		<td><%- texto_pregunta_encuesta.replace("<br>", "") %></td>
-		<td><%- !_.isEmpty(respuesta) ? respuesta : 'No se encontro respuesta' %></td>
+		<td><%- respuesta != null ? respuesta : 'No se encontro respuesta' %></td>
 		<td><%- puntaje %></td>
 	</script>
 
