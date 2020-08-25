@@ -35361,6 +35361,7 @@ app || (app = {});
                         this.$searchordenEntrepreneurship = this.$('#emprendimiento');
                         this.$searchordenCity = this.$('#city');
                         this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenState = this.$('#state');
                         this.renderEmpodera2020();
                     break;
                     case window._tp.getProgram['reg_entidades_provedores']:
@@ -35547,6 +35548,7 @@ app || (app = {});
                         data.emprendimiento = _this.$searchordenEntrepreneurship.val();
                         data.city = _this.$searchordenCity.val();
                         data.phase = _this.$searchordenPhase.val();
+                        data.state = _this.$searchordenState.val();
                     }
                 },
                 columns: [
