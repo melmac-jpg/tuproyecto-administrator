@@ -33,9 +33,11 @@ app || (app = {});
             'curso(/)': 'getCourseMain',
             'curso/create': 'getCourseCreate',
             'curso/:course/edit': 'getCourseEdit',
-            'evaluacion(/)': 'getEvaluationMain',
+            'evaluacion/comentario/create': 'getEvaluationCommentCreate',
+            'evaluacion/comentario(/)': 'getEvaluationCommentMain',
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
+            'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
             'marketplace(/)': 'getProductMain',
             'marketplace/transacciones(/)': 'getTransactionsMain',
@@ -704,6 +706,43 @@ app || (app = {});
             // Render list evaluation
             this.evaluationListView.render();
         },
+
+         /**
+        * get evaluations for institution
+        */
+       getEvaluationCommentMain : function() {
+
+        console.log("getEvaluationCommentMain");
+        if ( this.evaluationCommentListView instanceof Backbone.View ){
+            this.evaluationCommentListView.stopListening();
+            this.evaluationCommentListView.undelegateEvents();
+        }
+
+        this.evaluationCommentListView = new app.EvaluationCommentListView( {parameters:  ''} );
+
+        // Render list evaluation
+        this.evaluationCommentListView.render();
+    },
+
+    getEvaluationCommentCreate: function() {
+
+
+        if( this.evaluationCommentCreateEditView instanceof Backbone.View ) {
+            this.evaluationCommentCreateEditView.stopListening;
+            this.evaluationCommentCreateEditView.undelegateEvents;
+        }
+        console.log("getEvaluationCommentCreate");
+        // Render create view evaluationComment
+         this.evaluationCommentCreateEditView = new app.EvaluationCommentCreateEditView({
+             model: new app.EvaluationCommentModel(),
+             parameters: {
+
+             }
+         });
+
+         // Render list evaluation
+        this.evaluationCommentCreateEditView.render();
+    },
 
         /**
         * show view in DetailEvaluation

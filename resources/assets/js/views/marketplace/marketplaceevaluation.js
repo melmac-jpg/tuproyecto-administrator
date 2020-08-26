@@ -335,7 +335,7 @@ app || (app = {});
         */
         onApprove: function (e) {
             e.preventDefault();
-            console.log("onApprove");
+
             var isChecked = this.$wrapperSaleAgreementDeliverables.find('input:checkbox:checked');
             var numCheck = this.$wrapperSaleAgreementDeliverables.find('input:checkbox');
 
