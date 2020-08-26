@@ -106,7 +106,6 @@ class DocumentadorController extends Controller
 				}
 
 				$registerPhase->observaciones_registro_fase_usuario = $request->observaciones_registro_fase_usuario;
-				$registerPhase->save();
 
 				$comentay_general = ComentDefDocument::where('codigo_registro_fase_usuario', $request->codigo_registro_fase_usuario)->first();
 				if($request->comentario_general_aldea_20 != 0) {
@@ -121,6 +120,9 @@ class DocumentadorController extends Controller
 						$comentay_general->save();
 					}
 				}
+
+				$registerPhase->codigo_coment_def_document = $comentay_general->codigo_coment_def_document;
+				$registerPhase->save();
 
 				$groups = GrupoItemEval::select('nombre_grupo_item_eval', 'codigo_grupo_item_eval')->get();
 
