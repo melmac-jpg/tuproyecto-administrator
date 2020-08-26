@@ -2546,6 +2546,10 @@ class Innpulsa
 							COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta
 							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta))
 						)
+					WHEN 256
+						THEN (
+							COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), 0)
+						)
 					ELSE (
 						COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
 						WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
@@ -2598,8 +2602,8 @@ class Innpulsa
 			$query->where('registro_fase_usuario.visualizacion_usuario', '=', $filters['visualizacion']);
 		}
 
-		if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
-			$query->whereIn('registro_fase_usuario.codigo_fase', explode(',',$filters['phase']));
+		if( isset($filters['phase']) && $filters['phase']) {
+			$query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
 		}
 
 		if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {

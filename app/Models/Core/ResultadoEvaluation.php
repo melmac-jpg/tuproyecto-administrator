@@ -106,8 +106,8 @@ class ResultadoEvaluation extends Model
 
 		$object = new \stdClass();
 		$object->texto_pregunta_encuesta = 'Codigo CIIU';
-		$object->respuesta = $entidad->codigo_sector_interes.' - '.$entidad->nombre_sector_interes;
-		$object->puntaje = Innpulsa::getScoreDocumenter__CIIU__aldea20($entidad->codigo_sector_interes);
+		$object->respuesta = $entidad instanceof Entidad ? $entidad->codigo_sector_interes.' - '.$entidad->nombre_sector_interes : 'CIIU no encontrado';
+		$object->puntaje = $entidad instanceof Entidad ? Innpulsa::getScoreDocumenter__CIIU__aldea20($entidad->codigo_sector_interes) : 0;
 
 		return $object;
 	}
