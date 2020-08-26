@@ -543,6 +543,15 @@
 									<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
 								<% }); %>
 							</select>
+						</div>
+						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				            <label>Estado</label>
+				            <select name="state" id="state" class="form-control"  data-placeholder="Selecciona una estado" placeholder="Selecciona una estado" tabindex="-1" required>
+								<option value="0" selected> Selecciona </option>
+								<option value="{{ App\Models\Core\Estado::getState('active') }}"> Activo </option>
+								<option value="{{ App\Models\Core\Estado::getState('linked') }}"> Vinculado </option>
+								<option value="{{ App\Models\Core\Estado::getState('no_linked') }}"> No Vinculado </option>
+							</select>
 				        </div>
 				    </div>
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
@@ -997,11 +1006,12 @@
 											<table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 												<thead>
 													<tr>
-														<th colspan="2" class="text-center">Resultados obtenidos</th>
+														<th colspan="3" class="text-center">Resultados obtenidos</th>
 													</tr>
 													<tr>
 														<th>Pregunta</th>
 														<th>Resultado</th>
+														<th>Puntaje</th>
 													</tr>
 												</thead>
 											@include('public.noresults', ['message' => 'No hay Resultados'])
@@ -1126,7 +1136,8 @@
 
 	<script type="text/template" id="result-evaluation-program-item-tpl">
 		<td><%- texto_pregunta_encuesta.replace("<br>", "") %></td>
-		<td><%- !_.isEmpty(respuesta) ? respuesta : 'No se encontro puntaje' %></td>
+		<td><%- respuesta != null ? respuesta : 'No se encontro respuesta' %></td>
+		<td><%- puntaje %></td>
 	</script>
 
 	<script type="text/template" id="turn-confirm-tpl">

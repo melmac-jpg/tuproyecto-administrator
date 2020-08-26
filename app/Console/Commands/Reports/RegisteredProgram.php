@@ -218,6 +218,11 @@ class RegisteredProgram extends Command
                             $header = $result->headers;
                             $data = $result->data;
                         break;
+                        case Convocatoria::getProgram('empodera__2020'):
+                            $result = Innpulsa::getResultExportAldeaEmpodera20($arQuestions, $program, $this->argument('filters'));
+                            $header = $result->headers;
+                            $data = $result->data;
+                        break;
                         case Convocatoria::getProgram('application_proccess_entrepreneurship'):
                           $result = Compensar::getResultExportApplicationProccessEntrepreneurship($institution, $arQuestions, $matriz, $program, $this->argument('filters'), $cities, $sectors, $levels);
                           $header = $result->headers;
@@ -231,7 +236,7 @@ class RegisteredProgram extends Command
                         default:
                             // Recuperar Usuarios
                             $query = RegistroFaseUsuario::query();
-                            $query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
+                            $query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "entity.identificacion_usuario as nit", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
                              DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'numero_registro_convocatoria',
                              DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad")
                             );
@@ -273,7 +278,7 @@ class RegisteredProgram extends Command
 
                             // States filter
                             $query->whereIn('registro_fase_usuario.codigo_estado', [
-                                Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected')
+                                Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('linked'), Estado::getState('returned'), Estado::getState('rejected')
                             ]);
 
                             if( isset($filters['email']) && !empty($filters['email']) ) {
@@ -292,10 +297,14 @@ class RegisteredProgram extends Command
                                 $query->where('person.codigo_ciudad', $filters['city']);
                             }
 
+                            if( isset($filters['state']) && !empty($filters['state']) ) {
+                                $query->where('registro_fase_usuario.codigo_estado', $filters['state']);
+                            }
+
                             $query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
                             $query->where('convocatoria.codigo_estado', Estado::getState('active'));
                             $query->orderBy('numero_registro_convocatoria','asc');
-                            $usuarios = $query->get();
+                            $usuarios = $query->distinct()->get();
 
                             // Prepare headers
                             $header = [];
@@ -307,6 +316,7 @@ class RegisteredProgram extends Command
                             $header[] = 'Fecha registro';
                             $header[] = 'Proyecto';
                             $header[] = transtp('entities.project.industry', [], $institution->slug_institucion);
+                            $header[] = 'NIT';
 
                             $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
                             $header = $result->header;
@@ -328,6 +338,7 @@ class RegisteredProgram extends Command
                                 $record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
                                 $record[] = $register->nombre_entidad;
                                 $record[] = $register->nombre_categoria_proyecto;
+                                $record[] = $register->nit;
 
                                 // Prepare survey answers
                                 $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);

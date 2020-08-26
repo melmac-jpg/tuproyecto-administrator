@@ -53,7 +53,8 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportEvaluationGeneral::class,
         Commands\Innpulsa\AssignmentEmpodera::class,
         Commands\Innpulsa\ValidateResources::class,
-
+        Commands\Innpulsa\ChangeNumberApplication::class,
+        
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
 
@@ -77,6 +78,9 @@ class Kernel extends ConsoleKernel
 
         // Terpel
         Commands\Terpel\sendInvitation::class,
+
+        // Propace
+        Commands\Propace\LoadUsers::class,
     ];
 
     /**
