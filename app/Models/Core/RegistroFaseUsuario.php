@@ -366,7 +366,7 @@ class RegistroFaseUsuario extends Model
 	public static function getRegisterPhase($registro)
 	{
 		$query = RegistroFaseUsuario::query();
-		$query->select('registro_fase_usuario.codigo_registro_fase_usuario', 'registro_fase_usuario.valor_asignacion_rfu', 'registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento', 'registro_fase_usuario.codigo_registro_convocatoria',
+		$query->select('registro_fase_usuario.codigo_registro_fase_usuario', 'registro_fase_usuario.valor_asignacion_rfu', 'registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento', 'evaluacion_emprendimiento.comentario_evaluacion_cerrado', 'registro_fase_usuario.codigo_registro_convocatoria',
 			DB::raw("(person.nombre_usuario || ' ' || COALESCE(creador.primer_apellido_persona, '') || ' ' || COALESCE(creador.segundo_apellido_persona, '')) as nombre_usuario_creador" ),
 			DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario"),'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario', 'usuario.biografia_usuario', 'registro_convocatoria.fecha_registro_convocatoria', 'registro_convocatoria.hora_registro_convocatoria',
 			DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'), 'nombre_fase'
@@ -385,6 +385,7 @@ class RegistroFaseUsuario extends Model
 				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
+		$query->leftJoin('core.evaluacion_emprendimiento', 'evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', 'fase.codigo_evaluacion_emprendimiento');
 		$query->where('registro_fase_usuario.codigo_registro_fase_usuario', $registro);
 		$query->where('convocatoria.codigo_estado', Estado::getState('active'));
 		return  $query->first();

@@ -1039,10 +1039,10 @@
 		                            	<tbody>
 										<% _.each(grupos, function(group){ %>
 											<tr>
-												<td class="text-left">
+												<td class="text-left col-md-6">
 													<%- group.nombre_grupo_item_eval %>
 												</td>
-												<td class="text-left">
+												<td class="text-left col-md-6">
 													<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="texto_comentario_documentador_<%-group.codigo_grupo_item_eval %>" name="texto_comentario_documentador_<%- group.codigo_grupo_item_eval %>" required> <%- group.texto_comentario_documentador %></textarea>
 												</td>
 											</tr>
@@ -1050,7 +1050,20 @@
 										<tr>
 											<td class="text-left">General</td>
 											<td class="text-left">
-												<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario"><%-observaciones_registro_fase_usuario%></textarea>
+												<% if(!comentario_cerrado){ %>
+													<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario"><%-observaciones_registro_fase_usuario%></textarea>
+												<% } else { %>
+													<select class="form-control" name="comentario_general_aldea_20" id="comentario-general-aldea-20">
+														<option  value="0"> Selecciona... </option>
+														<% if(typeof comentarios_evaluacion == 'undefined') { %>
+															<option  value="0"> No se encontraron comentarios </option>
+														<% } else { %>
+															<% _.each(comentarios_evaluacion, function(comentario){ %>
+																<option value="<%- comentario.codigo_coment_eval_emprendi %>" <%- typeof comentario_general != 'undefined' ? comentario_general == comentario.codigo_coment_eval_emprendi ? 'selected' : '' : '' %>> <%- comentario.name_coment_eval_emprendi %> </option>
+															<% }) %>
+														<% } %>
+													</select>
+												<% } %>
 											</td>
 										</tr>
 										</tbody>

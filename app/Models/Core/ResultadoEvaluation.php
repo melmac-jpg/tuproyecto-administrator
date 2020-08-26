@@ -173,6 +173,19 @@ class ResultadoEvaluation extends Model
 		$object->codigo_evaluacion_emprendimiento = $result->codigo_evaluacion_emprendimiento;
 		$object->observaciones_registro_fase_usuario = $result->observaciones_registro_fase_usuario;
 		$object->documentado = $result->documentado;
+		$object->comentario_cerrado = $result->comentario_evaluacion_cerrado;
+		if($result->comentario_evaluacion_cerrado) {
+			$comment_evaluation = ComentarioEvaluacionEmprendimiento::where('codigo_evaluacion_emprendimiento', $result->codigo_evaluacion_emprendimiento)->get();
+			if(count($comment_evaluation) > 0) {
+				$object->comentarios_evaluacion = $comment_evaluation;
+			}
+
+			$comment_general = ComentDefDocument::where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
+			if($comment_general instanceof ComentDefDocument) {
+				$object->comentario_general = $comment_general->codigo_coment_eval_emprendi;
+			}
+
+		}
 		switch ($result->codigo_convocatoria) {
 			case Convocatoria::getProgram('aldea__20');
 				$score_aldea = ResultadoEvaluation::getTotal($result);

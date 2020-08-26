@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 use DB, Lang, App, Log, View;
-use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CategoriaProducto, App\Models\Core\RecomProductoEval, App\Models\Core\ResultadoEvaluation, App\Models\Core\GrupoItemEval, App\Models\Core\ComenDocumentador;
+use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\ComentDefDocument, App\Models\Core\CategoriaProducto, App\Models\Core\RecomProductoEval, App\Models\Core\ResultadoEvaluation, App\Models\Core\GrupoItemEval, App\Models\Core\ComenDocumentador;
 
 class DocumentadorController extends Controller
 {
@@ -107,6 +107,20 @@ class DocumentadorController extends Controller
 
 				$registerPhase->observaciones_registro_fase_usuario = $request->observaciones_registro_fase_usuario;
 				$registerPhase->save();
+
+				$comentay_general = ComentDefDocument::where('codigo_registro_fase_usuario', $request->codigo_registro_fase_usuario)->first();
+				if($request->comentario_general_aldea_20 != 0) {
+					if($comentay_general instanceof ComentDefDocument) {
+						$comentay_general->codigo_coment_eval_emprendi = $request->comentario_general_aldea_20;
+						$comentay_general->save();
+					} else {
+						$comentay_general = new ComentDefDocument();
+						$comentay_general->codigo_estado = Estado::getState('active');
+						$comentay_general->codigo_registro_fase_usuario = $request->codigo_registro_fase_usuario;
+						$comentay_general->codigo_coment_eval_emprendi = $request->comentario_general_aldea_20;
+						$comentay_general->save();
+					}
+				}
 
 				$groups = GrupoItemEval::select('nombre_grupo_item_eval', 'codigo_grupo_item_eval')->get();
 
