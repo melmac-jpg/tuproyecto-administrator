@@ -2586,7 +2586,7 @@ class Innpulsa
 		$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
 		// States filter
 		$query-> whereIn('registro_fase_usuario.codigo_estado', [
-			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected'), Estado::getState('forward'),
+			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected'),
 		]);
 
 		if( isset($filters['email']) && !empty($filters['email']) ) {
@@ -2602,7 +2602,7 @@ class Innpulsa
 			$query->where('registro_fase_usuario.visualizacion_usuario', '=', $filters['visualizacion']);
 		}
 
-		if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('aldea__20_first__moment')) {
+		if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
 			$query->whereIn('registro_fase_usuario.codigo_fase', explode(',',$filters['phase']));
 		}
 

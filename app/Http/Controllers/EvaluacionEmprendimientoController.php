@@ -250,7 +250,7 @@ class EvaluacionEmprendimientoController extends Controller
 						'user' => $user->nombre_usuario,
 						'user_id' => $user->codigo_usuario,
 						'report' => $filename
-					] 
+					]
 				])
 			->log('activitylog.reports');
 
@@ -263,7 +263,7 @@ class EvaluacionEmprendimientoController extends Controller
 					// Data
 					$sheet->rows($data);
 				});
-			})->export('xlsx');			
+			})->export('xlsx');
 		}
 		abort(500);
 	}

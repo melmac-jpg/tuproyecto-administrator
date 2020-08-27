@@ -1128,7 +1128,7 @@ app || (app = {});
                 switch(this.model.get('codigo_convocatoria')) {
                     case window._tp.getProgram['aldea__20']:
                         this.$searchordenEntrepreneurship.val('');
-                        this.$searchordenPhase.val(window._tp.getPhases['aldea__20__moment_1']);
+                        this.$searchordenPhase.val('1');
                         this.$searchordenNotified.val('');
                         this.$searchordenSortby.val('');
                         this.$searchordenScoring.val('');

@@ -173,28 +173,20 @@ class ResultadoEvaluation extends Model
 		$object->codigo_evaluacion_emprendimiento = $result->codigo_evaluacion_emprendimiento;
 		$object->observaciones_registro_fase_usuario = $result->observaciones_registro_fase_usuario;
 		$object->documentado = $result->documentado;
-		switch ($result->codigo_convocatoria) {
-			case Convocatoria::getProgram('aldea__20');
-				$score_aldea = ResultadoEvaluation::getTotal($result);
-				switch (true) {
-					case $score_aldea->puntaje >= 70 && $score_aldea->puntaje <= 74:
-						$object->llaves_acceso = doubleval('20000000');
-					break;
-					case $score_aldea->puntaje >= 75 && $score_aldea->puntaje <= 79:
-						$object->llaves_acceso = doubleval('40000000');
-					break;
-					case $score_aldea->puntaje >= 80 && $score_aldea->puntaje <= 100:
-						$object->llaves_acceso = doubleval('60000000');
-					break;
-					default:
-						$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
-					break;
-				}
-			break;
-			default:
-				$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
-			break;
+		$object->comentario_cerrado = $result->comentario_evaluacion_cerrado;
+		if($result->comentario_evaluacion_cerrado) {
+			$comment_evaluation = ComentarioEvaluacionEmprendimiento::where('codigo_evaluacion_emprendimiento', $result->codigo_evaluacion_emprendimiento)->get();
+			if(count($comment_evaluation) > 0) {
+				$object->comentarios_evaluacion = $comment_evaluation;
+			}
+
+			$comment_general = ComentDefDocument::where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
+			if($comment_general instanceof ComentDefDocument) {
+				$object->comentario_general = $comment_general->codigo_coment_eval_emprendi;
+			}
+
 		}
+		$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
 
 		$object->adjunto_carta_notificacion = null;
 		$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_rfu.codigo_adjunto')->where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();

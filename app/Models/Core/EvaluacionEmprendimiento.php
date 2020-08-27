@@ -42,7 +42,43 @@ class EvaluacionEmprendimiento extends Model
 		$query->where('evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
 		$query->where('evaluacion_emprendimiento.codigo_institucion', session('institution')->codigo_institucion);
 		return Datatables::of($query)->make(true);
-	}
+  }
+
+  public static function getDataCommentsEvaluations() {
+
+		$evaluations = [];
+    $query = EvaluacionEmprendimiento::query();
+    $query->select('evaluacion_emprendimiento.*', 'nombre_convocatoria');
+    $query->join('core.fase', 'evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', 'fase.codigo_evaluacion_emprendimiento');
+    $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+		$query->where('evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
+		$query->where('evaluacion_emprendimiento.codigo_institucion', session('institution')->codigo_institucion);
+
+    return Datatables::of($query)->make(true);
+  }
+
+  public static function getCommentsEvaluationList(array $filters = [])
+  {
+          $query = EvaluacionEmprendimiento::query();
+          $query->select('evaluacion_emprendimiento.codigo_evaluacion_emprendimiento as id', 'nombre_evaluacion_emprendimiento as text');
+          $query->join('core.fase', 'evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', 'fase.codigo_evaluacion_emprendimiento');
+          $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+          $query->where('evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
+          $query->where('evaluacion_emprendimiento.codigo_institucion', session('institution')->codigo_institucion);
+          $query->where('evaluacion_emprendimiento.comentario_evaluacion_cerrado',true);
+
+          if(isset($filters['data']) && !empty($filters['data'])) {
+            $query->orWhere('evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', $filters['data']);
+          }
+
+          // Filters
+          if(isset($filters['q']) && !empty($filters['q'])) {
+            $query->whereRaw("nombre_evaluacion_emprendimiento ilike '%".$filters['q']."%'");
+          }
+
+          $query->orderBy('text', 'asc');
+          return $query->get();
+  }
 
 	/**
 	 * Build Evaluation.
