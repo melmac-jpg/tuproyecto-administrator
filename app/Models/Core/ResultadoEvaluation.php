@@ -186,28 +186,7 @@ class ResultadoEvaluation extends Model
 			}
 
 		}
-		switch ($result->codigo_convocatoria) {
-			case Convocatoria::getProgram('aldea__20');
-				$score_aldea = ResultadoEvaluation::getTotal($result);
-				switch (true) {
-					case $score_aldea->puntaje >= 70 && $score_aldea->puntaje <= 74:
-						$object->llaves_acceso = doubleval('20000000');
-					break;
-					case $score_aldea->puntaje >= 75 && $score_aldea->puntaje <= 79:
-						$object->llaves_acceso = doubleval('40000000');
-					break;
-					case $score_aldea->puntaje >= 80 && $score_aldea->puntaje <= 100:
-						$object->llaves_acceso = doubleval('60000000');
-					break;
-					default:
-						$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
-					break;
-				}
-			break;
-			default:
-				$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
-			break;
-		}
+		$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
 
 		$object->adjunto_carta_notificacion = null;
 		$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_rfu.codigo_adjunto')->where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
