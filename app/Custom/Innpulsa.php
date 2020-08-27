@@ -2602,7 +2602,7 @@ class Innpulsa
 			$query->where('registro_fase_usuario.visualizacion_usuario', '=', $filters['visualizacion']);
 		}
 
-		if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('aldea__20_first__moment')) {
+		if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
 			$query->whereIn('registro_fase_usuario.codigo_fase', explode(',',$filters['phase']));
 		}
 
