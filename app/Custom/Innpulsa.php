@@ -2550,6 +2550,10 @@ class Innpulsa
 						THEN (
 							COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), 0)
 						)
+					WHEN 271
+						THEN (
+							COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), 0)
+						)
 					ELSE (
 						COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
 						WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)

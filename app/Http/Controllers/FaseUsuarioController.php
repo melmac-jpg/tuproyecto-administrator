@@ -649,7 +649,7 @@ class FaseUsuarioController extends Controller
 
 							break;
 
-							case Fase::getIdPhase('aldea__20_first__moment'):
+							case Fase::getIdPhase('aldea__20_first__challenge'):
 								// Scoring of the survey
 								$scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
 
@@ -658,7 +658,7 @@ class FaseUsuarioController extends Controller
 									return response()->json(['success' => false, 'errors' => 'No se encontro el usuario encuesta']);
 								}
 
-								$second__moment = Fase::find( Fase::getIdPhase('aldea__20_second__moment') );
+								$second__moment = Fase::find( Fase::getIdPhase('aldea__20_challenge__1_2') );
 								if(!$second__moment instanceof Fase) {
 									DB::rollback();
 									return response()->json(['success' => false, 'errors' => 'No se encontro el momento 1']);
@@ -705,7 +705,7 @@ class FaseUsuarioController extends Controller
 									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 								}
 							break;
-							case Fase::getIdPhase('aldea__20_three__moment'):
+							case Fase::getIdPhase('aldea__20_challenge__1_3'):
 								if($request->turn || $request->data['turn']){
 									$scoreRegisterPhase = PuntajeRegistroFase::where('codigo_registro_fase_usuario', '=', $registerPhase->codigo_registro_fase_usuario)->first();
 									if(!$scoreRegisterPhase instanceof PuntajeRegistroFase) {
@@ -724,7 +724,7 @@ class FaseUsuarioController extends Controller
 
 										// Insert Register Phase User
 										$register = new RegistroFaseUsuario;
-										$register->codigo_fase = Fase::getIdPhase('aldea__20_four__moment');
+										$register->codigo_fase = Fase::getIdPhase('aldea__20_second__challenge');
 										$register->codigo_usuario = $registerPhase->codigo_usuario;
 										$register->fecha_registro_fase_usuario = date('Y-m-d');
 										$register->hora_registro_fase_usuario = date('H:i:s');
@@ -773,6 +773,46 @@ class FaseUsuarioController extends Controller
 										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
 										$data['_inst'] = session('institution')->codigo_institucion;
 										SendEmail::notification($data);
+									}
+								} else {
+									$registerPhase->visualizacion_usuario = false;
+									$registerPhase->notificacion_registro_fase_usuario = false;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+								}
+							break;
+							case Fase::getIdPhase('aldea__20_second__challenge'):
+								if($request->turn || $request->data['turn']){
+									$score = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
+									if(!$score instanceof PuntajeRegistroFase) {
+										DB::rollback();
+										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
+										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
+									}
+
+									if($registerPhase->valor_asignacion_rfu > 0) {
+										$registerPhase->codigo_estado = Estado::getState('forward');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										// Insert Register Phase User
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = Fase::getIdPhase('aldea__20_three__challenge');
+										$register->codigo_estado = Estado::getState('active');
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = date('Y-m-d');
+										$register->hora_registro_fase_usuario = date('H:i:s');
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->visualizacion_usuario = false;
+										$register->save();
+									} else {
+										$registerPhase->codigo_estado = Estado::getState('rejected');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
 									}
 								} else {
 									$registerPhase->visualizacion_usuario = false;
@@ -1430,7 +1470,7 @@ class FaseUsuarioController extends Controller
 								$register->save();
 
 							break;
-							case Fase::getIdPhase('aldea__20_first__moment'):
+							case Fase::getIdPhase('aldea__20_first__challenge'):
 								// Scoring of the survey
 								$scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
 
@@ -1439,7 +1479,7 @@ class FaseUsuarioController extends Controller
 									return response()->json(['success' => false, 'errors' => 'No se encontro el usuario encuesta']);
 								}
 
-								$second__moment = Fase::find( Fase::getIdPhase('aldea__20_second__moment') );
+								$second__moment = Fase::find( Fase::getIdPhase('aldea__20_challenge__1_2') );
 								if(!$second__moment instanceof Fase) {
 									DB::rollback();
 									return response()->json(['success' => false, 'errors' => 'No se encontro el momento 1']);
@@ -1486,7 +1526,7 @@ class FaseUsuarioController extends Controller
 									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 								}
 							break;
-							case Fase::getIdPhase('aldea__20_three__moment'):
+							case Fase::getIdPhase('aldea__20_challenge__1_3'):
 								if($request->turn || $request->data['turn']){
 									$scoreRegisterPhase = PuntajeRegistroFase::where('codigo_registro_fase_usuario', '=', $registerPhase->codigo_registro_fase_usuario)->first();
 									if(!$scoreRegisterPhase instanceof PuntajeRegistroFase) {
@@ -1505,7 +1545,7 @@ class FaseUsuarioController extends Controller
 
 										// Insert Register Phase User
 										$register = new RegistroFaseUsuario;
-										$register->codigo_fase = Fase::getIdPhase('aldea__20_four__moment');
+										$register->codigo_fase = Fase::getIdPhase('aldea__20_second__challenge');
 										$register->codigo_usuario = $registerPhase->codigo_usuario;
 										$register->fecha_registro_fase_usuario = date('Y-m-d');
 										$register->hora_registro_fase_usuario = date('H:i:s');
@@ -1554,6 +1594,46 @@ class FaseUsuarioController extends Controller
 										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
 										$data['_inst'] = session('institution')->codigo_institucion;
 										SendEmail::notification($data);
+									}
+								} else {
+									$registerPhase->visualizacion_usuario = false;
+									$registerPhase->notificacion_registro_fase_usuario = false;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+								}
+							break;
+							case Fase::getIdPhase('aldea__20_second__challenge'):
+								if($request->turn || $request->data['turn']){
+									$score = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
+									if(!$score instanceof PuntajeRegistroFase) {
+										DB::rollback();
+										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
+										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
+									}
+
+									if($registerPhase->valor_asignacion_rfu > 0) {
+										$registerPhase->codigo_estado = Estado::getState('forward');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										// Insert Register Phase User
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = Fase::getIdPhase('aldea__20_three__challenge');
+										$register->codigo_estado = Estado::getState('active');
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = date('Y-m-d');
+										$register->hora_registro_fase_usuario = date('H:i:s');
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->visualizacion_usuario = false;
+										$register->save();
+									} else {
+										$registerPhase->codigo_estado = Estado::getState('rejected');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
 									}
 								} else {
 									$registerPhase->visualizacion_usuario = false;

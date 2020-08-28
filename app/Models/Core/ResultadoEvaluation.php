@@ -135,7 +135,7 @@ class ResultadoEvaluation extends Model
 	}
 
 	public static function getTotalScoreMomentThree($user) {
-		$registerPhase = RegistroFaseUsuario::where('codigo_registro_convocatoria', $user)->where('codigo_fase', Fase::getIdPhase('aldea__20_three__moment'))->first();
+		$registerPhase = RegistroFaseUsuario::where('codigo_registro_convocatoria', $user)->where('codigo_fase', Fase::getIdPhase('aldea__20_challenge__1_3'))->first();
 		$query = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
 
 		$object = new \stdClass();
