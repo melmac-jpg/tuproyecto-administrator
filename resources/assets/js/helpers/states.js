@@ -247,10 +247,11 @@
 				'empodera2020_two': 250,
 				'empodera2020_one': 249,
 				'empodera2020_intermedate': 251,
-				'aldea__20__moment_1': 253,
-				'aldea__20__moment_2': 254,
-				'aldea__20__moment_3': 255,
-				'aldea__20__moment_4': 256
+				'aldea__20__challenge_1': 253,
+				'aldea__20__challenge_1_2': 254,
+				'aldea__20__challenge_1_3': 255,
+				'aldea__20__challenge_2': 256,
+				'aldea__20__challenge_3': 271
 		    },
 
 		    getProgram: {
