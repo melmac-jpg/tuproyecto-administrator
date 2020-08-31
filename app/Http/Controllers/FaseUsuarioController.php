@@ -13,7 +13,7 @@ use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto, AWS;
 
 use Custom\Innpulsa, Custom\Dinamiza;
 
-use App\Models\Core\Convocatoria, App\Models\Core\PuntajeRegistroFase, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
+use App\Models\Core\Convocatoria, App\Models\Core\PuntajeRegistroFase, App\Models\Core\CategoriaProducto, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
 
 class FaseUsuarioController extends Controller
 {
@@ -785,11 +785,19 @@ class FaseUsuarioController extends Controller
 									$score = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
 									if(!$score instanceof PuntajeRegistroFase) {
 										DB::rollback();
-										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
 										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
 									}
 
+									$dataDocument = Innpulsa::getDataKeysAccessAprove($registerPhase->codigo_registro_fase_usuario, $registerPhase->codigo_registro_convocatoria);
+									$pdf = App::make('dompdf.wrapper');
+
+									$recomendations = AsignacionJurado::select('resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion')
+										->join('core.resultado_evaluacion_emprendimiento', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=','asignacion_jurado.codigo_asignacion_jurado')
+										->where('asignacion_jurado.codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->get();
+
 									if($registerPhase->valor_asignacion_rfu > 0) {
+										$categories = CategoriaProducto::getCategories($registerPhase->codigo_registro_fase_usuario);
+
 										$registerPhase->codigo_estado = Estado::getState('forward');
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
@@ -806,6 +814,51 @@ class FaseUsuarioController extends Controller
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 										$register->visualizacion_usuario = false;
 										$register->save();
+
+										// Insert Score
+										$registerScore = new PuntajeRegistroFase();
+										$registerScore->codigo_estado = Estado::getState('active');
+										$registerScore->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+										$registerScore->valor_puntaje_registro_fase = $score->valor_puntaje_registro_fase;
+										$registerScore->save();
+
+										$dataPDF = [];
+										$dataPDF['recomendations'] = $recomendations;
+										$dataPDF['categories'] = $categories;
+										$dataPDF['data'] = $dataDocument;
+										$dataPDF['score__challenge_Two'] = $score->valor_puntaje_registro_fase;
+										$dataPDF['keys'] = money_format("%i", $registerPhase->valor_asignacion_rfu);
+
+										$pdf->loadHTML(view('reports.program.innpulsa.letter_keys', $dataPDF));
+
+										$s3 = AWS::createClient('s3');
+
+										$bucket = 'static.tuproyecto.com';
+
+										$filename = sprintf('%s_%s.pdf', 'carta_llaves', $registerPhase->codigo_registro_fase_usuario);
+										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
+
+										$result = $s3->putObject([
+										'Bucket' =>  $bucket,
+										'Key'    =>  $key,
+										'Body'   =>  $pdf->output(),
+										'ACL'    => 'public-read'
+										]);
+
+										$data = [];
+										$data['_template'] = 'emails.program.innpulsa.challenge__two';
+										$data['_subject'] = 'Notificación Reto 2 ¡Conversa con Expertos! de ALDEA';
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+										$data['_entity_name'] = $dataUser->entity_name;
+										$data['_recomendations'] = $recomendations;
+										$data['_categories'] = $categories;
+										$data['_score'] = $score->valor_puntaje_registro_fase;
+										$data['_total_keys'] = $registerPhase->valor_asignacion_rfu;
+										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
+										$data['_inst'] = session('institution')->codigo_institucion;
+										$data['_attach'] = [$result['ObjectURL'] => 'Carta de Llaves de Acceso.pdf'];
+										SendEmail::notification($data);
 									} else {
 										$registerPhase->codigo_estado = Estado::getState('rejected');
 										$registerPhase->visualizacion_usuario = true;
@@ -813,6 +866,41 @@ class FaseUsuarioController extends Controller
 										$registerPhase->notificacion_registro_fase_usuario = true;
 										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 
+										$dataPDF = [];
+										$dataPDF['recomendations'] = $recomendations;
+										$dataPDF['data'] = $dataDocument;
+										$dataPDF['score__challenge_Two'] = $score->valor_puntaje_registro_fase;
+										$dataPDF['keys'] = money_format("%i", $registerPhase->valor_asignacion_rfu);
+
+										$pdf->loadHTML(view('reports.program.innpulsa.letter_keys_refuse', $dataPDF));
+
+										$s3 = AWS::createClient('s3');
+
+										$bucket = 'static.tuproyecto.com';
+
+										$filename = sprintf('%s_%s.pdf', 'carta_llaves', $registerPhase->codigo_registro_fase_usuario);
+										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
+
+										$result = $s3->putObject([
+										'Bucket' =>  $bucket,
+										'Key'    =>  $key,
+										'Body'   =>  $pdf->output(),
+										'ACL'    => 'public-read'
+										]);
+
+										$data = [];
+										$data['_template'] = 'emails.program.innpulsa.challenge__two_refused';
+										$data['_subject'] = 'Notificación Reto 2 ¡Conversa con Expertos! de ALDEA';
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+										$data['_entity_name'] = $dataUser->entity_name;
+										$data['_recomendations'] = $recomendations;
+										$data['_score'] = $score->valor_puntaje_registro_fase;
+										$data['_total_keys'] = $registerPhase->valor_asignacion_rfu;
+										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
+										$data['_inst'] = session('institution')->codigo_institucion;
+										$data['_attach'] = [$result['ObjectURL'] => 'Carta de Llaves de Acceso.pdf'];
+										SendEmail::notification($data);
 									}
 								} else {
 									$registerPhase->visualizacion_usuario = false;
@@ -1606,11 +1694,19 @@ class FaseUsuarioController extends Controller
 									$score = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
 									if(!$score instanceof PuntajeRegistroFase) {
 										DB::rollback();
-										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
 										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
 									}
 
+									$dataDocument = Innpulsa::getDataKeysAccessAprove($registerPhase->codigo_registro_fase_usuario, $registerPhase->codigo_registro_convocatoria);
+									$pdf = App::make('dompdf.wrapper');
+
+									$recomendations = AsignacionJurado::select('resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion')
+										->join('core.resultado_evaluacion_emprendimiento', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=','asignacion_jurado.codigo_asignacion_jurado')
+										->where('asignacion_jurado.codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->get();
+
 									if($registerPhase->valor_asignacion_rfu > 0) {
+										$categories = CategoriaProducto::getCategories($registerPhase->codigo_registro_fase_usuario);
+
 										$registerPhase->codigo_estado = Estado::getState('forward');
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
@@ -1627,6 +1723,51 @@ class FaseUsuarioController extends Controller
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 										$register->visualizacion_usuario = false;
 										$register->save();
+
+										// Insert Score
+										$registerScore = new PuntajeRegistroFase();
+										$registerScore->codigo_estado = Estado::getState('active');
+										$registerScore->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+										$registerScore->valor_puntaje_registro_fase = $score->valor_puntaje_registro_fase;
+										$registerScore->save();
+
+										$dataPDF = [];
+										$dataPDF['recomendations'] = $recomendations;
+										$dataPDF['categories'] = $categories;
+										$dataPDF['data'] = $dataDocument;
+										$dataPDF['score__challenge_Two'] = $score->valor_puntaje_registro_fase;
+										$dataPDF['keys'] = money_format("%i", $registerPhase->valor_asignacion_rfu);
+
+										$pdf->loadHTML(view('reports.program.innpulsa.letter_keys', $dataPDF));
+
+										$s3 = AWS::createClient('s3');
+
+										$bucket = 'static.tuproyecto.com';
+
+										$filename = sprintf('%s_%s.pdf', 'carta_llaves', $registerPhase->codigo_registro_fase_usuario);
+										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
+
+										$result = $s3->putObject([
+										'Bucket' =>  $bucket,
+										'Key'    =>  $key,
+										'Body'   =>  $pdf->output(),
+										'ACL'    => 'public-read'
+										]);
+
+										$data = [];
+										$data['_template'] = 'emails.program.innpulsa.challenge__two';
+										$data['_subject'] = 'Notificación Reto 2 ¡Conversa con Expertos! de ALDEA';
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+										$data['_entity_name'] = $dataUser->entity_name;
+										$data['_recomendations'] = $recomendations;
+										$data['_categories'] = $categories;
+										$data['_score'] = $score->valor_puntaje_registro_fase;
+										$data['_total_keys'] = $registerPhase->valor_asignacion_rfu;
+										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
+										$data['_inst'] = session('institution')->codigo_institucion;
+										$data['_attach'] = [$result['ObjectURL'] => 'Carta de Llaves de Acceso.pdf'];
+										SendEmail::notification($data);
 									} else {
 										$registerPhase->codigo_estado = Estado::getState('rejected');
 										$registerPhase->visualizacion_usuario = true;
@@ -1634,6 +1775,41 @@ class FaseUsuarioController extends Controller
 										$registerPhase->notificacion_registro_fase_usuario = true;
 										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 
+										$dataPDF = [];
+										$dataPDF['recomendations'] = $recomendations;
+										$dataPDF['data'] = $dataDocument;
+										$dataPDF['score__challenge_Two'] = $score->valor_puntaje_registro_fase;
+										$dataPDF['keys'] = money_format("%i", $registerPhase->valor_asignacion_rfu);
+
+										$pdf->loadHTML(view('reports.program.innpulsa.letter_keys_refuse', $dataPDF));
+
+										$s3 = AWS::createClient('s3');
+
+										$bucket = 'static.tuproyecto.com';
+
+										$filename = sprintf('%s_%s.pdf', 'carta_llaves', $registerPhase->codigo_registro_fase_usuario);
+										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
+
+										$result = $s3->putObject([
+										'Bucket' =>  $bucket,
+										'Key'    =>  $key,
+										'Body'   =>  $pdf->output(),
+										'ACL'    => 'public-read'
+										]);
+
+										$data = [];
+										$data['_template'] = 'emails.program.innpulsa.challenge__two_refused';
+										$data['_subject'] = 'Notificación Reto 2 ¡Conversa con Expertos! de ALDEA';
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+										$data['_entity_name'] = $dataUser->entity_name;
+										$data['_recomendations'] = $recomendations;
+										$data['_score'] = $score->valor_puntaje_registro_fase;
+										$data['_total_keys'] = $registerPhase->valor_asignacion_rfu;
+										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
+										$data['_inst'] = session('institution')->codigo_institucion;
+										$data['_attach'] = [$result['ObjectURL'] => 'Carta de Llaves de Acceso.pdf'];
+										SendEmail::notification($data);
 									}
 								} else {
 									$registerPhase->visualizacion_usuario = false;
