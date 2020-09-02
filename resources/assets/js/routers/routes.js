@@ -32,7 +32,9 @@ app || (app = {});
             'contenido/:article/edit': 'getArticleCreate',
             'curso(/)': 'getCourseMain',
             'curso/create': 'getCourseCreate',
+            'curso/evaluacion/:evaluation(?*queryString)':'getCourseEvaluation',
             'curso/:course/edit': 'getCourseEdit',
+            'curso/:course(?*queryString)': 'getCourse',
             'evaluacion/comentario/create': 'getEvaluationCommentCreate',
             'evaluacion/comentario(/)': 'getEvaluationCommentMain',
             'evaluacion/asignacion': 'getAssignmentMain',
@@ -685,11 +687,84 @@ app || (app = {});
                     codigo_curso: course
                 }
             });
-            console.log(this.courseModel);
+
             this.courseCreateEditView.render();
 
             $('#upload-attach-course').html(this.courseCreateEditView.renderUploaderFile());
         },
+
+
+        /**
+        * show detail view of course
+        * @param String show
+        */
+        getCourse: function (course, queryString) {
+
+            var queries = this.parseQueryString(queryString);
+            queries.tab || (queries.tab = 'tab_main');
+
+            var parameters = {
+                dataFilter: queries,
+                course: course
+            };
+
+            this.courseModel = new app.CourseModel();
+            this.courseModel.idAttribute = 'codigo_curso';
+            this.courseModel.set( {'codigo_curso': course}, {'silent':true} );
+            this.courseModel.fetch();
+
+            // Collection themes
+            this.courseThemesList.fetch( {data: {course: course}, reset: true} );
+
+
+            if ( this.courseDetailView instanceof Backbone.View ){
+                this.courseDetailView.stopListening();
+                this.courseDetailView.undelegateEvents();
+            }
+
+
+            this.courseDetailView = new app.CourseDetailView({
+                    model: this.courseModel,
+                    parameters: parameters
+                });
+
+            this.courseDetailView.render();
+
+
+    },
+
+     /**
+        * show detail view of course evalution
+        * @param String show
+        */
+       getCourseEvaluation: function (evaluacion, queryString) {
+
+        var queries = this.parseQueryString(queryString);
+
+        var parameters = {
+            dataFilter: queries,
+           evaluacion: evaluacion
+        };
+
+        var formModel = new app.FormModel();
+        formModel.idAttribute = 'codigo_encuesta';
+        formModel.set( {'codigo_encuesta': evaluacion}, {'silent':true} );
+        formModel.fetch();
+
+        if ( this.courseEvaluationDetailView instanceof Backbone.View ){
+            this.courseEvaluationDetailView.stopListening();
+            this.courseEvaluationDetailView.undelegateEvents();
+        }
+
+        this.courseEvaluationDetailView = new app.CourseEvaluationDetailView( {
+            model: formModel,
+            parameters: parameters
+
+        });
+
+        // Render list anwers
+        this.courseEvaluationDetailView.render();
+    },
 
         /**
         * get evaluations for institution
@@ -712,7 +787,6 @@ app || (app = {});
         */
        getEvaluationCommentMain : function() {
 
-        console.log("getEvaluationCommentMain");
         if ( this.evaluationCommentListView instanceof Backbone.View ){
             this.evaluationCommentListView.stopListening();
             this.evaluationCommentListView.undelegateEvents();
@@ -731,7 +805,6 @@ app || (app = {});
             this.evaluationCommentCreateEditView.stopListening;
             this.evaluationCommentCreateEditView.undelegateEvents;
         }
-        console.log("getEvaluationCommentCreate");
         // Render create view evaluationComment
          this.evaluationCommentCreateEditView = new app.EvaluationCommentCreateEditView({
              model: new app.EvaluationCommentModel(),

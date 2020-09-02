@@ -123,22 +123,25 @@ class CursoController extends Controller
      */
     public function show(Request $request, $id)
     {
+
+      $data = $request->all();
+
 		if(!is_numeric($id)) {
             abort(404);
         }
 
-		$course = Curso::getCourse($id);
+    $course = Curso::getCourse($id);
+
 		if(!$course instanceof Curso){
 			abort(404);
 		}
 
 		$course = Curso::buidCourse( $course );
 
-		if($request->ajax()){
-			return response()->json($course);
-		}
+    $states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 
-		return view('course.detail', compact('course'));
+    return view('course.detail', compact('course', 'states'));
+
     }
 
     /**

@@ -177,7 +177,11 @@ Route::group(['middleware' => 'auth'], function()
 			Route::resource('contenido', 'ContenidoCursoController', ['only' => ['index', 'store', 'update']]);
 		});
 		Route::resource('tema', 'TemaCursoController', ['only' => ['index', 'store', 'update']]);
-	});
+
+    //
+    Route::resource('evaluacion', 'EvaluacionCursoController', ['except' => ['destroy','create', 'store']]);
+
+  });
 	Route::resource('curso', 'CursoController', ['except' => ['destroy']]);
 
 	/*
