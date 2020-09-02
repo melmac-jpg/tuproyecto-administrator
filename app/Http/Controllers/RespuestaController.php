@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, App, TuProyecto;
 
-use App\Models\Core\Encuesta, App\Models\Core\UsuarioEncuesta, App\Models\Core\RespuestaEncuesta, App\Models\Seguridad\Usuario, App\Models\Core\Estado, Custom\Innpulsa, App\Models\Core\Ciudad, App\Models\Core\SectorInteres, App\Models\Core\NivelEducacion, App\Models\Core\PreguntaEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\OpcionPreguntaEncuesta;
+use App\Models\Core\Encuesta, App\Models\Core\UsuarioEncuesta, App\Models\Core\ItemOpcionEncuesta, App\Models\Core\RespuestaEncuesta, App\Models\Seguridad\Usuario, App\Models\Core\Estado, Custom\Innpulsa, App\Models\Core\Ciudad, App\Models\Core\SectorInteres, App\Models\Core\NivelEducacion, App\Models\Core\PreguntaEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\OpcionPreguntaEncuesta;
 
 class RespuestaController extends Controller
 {
@@ -117,9 +117,10 @@ class RespuestaController extends Controller
 
         // Answers
         $query = RespuestaEncuesta::query();
-        $query->select('respuesta_encuesta.*', 'texto_opcion_encuesta','puntaje_opcion_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta');
+        $query->select('respuesta_encuesta.*', 'opcion_encuesta.texto_opcion_encuesta','opcion_encuesta.puntaje_opcion_encuesta', 'opc_x.tipo_campo_opcion', 'pregunta_encuesta.codigo_pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta');
         $query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
         $query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
+        $query->leftjoin('core.opcion_encuesta as opc_x','respuesta_encuesta.cor_codigo_opcion_encuesta','=','opc_x.codigo_opcion_encuesta');
         $query->where('respuesta_encuesta.codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta);
         $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
         $arAnswers = $query->get();
@@ -142,6 +143,14 @@ class RespuestaController extends Controller
                 break;
                 case PreguntaEncuesta::getType('matriz'):
                     $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+
+                    if($answer->tipo_campo_opcion == 15) {
+                      $item = ItemOpcionEncuesta::select('nombre_item_opcion_encuesta')->where('codigo_item_opcion_encuesta', (int)$answer->texto_respuesta_encuesta)->first();
+                      $answer->texto_respuesta_encuesta = $item->nombre_item_opcion_encuesta;
+
+                      $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+                    }
+
                 break;
             }
         }

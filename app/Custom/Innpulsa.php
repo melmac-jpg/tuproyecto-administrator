@@ -6,7 +6,7 @@ use App\Models\Core\ItemOpcionEncuesta;
 use function foo\func;
 use Illuminate\Support\Collection;
 
-use App\Models\Core\Convocatoria, App\Models\Core\ResultadoEvaluation, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto, App\Models\Core\UsuarioEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\Adjunto;
+use App\Models\Core\Convocatoria, App\Models\Core\ResultadoEvaluation, App\Models\Core\RegistroConvocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto, App\Models\Core\UsuarioEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\Adjunto;
 
 use App\Models\Seguridad\Usuario;
 
@@ -2550,6 +2550,10 @@ class Innpulsa
 						THEN (
 							COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), 0)
 						)
+					WHEN 271
+						THEN (
+							COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), 0)
+						)
 					ELSE (
 						COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
 						WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
@@ -2586,7 +2590,7 @@ class Innpulsa
 		$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
 		// States filter
 		$query-> whereIn('registro_fase_usuario.codigo_estado', [
-			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected'), Estado::getState('forward'),
+			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected'),
 		]);
 
 		if( isset($filters['email']) && !empty($filters['email']) ) {
@@ -2602,7 +2606,7 @@ class Innpulsa
 			$query->where('registro_fase_usuario.visualizacion_usuario', '=', $filters['visualizacion']);
 		}
 
-		if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('aldea__20_first__moment')) {
+		if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
 			$query->whereIn('registro_fase_usuario.codigo_fase', explode(',',$filters['phase']));
 		}
 
@@ -4027,4 +4031,52 @@ class Innpulsa
 
 		return round($result, 2);
 	}
+
+	// Get Dates acces keys Aldea 20
+	public static function getDataKeysAccessAprove($register, $program) {
+
+		$registerProgram = RegistroConvocatoria::find($program);
+		if(!$registerProgram instanceof RegistroConvocatoria) {
+			abort(404);
+		}
+
+		// Result Survey
+		$responseSurvey = RespuestaEncuesta::query();
+		$responseSurvey->select('codigo_pregunta_encuesta', 'texto_respuesta_encuesta');
+		$responseSurvey->where('codigo_usuario_encuesta', '=', $registerProgram->codigo_usuario_encuesta);
+		$responseSurvey->where('codigo_pregunta_encuesta', '=', 4295);
+		$dataResponse = $responseSurvey->first();
+
+		$responseSurveyCity = RespuestaEncuesta::query();
+		$responseSurveyCity->select('nombre_ciudad', 'distrito_ciudad');
+		$responseSurveyCity->join('core.ciudad', 'ciudad.codigo_ciudad', '=', DB::raw('texto_respuesta_encuesta::INTEGER'));
+		$responseSurveyCity->where('codigo_usuario_encuesta', '=', $registerProgram->codigo_usuario_encuesta);
+		$responseSurveyCity->where('codigo_pregunta_encuesta', '=', 4287);
+		$dataResponseCity = $responseSurveyCity->first();
+
+		// User and Entity
+		$query = Usuario::query();
+		$query->select('usuario.nombre_usuario as nombre_empresa', 'userOwner.nombre_usuario as nombre', 'userOwner.correo_electronico',
+		'persona.genero_persona');
+		$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.entidad', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
+
+		// Get Owner
+		$query->join('seguridad.usuario as userOwner', 'userOwner.codigo_usuario', '=', 'entidad.seg_codigo_usuario');
+		$query->leftJoin('core.persona', 'persona.codigo_usuario', '=', 'userOwner.codigo_usuario');
+		$query->where('registro_fase_usuario.codigo_registro_fase_usuario', '=', $register);
+		$data = $query->first();
+
+		$object = new \stdClass();
+		$object->nombre_empresa = $data->nombre_empresa;
+		$object->nombre_lider = $data->nombre;
+		$object->correo_electronico = $data->correo_electronico;
+		$object->genero = Usuario::getGender($data->genero_persona);
+		$object->direccion = $dataResponse->texto_respuesta_encuesta;
+		$object->ciudad = $dataResponseCity->nombre_ciudad;
+		$object->departamento = $dataResponseCity->distrito_ciudad;
+
+		return $object;
+	}
+
 }

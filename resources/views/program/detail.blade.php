@@ -609,6 +609,7 @@
 					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 						<label>Fase</label>
 						<select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+							<option value="1">General</option>
 							<% _.each(phases, function (option) { %>
 								<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
 							<% }); %>
@@ -1039,10 +1040,10 @@
 		                            	<tbody>
 										<% _.each(grupos, function(group){ %>
 											<tr>
-												<td class="text-left">
+												<td class="text-left col-md-6">
 													<%- group.nombre_grupo_item_eval %>
 												</td>
-												<td class="text-left">
+												<td class="text-left col-md-6">
 													<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="texto_comentario_documentador_<%-group.codigo_grupo_item_eval %>" name="texto_comentario_documentador_<%- group.codigo_grupo_item_eval %>" required> <%- group.texto_comentario_documentador %></textarea>
 												</td>
 											</tr>
@@ -1050,7 +1051,20 @@
 										<tr>
 											<td class="text-left">General</td>
 											<td class="text-left">
-												<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario"><%-observaciones_registro_fase_usuario%></textarea>
+												<% if(!comentario_cerrado){ %>
+													<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario"><%-observaciones_registro_fase_usuario%></textarea>
+												<% } else { %>
+													<select class="form-control" name="comentario_general_aldea_20" id="comentario-general-aldea-20">
+														<option  value="0"> Selecciona... </option>
+														<% if(typeof comentarios_evaluacion == 'undefined') { %>
+															<option  value="0"> No se encontraron comentarios </option>
+														<% } else { %>
+															<% _.each(comentarios_evaluacion, function(comentario){ %>
+																<option value="<%- comentario.codigo_coment_eval_emprendi %>" <%- typeof comentario_general != 'undefined' ? comentario_general == comentario.codigo_coment_eval_emprendi ? 'selected' : '' : '' %>> <%- comentario.name_coment_eval_emprendi %> </option>
+															<% }) %>
+														<% } %>
+													</select>
+												<% } %>
 											</td>
 										</tr>
 										</tbody>
@@ -1316,22 +1330,32 @@
 					</li>
 				<% } %>
 				
-				<% if( full.codigo_fase == window._tp.getPhases['aldea__20__moment_1'] || full.codigo_fase == window._tp.getPhases['aldea__20__moment_2'] ) { %>
+				<% if( full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_2'] ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" target="_blank"><i class="fa fa-file-text"></i> Aplicación</a>
 					</li>
 				<% } %>
 				
-				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario ) { %>
+				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario && full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
 					</li>
 				<% } %>
-				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__moment_3']){ %>
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3']){ %>
 					<li><a class="review__response__evaluation" data-user="<%- full.codigo_usuario_encuesta %>" data-register="<%- full.codigo_registro_fase_usuario %>" title="Ver respuestas" target="_blank"><i class="fa fa-check-square"></i> Repuestas</a></li>
 				<% } %>
 				
-				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__moment_4'] ) { %>
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] ) { %>
 					<li>
 						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>" title="Documentador"><i class="fa fa-pencil-square-o"></i> Documentador</a>
+						<% if(full.puntaje != 0){ %>
+							<a href="<%- window.Misc.urlFull(Route.route('convocatoria.carta.llave.show', {'llave': full.codigo_registro_fase_usuario})) %>" title="Carta Llaves"><i class="fa fa-key"></i> Carta Llaves </a>
+						<% } %>
+					</li>
+				<% } %>
+
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_3'] ) { %>
+					<li>
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>" title="Documentador"><i class="fa fa-pencil-square-o"></i> Documentador</a>
+						<a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
 					</li>
 				<% } %>
 
@@ -1377,15 +1401,6 @@
 				
 				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
-					</li>
-				<% } %>
-				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__moment_3']){ %>
-					<li><a class="review__response__evaluation" data-user="<%- full.codigo_usuario_encuesta %>" data-register="<%- full.codigo_registro_fase_usuario %>" title="Ver respuestas" target="_blank"><i class="fa fa-check-square"></i> Repuestas</a></li>
-				<% } %>
-				
-				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__moment_4'] ) { %>
-					<li>
-						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>" title="Documentador"><i class="fa fa-pencil-square-o"></i> Documentador</a>
 					</li>
 				<% } %>
 

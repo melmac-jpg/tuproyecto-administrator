@@ -104,6 +104,9 @@ Route::group(['middleware' => 'auth'], function()
 		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function() {
 			Route::resource('evaluacion', 'RespuestaEvaluacionController', ['only' => ['index', 'show', 'update']]);
 		});
+		Route::group(['prefix' => 'carta', 'as' => 'carta.'], function(){
+			Route::resource('llave', 'CartaLlaveController', ['only' => ['show']]);
+		});
 
 		Route::resource('fase', 'FaseController', ['only' => ['index', 'store', 'update']]);
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index','store', 'update']]);
