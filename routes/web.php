@@ -104,6 +104,9 @@ Route::group(['middleware' => 'auth'], function()
 		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function() {
 			Route::resource('evaluacion', 'RespuestaEvaluacionController', ['only' => ['index', 'show', 'update']]);
 		});
+		Route::group(['prefix' => 'carta', 'as' => 'carta.'], function(){
+			Route::resource('llave', 'CartaLlaveController', ['only' => ['show']]);
+		});
 
 		Route::resource('fase', 'FaseController', ['only' => ['index', 'store', 'update']]);
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index','store', 'update']]);
@@ -177,7 +180,11 @@ Route::group(['middleware' => 'auth'], function()
 			Route::resource('contenido', 'ContenidoCursoController', ['only' => ['index', 'store', 'update']]);
 		});
 		Route::resource('tema', 'TemaCursoController', ['only' => ['index', 'store', 'update']]);
-	});
+
+    //
+    Route::resource('evaluacion', 'EvaluacionCursoController', ['except' => ['destroy','create', 'store']]);
+
+  });
 	Route::resource('curso', 'CursoController', ['except' => ['destroy']]);
 
 	/*

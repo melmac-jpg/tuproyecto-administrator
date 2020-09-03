@@ -26,7 +26,7 @@ class Formulario extends BaseModel
      *
      * @var array
      */
-	protected $fillable = ['nombre_encuesta', 'label_boton_finalizar_encuesta', 'codigo_tipo_encuesta', 'codigo_orientacion_encuesta', 'codigo_privacidad_contenido', 'color_encuesta', 'color_fondo_encuesta', 'descripcion_encuesta', 'imagen_encuesta', 'respuesta_encuesta', 'tipo_paginacion_encuesta', 'paginacion_encuesta'];
+	protected $fillable = ['nombre_encuesta', 'label_boton_finalizar_encuesta', 'codigo_tipo_encuesta', 'codigo_orientacion_encuesta', 'codigo_privacidad_contenido', 'codigo_estado', 'color_encuesta', 'color_fondo_encuesta', 'descripcion_encuesta', 'imagen_encuesta', 'respuesta_encuesta', 'tipo_paginacion_encuesta', 'paginacion_encuesta'];
 
 	protected $nullable = ['paginacion_encuesta'];
 
@@ -112,7 +112,7 @@ class Formulario extends BaseModel
 
 	public static function getForms(array $filters = [])
     {
-        $query = Encuesta::query();
+    $query = Encuesta::query();
 		$query->select('encuesta.codigo_encuesta as id', 'nombre_encuesta as text');
         $query->join('core.encuesta_institucion', function($join){
             $join->on('encuesta.codigo_encuesta', '=', 'encuesta_institucion.codigo_encuesta')

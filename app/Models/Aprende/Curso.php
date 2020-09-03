@@ -4,9 +4,9 @@ namespace App\Models\Aprende;
 
 use Illuminate\Database\Eloquent\Model;
 
-use DB, Auth, Validator, AWS, TuProyecto;
+use DB, Auth, Validator, AWS, TuProyecto, Datatables;
 
-use App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\TipoAdjunto, App\Models\Seguridad\Modulo, App\Models\Core\Adjunto, App\Models\Aprende\AdjuntoCurso, App\Models\Aprende\CursoInstitucion;
+use App\Models\Core\Estado,  App\Models\Core\Formulario, App\Models\Core\PrivacidadContenido, App\Models\Core\TipoAdjunto, App\Models\Seguridad\Modulo, App\Models\Core\Adjunto, App\Models\Aprende\AdjuntoCurso, App\Models\Aprende\CursoInstitucion;
 
 class Curso extends Model
 {
@@ -43,7 +43,7 @@ class Curso extends Model
 			'codigo_orientacion_curso'		=> 'required',
 			'codigo_privacidad_contenido'	=> 'required',
 			'tipo_curso' 					=> 'required',
-		];
+    ];
 
 		$validator = Validator::make($data, $rules);
 		if ($validator->passes()) {
@@ -150,7 +150,46 @@ class Curso extends Model
 		// Order
    		$query->orderBy('nombre_curso','asc');
 		return $query->get()->take(50);
-	}
+  }
+
+
+
+
+	public static function getDataEvaluations(array $filters = []) {
+
+      $query = Formulario::query();
+      $query->select('encuesta.codigo_encuesta', 'nombre_encuesta', 'descripcion_encuesta', 'encuesta_institucion.codigo_estado', 'codigo_version_encuesta');
+      $query->join('core.encuesta_institucion', function ($join){
+        $join->on('encuesta.codigo_encuesta', '=', 'encuesta_institucion.codigo_encuesta')
+          ->where('encuesta_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+      });
+
+      $query->join('core.adjunto', function ($join){
+        $join->on('adjunto.direccion_adjunto', '=', 'encuesta.url_encuesta')
+          ->where('adjunto.codigo_tipo_adjunto', '=', TipoAdjunto::getTypeAttached('survey'));
+      });
+      $query->join('aprende.adjunto_tema', 'adjunto_tema.codigo_adjunto', 'adjunto.codigo_adjunto');
+      $query->join('aprende.tema_curso', 'tema_curso.codigo_tema_curso', '=', 'adjunto_tema.codigo_tema_curso');
+
+
+
+      if(isset($filters['nombre_encuesta']) && !empty($filters['nombre_encuesta'])){
+        $query->whereRaw("nombre_encuesta ilike '%".trim($filters['nombre_encuesta'])."%'");
+      }
+
+      if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])){
+        $query->where("encuesta_institucion.codigo_estado", $filters['codigo_estado']);
+      }
+
+      if(isset($filters['codigo_curso']) && !empty($filters['codigo_curso'])){
+        $query->where("tema_curso.codigo_curso", $filters['codigo_curso']);
+      }
+
+      $query->orderby('fecha_encuesta', 'desc');
+
+		return Datatables::of($query)->make(true);
+  }
+
 
 	public static function buidCourse($course)
 	{
@@ -284,7 +323,7 @@ class Curso extends Model
 			return $response;
 		}
 	}
-	
+
 	/**
 	 * Get the institutions course for the blog post.
 	 */

@@ -71,10 +71,11 @@ class Fase extends BaseModel
 			case 'empodera___2020': return 249;
 			case 'empodera___2020_second__phase': return 250;
 			case 'empodera__2020_intermediate__phase': return 251;
-			case 'aldea__20_first__moment': return 253;
-			case 'aldea__20_second__moment': return 254;
-			case 'aldea__20_three__moment': return 255;
-			case 'aldea__20_four__moment': return 256;
+			case 'aldea__20_first__challenge': return 253;
+			case 'aldea__20_challenge__1_2': return 254;
+			case 'aldea__20_challenge__1_3': return 255;
+			case 'aldea__20_second__challenge': return 256;
+			case 'aldea__20_three__challenge': return 271;
 		default: return 'Not phase identified';
 		endswitch;
     }
