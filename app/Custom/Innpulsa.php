@@ -3970,8 +3970,14 @@ class Innpulsa
 		$queryBalance->select('saldo_voucher');
 		if($data->codigo_opcion_encuesta == 7641) {
 			$queryBalance->where('voucher.codigo_voucher', '=', 'V20200707-1');
-		} else {
+		}else if($data->codigo_opcion_encuesta == 7642){
 			$queryBalance->where('voucher.codigo_voucher', '=', 'V20200707-2');
+		}else if($data->codigo_opcion_encuesta == 8073){
+			$queryBalance->where('voucher.codigo_voucher', '=', 'V20200827-1');
+		}else if($data->codigo_opcion_encuesta == 8074){
+			$queryBalance->where('voucher.codigo_voucher', '=', 'V20200827-2');
+		}else if($data->codigo_opcion_encuesta == 8075){
+			$queryBalance->where('voucher.codigo_voucher', '=', 'V20200827-3');
 		}
 
 		return $queryBalance->first();
