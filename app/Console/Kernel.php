@@ -81,6 +81,10 @@ class Kernel extends ConsoleKernel
 
         // Propace
         Commands\Propace\LoadUsers::class,
+
+        // Bwee
+        Commands\Bewee\LoadUsers::class,
+        
     ];
 
     /**
