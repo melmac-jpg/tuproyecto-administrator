@@ -264,6 +264,40 @@
                                     </tr>
                                 </tbody>
                             </table>
+                            <br>
+                            <p><b>Calificación traccion</b></p>
+                            <table class="table table-responsive table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th><b> Nombre </b></th>
+                                        <th><b> Comentario </b></th>
+                                        <th><b> Nota </b></th>
+                                        <th><b> Puntaje </b></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php $total_traccion = 0 ?>
+                                    @if (count($calificacion_traccion) > 0 )
+                                        @foreach($calificacion_traccion as $cal)
+                                            <?php $total_traccion =  $total_traccion + $cal->total_scoring ?>
+                                            <tr>
+                                                <td>{{ $cal->nombre_usuario }}</td>
+                                                <td>{{ $cal->comentario_resultado_evaluacion }}</td>
+                                                <td>{{ $cal->nombre_opc_eval_pregunta }}</td>
+                                                <td>{{ $cal->total_scoring }}</td>
+                                            </tr>
+                                        @endforeach
+                                    @else
+                                        <tr>
+                                            <td>No hay calificacion</td>
+                                            <td>No hay calificacion</td>
+                                            <td>No hay calificacion</td>
+                                            <td>No hay calificacion</td>
+                                        </tr>
+                                    @endif
+                                </tbody>
+                            </table>
+                            <p><b>Puntaje Total: {{ $total_traccion}}</b></p>
                         </div>
                     </div>
                     <div role="group_four" class="tab-pane fade" id="tab_group_four" aria-labelledby="group-four-tab">

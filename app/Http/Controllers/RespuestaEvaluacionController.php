@@ -101,8 +101,17 @@ class RespuestaEvaluacionController extends Controller
         $cuentas_traccion = Innpulsa::getResponseEvaluationAldea20__three__moment__traccion($codigo_usuario_encuesta, 'cuentas');
         $estados_traccion = Innpulsa::getResponseEvaluationAldea20__three__moment__traccion($codigo_usuario_encuesta, 'estados');
         $indicadores_traccion = Innpulsa::getResponseEvaluationAldea20__three__moment__traccion($codigo_usuario_encuesta, 'indicadores');
+        $calificacion_traccion = Innpulsa::Calificacion__Aldea20__three_moment__traccion($codigo_registro_fase_usuario);
         $total_traccion = ( ( isset($alcance_traccion->alcance_score) ? $alcance_traccion->alcance_score : 0 ) + ( isset($cuentas_traccion->cuentas_score) ? $cuentas_traccion->cuentas_score : 0 ) + ( isset($estados_traccion->estados_score) ? $estados_traccion->estados_score : 0 ) + ( isset($indicadores_traccion->indicadores_score) ? $indicadores_traccion->indicadores_score : 0 ) );
-        $total_traccion = $total_traccion * 0.1;
+
+        $total_cal_traccion = 0;
+        if (count($calificacion_traccion) > 0) {
+            foreach($calificacion_traccion as $cal_t) {
+                $total_cal_traccion = $total_cal_traccion + (int)$cal_t->total_scoring;
+            }
+        }
+        $total_traccion = $total_traccion + ( $total_cal_traccion * 0.45 );
+        $total_traccion_res = $total_traccion * 0.1;
 
         // Equipo
         $experiencia_laboral_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($codigo_usuario_encuesta, 'laboral');
@@ -126,7 +135,7 @@ class RespuestaEvaluacionController extends Controller
         $total_equipo = $total_equipo + ($total_cal_equipo * 0.3);
         $total_equipo_res = $total_equipo * 0.45;
 
-        $total_score = ( $total_equipo_res + $total_traccion + $total_escalabilidad_res + $total_innovacion_res );
+        $total_score = ( $total_equipo_res + $total_traccion_res + $total_escalabilidad_res + $total_innovacion_res );
         $total_score_res = $total_score * 10;
 
         // Llaves de accesso
@@ -139,7 +148,7 @@ class RespuestaEvaluacionController extends Controller
         compact(
             'propiedad_innovacion', 'motivo_innovacion', 'tipo_innovacion', 'calificacion_innovacion', 'program',
             'idioma_escalabilidad', 'metas_escalabilidad', 'calificacion_escalabilidad',
-            'alcance_traccion', 'cuentas_traccion', 'estados_traccion', 'indicadores_traccion',
+            'alcance_traccion', 'cuentas_traccion', 'estados_traccion', 'indicadores_traccion', 'calificacion_traccion',
             'experiencia_laboral_equipo', 'experiencia_sector_equipo', 'experiencia_emprendedora_equipo', 'roles_equipo', 'genero_equipo', 'riesgo_equipo', 'decisiones_equipo', 'calificacion_equipo',
             'total_score_res', 'total_equipo_res', 'total_traccion', 'total_escalabilidad_res', 'total_innovacion_res',
             'response_keys', 'response_keys_city', 'response_keys_ciiu', 'balance_keys'
