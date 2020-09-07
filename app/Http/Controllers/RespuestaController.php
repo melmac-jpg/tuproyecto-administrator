@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, App, TuProyecto;
 
-use App\Models\Core\Encuesta, App\Models\Core\UsuarioEncuesta, App\Models\Core\ItemOpcionEncuesta, App\Models\Core\RespuestaEncuesta, App\Models\Seguridad\Usuario, App\Models\Core\Estado, Custom\Innpulsa, App\Models\Core\Ciudad, App\Models\Core\SectorInteres, App\Models\Core\NivelEducacion, App\Models\Core\PreguntaEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\OpcionPreguntaEncuesta;
+use App\Models\Core\Encuesta, App\Models\Core\UsuarioEncuesta, App\Models\Core\ItemOpcionEncuesta, App\Models\Core\TipoCampoPregunta, App\Models\Core\RespuestaEncuesta, App\Models\Seguridad\Usuario, App\Models\Core\Estado, Custom\Innpulsa, App\Models\Core\Ciudad, App\Models\Core\SectorInteres, App\Models\Core\NivelEducacion, App\Models\Core\PreguntaEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\OpcionPreguntaEncuesta;
 
 class RespuestaController extends Controller
 {
@@ -145,7 +145,7 @@ class RespuestaController extends Controller
                 case PreguntaEncuesta::getType('matriz'):
                     $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
 
-                    if($answer->tipo_campo_opcion == 15 || $answer->tipo_campo_opcion_y) {
+                    if($answer->tipo_campo_opcion == TipoCampoPregunta::getTypeQuestion('select') || $answer->tipo_campo_opcion_y == TipoCampoPregunta::getTypeQuestion('select')) {
                       $item = ItemOpcionEncuesta::select('nombre_item_opcion_encuesta')->where('codigo_item_opcion_encuesta', (int)$answer->texto_respuesta_encuesta)->first();
                       $answer->texto_respuesta_encuesta = $item instanceof ItemOpcionEncuesta ? $item->nombre_item_opcion_encuesta : null;
 
