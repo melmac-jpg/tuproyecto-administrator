@@ -117,7 +117,7 @@ class RespuestaController extends Controller
 
         // Answers
         $query = RespuestaEncuesta::query();
-        $query->select('respuesta_encuesta.*', 'opcion_encuesta.texto_opcion_encuesta','opcion_encuesta.puntaje_opcion_encuesta', 'opc_x.tipo_campo_opcion', 'opcion_encuesta.tipo_campo_opcion as tipo_campo_y', 'pregunta_encuesta.codigo_pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta');
+        $query->select('respuesta_encuesta.*', 'opcion_encuesta.texto_opcion_encuesta','opcion_encuesta.puntaje_opcion_encuesta', 'opc_x.tipo_campo_opcion', 'opcion_encuesta.tipo_campo_opcion as tipo_campo_opcion_y', 'pregunta_encuesta.codigo_pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta');
         $query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
         $query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
         $query->leftjoin('core.opcion_encuesta as opc_x','respuesta_encuesta.cor_codigo_opcion_encuesta','=','opc_x.codigo_opcion_encuesta');
@@ -145,9 +145,9 @@ class RespuestaController extends Controller
                 case PreguntaEncuesta::getType('matriz'):
                     $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
 
-                    if($answer->tipo_campo_opcion == 15 || $answer->tipo_campo_y == 15) {
+                    if($answer->tipo_campo_opcion == 15 || $answer->tipo_campo_opcion_y) {
                       $item = ItemOpcionEncuesta::select('nombre_item_opcion_encuesta')->where('codigo_item_opcion_encuesta', (int)$answer->texto_respuesta_encuesta)->first();
-                      $item instanceof ItemOpcionEncuesta ? $answer->texto_respuesta_encuesta = $item->nombre_item_opcion_encuesta :  $answer->texto_respuesta_encuesta = null;
+                      $answer->texto_respuesta_encuesta = $item instanceof ItemOpcionEncuesta ? $item->nombre_item_opcion_encuesta : null;
 
                       $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
                     }
@@ -252,13 +252,12 @@ class RespuestaController extends Controller
 		$pdf = App::make('dompdf.wrapper');
 		switch ($userSurvey->id_recurso) {
 			case Innpulsa::$challenge_reto1:
-			    Innpulsa::report($userSurvey, $data);
-                $pdf->loadHTML(view('reports.program.innpulsa.resultadopostulacion', $data)->render());
-            break;
-
-            default:
-                $pdf->loadHTML(view('reports.forms.default', $data)->render());
-            break;
+			  Innpulsa::report($userSurvey, $data);
+        $pdf->loadHTML(view('reports.program.innpulsa.resultadopostulacion', $data)->render());
+      break;
+      default:
+        $pdf->loadHTML(view('reports.forms.default', $data)->render());
+      break;
 		}
 		return $pdf->stream(sprintf('%s_%s.pdf', 'resultado_postulacion', date('YmdHms')));
 	}
