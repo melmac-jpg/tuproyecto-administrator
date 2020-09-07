@@ -4108,5 +4108,4 @@ class Innpulsa
 
 		return $object;
 	}
-
 }
