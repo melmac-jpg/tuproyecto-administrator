@@ -3945,8 +3945,8 @@ class Innpulsa
 		$query->leftJoin('core.persona', 'persona.codigo_usuario', '=', 'asignacion_jurado.codigo_usuario');
 
 		$query->where('asignacion_jurado.codigo_registro_fase_usuario', '=', $register);
-		$query->where('opc_eval_pregunta.codigo_grup_opc_eval_pregunta', '=', 83);
-		$query->where('evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 176);
+		$query->where('opc_eval_pregunta.codigo_grup_opc_eval_pregunta', '=', 82);
+		$query->where('evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 175);
 
 		return $query->get();
 	}
