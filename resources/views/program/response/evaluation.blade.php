@@ -495,7 +495,7 @@
                                         <tr>
                                             <td>Tracción de mercado</td>
                                             <td>10%</td>
-                                            <td><b>{{ $total_traccion }}</b</td>
+                                            <td><b>{{ $total_traccion_res }}</b</td>
                                         </tr>
                                         <tr>
                                             <td>Equipo emprendedor</td>
