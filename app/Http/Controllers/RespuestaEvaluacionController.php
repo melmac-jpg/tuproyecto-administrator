@@ -107,10 +107,11 @@ class RespuestaEvaluacionController extends Controller
         $total_cal_traccion = 0;
         if (count($calificacion_traccion) > 0) {
             foreach($calificacion_traccion as $cal_t) {
-                $total_cal_traccion = $total_cal_traccion + (int)$cal_t->total_scoring;
+                $total_cal_traccion += (double)$cal_t->total_scoring;
             }
         }
-        $total_traccion = $total_traccion + ( $total_cal_traccion * 0.45 );
+
+        $total_traccion = $total_traccion + ( round($total_cal_traccion * 0.45, 2) );
         $total_traccion_res = $total_traccion * 0.1;
 
         // Equipo
@@ -150,7 +151,7 @@ class RespuestaEvaluacionController extends Controller
             'idioma_escalabilidad', 'metas_escalabilidad', 'calificacion_escalabilidad',
             'alcance_traccion', 'cuentas_traccion', 'estados_traccion', 'indicadores_traccion', 'calificacion_traccion',
             'experiencia_laboral_equipo', 'experiencia_sector_equipo', 'experiencia_emprendedora_equipo', 'roles_equipo', 'genero_equipo', 'riesgo_equipo', 'decisiones_equipo', 'calificacion_equipo',
-            'total_score_res', 'total_equipo_res', 'total_traccion', 'total_escalabilidad_res', 'total_innovacion_res',
+            'total_score_res', 'total_equipo_res', 'total_traccion', 'total_traccion_res', 'total_escalabilidad_res', 'total_innovacion_res',
             'response_keys', 'response_keys_city', 'response_keys_ciiu', 'balance_keys'
         ));
     }
