@@ -431,7 +431,8 @@
                                         <td>{{ $decisiones_equipo->texto_opcion_encuesta }}</td>
                                         <td>{{ $decisiones_equipo->decisiones_score }}</td>
                                     </tr>
-                                </tbody>calificacion_escalabilidad
+                                </tbody>
+                            </table>
                             <br>
                             <p><b>Calificación equipo</b></p>
                             <table class="table table-responsive table-bordered">
