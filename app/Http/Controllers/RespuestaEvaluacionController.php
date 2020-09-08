@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use TuProyecto, DB;
 use Custom\Innpulsa;
-use App\Models\Core\RespuestaEncuesta;
+use App\Models\Core\RespuestaEncuesta, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Entidad;
 
 class RespuestaEvaluacionController extends Controller
 {
@@ -107,10 +107,11 @@ class RespuestaEvaluacionController extends Controller
         $total_cal_traccion = 0;
         if (count($calificacion_traccion) > 0) {
             foreach($calificacion_traccion as $cal_t) {
-                $total_cal_traccion = $total_cal_traccion + (int)$cal_t->total_scoring;
+                $total_cal_traccion += (double)$cal_t->total_scoring;
             }
         }
-        $total_traccion = $total_traccion + ( $total_cal_traccion * 0.45 );
+
+        $total_traccion = $total_traccion + ( round($total_cal_traccion * 0.45, 2) );
         $total_traccion_res = $total_traccion * 0.1;
 
         // Equipo
@@ -140,8 +141,8 @@ class RespuestaEvaluacionController extends Controller
 
         // Llaves de accesso
         $response_keys = Innpulsa::get__Response__Keys__4501__Aldea20($codigo_usuario_encuesta);
-        $response_keys_city = RespuestaEncuesta::select('texto_respuesta_encuesta')->where('codigo_usuario_encuesta', '=', $codigo_usuario_encuesta)->where('codigo_pregunta_encuesta', '=', 4287)->first();
-        $response_keys_ciiu = RespuestaEncuesta::select('texto_respuesta_encuesta')->where('codigo_usuario_encuesta', '=', $codigo_usuario_encuesta)->where('codigo_pregunta_encuesta', '=', 4296)->first();
+        $response_keys_city = RespuestaEncuesta::select('nombre_ciudad')->join('core.ciudad', 'ciudad.codigo_ciudad', '=', DB::raw('texto_respuesta_encuesta::INTEGER'))->where('codigo_usuario_encuesta', '=', $codigo_usuario_encuesta)->where('codigo_pregunta_encuesta', '=', 4287)->first();
+        $response_keys_ciiu = Entidad::select('nombre_sector_interes', 'sector_interes.codigo_sector_interes')->join('core.sector_interes', 'sector_interes.codigo_sector_interes', '=', 'entidad.codigo_sector_interes')->where('codigo_usuario', RegistroFaseUsuario::where('codigo_registro_fase_usuario', $codigo_registro_fase_usuario)->first()->codigo_usuario)->first();
         $balance_keys = Innpulsa::get__Balance__Aldea20($codigo_usuario_encuesta);
 
         return view('program.response.evaluation',
@@ -150,7 +151,7 @@ class RespuestaEvaluacionController extends Controller
             'idioma_escalabilidad', 'metas_escalabilidad', 'calificacion_escalabilidad',
             'alcance_traccion', 'cuentas_traccion', 'estados_traccion', 'indicadores_traccion', 'calificacion_traccion',
             'experiencia_laboral_equipo', 'experiencia_sector_equipo', 'experiencia_emprendedora_equipo', 'roles_equipo', 'genero_equipo', 'riesgo_equipo', 'decisiones_equipo', 'calificacion_equipo',
-            'total_score_res', 'total_equipo_res', 'total_traccion', 'total_escalabilidad_res', 'total_innovacion_res',
+            'total_score_res', 'total_equipo_res', 'total_traccion', 'total_traccion_res', 'total_escalabilidad_res', 'total_innovacion_res',
             'response_keys', 'response_keys_city', 'response_keys_ciiu', 'balance_keys'
         ));
     }

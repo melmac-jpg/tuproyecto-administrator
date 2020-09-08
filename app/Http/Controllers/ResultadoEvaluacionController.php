@@ -31,7 +31,7 @@ class ResultadoEvaluacionController extends Controller
      */
     public function index(Request $request)
     {
-         if($request->ajax()) {
+        if($request->ajax()) {
             $register = RegistroFaseUsuario::find($request->register);
             if(!$register instanceof RegistroFaseUsuario) {
                 abort(404);

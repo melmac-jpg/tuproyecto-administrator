@@ -3914,7 +3914,7 @@ class Innpulsa
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
 		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7252);
-		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7270, 7271, 7272]);
+		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7269, 7270, 7271, 7272]);
 		$query->where(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), '=', '86');
 		$data = $query->first();
 
@@ -3945,8 +3945,8 @@ class Innpulsa
 		$query->leftJoin('core.persona', 'persona.codigo_usuario', '=', 'asignacion_jurado.codigo_usuario');
 
 		$query->where('asignacion_jurado.codigo_registro_fase_usuario', '=', $register);
-		$query->where('opc_eval_pregunta.codigo_grup_opc_eval_pregunta', '=', 83);
-		$query->where('evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 176);
+		$query->where('opc_eval_pregunta.codigo_grup_opc_eval_pregunta', '=', 82);
+		$query->where('evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 175);
 
 		return $query->get();
 	}
@@ -4108,5 +4108,4 @@ class Innpulsa
 
 		return $object;
 	}
-
 }
