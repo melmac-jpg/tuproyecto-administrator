@@ -527,13 +527,13 @@
                                     <div class="row">
                                         <div class="col-md-6 col-sm-12 col-xs-12 form-group">
                                             <p>¿Cuál es la ciudad de la sede principal del emprendimiento?</p>
-                                            <label> {{ isset($response_keys_city->texto_respuesta_encuesta) ? $response_keys_city->texto_respuesta_encuesta : 'No se encontro respuesta' }} </label>
+                                            <label> {{ isset($response_keys_city->nombre_ciudad) ? $response_keys_city->nombre_ciudad : 'No se encontro respuesta' }} </label>
                                         </div>
                                     </div>
                                     <div class="row">
                                         <div class="col-md-6 col-sm-12 col-xs-12 form-group">
                                             <p>Actividad económica (CIIU) registrada en el Registro Único Tributario</p>
-                                            <label> {{ isset($response_keys_ciiu->texto_respuesta_encuesta) ? $response_keys_ciiu->texto_respuesta_encuesta : 'No se encontro respuesta' }} </label>
+                                            <label> {{ isset($response_keys_ciiu->codigo_sector_interes) ? $response_keys_ciiu->codigo_sector_interes.' - '.$response_keys_ciiu->nombre_sector_interes : 'No se encontro respuesta' }} </label>
                                         </div>
                                     </div>
                                     <div class="row">
