@@ -13,7 +13,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
    *
    * @var string
    */
-  protected $signature = 'algolia:sync 
+  protected $signature = 'algolia:sync
                           {--F|force : Force sync to algolia ignoring config algolia_sync parameter value}
                           {--D|dev : Print to LOG and sync objects}
                           {--L|log : Print to LOG  but don\'t sync objects}';
@@ -46,8 +46,8 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
   public function handle()
   {
 
-    
-    if($this->option('dev')){ 
+
+    if($this->option('dev')){
       $this->info('Algolia Sync is on dev mode!');
       Log::warning('Algolia Sync is on dev mode!');
     }elseif($this->option('log')) {
@@ -55,10 +55,10 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       Log::warning('Algolia Sync is on log mode!');
     }
     elseif(!$this->remote_sync &&  !$this->option('force')) {
-      $this->info('Algolia Sync is off!');   
+      $this->info('Algolia Sync is off!');
       Log::warning('Algolia Sync is off!');
     }
-    
+
    // $this->indexBlog();
     //$this->indexForum();
     //$this->indexCourse();
@@ -77,7 +77,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     $query = Contenido::query();
     $query->select('sync_algolia', DB::raw('contenido.codigo_contenido as id'), DB::raw('contenido.nombre_contenido as title'), DB::raw('contenido.imagen_contenido as image'), DB::raw('contenido.resumen_contenido as description'), DB::raw('contenido.url_contenido as url'), DB::raw('contenido.contador_like as likes'), DB::raw('contenido.contador_comentario as comments'),
 
-      DB::raw("(SELECT string_agg(ci.codigo_institucion::text, ',') FROM core.contenido_institucion as ci 
+      DB::raw("(SELECT string_agg(ci.codigo_institucion::text, ',') FROM core.contenido_institucion as ci
             WHERE ci.codigo_contenido = contenido.codigo_contenido AND ci.codigo_estado = ".Estado::getState('active').") as instituciones"),
 
       DB::raw("(SELECT string_agg(trim(t.texto_tag), ',') FROM core.tag_contenido as tc join core.tag as t ON tc.codigo_tag = t.codigo_tag
@@ -85,8 +85,8 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
 
       DB::raw("(SELECT string_agg(cic.codigo_institucion || ',' || url_tipo_contenido, ';')
                 FROM core.contenido_institucion as cic
-                JOIN param.tipo_contenido_insti ON cic.codigo_tipo_cont_institucion = tipo_contenido_insti.codigo_tipo_cont_institucion 
-                JOIN core.tipo_contenido ON tipo_contenido_insti.codigo_tipo_contenido = tipo_contenido.codigo_tipo_contenido 
+                JOIN param.tipo_contenido_insti ON cic.codigo_tipo_cont_institucion = tipo_contenido_insti.codigo_tipo_cont_institucion
+                JOIN core.tipo_contenido ON tipo_contenido_insti.codigo_tipo_contenido = tipo_contenido.codigo_tipo_contenido
                 WHERE
                 cic.codigo_contenido = contenido.codigo_contenido AND cic.codigo_estado = ".Estado::getState('active').") as categorias"
       )
@@ -115,7 +115,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     // Sync content forum
     $query = Foro::query();
     $query->select('sync_algolia', DB::raw('foro.codigo_foro as id'), DB::raw('foro.titulo_foro as title'), DB::raw("'".config('tuproyecto.image_forum')."' as image"), DB::raw('foro.descripcion_foro as description'), DB::raw('foro.url_foro as url'), DB::raw('categoria_foro.url_categoria_foro as url_category'), DB::raw('foro.contador_like as likes'), DB::raw('foro.contador_comentario as comments'),
-      DB::raw("(SELECT string_agg(cf.codigo_institucion::text, ',') FROM core.foro_institucion as cf 
+      DB::raw("(SELECT string_agg(cf.codigo_institucion::text, ',') FROM core.foro_institucion as cf
                 WHERE cf.codigo_foro = foro.codigo_foro AND cf.codigo_estado = ".Estado::getState('active').") as instituciones"),
       DB::raw("(SELECT string_agg(trim(t.texto_tag), ',') FROM core.tag_foro as tf join core.tag as t ON tf.codigo_tag = t.codigo_tag
                 WHERE tf.codigo_foro = foro.codigo_foro) as tags")
@@ -133,7 +133,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
         $forumsID = $forums->pluck('id')->all();
         Foro::whereIn('codigo_foro', $forumsID)->where('codigo_estado', Estado::getState('active'))->where('foro_grupo', false)->where('sync_algolia', 1)->update(['sync_algolia' => 0]);
         Foro::whereIn('codigo_foro', $forumsID)->where('codigo_estado', Estado::getState('active'))->where('foro_grupo', false)->where('sync_algolia', 3)->update(['sync_algolia' => 2]);
-      }     
+      }
       $this->info('Forums were successfully synchronized!');
       Log::info('Forums were successfully synchronized!');
     }
@@ -143,7 +143,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     // Sync content course
     $query = Curso::query();
     $query->select('sync_algolia', DB::raw('curso.codigo_curso as id'), DB::raw('curso.nombre_curso as title'), DB::raw('curso.imagen_curso as image'), DB::raw('curso.descripcion_curso as description'), DB::raw('curso.url_curso as url'), DB::raw('categoria_curso.url_categoria_curso as url_category'), DB::raw('ci.contador_inscritos as participants'),
-      DB::raw("(SELECT string_agg(ci.codigo_institucion::text, ',') FROM aprende.curso_institucion as ci 
+      DB::raw("(SELECT string_agg(ci.codigo_institucion::text, ',') FROM aprende.curso_institucion as ci
                 WHERE ci.codigo_curso = curso.codigo_curso AND ci.codigo_estado = ".Estado::getState('active').") as instituciones")
     );
     $query->join('aprende.categoria_curso', 'curso.codigo_categoria_curso', '=', 'categoria_curso.codigo_categoria_curso');
@@ -154,7 +154,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     $courses = $query->get();
     if($courses->count()) {
         $this->info('Synchronizing courses index...');
-        Log::info('Synchronizing courses index...'); 
+        Log::info('Synchronizing courses index...');
         if($this->sycn('course', 'learn.course', $courses)){
             $coursesID = $courses->pluck('id')->all();
             // Update state sync algolia
@@ -162,7 +162,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
             Curso::whereIn('codigo_curso', $coursesID)->where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 3)->update(['sync_algolia' => 2]);
         }
         $this->info('Courses were successfully synchronized!');
-        Log::info('Courses were successfully synchronized!'); 
+        Log::info('Courses were successfully synchronized!');
     }
   }
   public function indexProduct()
@@ -183,11 +183,11 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       DB::raw("(SELECT string_agg(pdi.codigo_institucion::text, ',') FROM core.producto as pdi
 				WHERE pdi.codigo_producto = producto.codigo_producto AND pdi.codigo_estado = ".Estado::getState('active') . ") as instituciones"),
       DB::raw("(SELECT string_agg(cat.nombre_categoria_producto, ',') FROM core.categoria_producto as cat
-            	JOIN core.categoria_producto_insti ON  cat.codigo_categoria_producto = categoria_producto_insti.codigo_categoria_producto 
+            	JOIN core.categoria_producto_insti ON  cat.codigo_categoria_producto = categoria_producto_insti.codigo_categoria_producto
 				WHERE  categoria_producto_insti.codigo_categoria_prod_insti = producto.codigo_categoria_prod_insti
             	AND categoria_producto_insti.codigo_estado = ".Estado::getState('active') . ") as categorias"),
       DB::raw("(SELECT string_agg(cat.codigo_categoria_producto::TEXT, ',') FROM core.categoria_producto as cat
-            	JOIN core.categoria_producto_insti ON  cat.codigo_categoria_producto = categoria_producto_insti.codigo_categoria_producto 
+            	JOIN core.categoria_producto_insti ON  cat.codigo_categoria_producto = categoria_producto_insti.codigo_categoria_producto
 				WHERE  categoria_producto_insti.codigo_categoria_prod_insti = producto.codigo_categoria_prod_insti
             	AND categoria_producto_insti.codigo_estado = ".Estado::getState('active') . ") as idcategorias"),
       DB::raw("(SELECT string_agg(trim(t.texto_tag), ',') FROM core.producto_tag as tp join core.tag as t ON tp.codigo_tag = t.codigo_tag
@@ -200,7 +200,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     $products = $query->get();
     if($products->count()) {
       $this->info('Synchronizing products index...');
-      Log::info('Synchronizing products index...'); 
+      Log::info('Synchronizing products index...');
       if($this->sycn('product', 'product.product', $products)){
         // Update state sync algolia
         $productsID = $products->pluck('id')->all();
@@ -225,13 +225,13 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       DB::raw('evento_institucion.contador_comentario as comments'),
       DB::raw("(SELECT pa.codigo_patrocinador FROM aprende.patrocinador as pa
 					JOIN core.organizador_evento  ON organizador_evento.codigo_patrocinador = pa.codigo_patrocinador
-            		WHERE organizador_evento.codigo_evento = evento.codigo_evento 
-            		AND organizador_evento.codigo_estado = ".Estado::getState('active') . " 
+            		WHERE organizador_evento.codigo_evento = evento.codigo_evento
+            		AND organizador_evento.codigo_estado = ".Estado::getState('active') . "
             		LIMIT 1) as entity"),
       DB::raw("(SELECT upper(trim(pa.nombre_patrocinador)) FROM aprende.patrocinador as pa
 					JOIN core.organizador_evento  ON organizador_evento.codigo_patrocinador = pa.codigo_patrocinador
-            		WHERE organizador_evento.codigo_evento = evento.codigo_evento 
-            		AND organizador_evento.codigo_estado = ".Estado::getState('active') . " 
+            		WHERE organizador_evento.codigo_evento = evento.codigo_evento
+            		AND organizador_evento.codigo_estado = ".Estado::getState('active') . "
             		LIMIT 1) as entity_name"),
       DB::raw("(SELECT string_agg(evi.codigo_institucion::text, ',') FROM core.evento_institucion as evi
             	WHERE evi.codigo_evento = evento.codigo_evento AND evi.codigo_estado = ".Estado::getState('active') . ") as instituciones"),
@@ -276,7 +276,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       Log::info('Events were successfully synchronized!');
     }
   }
-  
+
   public function indexMentor()
   {
     // Sync content mentor
@@ -289,29 +289,29 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       DB::raw('usuario.biografia_usuario as description'),
       DB::raw('usuario.nickname_usuario as url'),
       DB::raw("(SELECT string_agg(ep.nombre_etapa_proyecto::TEXT, ',') FROM core.etapa_proyecto as ep
-        JOIN core.etapa_mentoria ON core.etapa_mentoria.codigo_etapa_proyecto = ep.codigo_etapa_proyecto 
+        JOIN core.etapa_mentoria ON core.etapa_mentoria.codigo_etapa_proyecto = ep.codigo_etapa_proyecto
           AND ep.codigo_estado = ".Estado::getState('active')."
           AND ep.codigo_institucion = usuario_institucion.codigo_institucion
         WHERE  etapa_mentoria.codigo_usuario = usuario.codigo_usuario
           AND etapa_mentoria.codigo_estado = ".Estado::getState('active') . ") as etapas"),
       DB::raw("(SELECT string_agg(ep.codigo_etapa_proyecto::TEXT, ',') FROM core.etapa_proyecto as ep
         JOIN core.etapa_mentoria ON core.etapa_mentoria.codigo_etapa_proyecto = ep.codigo_etapa_proyecto
-          AND ep.codigo_estado = ".Estado::getState('active')." 
+          AND ep.codigo_estado = ".Estado::getState('active')."
           AND ep.codigo_institucion = usuario_institucion.codigo_institucion
-        WHERE  etapa_mentoria.codigo_usuario = usuario.codigo_usuario      
+        WHERE  etapa_mentoria.codigo_usuario = usuario.codigo_usuario
           AND etapa_mentoria.codigo_estado = ".Estado::getState('active'). ") as idetapas"),
       DB::raw('usuario_institucion.contador_like as likes'),
       DB::raw('usuario_institucion.contador_comentario as comments'),
-      DB::raw("(SELECT string_agg(rui.codigo_institucion::text, ',') FROM seguridad.rol_usuario as rui 	
-                  JOIN core.usuario_institucion as usi ON usi.codigo_institucion = rui.codigo_institucion 
+      DB::raw("(SELECT string_agg(rui.codigo_institucion::text, ',') FROM seguridad.rol_usuario as rui
+                  JOIN core.usuario_institucion as usi ON usi.codigo_institucion = rui.codigo_institucion
                     AND usi.codigo_usuario = usuario.codigo_usuario
                   JOIN seguridad.rol as roi ON roi.id =  rui.role_id
                   JOIN seguridad.aceptacion_terminos as ati ON ati.codigo_usuario_institucion = usi.codigo_usuario_institucion
                     AND ati.codigo_estado = ".Estado::getState('active')." AND ati.fecha_aceptacion_terminos IS NOT NULL
-                  JOIN param.version_terminos as vti ON vti.codigo_version_terminos = ati.codigo_version_terminos 
-                  JOIN param.terminos_condiciones as tci ON tci.codigo_terminos_condiciones = vti.codigo_terminos_condiciones 
+                  JOIN param.version_terminos as vti ON vti.codigo_version_terminos = ati.codigo_version_terminos
+                  JOIN param.terminos_condiciones as tci ON tci.codigo_terminos_condiciones = vti.codigo_terminos_condiciones
                     AND tci.tipo_terminos = ".TerminosCondiciones::getTypeTerms('mentoring')."
-                    AND tci.codigo_estado = ".Estado::getState('active')." 
+                    AND tci.codigo_estado = ".Estado::getState('active')."
                   WHERE rui.user_id  = usuario.codigo_usuario
                     AND usi.codigo_estado = ".Estado::getState('active')."
                     AND rui.codigo_estado = ".Estado::getState('active')."
@@ -375,19 +375,19 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       DB::raw('ue.codigo_usuario as entity'),
       DB::raw('convocatoria.contador_inscritos as participants'),
       DB::raw("(SELECT string_agg(ep.nombre_etapa_proyecto, ',') FROM core.etapa_proyecto as ep
-            	JOIN core.convocatoria_etapa ON convocatoria_etapa.codigo_etapa_proyecto = ep.codigo_etapa_proyecto 
+            	JOIN core.convocatoria_etapa ON convocatoria_etapa.codigo_etapa_proyecto = ep.codigo_etapa_proyecto
             	WHERE  convocatoria_etapa.codigo_convocatoria = convocatoria.codigo_convocatoria
             	AND convocatoria_etapa.codigo_estado = ".Estado::getState('active') . ") as etapas"),
       DB::raw("(SELECT string_agg(ep.codigo_etapa_proyecto::TEXT, ',') FROM core.etapa_proyecto as ep
-            	JOIN core.convocatoria_etapa ON convocatoria_etapa.codigo_etapa_proyecto = ep.codigo_etapa_proyecto 
+            	JOIN core.convocatoria_etapa ON convocatoria_etapa.codigo_etapa_proyecto = ep.codigo_etapa_proyecto
             	WHERE  convocatoria_etapa.codigo_convocatoria = convocatoria.codigo_convocatoria
             	AND convocatoria_etapa.codigo_estado = ".Estado::getState('active') . ") as idetapas"),
       DB::raw("(SELECT string_agg(cat.nombre_categoria_proceso, ',') FROM core.categoria_proceso as cat
-            	JOIN core.convocatoria_categoria ON  cat.codigo_categoria_proceso = convocatoria_categoria.codigo_categoria_proceso 
+            	JOIN core.convocatoria_categoria ON  cat.codigo_categoria_proceso = convocatoria_categoria.codigo_categoria_proceso
 				WHERE  convocatoria_categoria.codigo_convocatoria = convocatoria.codigo_convocatoria
             	AND convocatoria_categoria.codigo_estado = ".Estado::getState('active') . ") as categorias"),
       DB::raw("(SELECT string_agg(cat.codigo_categoria_proceso::TEXT, ',') FROM core.categoria_proceso as cat
-            	JOIN core.convocatoria_categoria ON  cat.codigo_categoria_proceso = convocatoria_categoria.codigo_categoria_proceso 
+            	JOIN core.convocatoria_categoria ON  cat.codigo_categoria_proceso = convocatoria_categoria.codigo_categoria_proceso
 				WHERE  convocatoria_categoria.codigo_convocatoria = convocatoria.codigo_convocatoria
             	AND convocatoria_categoria.codigo_estado = ".Estado::getState('active') . ") as idcategorias"),
       DB::raw("(SELECT string_agg(coi.codigo_institucion::text, ',') FROM core.convocatoria_institucion as coi
@@ -455,9 +455,9 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
         '_categories' => $post->categorias ? $post->categorias : '',
         '_categoriesid' => ($post->idcategorias ?  array_unique(array_map('intval', explode(',', $post->idcategorias))) : []),
         '_tags' => ($post->tags ?  array_unique(explode(',', $post->tags)) : [])
-      ]; 
-         
-      if($this->option('dev') || $this->option('log')){           
+      ];
+
+      if($this->option('dev') || $this->option('log')){
         switch ($post->sync_algolia) {
           // Por Sincronizar
           case '1':
@@ -470,9 +470,9 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
           $res = $this->testSave($object, 'delete index');
           break;
         }
-       
 
-      }elseif($this->remote_sync ||  $this->option('force')){           
+
+      }elseif($this->remote_sync ||  $this->option('force')){
         switch ($post->sync_algolia) {
           // Por Sincronizar
           case '1':
@@ -485,13 +485,13 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
             $this->index->deleteObject($objectID);
             break;
         }
-        
+
       }
 
       $progressBar->advance();
     }
 
-    $progressBar->finish();  
+    $progressBar->finish();
     $this->info('');
     return ($this->remote_sync ||  $this->option('force') || $this->option('dev') );
 
