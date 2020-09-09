@@ -43,7 +43,8 @@ class Institucion extends Model
 			case 'propace': return 75;
 			case 'hilandoempresa': return 23;
 			case 'bwee': return 73;
-			case 'colabora': return 79;
+			case 'colabora': return 79;			
+			case 'tureto': return 77;
 			default: return 'Not institution identified';
 		endswitch;
     }
@@ -93,6 +94,8 @@ class Institucion extends Model
 			$institution = self::institution('propace');
 		}elseif (strpos(Request::getHost(), 'bwee') !== false) {
 			$institution = self::institution('bwee');
+		}elseif (strpos(Request::getHost(), 'tureto') !== false) {
+			$institution = self::institution('tureto');
 		}
 
 		$institution = self::findOrFail($institution);
