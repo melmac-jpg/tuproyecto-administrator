@@ -398,7 +398,7 @@
                                 </tbody>
                             </table>
                             <br>
-                            <p><b>Riego</b></p>
+                            <p><b>Riesgo</b></p>
                             <table class="table table-responsive table-bordered">
                                 <thead>
                                     <tr>
