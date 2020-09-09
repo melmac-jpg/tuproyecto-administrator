@@ -3757,37 +3757,6 @@ class Innpulsa
 				$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7637);
 				$query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', '=', 7269);
 			break;
-			case 'riesgo':
-				$query->select('pregunta_encuesta.texto_pregunta_encuesta', 'opcion_encuesta.texto_opcion_encuesta',
-					DB::raw(DB::raw('( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4381 AND respuesta_encuesta.codigo_opcion_encuesta = 7302
-					THEN 0.0
-					ELSE
-						( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4383 AND respuesta_encuesta.codigo_opcion_encuesta = 7304
-						THEN 0.10
-						ELSE
-							( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4384 AND respuesta_encuesta.codigo_opcion_encuesta = 7306
-							THEN 0.25
-							ELSE
-								( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4385 AND respuesta_encuesta.codigo_opcion_encuesta = 7308
-								THEN
-									0.40
-								ELSE
-									( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4387 AND respuesta_encuesta.codigo_opcion_encuesta = 7311
-									THEN 0.50
-									ELSE
-										( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4387 AND respuesta_encuesta.codigo_opcion_encuesta = 7310
-										THEN 0.50
-										END )
-									END )
-								END)
-							END)
-						END)
-					END  ) as riesgo_score'))
-				);
-				$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
-				$query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
-				$query->whereIn('respuesta_encuesta.codigo_pregunta_encuesta', [4381, 4383, 4384, 4385, 4387]);
-			break;
 			case 'decisiones';
 				$query->select('pregunta_encuesta.texto_pregunta_encuesta', 'opcion_encuesta.texto_opcion_encuesta',
 					DB::raw('( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4368 AND respuesta_encuesta.codigo_opcion_encuesta = 7220
@@ -3808,7 +3777,6 @@ class Innpulsa
 		}
 		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $register);
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
-
 		return $query->first();
 	}
 
@@ -3842,6 +3810,57 @@ class Innpulsa
 			}
 		}
 
+		return $response;
+	}
+
+	public static function getRiesgoAldea20__three__moment__equipo($register) {
+		$query = RespuestaEncuesta::query();
+		$query->select('pregunta_encuesta.texto_pregunta_encuesta', 'opcion_encuesta.texto_opcion_encuesta',
+			DB::raw(DB::raw('( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4381 AND respuesta_encuesta.codigo_opcion_encuesta = 7302
+			THEN 0.0
+			ELSE
+				( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4383 AND respuesta_encuesta.codigo_opcion_encuesta = 7304
+				THEN 0.10
+				ELSE
+					( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4384 AND respuesta_encuesta.codigo_opcion_encuesta = 7306
+					THEN 0.25
+					ELSE
+						( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4385 AND respuesta_encuesta.codigo_opcion_encuesta = 7308
+						THEN
+							0.40
+						ELSE
+							( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4387 AND respuesta_encuesta.codigo_opcion_encuesta = 7311
+							THEN 0.50
+							ELSE
+								( CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4387 AND respuesta_encuesta.codigo_opcion_encuesta = 7310
+								THEN 0.50
+								END )
+							END )
+						END)
+					END)
+				END)
+			END  ) as riesgo_score'))
+		);
+		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+		$query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
+		$query->whereIn('respuesta_encuesta.codigo_pregunta_encuesta', [4381, 4383, 4384, 4385, 4387]);
+		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $register);
+		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+		$query->orderBy('respuesta_encuesta.codigo_pregunta_encuesta', 'asc');
+		$data = $query->get();
+
+		$response = new \stdClass();
+		$response->texto_pregunta_encuesta = "No se encontro pregunta";
+		$response->texto_opcion_encuesta = "No se encontro opción";
+		$response->riesgo_score = 0;
+
+		foreach($data as $item) {
+			if($item->riesgo_score != ""){
+				$response->texto_pregunta_encuesta = $item->texto_pregunta_encuesta;
+				$response->texto_opcion_encuesta = $item->texto_opcion_encuesta;
+				$response->riesgo_score = $item->riesgo_score;
+			}
+		}
 		return $response;
 	}
 
