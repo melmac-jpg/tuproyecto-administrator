@@ -112,15 +112,20 @@ class Kernel extends ConsoleKernel
 //        ->appendOutputTo($filePathCompensar)
 //        ->emailOutputTo(['backend01tuproyecto@gmail.com', 'backend01tuproyecto@gmail.com']);
 
-         $filePathEmpodera = storage_path('cron/scheduled_tasks_innpulsa_empodera_2020.txt');
-         $schedule->command('innpulsa:notabsoluteempodera')->dailyAt('08:00')
-             ->appendOutputTo($filePathEmpodera)
-             ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+        //  $filePathEmpodera = storage_path('cron/scheduled_tasks_innpulsa_empodera_2020.txt');
+        //  $schedule->command('innpulsa:notabsoluteempodera')->dailyAt('08:00')
+        //      ->appendOutputTo($filePathEmpodera)
+        //      ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
         // Redcoomeva
         // $filePath = storage_path('cron/scheduled_tasks_redcoomeva.txt');
         // $schedule->command('redcoomeva:syncmembership')->dailyAt('01:00')
         //     ->appendOutputTo($filePath)
         //     ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+
+        $filePathEmpodera = storage_path('cron/scheduled_promotion-inactive.txt');
+         $schedule->command('promotions:state')->dailyAt('01:00')
+             ->appendOutputTo($filePathEmpodera)
+             ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
     }
 }
