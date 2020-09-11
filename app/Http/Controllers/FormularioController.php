@@ -8,7 +8,7 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use Datatables, Log, DB, Auth;
-use App\Models\Core\Formulario, App\Models\Core\EncuestaInstitucion, App\Models\Core\Estado, App\Models\Core\TipoFormulario, App\Models\Core\OrientacionFormulario, App\Models\Core\PrivacidadContenido, App\Models\Core\VersionFormulario, App\Models\Core\FormularioInstitucion;
+use App\Models\Core\Formulario, App\Models\Core\EncuestaInstitucion, App\Models\Core\Estado, App\Models\Core\TipoFormulario, App\Models\Core\OrientacionFormulario, App\Models\Core\PrivacidadContenido, App\Models\Core\VersionFormulario, App\Models\Core\FormularioInstitucion, App\Models\Seguridad\Usuario;
 
 class FormularioController extends Controller
 {
@@ -217,6 +217,28 @@ class FormularioController extends Controller
 		}
 		abort(404);
     }
+
+    /**
+	 * Export pdf the specified resource.
+	 *
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function exportar(Request $request)
+	{
+    $data = $request->all();
+
+		if($request->has('evaluation') && !empty($request->evaluation))
+		{
+			$user = Usuario::find(Auth::user()->codigo_usuario);
+			if(!$user instanceof Usuario) {
+				throw new \Exception("Error recuperando usuario en sesión.");
+			}
+
+		}
+		abort(500);
+	}
+
 
     /**
      * Remove the specified resource from storage.

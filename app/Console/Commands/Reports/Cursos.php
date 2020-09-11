@@ -207,6 +207,7 @@ class Cursos extends Command
             SendEmail::notification($data);
 
         }catch(\Exception $e) {
+            $this->error($e->getMessage());
             Log::error(sprintf('%s:%s', 'ReportsCursos:Command', $e->getMessage()));
             abort(500);
         }

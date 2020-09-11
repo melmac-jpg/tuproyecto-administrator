@@ -281,14 +281,14 @@ class RespuestaEncuesta extends Model
 									}
 
 									if($choice->tipo_campo_opcion == TipoCampoPregunta::getTypeQuestion('select')) {
-										$nombre_item_x = ItemOpcionEncuesta::where('codigo_item_opcion_encuesta', (int)$answer->texto_respuesta_encuesta)->first();
+										$nombre_item_x = ItemOpcionEncuesta::where('codigo_item_opcion_encuesta', $answer instanceof RespuestaEncuesta ? (int)$answer->texto_respuesta_encuesta : null)->first();
 										if($nombre_item_x instanceof ItemOpcionEncuesta) {
 											$respuesta = $nombre_item_x->nombre_item_opcion_encuesta;
 										}
 									}
 
 									if ($choicey->tipo_campo_opcion == TipoCampoPregunta::getTypeQuestion('select')) {
-										$nombre_item = ItemOpcionEncuesta::where('codigo_item_opcion_encuesta', (int)$answer->texto_respuesta_encuesta)->first();
+										$nombre_item = ItemOpcionEncuesta::where('codigo_item_opcion_encuesta', $answer instanceof RespuestaEncuesta ? (int)$answer->texto_respuesta_encuesta : null )->first();
 										if($nombre_item instanceof ItemOpcionEncuesta) {
 											$respuesta = $nombre_item->nombre_item_opcion_encuesta;
 										}

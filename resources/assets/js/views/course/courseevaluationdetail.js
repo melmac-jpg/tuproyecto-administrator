@@ -19,7 +19,8 @@ app || (app = {});
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click #history-back': 'onBack',
-            'submit #evaluation-filter-user-answer': 'search'
+            'submit #evaluation-filter-user-answer': 'search',
+            'click .data-export': 'onFilterExport'
         },
         parameters: {
             dataFilter: {},
@@ -122,6 +123,7 @@ app || (app = {});
 
         search: function(e) {
             e.preventDefault();
+            e.stopImmediatePropagation();
             this.usersAnswerListSearchTable.ajax.reload();
         },
 
@@ -133,10 +135,25 @@ app || (app = {});
         },
 
         /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            data = window.Misc.formToJson(this.$formFilters);
+            data.evaluation = this.model.get('codigo_encuesta');
+            data.curso = this.parameters.dataFilter['curso'];
+
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'curso.evaluacion.exportar.index', data) ) );
+         },
+
+        /**
          * Return to history DOM
          */
         onBack: function (e) {
             e.preventDefault();
+            e.stopImmediatePropagation();
 
             window.history.back();
         },

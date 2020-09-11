@@ -181,7 +181,10 @@ Route::group(['middleware' => 'auth'], function()
 		});
 		Route::resource('tema', 'TemaCursoController', ['only' => ['index', 'store', 'update']]);
 
-    //
+    Route::group(['prefix' => 'evaluacion', 'as' => 'evaluacion.'], function()
+    {
+        Route::resource('exportar', 'Reportes\FormularioController', ['only' => ['index']]);
+    });
     Route::resource('evaluacion', 'EvaluacionCursoController', ['except' => ['destroy','create', 'store']]);
 
   });
@@ -334,7 +337,12 @@ Route::group(['middleware' => 'auth'], function()
 		});
 		Route::group(['prefix' => 'pregunta', 'as' => 'pregunta.'], function(){
 			Route::resource('opcion', 'OpcionPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
-		});
+    });
+
+    Route::group(['prefix' => 'evaluacion', 'as' => 'evaluacion.'], function()
+    {
+      Route::resource('exportar', 'Reportes\FormularioController', ['only' => ['index']]);
+    });
 
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store', 'update', 'destroy']]);

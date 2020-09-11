@@ -75,7 +75,7 @@ class UpdateScoreEvaluation extends Command
         Log::info(sprintf('Score updated for evaluation %s', $id));
 
       } catch (\Exception $e){
-        $this->info($e->getMessage());
+        $this->error($e->getMessage());
         Log::error(sprintf('%s:%s', 'App\Console\Commands\Propace\UpdateScoreEvaluation:command', $e->getMessage()));
     }
 

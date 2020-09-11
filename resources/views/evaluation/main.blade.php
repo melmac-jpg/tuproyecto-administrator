@@ -117,7 +117,7 @@
 			                        <div class="col-md-7 col-md-offset-5">
 			                          	<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 					                	<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
-										@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/evaluacion']) )
+									      	@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/evaluacion']) )
 						                	<button type="button" class="btn btn-info data-export"> Exportar</button>
 							           	@endif
 			                        </div>

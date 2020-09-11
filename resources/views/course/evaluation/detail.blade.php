@@ -56,6 +56,11 @@
 	{{-- Template users answer --}}
 	<script type="text/template" id="users-answer-tpl">
 		<div id="users-answer-list">
+      @if (session('message'))
+      <div class="alert alert-info">
+          {{ session('message') }}
+      </div>
+      @endif
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'evaluation-filter-user-answer', 'class' =>'')) !!}
 					<div class="row">
@@ -67,7 +72,10 @@
 					<br>
                     <div class="text-center">
                   		<button type="button" class="btn btn-primary btn-search">Buscar</button>
-						<button type="button" class="btn btn-default btn-clear">Limpiar</button>
+                      <button type="button" class="btn btn-default btn-clear">Limpiar</button>
+                      @if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/evaluacion']) )
+						            <button type="button" class="btn btn-info data-export"> Exportar</button>
+                      @endif
 		            </div>
 			    {!! Form::close() !!}
 		   	</div>
