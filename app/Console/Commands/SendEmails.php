@@ -48,7 +48,8 @@ class SendEmails extends Command
             $terminos = 5; //39 Aldea, 25, coomeva, 76 Dinamiza, 30 Emprendepais, 5 Terpel
             $ciudades = ["Bogotá D.C.","CUNDINAMARCA","Cundinamarca","Norte de Santander","SANTANDER","Santander","Antioquia","Valle del Cauca", "Valle del cauca","Tolima"];
             $usuario = 'diego.gomez@tuproyecto.com';
-            $codigo_encuesta = 99;
+            $codigo_encuesta = 120; // 99
+
             
             /*$query = Usuario::query();
             $query -> select("usuario.*");                
@@ -93,7 +94,7 @@ class SendEmails extends Command
 
             $data['_template'] = 'emails.mailing.mail';            
             $data['_inst_name'] = 'Diseña el cambio - Fundación Terpel';
-            $data['_subject'] = 'Ampliación de tiempo Convocatoria Diseña el cambio';
+            $data['_subject'] = 'Recordatorio para subir evidencias de los proyectos.';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -122,7 +123,7 @@ class SendEmails extends Command
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: DC 2020 -Ampliacion ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: DC 2020 -Recursos ".$contador_enviados." -> ".$data['_to']);  
                     
                 // }                
             }
