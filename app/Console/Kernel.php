@@ -87,6 +87,8 @@ class Kernel extends ConsoleKernel
         // Bwee
         Commands\Bewee\LoadUsers::class,
 
+        // Promotions
+        Commands\Promotions\ChangeStatePromotions::class,
     ];
 
     /**

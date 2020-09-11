@@ -83,7 +83,7 @@
             "ca": "/usr/local/apache/ssl/emprendimientoinnpulsa/intermediate.crt"
         },
         {
-            "domain": "colabora.laboratorio.compensar.com",
+            "domain": "colaborainnovacion.compensar.com",
             "key": "/usr/local/apache/ssl/compensar/compensar.key",
             "cert": "/usr/local/apache/ssl/compensar/STAR_compensar_com.crt",
             "ca": "/usr/local/apache/ssl/compensar/STAR_compensar_com.ca-bundle"
