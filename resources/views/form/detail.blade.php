@@ -5,7 +5,7 @@
 	{{-- ------------------ Form Templates JS -------------------- --}}
 
 	{{-- Detail form view --}}
-	<script type="text/template" id="form-detail-tpl">
+  <script type="text/template" id="form-detail-tpl">
 	  	<div class="row">
 		    <div class="col-md-12 col-sm-12 col-xs-12">
 		        <div class="x_panel">
@@ -61,6 +61,11 @@
 	{{-- Template users answer --}}
 	<script type="text/template" id="users-answer-tpl">
 		<div id="users-answer-list">
+      @if (session('message'))
+        <div class="alert alert-info">
+            {{ session('message') }}
+        </div>
+      @endif
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-filter-user-answer', 'class' =>'')) !!}
 					<div class="row">
@@ -70,10 +75,13 @@
 						</div>
                     </div>
 					<br>
-                    <div class="text-center">
-                  		<button type="button" class="btn btn-primary btn-search">Buscar</button>
-						<button type="button" class="btn btn-default btn-clear">Limpiar</button>
-		            </div>
+          <div class="text-center">
+            <button type="button" class="btn btn-primary btn-search">Buscar</button>
+            <button type="button" class="btn btn-default btn-clear">Limpiar</button>
+            @if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/evaluacion']) )
+              <button type="button" class="btn btn-info data-export"> Exportar</button>
+            @endif
+          </div>
 			    {!! Form::close() !!}
 		   	</div>
 			<br/>

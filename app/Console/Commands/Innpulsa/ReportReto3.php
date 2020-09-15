@@ -285,14 +285,14 @@ class ReportReto3 extends Command
 
                     // One level titles
                     $sheet->appendRow([
-                        'DATOS DE CONTACTO','','','','','','','','','','','','','','','','','','RETO 2','','','','','','VINCULACION','','CARTA DE COMPROMISO','','RETO 3','','','','','','','','','','','','','','','','','','','FACTURACION',                    ]);
+                        'DATOS DE CONTACTO','','','','','','','','','','','','','','','','','','RETO 2','','','','','','VINCULACION','','CARTA DE COMPROMISO','','RETO 3','','','','','','','','','','','','','','','','','','FACTURACION']);
 
                     $sheet->mergeCells('A1:R1');
                     $sheet->mergeCells('S1:X1');
                     $sheet->mergeCells('Y1:Z1');
                     $sheet->mergeCells('AA1:AB1');
-                    $sheet->mergeCells('AC1:AU1');
-                    $sheet->mergeCells('AV1:AW1');
+                    $sheet->mergeCells('AC1:AT1');
+                    $sheet->mergeCells('AU1:AV1');
 
                     $sheet->cells('A1:R1', function($cells) {
                         $cells->setBackground('#A9F5F2');
@@ -319,7 +319,7 @@ class ReportReto3 extends Command
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AV1:AW1', function($cells) {
+                    $sheet->cells('AU1:AV1', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
@@ -356,10 +356,9 @@ class ReportReto3 extends Command
                         'Fecha de Aceptación Carta de Compromiso',
                         'No Contrato Asesor',
                         'Nombre Asesor',
-                        'No Factura',
                         'NIT Asesor',
-                        'Nombre del Servicio',
                         'Categoría de servicio',
+                        'Nombre del Servicio',
                         'Fecha inicio de actividades',
                         'Fecha de finalización del acuerdo',
                         'Nueva Fecha de Finalizacion (Prorrogas)',
@@ -377,7 +376,7 @@ class ReportReto3 extends Command
                         'Calificación Asesor a Empresario'
                     ]);
 
-                    $sheet->cells('A2:AW2', function($cells) {
+                    $sheet->cells('A2:AV2', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
@@ -419,8 +418,8 @@ class ReportReto3 extends Command
                             $value->contrato_asesor,
                             $value->asesor_contrato,
                             $value->codigo_nit,
-                            $value->nombre_categoria_producto,
                             $value->nombre_cat_padre_producto,
+                            $value->nombre_categoria_producto,
                             $value->fecha_inicio_actividades_acuerdo,
                             $value->fecha_final_actividades_acuerdo,
                             $value->fecha_finalizacion_actividades,

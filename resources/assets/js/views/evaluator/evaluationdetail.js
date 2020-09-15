@@ -15,6 +15,7 @@ app || (app = {});
         template: _.template( ($('#evaluation-detail-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
+            'submit #form-assignment-filter': 'search',
             'click .btn-clear': 'clear',
             'click .data-export': 'onFilterExport'
         },

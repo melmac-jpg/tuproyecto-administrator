@@ -30,7 +30,7 @@ class RegisteredProgram extends Command
      *
      * @var string
      */
-    protected $description = 'Reporte emprendimientos inscritos a un programa, incluyendo el formulario de aplicación en xlsx';
+    protected $description = 'Reporte emprendimientos inscritos a un programa, incluyendo el formulario de aplicación en xls';
 
     /**
      * Create a new command instance.
@@ -68,7 +68,7 @@ class RegisteredProgram extends Command
             if(!$program instanceof Convocatoria){
                 throw new \Exception("Error recuperando programa {$this->argument('program')}.");
             }
-      
+
             $survey = Encuesta::find($program->codigo_encuesta);
             if(!$survey instanceof Encuesta){
                 throw new \Exception("Error recuperando encuesta {$program->codigo_encuesta}.");
@@ -351,9 +351,9 @@ class RegisteredProgram extends Command
             }
             \Log::info("Fin Consulta \n");
             // Prepare file
-            $filename = sprintf('%s_%s_%s.xlsx', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
+            $filename = sprintf('%s_%s_%s.xls', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
-           
+
             $file = Excel::create($filename, function($excel) use($header, $data) {
                 $excel->sheet('Aplicaciones', function($sheet) use($header, $data) {
                     // Titles
@@ -361,15 +361,15 @@ class RegisteredProgram extends Command
                     // Data
                     $sheet->rows($data);
                  });
-            })->string('xlsx');
+            })->string('xls');
             \Log::info("Creo excel \n");
-            
+
             // Store file to s3
             Storage::put($filepath, $file, 'public');
-            
+
             // File valid
             if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xlsx reporte registros convocatoria File($filepath).");
+                throw new \Exception("Error recuperando xls reporte registros convocatoria File($filepath).");
             }
 
             // Get url

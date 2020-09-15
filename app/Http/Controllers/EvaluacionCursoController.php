@@ -111,7 +111,20 @@ class EvaluacionCursoController extends Controller
         //
     }
 
-
+  /**
+	 * Export pdf the specified resource.
+	 *
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function exportar(Request $request)
+	{
+    $data = $request->all();
+    if($request->ajax()){
+      return response()->json(['success' => false, 'errors' => "404-Not Found"]);
+    }
+		abort(404);
+	}
 
   /**
 	 * Display the data evaluation program.
