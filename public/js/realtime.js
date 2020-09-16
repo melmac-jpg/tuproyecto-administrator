@@ -9161,6 +9161,12 @@ module.exports={
             "key": "/usr/local/apache/ssl/compensar/compensar.key",
             "cert": "/usr/local/apache/ssl/compensar/STAR_compensar_com.crt",
             "ca": "/usr/local/apache/ssl/compensar/STAR_compensar_com.ca-bundle"
+        },
+        {
+            "domain": "comunidadpropace.com",
+            "key": "/usr/local/apache/ssl/comunidadpropace/comunidadpropace.key",
+            "cert": "/usr/local/apache/ssl/comunidadpropace/STAR_comunidadpropace_com.crt",
+            "ca": "/usr/local/apache/ssl/comunidadpropace/STAR_comunidadpropace_com.ca-bundle"
         }
     ]
 }
