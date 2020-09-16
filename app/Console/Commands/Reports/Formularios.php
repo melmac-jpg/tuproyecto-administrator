@@ -34,7 +34,7 @@ class Formularios extends Command
      *
      * @var string
      */
-    protected $description = 'Reporte en xls de un formulario y las respuestas de los usuarios que lo han completado';
+    protected $description = 'Reporte en xlsx de un formulario y las respuestas de los usuarios que lo han completado';
 
     /**
      * Create a new command instance.
@@ -180,7 +180,7 @@ class Formularios extends Command
             $this->info("\nFin Consulta \n");
             Log::info("Fin Consulta \n");
             // Prepare file
-            $filename = sprintf('%s_%s_%s.xls', 'formularios', $survey->url_encuesta, date('YmdHms'));
+            $filename = sprintf('%s_%s_%s.xlsx', 'formularios', $survey->url_encuesta, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
             $file = Excel::create($filename, function($excel) use($header, $data) {
@@ -190,7 +190,7 @@ class Formularios extends Command
                     // Data
                     $sheet->rows($data);
                  });
-            })->string('xls');
+            })->string('xlsx');
             $this->info("Creando archivo excel \n");
             Log::info("Creando archivo excel \n");
 
@@ -199,7 +199,7 @@ class Formularios extends Command
 
             // File valid
             if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xls reporte registros convocatoria File($filepath).");
+                throw new \Exception("Error recuperando xlsx reporte registros convocatoria File($filepath).");
             }
 
             // Get url
