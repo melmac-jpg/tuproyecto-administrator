@@ -6,7 +6,7 @@ use App\Models\Core\CategoriaProducto;
 use App\Models\Core\PreguntaEncuesta, App\Models\Core\RespuestaEncuesta;
 use App\Models\Core\TipoCampoPregunta;
 use Illuminate\Console\Command;
-use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\AsignacionJurado, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
+use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Fase, App\Models\Core\PuntajeRegistroFase, App\Models\Core\AsignacionJurado, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
 use DB, Log, Excel, Storage, SendEmail, DateTime;
 
 class ReportMonitoreoAldea20 extends Command
@@ -50,7 +50,7 @@ class ReportMonitoreoAldea20 extends Command
         }
         \Log::info("empezo consulta \n");
         $query = RegistroConvocatoria::query();
-        $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
+        $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12', 'rfu_reto12.codigo_registro_fase_usuario as crfu_reto12',
             DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.apellidos_representante_legal', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto2.codigo_registro_fase_usuario as register_phase_2', 'sector_interes.nombre_sector_interes', 'sector_interes.codigo_sector_interes', 'sector_economico.nombre_sector_economico', 'registro_convocatoria.codigo_usuario_encuesta',
             DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
             DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
@@ -172,61 +172,28 @@ class ReportMonitoreoAldea20 extends Command
             // One level titles
             $sheet->appendRow([
                 'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
-                'MOMENTO 1 y 2','','','','','','','','','','','','','','','','','','','','','','',
+                'MOMENTO 1 y 2','','','','','','','','','','','','','','','','','','','',
                 'MOMENTO 3','','','','','','',
-                // 'PRUEBA DE TEXTO','','','','',
-                // 'TRANSVERSAL',
-                // 'PRUEBA DE TEXTO','','','','','','',
-                // 'PRUEBA DE TEXTO','','','','',
             ]);
-            $sheet->mergeCells('A1:AU1');
-            $sheet->cells('A1:AU1', function($cells) {
+            $sheet->mergeCells('A1:AM1');
+            $sheet->cells('A1:AM1', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setAlignment('center');
             });
-            $sheet->mergeCells('AV1:BR1');
-            $sheet->cells('AV1:BR1', function($cells) {
+            $sheet->mergeCells('AN1:BJ1');
+            $sheet->cells('AN1:BJ1', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->mergeCells('BS1:BY1');
-            $sheet->cells('BS1:BY1', function($cells) {
+            $sheet->mergeCells('BK1:BT1');
+            $sheet->cells('BK1:CB1', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            // $sheet->mergeCells('BZ1:CD1');
-            // $sheet->mergeCells('CF1:CL1');
-            // $sheet->mergeCells('CM1:CU1');
-            
-            // $sheet->cell('DB1', function($cell) {
-            //     $cell->setBorder('none', 'none', 'none', 'thin');
-            // });
-            
-            
-            // $sheet->cells('BZ1:CD1', function($cells) {
-            //     $cells->setBackground('#A9A9F5');
-            //     $cells->setBorder('none', 'thin', 'none', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('CE1', function($cells) {
-            //     $cells->setBackground('#A9F5F2');
-            //     $cells->setBorder('none', 'thin', 'none', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('CF1:CL1', function($cells) {
-            //     $cells->setBackground('#9FF781');
-            //     $cells->setBorder('none', 'thin', 'none', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('CM1:CU1', function($cells) {
-            //     $cells->setBackground('#81BEF7');
-            //     $cells->setBorder('none', 'thin', 'none', 'thin');
-            //     $cells->setAlignment('center');
-            // });
             // Two level titles
             $sheet->appendRow([
                 '','','','','','','','',
@@ -246,63 +213,38 @@ class ReportMonitoreoAldea20 extends Command
                 // // RETO 4
                 // '','','','','','','','','',
             ]);
-            $sheet->mergeCells('I2:V2');
-            $sheet->cells('I2:V2', function($cells) {
+            $sheet->mergeCells('I2:U2');
+            $sheet->cells('I2:U2', function($cells) {
                 $cells->setBorder('thin', 'thin', 'none', 'thin');
             });
-            $sheet->mergeCells('W2:AQ2');
-            $sheet->setBorder('W2:AQ2', 'thin');
-            $sheet->cells('A2:AU2', function($cells) {
+            $sheet->mergeCells('V2:AM2');
+            $sheet->setBorder('V2:AM2', 'thin');
+            $sheet->cells('A2:AM2', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setAlignment('center');
             });
-            
-            $sheet->cells('W2', function ($cells) {
+
+            $sheet->cells('V2', function ($cells) {
                 $cells->setBorder('none', 'none', 'none', 'thin');
             });
             $sheet->cells('AI2:AO2', function($cells) {
-                $cells->setBorder('none', 'none', 'thin', 'thin');
+                $cells->setBorder('none', 'none', 'none', 'thin');
             });
-            $sheet->cells('AV2:BR2', function($cells) {
+            $sheet->cells('AN2:BJ2', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('AV2:BR2', function($cells) {
+            $sheet->cells('AN2:BJ2', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BS2:BY2', function($cells) {
+            $sheet->cells('BK2:CB2', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            // $sheet->mergeCells('BS2:BU3');
-            // $sheet->mergeCells('BV2:BX3');
-            // $sheet->cells('CF2:CL2', function($cells) {
-            //     $cells->setBackground('#9FF781');
-            //     $cells->setBorder('none', 'thin', 'none', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('BZ2:CD2', function($cells) {
-            //     $cells->setBackground('#A9A9F5');
-            //     $cells->setBorder('none', 'thin', 'none', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('CE2', function($cells) {
-            //     $cells->setBackground('#A9F5F2');
-            //     $cells->setBorder('none', 'thin', 'none', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('CM2:CS2', function($cells) {
-            //     $cells->setBackground('#9FF781');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('CM2:CU2', function($cells) {
-            //     $cells->setBackground('#81BEF7');
-            //     $cells->setAlignment('center');
-            // });
             // Three level titles
             $sheet->appendRow([
                 '','','','','','','','',
@@ -310,62 +252,39 @@ class ReportMonitoreoAldea20 extends Command
                 // Datos de Representante Legal
                 'Datos de Representante Legal',
                 '','','','','','','','','','','',
-                'Datos de Contacto','','','','','','',
+                '','','','','','','',
                 //'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
             ]);
-            $sheet->setBorder('AI3:AO3', 'thin');
-            $sheet->mergeCells('W3:AH3');
-            $sheet->mergeCells('AI3:AO3');
-            $sheet->cells('W3:AH3', function($cells) {
+
+            $sheet->mergeCells('V3:AJ3');
+
+            $sheet->cells('A3:H3', function ($cells) {
+                $cells->setBorder('none', 'none', 'thin', 'none');
+                $cells->setBackground('#A9F5F2');
+            });
+
+            $sheet->cells('V3:AJ3', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BS3:BY3', function($cells) {
+            $sheet->cells('BK3:CB3', function($cells) {
                 $cells->setBackground('#F5BCA9');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            // $sheet->cells('CM3:CU3', function($cells) {
-            //     $cells->setBackground('#81BEF7');
-            //     $cells->setBorder('none', 'thin', 'thin', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            $sheet->cells('AR3:AU3', function($cells) {
+
+            $sheet->cells('AK3:AM3', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            // $sheet->cells('CE3', function($cells) {
-            //     $cells->setBackground('#A9F5F2');
-            //     $cells->setBorder('none', 'thin', 'thin', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('BZ3:CD3', function($cells) {
-            //     $cells->setBackground('#A9A9F5');
-            //     $cells->setBorder('none', 'thin', 'thin', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('CF3:CL3', function($cells) {
-            //     $cells->setBackground('#9FF781');
-            //     $cells->setBorder('none', 'thin', 'thin', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            $sheet->cells('AV3:BR3', function($cells) {
+            $sheet->cells('AN3:BJ3', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('AP3:AQ3', function($cells) {
-                $cells->setBackground('#A9F5F2');
-                $cells->setBorder('none', 'none', 'thin', 'thin');
-                $cells->setAlignment('center');
-            });
-            $sheet->cells('AI3:AO3', function($cells) {
-                $cells->setBorder('thin', 'none', 'thin', 'thin');
-                $cells->setBackground('#A9F5F2');
-                $cells->setAlignment('center');
-            });
-            $sheet->cells('I3:V3', function($cells) {
+            $sheet->cells('I3:U3', function($cells) {
                 $cells->setBackground('#A9F5F2');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -393,7 +312,6 @@ class ReportMonitoreoAldea20 extends Command
                 'Ciudad de Residencia',
                 'Departamento',
                 'Dirección de Correspondencia',
-                'Código Postal',
                 'Nombres Completos',
                 'Apellidos Completos',
                 'Tipo de Documento',
@@ -406,13 +324,6 @@ class ReportMonitoreoAldea20 extends Command
                 'Departamento',
                 'Dirección de Domicilio',
                 'Nombres',
-                'Primer Apellido',
-                'Segundo Apellido',
-                'Número de Teléfono',
-                'Número Celular',
-                'Correo Electrónico',
-                'Dirección de Correspondencia',
-                'Codigo Postal',
                 'NIT',
                 'Razón Social',
                 'CIIU',
@@ -420,7 +331,6 @@ class ReportMonitoreoAldea20 extends Command
                 'Sector Económico o Industria',
                 'Nivel de estudio del Emprendedor o Empresario',
                 // Momento 1
-                'Empresa constituida',
                 'Empresa constituida ( Puntaje obtenido )',
                 'Personería Jurídica',
                 'Personería Jurídica ( Puntaje obtenido )',
@@ -436,122 +346,68 @@ class ReportMonitoreoAldea20 extends Command
                 'Dedicación 100% líder ( Puntaje obtenido )',
                 'No está buscando trabajo',
                 'No está buscando trabajo ( Puntaje obtenido )',
-                // 'Rango Evaluacion Momento 1',
                 'Total Puntaje Final Momento 1',
-                // 'Rango Inferior Momento 1',
-                // 'Rango Superior Momento 1',
-                // 'Sector Económico o Industria Ajustado por Evaluador',
                 // Momento 2
                 'Observaciones Evaluación Momento 2',
+                'Resultado Reto 1.2',
                 'Nombre del Evaluador Momento 2',
                 'Fecha de asignación de la postulación al evaluador',
                 'Fecha Evaluación Momento 2',
                 'Fecha de Notificación',
                 'Puntaje final Momento 2',
-                // // Momento 3
-                'Evaluador 1',
-                'Comentario evaluador 1',
+                // Momento 3
+                'Nombre evaluador 1',
+                'Fecha asignacion evaluador 1',
                 'Puntaje evaluador 1',
-                'Evaluador 2',
-                'Comentario evaluador 2',
+                'Comentario evaluador 1',
+                'Fecha asignacion evaluador 2',
+                'Nombre evaluador 2',
                 'Puntaje evaluador 2',
-                'Promedio evaluación',
-                // 'Recomendaciones / Comentarios de Líder Reto 2 a Reto 4',
-                // 'Fecha Notificación Reto 2',
-                // // RETO 2 - RETO 3 - RETO 4
-                // 'Valor de la Llave en Números',
-                // 'Valor de la Llave en Letras',
-                // 'Categoría de Servicio  1',
-                // 'Categoría de Servicio  2',
-                // 'Categoría de Servicio  3',
-                // // TRANSVERSAL
-                // 'Estado del Empresario',
-                // // RETO 3
-                // 'Fecha de aceptación carta de compromiso',
-                // 'Estado de la llave',
-                // 'Número de acuerdos suscritos (validados por iNNpulsa Colombia)',
-                // 'Valor de los acuerdos suscritos (Validados por iNNpulsa Colombia)',
-                // 'Valor recursos liberados',
-                // 'Fecha de finalización servicios',
-                // 'Valor total de los servicios pagados',
-                // // RETO 4
-                // '¿Cómo genera ingresos tu empresa o negocio?',
-                // 'Tu empresa o emprendimiento cuenta con',
-                // 'Describe tu producto (bien o servicio) innovador',
-                // 'Tu producto o servicio compite y gana en el mercado debido a',
-                // '¿Cuál es el estado de desarrollo del producto(bien o servicio), proceso o modelo?',
-                // 'Tu negocio cuenta con un equipo emprendedor o directivo conformado por los siguientes perfiles:',
-                // 'Indica el número de empleados formales de tu empresa o emprendimiento',
-                // '¿De las ventas de este año, cúanto ha ganado la empresa?',
-                // 'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos del año en curso'
+                'Comentario evaluador 2',
+                'Promedio final',
+                'Lider 1 - Nombres y apellidos',
+                'Lider 1 - Sexo',
+                'Integrante 2 - Nombres y apellidos',
+                'Integrante 2 - Sexo',
+                'Integrante 3 - Nombres y apellidos',
+                'Integrante 3 - Sexo',
+                'Integrante 4 - Nombres y apellidos',
+                'Integrante 4 - Sexo',
+                'Resultado final reto 1',
             ]);
-            // $sheet->setBorder('AR4:AU4', 'thin');
-            // $sheet->setBorder('A4:H4', 'thin');
-            // $sheet->setBorder('I4:V4', 'thin');
-            // $sheet->setBorder('W4:AO4', 'thin');
-            // $sheet->setBorder('AP4:AQ4', 'thin');
-            // $sheet->setBorder('AV4:CA4', 'thin');
-            // $sheet->setBorder('CB4:CU4', 'thin');
-            // $sheet->setBorder('CN4:CR4', 'thin');
-            // $sheet->setBorder('CE4', 'thin');
-            // $sheet->setBorder('CF4:CL4', 'thin');
-            // $sheet->setBorder('CM4:CU4', 'thin');
-            $sheet->cells('A3:H3', function ($cells) {
-                $cells->setBorder('none', 'none', 'thin', 'none');
+
+            $sheet->setBorder('A4:AM4', 'thin');
+            $sheet->setBorder('AV4:BR4', 'thin');
+            $sheet->setBorder('I4:V4', 'thin');
+            $sheet->setBorder('W4:AH4', 'thin');
+            $sheet->setBorder('BK4:CB4', 'thin');
+
+            $sheet->cells('A4:AM4', function ($cells) {
+                $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
             });
-            // $sheet->cells('AP4:AQ4', function ($cells) {
-            //     $cells->setBorder('none', 'thin', 'thin', 'none');
-            //     $cells->setBackground('#A9F5F2');
-            // });
-            // $sheet->cells('BW4:BY4', function($cells) {
-            //     $cells->setBackground('#F5BCA9');
-            //     $cells->setBorder('thin', 'thin', 'thin', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('AR4:AU4', function($cells) {
-            //     $cells->setBorder('none', 'thin', 'thin', 'none');
-            //     $cells->setBackground('#A9F5F2');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('CM4:CU4', function($cells) {
-            //     $cells->setBorder('none', 'thin', 'thin', 'none');
-            //     $cells->setBackground('#81BEF7');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('CF4:CL4', function($cells) {
-            //     $cells->setBorder('none', 'thin', 'thin', 'none');
-            //     $cells->setBackground('#9FF781');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('BZ4:CD4', function($cells) {
-            //     $cells->setBackground('#A9A9F5');
-            //     $cells->setBorder('none', 'thin', 'thin', 'thin');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('I4:V4', function ($cells) {
-            //     $cells->setBorder('none', 'thin', 'thin', 'none');
-            //     $cells->setBackground('#A9F5F2');
-            // });
-            // $sheet->cells('AV4:BV4', function($cells) {
-            //     $cells->setBorder('none', 'thin', 'thin', 'none');
-            //     $cells->setBackground('#F5D0A9');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('A4:H4', function ($cells) {
-            //     $cells->setBorder('none', 'thin', 'thin', 'none');
-            //     $cells->setBackground('#A9F5F2');
-            // });
-            // $sheet->cells('CE4', function($cells) {
-            //     $cells->setBorder('none', 'thin', 'thin', 'none');
-            //     $cells->setBackground('#A9F5F2');
-            //     $cells->setAlignment('center');
-            // });
-            // $sheet->cells('W4:AO4', function($cells) {
-            //     $cells->setBorder('none', 'thin', 'thin', 'none');
-            //     $cells->setBackground('#A9F5F2');
-            //     $cells->setAlignment('center');
-            // });
+            $sheet->cells('AN4:BJ4', function($cells) {
+                $cells->setBackground('#F5D0A9');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+            $sheet->cells('I4:U4', function($cells) {
+                $cells->setBackground('#A9F5F2');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+
+            $sheet->cells('W4:AH4', function($cells) {
+                $cells->setBackground('#A9F5F2');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+            $sheet->cells('BK4:CB4', function($cells) {
+                $cells->setBackground('#F5BCA9');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+
             foreach ($data as $value) {
                 $categorias_marketplace = []; // explode(',', $value->categorias_marketplace)
                 if (isset($value->register_phase_2)) {
@@ -560,7 +416,7 @@ class ReportMonitoreoAldea20 extends Command
                     }
                 }
                 $ciiu = str_pad($value->codigo_sector_interes,4,'0',STR_PAD_LEFT).'-'.$value->nombre_sector_interes;
-                
+
                 // Evaluadore momento 3
                 $promedio_momento3 = 0;
                 $puntaje_evaluador1_momento3 = 0;
@@ -571,135 +427,106 @@ class ReportMonitoreoAldea20 extends Command
                 $evaluador2_momento3 = "";
                 $comentario_evaluador2_momento3 = "";
                 $puntaje_evaluador2_momento3 = 0;
+                $fecha_asignacion_evaluador1_momento3 = "";
+                $fecha_asignacion_evaluador2_momento3 = "";
 
                 $evaluadores_momento3 = $this->getEvaluatorMoment3($value->crfu_reto2);
-                
+
                 if(count($evaluadores_momento3) > 0){
                     $evaluador1_momento3 = $evaluadores_momento3[0]->nombre_evaluador_momento3;
                     $comentario_evaluador1_momento3 = $evaluadores_momento3[0]->comentario_resultado_evaluacion;
                     $puntaje_evaluador1_momento3 = $evaluadores_momento3[0]->puntaje_total_eval_emprendi;
+                    $fecha_asignacion_evaluador1_momento3 = $evaluadores_momento3[0]->fecha_asignacion_jurado;
                 } else if(count($evaluadores_momento3) > 1){
                     $evaluador2_momento3 = $evaluadores_momento3[1]->nombre_evaluador_momento3;
                     $comentario_evaluador2_momento3 = $evaluadores_momento3[1]->comentario_resultado_evaluacion;
-                    $puntaje_evaluador2_momento3 = $evaluadores_momento3[1]->puntaje_total_eval_emprendi;              
+                    $puntaje_evaluador2_momento3 = $evaluadores_momento3[1]->puntaje_total_eval_emprendi;
+                    $fecha_asignacion_evaluador2_momento3 = $evaluadores_momento3[1]->fecha_asignacion_jurado;
                 }
 
                 $promedio_momento3 = ($puntaje_evaluador1_momento3+$puntaje_evaluador2_momento3)/2;
-                
+
                 $sheet->appendRow([
-                $value->numero_registro_convocatoria,
-                $value->fecha_registro_convocatoria . " " .$value->hora_registro_convocatoria,
-                $value->empresa_constituida,
-                $value->nombre_clase_emprendimiento,
-                $value->nombre_proyecto,
-                $value->ciudad_pregunta,
-                $value->distrito_pregunta,
-                $value->region_pregunta,
-                isset(Usuario::$gender[$value->genero_persona]) ? Usuario::$gender[$value->genero_persona]: '',
-                $value->nombre_usuario,
-                $value->primer_apellido_persona,
-                $value->segundo_apellido_persona,
-                $value->tipo_documento,
-                $value->numero_documento,
-                $value->lugar_expedicion_documento,
-                $value->telefono_usuario,
-                $value->movil_usuario,
-                $value->correo_electronico,
-                $value->ciudad_usuario,
-                $value->departamento_usuario,
-                $value->direccion_usuario,
-                $value->codigo_postal_usuario,
-                // TRANSVERSAL
-                $value->nombre_representante_legal,
-                $value->apellidos_representante_legal,
-                $value->tipo_identificacion_rep_legal,
-                $value->identificacion_rep_legal,
-                $value->ciudad_expedicion_epresentante,
-                $value->telefono_rep_legal,
-                $value->celular_rep_legal,
-                $value->correo_rep_legal,
-                $value->ciudad_residencia_rep,
-                $value->distrito_residencia_rep,
-                $value->direccion_rep_legal,
-                $value->nombre_usuario,
-                $value->primer_apellido_persona,
-                $value->segundo_apellido_persona,
-                $value->telefono_usuario,
-                $value->movil_usuario,
-                $value->correo_electronico,
-                $value->direccion_usuario ,
-                $value->codigo_postal_usuario,
-                $value->identificacion_usuario,
-                $value->nombre_proyecto,
-                $ciiu,
-                $value->nombre_sector_economico,
-                $value->nombre_categoria_proyecto,
-                $value->nivel_estudio_usuario,
-                // Momento 1
-                $value->empresa_constituida,
-                isset($this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response) ? $this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response : 0,
-                $value->personeria_juridica,
-                isset($this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response) ? $this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response : 0,
-                $value->menos_anos,
-                $this->getDifferenceYears($value->codigo_usuario_encuesta),
-                $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual) : money_format("%i", $value->total_ano_anterior),
-                $this->getMasDe100__4336($value->codigo_usuario_encuesta) instanceof RespuestaEncuesta ? 10 : 0,
-                money_format("%i", $value->mas_de_100),
-                $this->getProyecionMas__4342($value->codigo_usuario_encuesta),
-                $value->equipo_emprendedor,
-                isset($this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response) ? $this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response : 0,
-                $value->dedicacion,
-                $this->getDedicacion__4373($value->codigo_usuario_encuesta),
-                $this->getQuestion7323($value->codigo_usuario_encuesta),
-                isset($this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->response) ? $this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->response : 0,
-                // '',
-                // $value->rango_reto1,
-                $value->puntaje_total_encuesta,
-                // $value->rango_inferior_reto12,
-                // $value->rango_superior_reto12,
-                // $value->nombre_categoria_proyecto_evaluador,
-                $value->comentario_resultado_evaluacion,
-                $value->nombre_evaluador,
-                $value->fecha_asignacion_jurado,
-                $value->fecha_resultado_evaluacion,
-                $value->notificacion_cambio_registro_fase,
-                $value->puntaje_total_eval_emprendi,
-                // // Momento 2
-                $evaluador1_momento3,
-                $comentario_evaluador1_momento3,
-                $puntaje_evaluador1_momento3,
-                $evaluador2_momento3,
-                $comentario_evaluador2_momento3,
-                $puntaje_evaluador2_momento3,
-                $promedio_momento3,
-                // '',
-                // '',
-                // // RETO 2 - RETO 3 - RETO 4
-                // '',
-                // '',
-                // '',
-                // '',
-                // '',
-                // // TRANSVERSAL
-                // '',
-                // // RETO 3 - RETO 4
-                // '',
-                // '',
-                // '',
-                // '',
-                // '',
-                // '',
-                // '',
-                // // RETO 4
-                // '',
-                // '',
-                // '',
-                // '',
-                // '',
-                // '',
-                // '',
-                // '',
-                // '',
+                    $value->numero_registro_convocatoria,
+                    $value->fecha_registro_convocatoria . " " .$value->hora_registro_convocatoria,
+                    $value->empresa_constituida,
+                    $value->nombre_clase_emprendimiento,
+                    $value->nombre_proyecto,
+                    $value->ciudad_pregunta,
+                    $value->distrito_pregunta,
+                    $value->region_pregunta,
+                    isset(Usuario::$gender[$value->genero_persona]) ? Usuario::$gender[$value->genero_persona]: '',
+                    $value->nombre_usuario,
+                    $value->primer_apellido_persona,
+                    $value->segundo_apellido_persona,
+                    $value->tipo_documento,
+                    $value->numero_documento,
+                    $value->lugar_expedicion_documento,
+                    $value->telefono_usuario,
+                    $value->movil_usuario,
+                    $value->correo_electronico,
+                    $value->ciudad_usuario,
+                    $value->departamento_usuario,
+                    $value->direccion_usuario,
+                    $value->nombre_representante_legal,
+                    $value->apellidos_representante_legal,
+                    $value->tipo_identificacion_rep_legal,
+                    $value->identificacion_rep_legal,
+                    $value->ciudad_expedicion_epresentante,
+                    $value->telefono_rep_legal,
+                    $value->celular_rep_legal,
+                    $value->correo_rep_legal,
+                    $value->ciudad_residencia_rep,
+                    $value->distrito_residencia_rep,
+                    $value->direccion_rep_legal,
+                    $value->nombre_usuario,
+                    $value->identificacion_usuario,
+                    $value->nombre_proyecto,
+                    $ciiu,
+                    $value->nombre_sector_economico,
+                    $value->nombre_categoria_proyecto,
+                    $value->nivel_estudio_usuario,
+                    isset($this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response) ? $this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response : 0,
+                    $value->personeria_juridica,
+                    isset($this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response) ? $this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response : 0,
+                    $value->menos_anos,
+                    $this->getDifferenceYears($value->codigo_usuario_encuesta),
+                    $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual) : money_format("%i", $value->total_ano_anterior),
+                    $this->getMasDe100__4336($value->codigo_usuario_encuesta) instanceof RespuestaEncuesta ? 10 : 0,
+                    money_format("%i", $value->mas_de_100),
+                    $this->getProyecionMas__4342($value->codigo_usuario_encuesta),
+                    $value->equipo_emprendedor,
+                    isset($this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response) ? $this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response : 0,
+                    $value->dedicacion,
+                    $this->getDedicacion__4373($value->codigo_usuario_encuesta),
+                    $this->getQuestion7323($value->codigo_usuario_encuesta),
+                    isset($this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->response) ? $this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->response : 0,
+                    $value->puntaje_total_encuesta,
+                    $value->comentario_resultado_evaluacion,
+                    isset($this->getResultEvaluationChallenge__1_2($value->crfu_reto12)->componente) ? $this->getResultEvaluationChallenge__1_2($value->crfu_reto12)->componente : '',
+                    $value->nombre_evaluador,
+                    $value->fecha_asignacion_jurado,
+                    $value->fecha_resultado_evaluacion,
+                    $value->notificacion_cambio_registro_fase,
+                    $value->puntaje_total_eval_emprendi,
+                    $evaluador1_momento3,
+                    $fecha_asignacion_evaluador1_momento3,
+                    $puntaje_evaluador1_momento3,
+                    $comentario_evaluador1_momento3,
+                    $fecha_asignacion_evaluador2_momento3,
+                    $evaluador2_momento3,
+                    $puntaje_evaluador2_momento3,
+                    $comentario_evaluador2_momento3,
+                    $promedio_momento3,
+                    isset($this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre : '',
+                    isset($this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero : '',
+                    isset($this->getNameAndGenderTeam('SecondIntegrant__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('SecondIntegrant__Name', $value->codigo_usuario_encuesta)->nombre : '',
+                    isset($this->getNameAndGenderTeam('SecondIntegrant__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('SecondIntegrant__Gender', $value->codigo_usuario_encuesta)->genero : '',
+                    isset($this->getNameAndGenderTeam('ThreeIntegrant__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('ThreeIntegrant__Name', $value->codigo_usuario_encuesta)->nombre : '',
+                    isset($this->getNameAndGenderTeam('ThreeIntegrant__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('ThreeIntegrant__Gender', $value->codigo_usuario_encuesta)->genero : '',
+                    isset($this->getNameAndGenderTeam('FourIntegrant__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('FourIntegrant__Name', $value->codigo_usuario_encuesta)->nombre : '',
+                    isset($this->getNameAndGenderTeam('FourIntegrant__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('FourIntegrant__Gender', $value->codigo_usuario_encuesta)->genero : '',
+                    $this->getFinalScore($value->crfu_reto2)
                 ]);
             }
 
@@ -929,12 +756,105 @@ class ReportMonitoreoAldea20 extends Command
 
     public function getEvaluatorMoment3($codigo_registro_fase_usuario) {
         $query = AsignacionJurado::query();
-        $query->select('evaluador.nombre_usuario as nombre_evaluador_momento3','puntaje_total_eval_emprendi','comentario_resultado_evaluacion');
+        $query->select('evaluador.nombre_usuario as nombre_evaluador_momento3','puntaje_total_eval_emprendi','comentario_resultado_evaluacion', 'fecha_asignacion_jurado');
         $query->join('core.resultado_evaluacion_emprendimiento as ree', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'ree.codigo_asignacion_jurado');
         $query->join('seguridad.usuario as evaluador', 'asignacion_jurado.codigo_usuario', '=', 'evaluador.codigo_usuario');
         $query->join('core.persona as pevaluador', 'evaluador.codigo_usuario', '=', 'pevaluador.codigo_usuario');
         $query->where('asignacion_jurado.codigo_registro_fase_usuario', '=', $codigo_registro_fase_usuario);
         $data = $query->get();
         return $data;
+    }
+
+    /**
+     * Get Result Evaluation Challenge 1.2
+     */
+
+    public function getResultEvaluationChallenge__1_2($register){
+        $query = RegistroFaseUsuario::query();
+        $query->select('opc_eval_pregunta.nombre_opc_eval_pregunta as componente');
+        $query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+        $query->join('core.resultado_evaluacion_emprendimiento', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado');
+        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+        $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+        $query->where('registro_fase_usuario.codigo_registro_fase_usuario', $register);
+
+        return $query->first();
+    }
+
+    /**
+     * Get Name and Gender of Team
+     */
+
+    public function getNameAndGenderTeam($integrant, $userSurvey) {
+        $query = RespuestaEncuesta::query();
+        switch ($integrant) {
+            case 'Leader__Name':
+                $query->select('texto_respuesta_encuesta as nombre');
+                $query->where('codigo_opcion_encuesta', 7251);
+                $query->where('cor_codigo_opcion_encuesta', 7269);
+            break;
+            case 'SecondIntegrant__Name':
+                $query->select('texto_respuesta_encuesta as nombre');
+                $query->where('codigo_opcion_encuesta', 7251);
+                $query->where('cor_codigo_opcion_encuesta', 7270);
+            break;
+            case 'ThreeIntegrant__Name':
+                $query->select('texto_respuesta_encuesta as nombre');
+                $query->where('codigo_opcion_encuesta', 7251);
+                $query->where('cor_codigo_opcion_encuesta', 7271);
+            break;
+            case 'FourIntegrant__Name':
+                $query->select('texto_respuesta_encuesta as nombre');
+                $query->where('codigo_opcion_encuesta', 7251);
+                $query->where('cor_codigo_opcion_encuesta', 7272);
+            break;
+            case 'Leader__Gender':
+                $query->select('nombre_item_opcion_encuesta as genero');
+                $query->join('core.item_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', '=', DB::raw('item_opcion_encuesta.codigo_item_opcion_encuesta::varchar(255)'));
+                $query->where('respuesta_encuesta.codigo_opcion_encuesta', 7252);
+                $query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', 7269);
+            break;
+            case 'SecondIntegrant__Gender':
+                $query->select('nombre_item_opcion_encuesta as genero');
+                $query->join('core.item_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', '=', DB::raw('item_opcion_encuesta.codigo_item_opcion_encuesta::varchar(255)'));
+                $query->where('respuesta_encuesta.codigo_opcion_encuesta', 7252);
+                $query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', 7270);
+            break;
+            case 'ThreeIntegrant__Gender':
+                $query->select('nombre_item_opcion_encuesta as genero');
+                $query->join('core.item_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', '=', DB::raw('item_opcion_encuesta.codigo_item_opcion_encuesta::varchar(255)'));
+                $query->where('respuesta_encuesta.codigo_opcion_encuesta', 7252);
+                $query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', 7271);
+            break;
+            case 'FourIntegrant__Gender':
+                $query->select('nombre_item_opcion_encuesta as genero');
+                $query->join('core.item_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', '=', DB::raw('item_opcion_encuesta.codigo_item_opcion_encuesta::varchar(255)'));
+                $query->where('respuesta_encuesta.codigo_opcion_encuesta', 7252);
+                $query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', 7272);;
+            break;
+        }
+        $query->where('codigo_pregunta_encuesta', 4373);
+        $query->where('codigo_usuario_encuesta', $userSurvey);
+
+        return $query->first();
+    }
+
+    public function getFinalScore($register) {
+        $query = PuntajeRegistroFase::query();
+        $query->select('valor_puntaje_registro_fase');
+        $query->where('codigo_registro_fase_usuario', $register);
+        $query->where('codigo_estado', Estado::getState('active'));
+        $data = $query->first();
+        $response = '';
+
+        if($data instanceof PuntajeRegistroFase) {
+            if ($data->valor_puntaje_registro_fase > 60) {
+                $response = 'PASA';
+            } else {
+                $response = 'NO PASA';
+            }
+        }
+
+        return $response;
     }
 }
