@@ -1653,7 +1653,7 @@ class Innpulsa
 		$object = new \stdClass();
 
 		$query = RegistroFaseUsuario::query();
-		$query->select('registro_fase_usuario.codigo_usuario', 'registro_convocatoria.codigo_usuario_encuesta', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento', 'numero_registro_convocatoria', 'genero_persona', 'person.fecha_nacimiento_usuario', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
+		$query->select('registro_fase_usuario.codigo_usuario', 'sector_interes.nombre_sector_interes', 'sector_interes.codigo_sector_interes', 'registro_convocatoria.codigo_usuario_encuesta', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento', 'numero_registro_convocatoria', 'genero_persona', 'person.fecha_nacimiento_usuario', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
 
 		// Person data
 		DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
@@ -1682,6 +1682,7 @@ class Innpulsa
 		// User Program
 		$query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
 		$query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
+		$query->leftJoin('core.sector_interes', 'sector_interes.codigo_sector_interes', '=', 'entidad.codigo_sector_interes');
 
 		$query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
 		$query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
@@ -1730,22 +1731,17 @@ class Innpulsa
 			$scoring = $filters['scoring'];
 			$query->whereRaw("
 				(CASE fase.codigo_fase
-					WHEN 134
-						THEN (
+				WHEN 253
+					THEN (
 							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
 							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
 						)
 					ELSE (
 						COALESCE(
-							(
-								SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
-								JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
-								JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
-								WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
-								AND resultado_evaluacion_emprendimiento.codigo_estado = 8
-								AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
-								AND rfe.codigo_fase = 150
-							), 0)
+						(
+								(puntaje_registro_fase.valor_puntaje_registro_fase)
+							), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta
+							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta))
 						)
 				END)$sortby $scoring");
 		}
@@ -1756,7 +1752,7 @@ class Innpulsa
 			$scoring_2 = $filters['scoring_2'];
 			$query->whereRaw("
 				(CASE fase.codigo_fase
-					WHEN 134
+					WHEN 253
 						THEN (
 							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
 							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
@@ -1764,14 +1760,9 @@ class Innpulsa
 					ELSE (
 						COALESCE(
 							(
-								SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
-								JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
-								JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
-								WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
-								AND resultado_evaluacion_emprendimiento.codigo_estado = 8
-								AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
-								AND rfe.codigo_fase = 150
-							), 0)
+								(puntaje_registro_fase.valor_puntaje_registro_fase)
+							), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta
+							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta))
 						)
 				END)$sortby_2 $scoring_2");
 		}
@@ -1793,6 +1784,7 @@ class Innpulsa
 		$header[] = 'Fecha de nacimiento';
 		$header[] = 'Proyecto / Empresa';
 		$header[] = 'Tipo';
+		$header[] = 'CIIU';
 		$header[] = 'Nit';
 		$header[] = 'Fecha postulación';
 		$header[] = 'Fecha registro';
@@ -1859,9 +1851,6 @@ class Innpulsa
 				}
 			}
 		}
-
-		$header[] ="Puntaje primer reto";
-		$header[] ="Puntaje reto 1.2";
 
 		// Preparar Respuestas
 		$query = RespuestaEncuesta::query();
@@ -1947,6 +1936,7 @@ class Innpulsa
 			$record[] = $usuario->fecha_nacimiento_usuario;
 			$record[] = $usuario->nombre_proyecto;
 			$record[] = $usuario->nombre_clase_emprendimiento;
+			$record[] = isset($usuario->nombre_sector_interes) ? $usuario->codigo_sector_interes.' - '.$usuario->nombre_sector_interes : '';
 			$record[] = $usuario->nit;
 			$record[] = $usuario->fecha_registro_convocatoria.' '.$usuario->hora_registro_convocatoria;
 			$record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
@@ -2640,8 +2630,8 @@ class Innpulsa
 							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
 						)
 					ELSE (
-					 	COALESCE(
-					 		(
+						COALESCE(
+						(
 								(puntaje_registro_fase.valor_puntaje_registro_fase)
 							), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta
 							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta))
