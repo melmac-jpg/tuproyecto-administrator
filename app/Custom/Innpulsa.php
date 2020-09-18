@@ -1665,10 +1665,10 @@ class Innpulsa
 			'),
 		DB::raw('
 				COALESCE(
-			 		(
-			 			SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
-			 			JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
-			 			JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
+					(
+						SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+						JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
+						JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
 						WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
 						AND resultado_evaluacion_emprendimiento.codigo_estado = 8
 						AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
@@ -1697,9 +1697,7 @@ class Innpulsa
 		$query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
 		$query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
 		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
-
 		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
-//    $query->where('registro_convocatoria.codigo_registro_convocatoria', '=', 9601);
 
 		if( isset($filters['email']) && !empty($filters['email']) ) {
 			$email = trim($filters['email']);
@@ -1739,10 +1737,10 @@ class Innpulsa
 						)
 					ELSE (
 						COALESCE(
-					 		(
-					 			SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
-					 			JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
-					 			JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
+							(
+								SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+								JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
+								JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
 								WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
 								AND resultado_evaluacion_emprendimiento.codigo_estado = 8
 								AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
@@ -1765,10 +1763,10 @@ class Innpulsa
 						)
 					ELSE (
 						COALESCE(
-					 		(
-					 			SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
-					 			JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
-					 			JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
+							(
+								SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+								JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
+								JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
 								WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
 								AND resultado_evaluacion_emprendimiento.codigo_estado = 8
 								AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
@@ -1866,11 +1864,11 @@ class Innpulsa
 		$header[] ="Puntaje reto 1.2";
 
 		// Preparar Respuestas
-    	$query = RespuestaEncuesta::query();
-		$query->select('opc_enc.texto_opcion_encuesta','opc_enc.puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta', 'cor_opc.tipo_campo_opcion');
+		$query = RespuestaEncuesta::query();
+		$query->select('opc_enc.texto_opcion_encuesta','opc_enc.puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta', 'cor_opc.tipo_campo_opcion', 'opc_enc.tipo_campo_opcion as opcion_y');
 		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
 		$query->leftjoin('core.opcion_encuesta as opc_enc','respuesta_encuesta.codigo_opcion_encuesta','=','opc_enc.codigo_opcion_encuesta');
-    	$query->leftjoin('core.opcion_encuesta as cor_opc','respuesta_encuesta.cor_codigo_opcion_encuesta', '=','cor_opc.codigo_opcion_encuesta');
+		$query->leftjoin('core.opcion_encuesta as cor_opc','respuesta_encuesta.cor_codigo_opcion_encuesta', '=','cor_opc.codigo_opcion_encuesta');
 		$query->whereIn('respuesta_encuesta.codigo_usuario_encuesta', $usuarios->pluck('codigo_usuario_encuesta')->all() );
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
         $query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
@@ -1898,18 +1896,30 @@ class Innpulsa
 
 				case PreguntaEncuesta::getType('matriz'):
 					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
-					if ($answer->tipo_campo_opcion  == TipoCampoPregunta::getTypeQuestion('select') && $answer->texto_respuesta_encuesta != null && is_numeric($answer->texto_respuesta_encuesta) ) {
-            $queryItemOption = ItemOpcionEncuesta::query();
-            $queryItemOption->select('item_opcion_encuesta.codigo_item_opcion_encuesta', 'item_opcion_encuesta.codigo_opcion_encuesta', 'item_opcion_encuesta.nombre_item_opcion_encuesta');
-            $queryItemOption->where('item_opcion_encuesta.codigo_opcion_encuesta', '=', $answer->cor_codigo_opcion_encuesta);
-            $queryItemOption->where('item_opcion_encuesta.codigo_item_opcion_encuesta', '=', $answer->texto_respuesta_encuesta);
-            $resultItemOption = $queryItemOption->get();
-            if ($resultItemOption->count() > 0) {
-              foreach ($resultItemOption as $item) {
-                $itemOpcion["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $item;
-              }
-            }
-          }
+
+					if ( $answer->tipo_campo_opcion  == TipoCampoPregunta::getTypeQuestion('select') && $answer->texto_respuesta_encuesta != null && is_numeric($answer->texto_respuesta_encuesta) ) {
+						$queryItemOption = ItemOpcionEncuesta::query();
+						$queryItemOption->select('item_opcion_encuesta.codigo_item_opcion_encuesta', 'item_opcion_encuesta.codigo_opcion_encuesta', 'item_opcion_encuesta.nombre_item_opcion_encuesta');
+						$queryItemOption->where('item_opcion_encuesta.codigo_opcion_encuesta', '=', $answer->cor_codigo_opcion_encuesta);
+						$queryItemOption->where('item_opcion_encuesta.codigo_item_opcion_encuesta', '=', (int)$answer->texto_respuesta_encuesta);
+						$resultItemOption = $queryItemOption->get();
+						if ($resultItemOption->count() > 0) {
+							foreach ($resultItemOption as $item) {
+								$itemOpcion["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $item;
+							}
+						}
+					}
+
+					if ( $answer->opcion_y == TipoCampoPregunta::getTypeQuestion('select') ) {
+						$queryItem = ItemOpcionEncuesta::select('item_opcion_encuesta.codigo_item_opcion_encuesta', 'item_opcion_encuesta.codigo_opcion_encuesta', 'item_opcion_encuesta.nombre_item_opcion_encuesta')->where('codigo_item_opcion_encuesta', (int)$answer->texto_respuesta_encuesta)->first();
+						$item = null;
+						if (!$queryItem instanceof ItemOpcionEncuesta) {
+							$item = null;
+						} else {
+							$item = $queryItem;
+							$itemOpcion["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $item;
+						}
+					}
 				break;
 			}
 		}
