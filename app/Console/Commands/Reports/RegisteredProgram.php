@@ -208,11 +208,11 @@ class RegisteredProgram extends Command
                             $header = $result->headers;
                             $data = $result->data;
                         break;
-                        // case Convocatoria::getProgram('aldea__20'):
-                        //     $result = Innpulsa::getResultExportAldea20($arQuestions, $program, $this->argument('filters'));
-                        //     $header = $result->headers;
-                        //     $data = $result->data;
-                        // break;
+                        case Convocatoria::getProgram('aldea__20'):
+                            $result = Innpulsa::getResultExportAldea20($arQuestions, $program, $this->argument('filters'));
+                            $header = $result->headers;
+                            $data = $result->data;
+                        break;
                         case Convocatoria::getProgram('innpulsa_empodera'):
                             $result = Innpulsa::getResultExportAldeaEmpodera($arQuestions, $program, $this->argument('filters'));
                             $header = $result->headers;
