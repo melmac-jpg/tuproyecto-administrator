@@ -23,6 +23,7 @@ class Kernel extends ConsoleKernel
         Commands\LoadExcel::class,
         Commands\LoadInstitution::class,
         Commands\LoadUserRol::class,
+        Commands\LoadEntities::class,        
 
         // Reports
         Commands\Reports\Users::class,
@@ -124,9 +125,9 @@ class Kernel extends ConsoleKernel
         //     ->appendOutputTo($filePath)
         //     ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
-        $filePathEmpodera = storage_path('cron/scheduled_promotion-inactive.txt');
-         $schedule->command('promotions:state')->dailyAt('01:00')
-             ->appendOutputTo($filePathEmpodera)
-             ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+        $filePathPromotion = storage_path('cron/scheduled_promotion-inactive.txt');
+        $schedule->command('promotions:state')->dailyAt('01:00')
+            ->appendOutputTo($filePathPromotion)
+            ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
     }
 }
