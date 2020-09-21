@@ -53,7 +53,7 @@ class ReportReto3 extends Command
             // Prepare data
             $query = RegistroFaseUsuario::query();
             $query->select('numero_registro_convocatoria', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'nombre_clase_emprendimiento', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.identificacion_usuario as codigo_nit', 'uo.correo_electronico', 'uo.telefono_usuario', 'uo.movil_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_aceptacion_carta_compormiso_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra', 'fecha_aprobacion_asesor_acuerdo_compra','rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2','carta_compormiso_compra.fecha_carta_compormiso_compra', 'acuerdo_compra.fecha_finalizacion_actividades',
-                DB::raw("COALESCE(usentity.nombre_usuario, '') as entity_name"), 'usentity.numero_contrato', 'usentity.fecha_inicio_contrato', 'usentity.fecha_fin_contrato', 'producto.nombre_producto', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'valor_total_compra', 'saldo_detalle_voucher', 'ue.biografia_usuario as descripcion_empresa', 'uo.direccion_usuario as direccion_user', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'acuerdo_compra.fecha_radicacion_factura', 'acuerdo_compra.numero_factura', 'acuerdo_compra.fecha_gestion_factura', 'acuerdo_compra.valor_factura', 'estado.nombre_estado', 'uc.numero_contrato as contrato_asesor', 'uc.nombre_usuario as asesor_contrato',
+                DB::raw("COALESCE(usentity.nombre_usuario, '') as entity_name"), 'usentity.numero_contrato', 'usentity.fecha_inicio_contrato', 'usentity.fecha_fin_contrato', 'producto.nombre_producto', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'valor_total_compra', 'saldo_detalle_voucher', 'ue.biografia_usuario as descripcion_empresa', 'uo.direccion_usuario as direccion_user', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'acuerdo_compra.fecha_radicacion_factura', 'acuerdo_compra.numero_factura', 'acuerdo_compra.fecha_gestion_factura', 'acuerdo_compra.valor_factura', 'estado.nombre_estado', 'uc.numero_contrato as contrato_asesor', 'ucp.nombre_usuario as asesor_contrato',
                 DB::raw("(detalle_voucher.valor_detalle_voucher - detalle_voucher.saldo_detalle_voucher) as valor_total_acuerdos"),
                 DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
                 DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
@@ -257,6 +257,7 @@ class ReportReto3 extends Command
             $query->leftJoin('core.acuerdo_compra', 'compra.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
             $query->leftJoin('core.producto', 'compra.codigo_producto', '=', 'producto.codigo_producto');
             $query->leftJoin('seguridad.usuario as uc', 'uc.codigo_usuario', '=', 'producto.codigo_usuario');
+            $query->leftJoin('seguridad.usuario as ucp', 'ucp.codigo_usuario', '=', 'producto.seg_codigo_usuario');
 
             $query->leftJoin('core.categoria_producto_insti', function($join) {
                 $join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
@@ -285,14 +286,14 @@ class ReportReto3 extends Command
 
                     // One level titles
                     $sheet->appendRow([
-                        'DATOS DE CONTACTO','','','','','','','','','','','','','','','','','','RETO 2','','','','','','VINCULACION','','CARTA DE COMPROMISO','','RETO 3','','','','','','','','','','','','','','','','','','FACTURACION']);
+                        'DATOS DE CONTACTO','','','','','','','','','','','','','','','','','','RETO 2','','','','','','VINCULACION','','CARTA DE COMPROMISO','','RETO 3','','','','','','','','','','','','','','','','','','','FACTURACION',                    ]);
 
                     $sheet->mergeCells('A1:R1');
                     $sheet->mergeCells('S1:X1');
                     $sheet->mergeCells('Y1:Z1');
                     $sheet->mergeCells('AA1:AB1');
-                    $sheet->mergeCells('AC1:AT1');
-                    $sheet->mergeCells('AU1:AV1');
+                    $sheet->mergeCells('AC1:AU1');
+                    $sheet->mergeCells('AV1:AW1');
 
                     $sheet->cells('A1:R1', function($cells) {
                         $cells->setBackground('#A9F5F2');
@@ -319,7 +320,7 @@ class ReportReto3 extends Command
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AU1:AV1', function($cells) {
+                    $sheet->cells('AV1:AW1', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
@@ -356,9 +357,10 @@ class ReportReto3 extends Command
                         'Fecha de Aceptación Carta de Compromiso',
                         'No Contrato Asesor',
                         'Nombre Asesor',
+                        'No Factura',
                         'NIT Asesor',
-                        'Categoría de servicio',
                         'Nombre del Servicio',
+                        'Categoría de servicio',
                         'Fecha inicio de actividades',
                         'Fecha de finalización del acuerdo',
                         'Nueva Fecha de Finalizacion (Prorrogas)',
@@ -376,7 +378,7 @@ class ReportReto3 extends Command
                         'Calificación Asesor a Empresario'
                     ]);
 
-                    $sheet->cells('A2:AV2', function($cells) {
+                    $sheet->cells('A2:AW2', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
@@ -418,8 +420,8 @@ class ReportReto3 extends Command
                             $value->contrato_asesor,
                             $value->asesor_contrato,
                             $value->codigo_nit,
-                            $value->nombre_cat_padre_producto,
                             $value->nombre_categoria_producto,
+                            $value->nombre_cat_padre_producto,
                             $value->fecha_inicio_actividades_acuerdo,
                             $value->fecha_final_actividades_acuerdo,
                             $value->fecha_finalizacion_actividades,
