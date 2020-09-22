@@ -12767,1014 +12767,6 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
-* Class ArticleCreateEditView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ArticleCreateEditView = Backbone.View.extend({
-        el: '#articles-content',
-        events: {
-            'submit #form-article': 'addArticle',
-            'click #twitter-tab': 'onRenderViewTabTwitter',
-            'click #facebook-tab': 'onRenderViewTabFacebook'
-        },
-        parameters: {
-            codigo_contenido: null
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Events Listener
-            this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
-
-            // Events listener custom
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            // Initialize attributes
-            this.$formCreate = this.$('#form-article');
-            this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
-
-            if(this.model.id){
-                this.referenceViews();
-            }
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-
-            this.ready();
-
-            // render uploader and cropper of image
-            this.setImgUploaderCrop();
-        },
-
-        /**
-        * fires libraries js
-        */
-        ready: function () {
-            var _this = this;
-
-            // input mask
-            this.$(":input").inputmask();
-        },
-
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-            if( this.$('#section-channel-content').length > 0 ){
-                // Render multiselect channel content
-                this.channelContentView = new app.ChannelContentView({
-                    el: this.$('#section-channel-content'),
-                    parameters:{
-                        id_contenido: this.model.get('codigo_contenido'),
-                        tipo_contenido: window._tp.getModule['blog']
-                    }
-                });
-            }
-
-            if(this.model.id){
-                this.articleSeoView = new app.ArticleSeoView({
-                    model: this.model
-                });
-                this.articleSeoView.render();
-            }
-        },
-
-        /**
-        * Render view tap facebook
-        */
-        onRenderViewTabFacebook: function () {
-            // Tab facebook
-            if ( this.socialSeoView instanceof Backbone.View ){
-                this.socialSeoView.stopListening();
-                this.socialSeoView.undelegateEvents();
-            }
-
-            this.socialSeoView = new app.SocialSeoView({
-                el: '#tab_facebook',
-                model: this.model,
-                parameters: {
-                    social: 'facebook',
-                    fieldimage: 'imagen_facebook',
-                    data: {
-                        nombre: this.model.get('nombre_facebook'),
-                        imagen: this.model.get('imagen_facebook'),
-                        descripcion: this.model.get('descripcion_facebook')
-                    }
-                }
-            });
-            this.socialSeoView.render();
-        },
-
-        /**
-        * Render view tap twitter
-        */
-        onRenderViewTabTwitter: function () {
-            if ( this.socialSeoView instanceof Backbone.View ){
-                this.socialSeoView.stopListening();
-                this.socialSeoView.undelegateEvents();
-            }
-
-            // Tab twitter
-            this.socialSeoView = new app.SocialSeoView({
-                el: '#tab_twitter',
-                model: this.model,
-                parameters: {
-                    social: 'twitter',
-                    fieldimage: 'imagen_twitter',
-                    data: {
-                        nombre: this.model.get('nombre_twitter'),
-                        imagen: this.model.get('imagen_twitter'),
-                        descripcion: this.model.get('descripcion_twitter')
-                    }
-                }
-            });
-            this.socialSeoView.render();
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                wrap: this.$el,
-                direct: false
-            });
-
-            // response success or error
-            var type = resp.success ? 'success' : 'alert',
-                text = resp.success ?
-                        (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
-
-            if( _.isObject( resp.errors ) ) {
-
-                var listError = '<ul>';
-
-                $.each(resp.errors, function(field, item) {
-                     listError += '<li>'+ item[0] +'</li>';
-                });
-                listError += '</ul>';
-
-                text = listError;
-            }
-
-            var conf = {
-                'text': text,
-                'type': type
-            };
-            _.extend(this.configAlert, conf);
-
-            //complete proccess
-            if( resp.success !== undefined ) {
-                if( resp.success ){
-                    window.Misc.showAlertBox(this.configAlert);
-
-                    if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('contenido.edit', {contenido: this.model.get('codigo_contenido')}) ) );
-                    }
-                }else {
-                    window.Misc.showAlertBox(this.configAlert);
-                }
-            }
-        },
-
-        /*
-         * Add article
-        */
-        addArticle: function (e) {
-            e.preventDefault();
-
-            var data = window.Misc.formToJson( e.target )
-            this.model.save( data, {patch: true, wait: true} );
-        },
-
-        // ===============================================================
-		//              start of image uploader crop
-		// ===============================================================
-
-		/**
-		* set image uploader crop
-		*/
-		setImgUploaderCrop: function () {
-
-			var _this = this;
-
-			this.$wrapperImgToCrop.imageUploaderCrop({
-				formCrop: this.$('#form-article'),
-				imgCrop: this.$('#img-article-tocrop'),
-				previewImg: this.$('#article-preview-tocrop'),
-				uploaderImg: this.$('#uploader-article-image'),
-				templateImgUploader: 'qq-img-uploader-crop-template',
-                btnToCrop: this.$('#btn-to-crop'),
-				configImg: {
-					maxWidthImg : 780 * 4,
-					maxHeightImg : 520 * 4,
-					minWidthImg : 780,
-					minHeightImg : 520
-				},
-				uploadding: {
-					inputName: 'file',
-					endpoint: document.url + Route.route('file.temp'),
-					customHeaders: {
-						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-					},
-					params: {
-						'_token': $('meta[name="csrf-token"]').attr('content')
-					}
-				},
-                messages: window._tp.messages,
-				cropping: {
-					endpoint: document.url + Route.route('file.crop'),
-					params: {}
-				},
-				extraDropzones: [this.$('#image-crop-article')],
-				// Events handlers
-				callbacks: {
-					onLoadImg: function ($uploaderImg, id, name) {
-
-						window.Misc.setSpinner( $uploaderImg );
-					},
-					onCompleteLoad: function ($uploaderImg, id, name, res) {
-						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
-
-						window.Misc.removeSpinner({
-							'wrap': $uploaderImg,
-							'direct': false
-						});
-
-                        if(res.success){
-                            window.Misc.showAlertBox({
-                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
-                                type: 'info'
-                            });
-                        }
-					},
-					onCropping: function (jcrop_img) {
-						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
-					},
-					onCropComplete: function (jcrop_img, resp, jqXHR) {
-						// response success or error
-						var confCrop = {},
-							type = resp.success ? 'success' : 'alert',
-							text = resp.success ?
-								(resp.message !== undefined ? resp.message : '')
-								: resp.errors;
-
-						if( _.isObject( resp.errors ) ){
-
-							var listError = '<ul>';
-
-							$.each(resp.errors, function(field, item) {
-								 listError += '<li>'+ item[0] +'</li>';
-							});
-							listError += '</ul>';
-
-							text = listError;
-						}
-
-						var conf = {
-							wrapper: this.$element.find('.iuc__content-image-to-crop'),
-							text: text,
-							type: type
-						};
-						confCrop = $.extend({}, _this.configAlert, conf);
-
-						if( resp.success !== undefined ) {
-							if( resp.success ){
-								_this.model.set('imagen_contenido', resp.file_path);
-                                _this.$('[name="imagen_contenido"]').val(resp.file_path);
-                                window.Misc.showAlertBox( confCrop );
-							}else{
-								window.Misc.showAlertBox( confCrop );
-							}
-						}
-
-						window.Misc.removeSpinner({
-							'wrap': this.$element.find('.iuc__content-image-to-crop'),
-							'direct': false
-						});
-					},
-					onCropError: function (jcrop_img, jqXHR, error) {
-						var confCrop = {},
-							conf = {
-								wrapper: this.$element.find('.iuc__content-image-to-crop'),
-								text: 'La imagen no puede ser ajustada.',
-								type: 'alert',
-								close: true
-							};
-
-						confCrop = $.extend({}, _this.configAlert, conf);
-
-						window.Misc.removeSpinner({
-							'wrap': this.$element.find('.iuc__content-image-to-crop'),
-							'direct': false
-						});
-						window.Misc.showAlertBox( confCrop );
-					}
-				},
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-				},
-				showConfirm: function (message) {
-					var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-					return promise;
-				},
-				showPrompt: function (message, defaultValue) {
-					var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-					return promise;
-				}
-			});
-		}
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ArticleDetailView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ArticleDetailView = Backbone.View.extend({
-        el: '#articles-content',
-        events: {
-            'submit #form-article': 'addArticle'
-        },
-        parameters: {
-            codigo_contenido: null
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
-            // this.voucherList = new app.PurchasesList();
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Events Listener
-            this.listenTo( this.model, 'change', this.render );
-            this.listenTo( this.model, 'sync', this.responseServer );
-
-            // Events listener custom
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            // Initialize attributes
-            this.referenceViews();
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-
-            this.ready();
-        },
-
-        /**
-        * fires libraries js
-        */
-        ready: function () {
-            var _this = this;
-
-            // input mask
-            this.$(":input").inputmask();
-        },
-
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-            //
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        },
-
-        addArticle: function (e) {
-            e.preventDefault();
-
-            var data = window.Misc.formToJson( e.target )
-            data.codigo_contenido = this.model.get('codigo_contenido');
-            this.model.save( data, {patch: true, wait: true} );
-        }
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ArticleItemView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ArticleItemView = Backbone.View.extend({
-        tagName: 'li',
-        className: 'article-list',
-        template: _.template( ($('#content-list-tpl').html() || '') ),
-        templateConfirm: _.template( ($('#confirm-content-confirm-tpl').html() || '') ),
-        events: {
-            'click .btn-back': 'onModalConfirm',
-            'click .btn-active': 'onModalConfirm',
-            'click .btn-approve': 'onModalConfirm',
-            'click .btn-inactive': 'onModalConfirm'
-        },
-        parameters: {
-            dataFilter: {}
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function (opts) {
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ) {
-
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
-            }
-
-            // Events Listener
-			this.listenTo( this.model, "change", this.render );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function () {
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-
-            return this;
-        },
-
-        // Modal confirm
-        onModalConfirm: function (e) {
-            e.preventDefault();
-
-            var _this = this,
-                action = $(e.target).attr('data-value'),
-                article_name = $(e.target).attr('data-name'),
-                data = {
-                    'change_state': true,
-                    'action': action
-                };
-
-            if( this.acceptConfirm instanceof Backbone.View ) {
-                this.acceptConfirm.stopListening();
-                this.acceptConfirm.undelegateEvents();
-            }
-
-            this.acceptConfirm = new app.ConfirmWindow({
-                model: this.model,
-                parameters: {
-                    template: this.templateConfirm({
-                        action : action,
-                        article_name: article_name
-                    }),
-                    titleConfirm: "Confirmación",
-                    onConfirm: function () {
-                        this.model.save(data, {wait: true,
-                            success: function (model, resp) {
-                                // complete proccess
-                                window.Misc.removeSpinner({
-                                    'wrap': _this.$el,
-                                    'direct': false
-                                });
-
-                                // response success or error
-                                var type = resp.success ? 'success' : 'alert',
-                                    text = resp.success ?
-                                        (resp.message !== undefined ? resp.message : '...')
-                                        : resp.errors;
-
-                                if( _.isObject( resp.errors ) ){
-
-                                    var listError = '<ul>';
-
-                                    $.each(resp.errors, function(field, item) {
-                                         listError += '<li>'+ item[0] +'</li>';
-                                    });
-                                    listError += '</ul>';
-
-                                    text = listError;
-                                }
-
-                                var config = {
-                                    'text': text,
-                                    'type': type
-                                }
-                                confCrop =  $.extend({}, _this.configAlert, config);
-
-                                //complete proccess
-                                if( resp.success !== undefined ){
-                                    if( resp.success ){
-                                        window.Misc.showAlertBox( confCrop );
-
-                                    }else{
-                                        window.Misc.showAlertBox( confCrop );
-                                    }
-                                }
-                            }
-                        });
-                    }
-                }
-            });
-
-            this.acceptConfirm.render();
-        }
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ArticleListView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ArticleListView = Backbone.View.extend({
-        el: '#articles-content',
-        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
-        events: {
-            //
-        },
-        parameters: {
-			dataFilter: {}
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function (opts) {
-            var _this = this;
-
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ){
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
-            }
-
-            // initialize reference to elements
-            this.$formFilter = this.$('#form-article-filter');
-            this.$postsWrap = this.$('#tp_list-content-article');
-            this.$wrapPagination = this.$('.wrap-pagination');
-            this.$blockFiltersMenu = this.$('#content-form-article-filter');
-            this.$noResults = this.$('#article-list > .no-results-filter');
-
-			// set paginations
-			this.$wrapPagination.each(function(index, el) {
-				var pagination = new app.Paginator({
-					className: 'right pagination tablet-text-right',
-					collection: _this.collection,
-					parameters: {
-						'nameForm': _this.$formFilter,
-						'data': _this.parameters.dataFilter
-					}
-				});
-
-				$(el).html( pagination.render().el );
-
-			}.bind(this));
-
-            // Events Listeners
-			this.listenTo( this.collection, 'add', this.addOne );
-			this.listenTo( this.collection, 'reset', this.addAll );
-			this.listenTo( this.collection, 'request', this.loadSpinner);
-			this.listenTo( this.collection, 'sync', this.responseServer);
-            this.on('getdata', this.getData);
-        },
-
-        render: function () {
-            var _this = this;
-            // set block filter
-            this.$blockFiltersMenu.each(function(index, el) {
-                var blockFilterMenu = new app.FilterData({
-                    el: el,
-                    collection: _this.collection,
-                    parameters: {
-                        'nameForm': _this.$formFilter,
-                        'callBackFilter': function (newDataFilter) {
-
-                            // navigate to route
-                            // app.AppRouter.navigate(
-                            //     Route.route('contenido.index', _.omit(newDataFilter, function (value, key) {
-                            //         return key === 'codigo_estado' && value == window._tp.getState['active'];
-                            //     })),
-                            //     {trigger: false, replace: true}
-                            // );
-                            _this.getData(newDataFilter, true);
-                        },
-                        'dataFilter': _.extend({}, _this.parameters.dataFilter)
-                    }
-                });
-            });
-        },
-
-        /**
-        * get reset data
-        * @param dataFilter Object
-        * @param replace Boolean
-        */
-        getData: function  (dataFilter, replace) {
-            dataFilter || (dataFilter = {});
-            replace || (replace = false);
-
-            // if data replaced to override dataFilter
-            if(replace) {
-                _.extend(this.parameters.dataFilter, _.omit(this.parameters.dataFilter, function (value, key, object) {
-                    if( !_.findKey(dataFilter, key) ) {
-                        delete object[key];
-                    }
-                    return !_.findKey(dataFilter, key);
-                }), dataFilter);
-            }else{
-                _.extend(this.parameters.dataFilter, dataFilter);
-            }
-
-            var passedPage = parseInt(this.parameters.dataFilter.page),
-                firstPage = this.collection.state.firstPage,
-                pageSize = this.collection.state.pageSize;
-
-            // Calculate passed page from query params
-            passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
-
-            this.collection.getPage(passedPage, {
-                reset: true,
-                data: _.clone(this.parameters.dataFilter)
-            });
-        },
-
-        /**
-		* fires libraries js and functions
-		*/
-        ready: function () {
-            if( typeof window.initComponent.configEllipsis == 'function' ){
-                window.initComponent.configEllipsis();
-            }
-        },
-
-        /**
-		* Render view comment by model
-		* @param Object marketPlaceModel Model instance
-		*/
-		addOne: function (articleModel) {
-
-		   var view = new app.ArticleItemView({
-				model: articleModel,
-				parameters: {
-					dataFilter: this.parameters.dataFilter
-				}
-			});
-
-			this.$postsWrap.append( view.render().el );
-
-            if( (this.collection.indexOf(articleModel) + 1) >= this.collection.length ) {
-                this.ready();
-            }
-		},
-
-		/**
-		* Render all view Marketplace of the collection
-		*/
-		addAll: function () {
-            if(!this.collection.length) {
-                this.$noResults.show();
-                window.Misc.removeSpinner({'wrap': this.$postsWrap});
-            }else {
-                this.$noResults.hide();
-            }
-
-			this.$postsWrap.html('');
-			this.collection.forEach( this.addOne, this );
-		},
-
-        /**
-		* Load spinner on the request
-		*/
-		loadSpinner: function ( target, xhr, opts ) {
-			window.Misc.setSpinner( this.$postsWrap );
-		},
-
-        /**
-		* response of the server
-		*/
-		responseServer: function ( target, resp, opts ) {
-			window.Misc.removeSpinner({
-                'wrap': this.$postsWrap
-            });
-
-			// set result count
-			this.resultCount(this.collection.state);
-		},
-
-		/**
-		* set result count
-		* @param Object states
-		*/
-		resultCount: function (states) {
-            var fromResult = 0,
-                toResult = 0;
-
-			if( !(this.collection instanceof Backbone.PageableCollection) )
-				return;
-
-            if(this.collection.state.totalPages){
-                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
-            }
-
-			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
-
-			this.$('.wrap-result-count').html(this.templateResultCount({
-				'from': fromResult,
-				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
-				'totalRecords': this.collection.state.totalRecords
-			}));
-		},
-
-		/**
-		* change order by
-		*/
-		onOrdering: function (e) {
-			var orderBy = $(e.target).find('option:selected').val();
-			// filter new data
-			this.trigger('getdata', {
-				orderBy: orderBy
-			});
-		}
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ArticleSeoView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ArticleSeoView = Backbone.View.extend({
-        el: '#tab_general',
-        events: {
-            'submit #form-article-seo-general': 'addArticleSeo'
-        },
-        parameters: {
-            codigo_contenido: null
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-            }
-
-            //Init Attribute
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Events listener custom
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-            // Initialize attributes
-            this.$tags_contenido = this.$('#tags_contenido');
-
-            if(this.model.id){
-                this.referenceViews();
-            }
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-            this.renderTagsPost();
-        },
-
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-            //
-        },
-
-        /*
-         * Add article seo
-        */
-        addArticleSeo: function (e) {
-            e.preventDefault();
-
-            var data = window.Misc.formToJson( e.target );
-            data.seo = true;
-            data.seo_general = true;
-            data.update_tags = true;
-
-            this.model.save( data, {patch: true, wait: true} );
-        },
-
-        /**
-        * Init Tags Input
-        */
-        renderTagsPost: function () {
-
-            this.$tags_contenido.tagsInput({
-                'autocomplete_url': document.url + Route.route('tag.index'),
-                'autocomplete': { selectFirst:true, width:'300px', autoFill:true },
-                'height': 'auto',
-                'width': '100%',
-                'interactive': true,
-                'defaultText': 'Agrega una etiqueta',
-                'removeWithBackspace' : true,
-                'minChars' : 1,
-                'placeholderColor' : '#666666'
-            });
-        }
-   });
-
-})(jQuery, this, this.document);
-
-/**
 * Class CategoryCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -17745,6 +16737,1116 @@ app || (app = {});
         }
 
 	});
+
+})(jQuery, this, this.document);
+
+/**
+* Class ArticleCreateEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleCreateEditView = Backbone.View.extend({
+        el: '#articles-content',
+        events: {
+            'submit #form-article': 'addArticle',
+            'click #twitter-tab': 'onRenderViewTabTwitter',
+            'click #facebook-tab': 'onRenderViewTabFacebook'
+        },
+        parameters: {
+            codigo_contenido: null
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            // Initialize attributes
+            this.$formCreate = this.$('#form-article');
+            this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
+
+            if(this.model.id){
+                this.referenceViews();
+            }
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+
+            // render uploader and cropper of image
+            this.setImgUploaderCrop();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            if( this.$('#section-channel-content').length > 0 ){
+                // Render multiselect channel content
+                this.channelContentView = new app.ChannelContentView({
+                    el: this.$('#section-channel-content'),
+                    parameters:{
+                        id_contenido: this.model.get('codigo_contenido'),
+                        tipo_contenido: window._tp.getModule['blog']
+                    }
+                });
+            }
+
+            if(this.model.id){
+                this.articleSeoView = new app.ArticleSeoView({
+                    model: this.model
+                });
+                this.articleSeoView.render();
+            }
+        },
+
+        /**
+        * Render view tap facebook
+        */
+        onRenderViewTabFacebook: function () {
+            // Tab facebook
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
+            }
+
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_facebook',
+                model: this.model,
+                parameters: {
+                    social: 'facebook',
+                    fieldimage: 'imagen_facebook',
+                    data: {
+                        nombre: this.model.get('nombre_facebook'),
+                        imagen: this.model.get('imagen_facebook'),
+                        descripcion: this.model.get('descripcion_facebook')
+                    }
+                }
+            });
+            this.socialSeoView.render();
+        },
+
+        /**
+        * Render view tap twitter
+        */
+        onRenderViewTabTwitter: function () {
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
+            }
+
+            // Tab twitter
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_twitter',
+                model: this.model,
+                parameters: {
+                    social: 'twitter',
+                    fieldimage: 'imagen_twitter',
+                    data: {
+                        nombre: this.model.get('nombre_twitter'),
+                        imagen: this.model.get('imagen_twitter'),
+                        descripcion: this.model.get('descripcion_twitter')
+                    }
+                }
+            });
+            this.socialSeoView.render();
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
+            });
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+            if( _.isObject( resp.errors ) ) {
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.Misc.showAlertBox(this.configAlert);
+
+                    if(resp.redirect){
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('contenido.edit', {contenido: this.model.get('codigo_contenido')}) ) );
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                }
+            }
+        },
+
+        /*
+         * Add article
+        */
+        addArticle: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target )
+            this.model.save( data, {patch: true, wait: true} );
+        },
+
+        // ===============================================================
+		//              start of image uploader crop
+		// ===============================================================
+
+		/**
+		* set image uploader crop
+		*/
+		setImgUploaderCrop: function () {
+
+			var _this = this;
+
+			this.$wrapperImgToCrop.imageUploaderCrop({
+				formCrop: this.$('#form-article'),
+				imgCrop: this.$('#img-article-tocrop'),
+				previewImg: this.$('#article-preview-tocrop'),
+				uploaderImg: this.$('#uploader-article-image'),
+				templateImgUploader: 'qq-img-uploader-crop-template',
+                btnToCrop: this.$('#btn-to-crop'),
+				configImg: {
+					maxWidthImg : 780 * 4,
+					maxHeightImg : 520 * 4,
+					minWidthImg : 780,
+					minHeightImg : 520
+				},
+				uploadding: {
+					inputName: 'file',
+					endpoint: document.url + Route.route('file.temp'),
+					customHeaders: {
+						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+					},
+					params: {
+						'_token': $('meta[name="csrf-token"]').attr('content')
+					}
+				},
+                messages: window._tp.messages,
+				cropping: {
+					endpoint: document.url + Route.route('file.crop'),
+					params: {}
+				},
+				extraDropzones: [this.$('#image-crop-article')],
+				// Events handlers
+				callbacks: {
+					onLoadImg: function ($uploaderImg, id, name) {
+
+						window.Misc.setSpinner( $uploaderImg );
+					},
+					onCompleteLoad: function ($uploaderImg, id, name, res) {
+						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
+
+						window.Misc.removeSpinner({
+							'wrap': $uploaderImg,
+							'direct': false
+						});
+
+                        if(res.success){
+                            window.Misc.showAlertBox({
+                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
+                                type: 'info'
+                            });
+                        }
+					},
+					onCropping: function (jcrop_img) {
+						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
+					},
+					onCropComplete: function (jcrop_img, resp, jqXHR) {
+						// response success or error
+						var confCrop = {},
+							type = resp.success ? 'success' : 'alert',
+							text = resp.success ?
+								(resp.message !== undefined ? resp.message : '')
+								: resp.errors;
+
+						if( _.isObject( resp.errors ) ){
+
+							var listError = '<ul>';
+
+							$.each(resp.errors, function(field, item) {
+								 listError += '<li>'+ item[0] +'</li>';
+							});
+							listError += '</ul>';
+
+							text = listError;
+						}
+
+						var conf = {
+							wrapper: this.$element.find('.iuc__content-image-to-crop'),
+							text: text,
+							type: type
+						};
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						if( resp.success !== undefined ) {
+							if( resp.success ){
+								_this.model.set('imagen_contenido', resp.file_path);
+                                _this.$('[name="imagen_contenido"]').val(resp.file_path);
+                                window.Misc.showAlertBox( confCrop );
+							}else{
+								window.Misc.showAlertBox( confCrop );
+							}
+						}
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+					},
+					onCropError: function (jcrop_img, jqXHR, error) {
+						var confCrop = {},
+							conf = {
+								wrapper: this.$element.find('.iuc__content-image-to-crop'),
+								text: 'La imagen no puede ser ajustada.',
+								type: 'alert',
+								close: true
+							};
+
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+						window.Misc.showAlertBox( confCrop );
+					}
+				},
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+		}
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ArticleDetailView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleDetailView = Backbone.View.extend({
+        el: '#articles-content',
+        events: {
+            'submit #form-article': 'addArticle'
+        },
+        parameters: {
+            codigo_contenido: null
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+            // this.voucherList = new app.PurchasesList();
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            // Initialize attributes
+            this.referenceViews();
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            //
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        },
+
+        addArticle: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target )
+            data.codigo_contenido = this.model.get('codigo_contenido');
+            this.model.save( data, {patch: true, wait: true} );
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ArticleItemView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleItemView = Backbone.View.extend({
+        tagName: 'li',
+        className: 'article-list',
+        template: _.template( ($('#content-list-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-content-confirm-tpl').html() || '') ),
+        events: {
+            'click .btn-back': 'onModalConfirm',
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-approve': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ) {
+
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Events Listener
+			this.listenTo( this.model, "change", this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            return this;
+        },
+
+        // Modal confirm
+        onModalConfirm: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+                action = $(e.target).attr('data-value'),
+                article_name = $(e.target).attr('data-name'),
+                data = {
+                    'change_state': true,
+                    'action': action
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: this.templateConfirm({
+                        action : action,
+                        article_name: article_name
+                    }),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        this.model.save(data, {wait: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( confCrop );
+
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+* Class DiscussionView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+=======
+* Class ArticleListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleListView = Backbone.View.extend({
+        el: '#articles-content',
+        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+			dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            var _this = this;
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // initialize reference to elements
+            this.$formFilter = this.$('#form-article-filter');
+            this.$postsWrap = this.$('#tp_list-content-article');
+            this.$wrapPagination = this.$('.wrap-pagination');
+            this.$blockFiltersMenu = this.$('#content-form-article-filter');
+            this.$noResults = this.$('#article-list > .no-results-filter');
+
+			// set paginations
+			this.$wrapPagination.each(function(index, el) {
+				var pagination = new app.Paginator({
+					className: 'right pagination tablet-text-right',
+					collection: _this.collection,
+					parameters: {
+						'nameForm': _this.$formFilter,
+						'data': _this.parameters.dataFilter
+					}
+				});
+
+				$(el).html( pagination.render().el );
+
+			}.bind(this));
+
+            // Events Listeners
+			this.listenTo( this.collection, 'add', this.addOne );
+			this.listenTo( this.collection, 'reset', this.addAll );
+			this.listenTo( this.collection, 'request', this.loadSpinner);
+			this.listenTo( this.collection, 'sync', this.responseServer);
+            this.on('getdata', this.getData);
+        },
+
+        render: function () {
+            var _this = this;
+            // set block filter
+            this.$blockFiltersMenu.each(function(index, el) {
+                var blockFilterMenu = new app.FilterData({
+                    el: el,
+                    collection: _this.collection,
+                    parameters: {
+                        'nameForm': _this.$formFilter,
+                        'callBackFilter': function (newDataFilter) {
+
+                            // navigate to route
+                            // app.AppRouter.navigate(
+                            //     Route.route('contenido.index', _.omit(newDataFilter, function (value, key) {
+                            //         return key === 'codigo_estado' && value == window._tp.getState['active'];
+                            //     })),
+                            //     {trigger: false, replace: true}
+                            // );
+                            _this.getData(newDataFilter, true);
+                        },
+                        'dataFilter': _.extend({}, _this.parameters.dataFilter)
+                    }
+                });
+            });
+        },
+
+        /**
+        * get reset data
+        * @param dataFilter Object
+        * @param replace Boolean
+        */
+        getData: function  (dataFilter, replace) {
+            dataFilter || (dataFilter = {});
+            replace || (replace = false);
+
+            // if data replaced to override dataFilter
+            if(replace) {
+                _.extend(this.parameters.dataFilter, _.omit(this.parameters.dataFilter, function (value, key, object) {
+                    if( !_.findKey(dataFilter, key) ) {
+                        delete object[key];
+                    }
+                    return !_.findKey(dataFilter, key);
+                }), dataFilter);
+            }else{
+                _.extend(this.parameters.dataFilter, dataFilter);
+            }
+
+            var passedPage = parseInt(this.parameters.dataFilter.page),
+                firstPage = this.collection.state.firstPage,
+                pageSize = this.collection.state.pageSize;
+
+            // Calculate passed page from query params
+            passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
+
+            this.collection.getPage(passedPage, {
+                reset: true,
+                data: _.clone(this.parameters.dataFilter)
+            });
+        },
+
+        /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
+
+        /**
+		* Render view comment by model
+		* @param Object marketPlaceModel Model instance
+		*/
+		addOne: function (articleModel) {
+
+		   var view = new app.ArticleItemView({
+				model: articleModel,
+				parameters: {
+					dataFilter: this.parameters.dataFilter
+				}
+			});
+
+			this.$postsWrap.append( view.render().el );
+
+            if( (this.collection.indexOf(articleModel) + 1) >= this.collection.length ) {
+                this.ready();
+            }
+		},
+
+		/**
+		* Render all view Marketplace of the collection
+		*/
+		addAll: function () {
+            if(!this.collection.length) {
+                this.$noResults.show();
+                window.Misc.removeSpinner({'wrap': this.$postsWrap});
+            }else {
+                this.$noResults.hide();
+            }
+
+			this.$postsWrap.html('');
+			this.collection.forEach( this.addOne, this );
+		},
+
+        /**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+			window.Misc.setSpinner( this.$postsWrap );
+		},
+
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+			window.Misc.removeSpinner({
+                'wrap': this.$postsWrap
+            });
+
+			// set result count
+			this.resultCount(this.collection.state);
+		},
+
+		/**
+		* set result count
+		* @param Object states
+		*/
+		resultCount: function (states) {
+            var fromResult = 0,
+                toResult = 0;
+
+			if( !(this.collection instanceof Backbone.PageableCollection) )
+				return;
+
+            if(this.collection.state.totalPages){
+                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
+            }
+
+			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
+
+			this.$('.wrap-result-count').html(this.templateResultCount({
+				'from': fromResult,
+				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
+				'totalRecords': this.collection.state.totalRecords
+			}));
+		},
+
+		/**
+		* change order by
+		*/
+		onOrdering: function (e) {
+			var orderBy = $(e.target).find('option:selected').val();
+			// filter new data
+			this.trigger('getdata', {
+				orderBy: orderBy
+			});
+		}
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ArticleSeoView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleSeoView = Backbone.View.extend({
+        el: '#tab_general',
+        events: {
+            'submit #form-article-seo-general': 'addArticleSeo'
+        },
+        parameters: {
+            codigo_contenido: null
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            // Initialize attributes
+            this.$tags_contenido = this.$('#tags_contenido');
+
+            if(this.model.id){
+                this.referenceViews();
+            }
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+            this.renderTagsPost();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            //
+        },
+
+        /*
+         * Add article seo
+        */
+        addArticleSeo: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+            data.seo = true;
+            data.seo_general = true;
+            data.update_tags = true;
+
+            this.model.save( data, {patch: true, wait: true} );
+        },
+
+        /**
+        * Init Tags Input
+        */
+        renderTagsPost: function () {
+
+            this.$tags_contenido.tagsInput({
+                'autocomplete_url': document.url + Route.route('tag.index'),
+                'autocomplete': { selectFirst:true, width:'300px', autoFill:true },
+                'height': 'auto',
+                'width': '100%',
+                'interactive': true,
+                'defaultText': 'Agrega una etiqueta',
+                'removeWithBackspace' : true,
+                'minChars' : 1,
+                'placeholderColor' : '#666666'
+            });
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class DashboardView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.DashboardView = Backbone.View.extend({
+        el: '#dashboard-content',
+        // template: _.template( ($('#dashboard-list-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+			dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            var _this = this;
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            this.$rowContent = this.$('.tp_row-content');
+            this.$wrapDashboard = this.$('#dashboard-list');
+
+            // Events Listeners
+			this.listenTo( this.model, 'change', this.render );
+			this.listenTo( this.model, 'request', this.loadSpinner);
+			this.listenTo( this.model, 'sync', this.responseServer);
+        },
+
+        render: function () {
+            // Initialize Attributes
+            var _this = this,
+                attributes = this.model.toJSON();
+
+            $.each(attributes, function(key, value){
+                var view = new app.EchartsView({
+                    parameters: {
+                        data: {
+                            title: !_.isUndefined(value['name']) ? value['name'] : key,
+                            elementId: key,
+                            type: value.type,
+                            values: value['data'],
+                            colors: value['colors']
+                        }
+                    }
+                });
+                // view.render();
+                // _this.$el.append( view.render() );
+                _this.$wrapDashboard.append( view.render().el );
+                view.referenceChartsViews();
+            });
+        },
+
+        /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
+
+        /**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+
+			window.Misc.setSpinner( this.$rowContent );
+		},
+
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+
+			window.Misc.removeSpinner({
+				'wrap': this.$rowContent,
+				'direct': false
+			});
+		}
+    });
 
 })(jQuery, this, this.document);
 
@@ -24592,6 +24694,7 @@ app || (app = {});
         */
         referenceViews: function (model) {
             var attributes = model.toJSON();
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 
             this.$versionContent.html( this.formVersionsTpl(attributes) );
 
@@ -24614,6 +24717,30 @@ app || (app = {});
             this.formQuestionGroup.set(this.model.get('agrupaciones'));
             this.formQuestionsList.set(this.model.get('preguntas'));
 
+=======
+
+            this.$versionContent.html( this.formVersionsTpl(attributes) );
+
+            // Pagination
+
+            if (this.parameters.action == false) {
+                this.onPagination(model);
+            } else {
+                this.onPaginationCreate(model);
+            }
+
+            this.ready();
+        },
+
+        // On Pagination without Create
+
+        onPagination: function(model) {
+            var attributes = model.toJSON();
+
+            this.formQuestionGroup.set(this.model.get('agrupaciones'));
+            this.formQuestionsList.set(this.model.get('preguntas'));
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
             var view = new app.FormPagesList({
               el: '#pagination',
               model: model,
@@ -24800,6 +24927,129 @@ app || (app = {});
 						if( _.isObject( resp.errors ) ){
 
 							var listError = '<ul>';
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+
+							$.each(resp.errors, function(field, item) {
+								 listError += '<li>'+ item[0] +'</li>';
+							});
+							listError += '</ul>';
+
+							text = listError;
+						}
+
+						var conf = {
+							wrapper: this.$element.find('.iuc__content-image-to-crop'),
+							text: text,
+							type: type
+						};
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						if( resp.success !== undefined ) {
+							if( resp.success ){
+								_this.model.set('imagen_encuesta', resp.file_path);
+                                _this.$('[name="imagen_encuesta"]').val(resp.file_path);
+                                window.Misc.showAlertBox( confCrop );
+							}else{
+								window.Misc.showAlertBox( confCrop );
+							}
+						}
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+					},
+					onCropError: function (jcrop_img, jqXHR, error) {
+						var confCrop = {},
+							conf = {
+								wrapper: this.$element.find('.iuc__content-image-to-crop'),
+								text: 'La imagen no puede ser ajustada.',
+								type: 'alert',
+								close: true
+							};
+
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+						window.Misc.showAlertBox( confCrop );
+					}
+				},
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+		},
+
+        // Open modal new version
+        onModalNewVersion: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.modalFormVersion = new app.FormSampleWindow({
+                model: this.formVersionModel,
+                parameters: {
+                    title: 'Agregar versión',
+                    codigo_encuesta: this.model.get('codigo_encuesta'),
+                    template: _.template( ($('#form-modal-tpl').html() || '') )
+                }
+            });
+
+            this.modalFormVersion.render();
+        },
+
+        // Open modal change version
+        onModalChangeVersion: function (data) {
+            this.modalChangeVersion = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    titleConfirm: "Confirmación",
+                    codigo_encuesta: this.model.get('codigo_encuesta'),
+                    template: _.template( ($('#form-modal-change-version-tpl').html() || '') ),
+                    onConfirm: function () {
+                        this.formQuestionsList.remove(this.model.get('preguntas'));
+                        this.model.save(data, {wait: true, patch: true});
+                    }.bind(this)
+                }
+            });
+
+            this.modalChangeVersion.render();
+        },
+=======
 
 							$.each(resp.errors, function(field, item) {
 								 listError += '<li>'+ item[0] +'</li>';
@@ -25151,12 +25401,47 @@ app || (app = {});
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
-//Global App Backbone
-app || (app = {});
+        // onAddGroupNew: function (e) {
+        //     e.preventDefault();
+        //
+        //     this.onAddGroup(this.formQuestionGroupModel);
+        // },
 
-(function ($, window, document, undefined) {
+        // Open modal view add group
+        // onAddGroup: function (model, collection, data) {
+        onAddGroup: function (e) {
+            e.preventDefault();
+            // this.formQuestionGroup.add(model);
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            this.modalFormGroup = new app.FormWindow({
+                model: this.formQuestionGroupModel,
+                collection: this.formQuestionGroup,
+                parameters: {
+                    title: 'Agregar grupo',
+                    template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+                    data: {
+                        codigo_encuesta: this.model.get('codigo_encuesta'),
+                        pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+                    },
+                }
+            });
+
+            this.modalFormGroup.render();
+        },
+
+        // Add question
+        onAddQuestion: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Intance new model
+            this.formQuestionModel = new app.FormQuestionModel();
+            this.onViewModal(this.formQuestionModel, {codigo_pregunta_encuesta: $(e.currentTarget).attr('data-question'), codigo_grupo_pregunta_encuesta: $(e.currentTarget).attr('data-group')}, this.parameters.view);
+=======
     app.FormDetailView = Backbone.View.extend({
 
         el: '#form-content',
@@ -25177,6 +25462,349 @@ app || (app = {});
         /**
          * Constructor Method
          */
+        initialize : function(opts) {
+            // extends parameters
+            if(!_.isUndefined(opts) && _.isObject(opts.parameters)){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+            console.log(".FormDetailView!");
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        // View modal by questions
+        onViewModal: function (model, data) {
+            var codigo_pregunta_encuesta = '',
+                codigo_grupo_pregunta_encuesta = model.get('codigo_grupo_pregunta_encuesta');
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            if(!_.isUndefined(data)){
+                codigo_pregunta_encuesta = data.codigo_pregunta_encuesta;
+                codigo_grupo_pregunta_encuesta = data.codigo_grupo_pregunta_encuesta;
+            }
+
+            if ( this.modalQuestionForm instanceof Backbone.View ){
+                this.modalQuestionForm.stopListening();
+                this.modalQuestionForm.undelegateEvents();
+            }
+
+            this.modalQuestionForm = new app.QuestionFormWindow({
+                model: model,
+                collection: this.formQuestionsList,
+                parameters: {
+                    data: {
+                        codigo_encuesta: this.model.get('codigo_encuesta'),
+                        codigo_pregunta_encuesta: codigo_pregunta_encuesta,
+                        codigo_grupo_pregunta_encuesta: codigo_grupo_pregunta_encuesta,
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                    },
+                    view: this,
+                }
+            });
+            this.modalQuestionForm.render();
+        },
+
+        onCreateGroup: function (e) {
+            e.preventDefault();
+
+            if ( this.modalFormGroup instanceof Backbone.View ){
+                this.modalFormGroup.stopListening();
+                this.modalFormGroup.undelegateEvents();
+            }
+
+            this.formQuestionGroupModel.clear().set(this.formQuestionGroupModel.defaults);
+            this.modalFormGroup = new app.FormWindow({
+                model: this.formQuestionGroupModel,
+                collection: this.formQuestionGroup,
+                parameters: {
+                    title: 'Agregar grupo',
+                    template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+                    data: {
+                        codigo_encuesta: this.model.get('codigo_encuesta'),
+                        pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
+                        num_page: $(e.currentTarget).attr('data-numpage'),
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        update: false,
+                    },
+                    page: $(e.target).data('page'),
+                }
+=======
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            this.$('#grid-container').html( this.templateUsersAnswer( this.model.toJSON()) );
+
+            // Initialize attributes
+            this.$searchNombre  = this.$('#nombre_usuario');
+            this.$formFilters   = this.$('#form-filter-user-answer');
+            this.$usersAnswerListSearchTable = this.$('#users-answer-search-table');
+
+            // overwrite model id attribute
+            this.renderUsersAnswer();
+        },
+
+        /**
+         * reference to views
+         */
+        renderUsersAnswer: function () {
+
+            var _this = this;
+            this.usersAnswerListSearchTable = this.$usersAnswerListSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('formulario.respuesta.index') ),
+                    data: function( data ) {
+                        data.survey = _this.model.get('codigo_encuesta');
+                        data.nombre_usuario = _this.$searchNombre.val();
+                    },
+                },
+                columns: [
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'fecha_usuario_encuesta',  name: 'fecha_usuario_encuesta' },
+                    { data: 'fecha_fin_usuario_encuesta',  name: 'fecha_fin_usuario_encuesta' },
+                    { data: 'nombre_modulo',  name: 'nombre_modulo' },
+                    { data: 'nombre_estado',  name: 'nombre_estado' },
+                ],
+                order: [
+                    [ 1, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: [1, 2],
+                        className: 'nowrap'
+                    },
+                    {
+                        targets: 5,
+                        width: '10%',
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} )
+                        }
+                    }
+                ]
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+            });
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            this.modalFormGroup.render();
+=======
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$gridSearchTable );
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        onCreateQuestion: function(e) {
+            e.preventDefault();
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+
+            if ( this.modalQuestionForm instanceof Backbone.View ){
+                this.modalQuestionForm.stopListening();
+                this.modalQuestionForm.undelegateEvents();
+              }
+
+            this.modalQuestionForm = new app.QuestionFormWindow({
+                model: this.formQuestion,
+                collection: this.formQuestionsList,
+                parameters: {
+                    group: $(e.currentTarget).data('group'),
+                    page: $(e.currentTarget).data('page'),
+                    version: $('#codigo_version_encuesta').find('option:selected').val(),
+                    encuesta: this.model.get('codigo_encuesta'),
+                },
+           });
+
+            this.modalQuestionForm.render();
+=======
+            this.usersAnswerListSearchTable.ajax.reload();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        onAddPages: function(e) {
+            e.preventDefault();
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            var attributes = this.model.toJSON(),
+                _this = this;
+
+            var page = 0;
+            if (!this.parameters.pages.length) {
+                if (attributes.paginas.length) {
+                    for (var i = 1; i <= attributes.paginas.length; i++) {
+                        _this.parameters.pages.push(1);
+                    }
+                    this.parameters.pages.push(1);
+                } else {
+                    this.parameters.pages.push(1);
+                }
+                page = this.parameters.pages.length;
+            } else {
+                this.parameters.pages.push(1);
+                page = this.parameters.pages.length;
+            }
+
+            this.formPages.clear().set(this.formPages.defaults);
+            this.formPages.save( {codigo_encuesta: attributes.codigo_encuesta, page: page}, {wait: true, success: function(model) {
+                var view = new app.FormPagesList({
+                    el: '#pagination',
+                    model: model,
+                    parameters: {
+                        page: page,
+                        data: {
+                            codigo_encuesta: attributes.codigo_encuesta,
+                        }
+                    }
+                });
+    
+                view.stopListening();
+                view.onAddPages();
+             }
+            });
+        },
+
+        onEditGroup: function(e) {
+            e.preventDefault();
+
+            var group = $(e.currentTarget).data('group');
+
+            this.formQuestionGroup.fetch({ data: { grupo: group }, success: function(model) {
+
+                   var modelJSON = model.models[0].toJSON();
+
+                    if ( this.modalFormGroup instanceof Backbone.View ){
+                        this.modalFormGroup.stopListening();
+                        this.modalFormGroup.undelegateEvents();
+                    }
+
+                    this.modalFormGroup = new app.FormWindow({
+                        model: model.models[0],
+                        parameters: {
+                            title: 'Actualizar grupo',
+                            template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+                            data: {
+                                codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                                group: group,
+                                codigo_encuesta: modelJSON.codigo_encuesta,
+                                update: true,
+                            },
+                        }
+                    });
+
+                    this.modalFormGroup.render();
+                }
+            });
+        },
+
+        onDeleteGroup: function(e) {
+		     e.preventDefault();
+
+		     var _this = this, group = $(e.currentTarget).data('group');
+
+            if ( this.modalFormGroup instanceof Backbone.View ){
+                this.modalFormGroup.stopListening();
+                this.modalFormGroup.undelegateEvents();
+            }
+
+            this.modalFormGroup = new app.FormWindow({
+                model: this.formQuestionGroupModel,
+                parameters: {
+                    title: 'Eliminar grupo',
+                    template: _.template( ($('#confirmation-remove-group-tpl').html() || '') ),
+                    data: {
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        group: group,
+                        codigo_encuesta: _this.model.get('codigo_encuesta'),
+                        remove: true,
+                    },
+                }
+            });
+
+            this.modalFormGroup.render();
+        },
+=======
+            this.$searchNombre.val('');
+            this.usersAnswerListSearchTable.ajax.reload();
+        },
+
+        /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            data = window.Misc.formToJson(this.$formFilters);
+            data.evaluation = this.model.get('codigo_encuesta');
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'formulario.evaluacion.exportar.index', data) ) );
+        }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+    });
+})(jQuery, this, this.document);
+
+/**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+* Class FormDetailView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+=======
+ * Class FormGroup extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+
+    app.FormDetailView = Backbone.View.extend({
+
+        el: '#form-content',
+        template: _.template( ($('#form-detail-tpl').html() || '') ),
+        templateUsersAnswer: _.template( ($('#users-answer-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'submit #form-filter-user-answer': 'search',
+            'click .data-export': 'onFilterExport'
+        },
+        parameters: {
+            dataFilter: {},
+            tab: 'answers'
+=======
+    app.FormGroup = Backbone.View.extend({
+        templateGroup: _.template( $('#container-group-tpl').html() || ''),
+        templateActionsGroups: _.template( $('#actions-question-tpl').html() || ''),
+        events: {
+            //
+        },
+        parameters: {
+            //
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        /**
+         * Constructor Method
+         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         initialize : function(opts) {
             // extends parameters
             if(!_.isUndefined(opts) && _.isObject(opts.parameters)){
@@ -25316,6 +25944,8 @@ app || (app = {});
         /**
          * Constructor Method
          */
+=======
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         initialize: function(opts){
             _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'addOne');
 
@@ -25411,9 +26041,15 @@ app || (app = {});
             if (collection.length > 0) {
                 var group = collection.at(0).toJSON();
                 group.editable = true;
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 
                 this.$el.find('#group_' + group.codigo_grupo_pregunta_encuesta).children('#title_' + group.codigo_grupo_pregunta_encuesta).children('h2').html('<strong>' + group.nombre_grupo_pregunta_encuesta + '</strong>');
 
+=======
+
+                this.$el.find('#group_' + group.codigo_grupo_pregunta_encuesta).children('#title_' + group.codigo_grupo_pregunta_encuesta).children('h2').html('<strong>' + group.nombre_grupo_pregunta_encuesta + '</strong>');
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                 this.$el.find('.group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups({ group: group.codigo_grupo_pregunta_encuesta, page: group.codigo_pagina_encuesta }));
             }
         },
@@ -25423,6 +26059,7 @@ app || (app = {});
                 this.$el.find('#group_' + group).remove('');
             }
         },
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 
         loadSpinner: function() {
             // console.log('Load Spinner');
@@ -25471,6 +26108,56 @@ app || (app = {});
 
                 render();
 
+=======
+
+        loadSpinner: function() {
+            // console.log('Load Spinner');
+        },
+
+        responseServer: function(model, resp, opts) {
+            // console.log('Response server');
+        }
+    });
+})(jQuery, this, this.document);
+
+/**
+ * Class FormGroupItem extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+    app.FormGroupItem = Backbone.View.extend({
+        templateActionQuestion: _.template( $('#actions-question-tpl').html() || ''),
+        events: {
+            //
+        },
+        parameters: {
+            //
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                 _this.trigger('afterRender');
 
                 return _this;
@@ -25482,6 +26169,7 @@ app || (app = {});
        */
         render: function() {
             this.$el.find('.actions-question-container').html(this.templateActionQuestion( { group: this.parameters.group, page: this.parameters.page } ))
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         },
 
         /**
@@ -25519,6 +26207,285 @@ app || (app = {});
     });
 })(jQuery, this, this.document);
 
+/**
+* Class FormListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.FormListView = Backbone.View.extend({
+
+        el: '#form-content',
+        templateConfirm: _.template( ($('#confirm-form-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'click .success': 'onModalConfirm',
+            'click .danger': 'onModalConfirm'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize : function(opts) {
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+=======
+        },
+
+        /**
+         * Fires before of run render function
+         */
+        beforeRender: function () {
+            //
+        },
+
+        afterRender: function () {
+            this.ready();
+        },
+
+        /**
+         * fires libraries js
+         */
+        ready: function () {
+            var _this = this;
+
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
+            }
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            // input mask
+            this.$(":input").inputmask();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+    });
+})(jQuery, this, this.document);
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        /*
+         * Render View Element
+         */
+        render: function() {
+
+            // Initialize attributes
+            this.$formFilters   = this.$('#form-filter');
+            this.$searchState   = this.$('#codigo_estado');
+            this.$searchNombre  = this.$('#nombre_encuesta');
+            this.$formListSearchTable   = this.$('#form-list-search-table');
+
+            // overwrite model id attribute
+            this.referenceViews();
+        },
+
+        /**
+         * reference to views
+         */
+        referenceViews: function () {
+
+            var _this = this;
+            this.formListSearchTable = this.$formListSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('formulario.index') ),
+                    data: function( data ) {
+                        data.nombre_encuesta  = _this.$searchNombre.val();
+                        data.codigo_estado  = _this.$searchState.val();
+                    },
+                },
+                columns: [
+                    { data: 'nombre_encuesta', name: 'nombre_encuesta' },
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            var ucFirst = full.nombre_encuesta.charAt(0).toUpperCase() + full.nombre_encuesta.slice(1);
+
+                            return '<a href="' + window.Misc.urlFull(Route.route('formulario.show', {formulario: full.codigo_encuesta}) ) + '" title="Ver formulario" style="color:#3FC1A5">'+full.nombre_encuesta+'</a>';
+                        }
+                    },
+                    {
+                        targets: 1,
+                        width: '10%',
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} )
+                        }
+                    }
+                ]
+            });
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$gridSearchTable );
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.formListSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchState.val('');
+            this.$searchNombre.val('');
+
+            this.formListSearchTable.ajax.reload();
+        },
+
+        // Modal confirm
+        onModalConfirm: function (e) {
+            e.preventDefault();
+            this.formModel = new app.FormModel();
+            this.listenToOnce( this.formModel, 'request', this.loadSpinner );
+
+            var _this = this,
+                action = $(e.currentTarget).attr('data-action'),
+                form_name = $(e.currentTarget).attr('data-name'),
+                data = {
+                    'id': $(e.currentTarget).data('id'),
+                    'change_state': true
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm({
+                        action : action,
+                        form_name: form_name
+                    }),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.formModel.save(data, {wait: true, patch: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( confCrop );
+                                        _this.formListSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+ * Class FormPagesList extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+    app.FormPagesList = Backbone.View.extend({
+        templateCreatePagination: _.template( $('#container-btn-pages-tpl').html() || ''),
+        templateActions: _.template( $('#actions-group-tpl').html() || ''),
+        templatePage: _.template( $('#container-pages-tpl').html() || ''),
+        templateActionsGroups: _.template( $('#actions-question-tpl').html() || ''),
+        templateOptionsQuestions: _.template( ($('#question-block-options-tpl').html() || '' ) ),
+        templateAddOptions: _.template( ($('#actions-sub-question-tpl').html() || '' ) ),
+        events: {
+            'click .add-page': 'onAddPages',
+        },
+        parameters: {
+            pages: [],
+            codigo_encuesta: '',
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+=======
 /**
 * Class FormListView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
@@ -25759,6 +26726,7 @@ app || (app = {});
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
 
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                 _this.trigger('beforeRender');
 
                 render();
@@ -25793,6 +26761,7 @@ app || (app = {});
 
             this.listenTo( this.collection, 'add', this.render );
             this.listenTo( this.collection, 'reset', this.onReset );
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 
             this.listenTo(this.formQuestionGroup, 'reset', this.onResetGroups );
 
@@ -25912,6 +26881,127 @@ app || (app = {});
                 collection: this.FormSubquestions
             });
 
+=======
+
+            this.listenTo(this.formQuestionGroup, 'reset', this.onResetGroups );
+
+            this.listenTo(this.formQuestionsList, 'reset', this.onResetQuestions );
+        },
+
+        /*
+       * Render View Element
+       */
+        render: function() {
+            this.$titlePagination.html( this.templateCreatePagination );
+
+            return this;
+        },
+
+        /**
+         * Fires before of run render function
+         */
+        beforeRender: function () {
+            //
+        },
+
+        afterRender: function () {
+            this.ready();
+        },
+
+        /**
+         * fires libraries js
+         */
+        ready: function () {
+            var _this = this;
+
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
+            }
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        onAddPages: function() {
+            var page = this.parameters.page, attributes = this.model.toJSON();
+
+            console.log(attributes);
+
+            this.$el.append(this.templatePage({ pagina: page, codigo_page: attributes.codigo_pagina_encuesta }));
+
+            this.$el.find('.page_' + attributes.codigo_pagina_encuesta).html(this.templateActions( {pagina: page, codigo_page: attributes.codigo_pagina_encuesta } ))
+        },
+
+        onAdd: function (model) {
+            var page = model.pagina_grupo_pregunta, code_page =  model.codigo_pagina_encuesta;
+
+            this.$el.append(this.templatePage({ pagina: page, codigo_page: code_page }));
+            this.$el.find('.page_' + code_page).html( this.templateActions({ pagina: page, codigo_page: code_page }) );
+        },
+
+        onReset: function(collection) {
+            var paginas = collection.models[0].attributes.paginas;
+            this.$el.html('');
+            paginas.forEach(this.onAdd, this);
+        },
+
+        onAddGroups: function(model) {
+            var page = model.get('pagina_grupo_pregunta'), code_page = model.get('codigo_pagina_encuesta'), dataGroup = model.toJSON();
+
+            var view = new app.FormGroup({
+                model: model,
+                tagName: 'section',
+                collection: this.formQuestionGroup,
+                parameters: {
+                    page: page,
+                    grupos: dataGroup,
+                }
+            });
+
+            this.$el.find('#page_' + code_page).children('.container-group').append(view.render().el);
+            this.$el.find('.group_' + dataGroup.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups( { group: dataGroup.codigo_grupo_pregunta_encuesta, page: dataGroup.codigo_pagina_encuesta } ));
+        },
+
+        onResetGroups: function(collection) {
+
+            collection.forEach(this.onAddGroups, this);
+        },
+
+        onAddQuestion: function(model) {
+            var view = new app.FormQuestion({
+               model: model,
+               className: 'question_render_' + model.codigo_pregunta_encuesta,
+               collection: this.formQuestionsList,
+                parameters:{ data: this.parameters.data.preguntas }
+            });
+
+            this.$el.find('#page_' + model.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + model.codigo_grupo_pregunta_encuesta).children('.container-questions').append(view.render().el);
+            this.$el.find('.question_options_' + model.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( model ));
+        },
+
+        onResetQuestions: function() {
+            var questions = this.parameters.data.preguntas;
+
+            questions.forEach(this.onAddQuestion, this);
+        },
+
+        onAddSubQuestions: function(model) {
+            var attributes = model.toJSON();
+
+            var view = new app.FormSubquestion({
+                model: model,
+                collection: this.FormSubquestions
+            });
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
             this.$el.find('.question_render_' + model.get('cor_codigo_pregunta_encuesta')).append(view.render().el);
             this.$el.find('.subquestion_options_' + model.get('codigo_pregunta_encuesta') ).html(this.templateOptionsQuestions( attributes ));
         },
@@ -26048,6 +27138,7 @@ app || (app = {});
             // if (this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.codigo_pregunta_' + attributes.codigo_pregunta_encuesta).length > 0) {
             //     this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + model.get('codigo_grupo_pregunta_encuesta')).children('.container-questions').append(this.templateOpenQuestion( attributes ));
             // }
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         },
 
         addAll: function(model) {
@@ -26133,10 +27224,100 @@ app || (app = {});
  * @author TuProyecto || Desarrollador : @backend01
  * @link http://TuProyecto.com
  */
+=======
+        },
+
+        addAll: function(model) {
+
+            // model.forEach(this.addOne, this);
+        },
+
+        onModalEditQuestion: function(e) {
+          e.preventDefault();
+
+          this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+          this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+=======
+                if ( this.modalQuestionForm instanceof Backbone.View ){
+                    this.modalQuestionForm.stopListening();
+                    this.modalQuestionForm.undelegateEvents();
+                }
+
+                this.modalQuestionForm = new app.QuestionFormWindow({
+                      model: model,
+                      collection: this.formQuestionsList,
+                      parameters: {
+                          data: {
+                              codigo_pagina: $(e.currentTarget).data('page'),
+                              codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
+                              codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
+                              codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                              update: true
+                          },
+                          view: this,
+                      }
+                });
+                this.modalQuestionForm.render();
+              }
+          });
+
+            // var attributes = new Backbone.Model({});
+            //
+            // attributes.set(this.model);
+        },
+
+        onModalDeleteQuestion: function(e) {
+          e.preventDefault();
+
+            var question = $(e.currentTarget).data('question'), _this = this;
+
+            // console.log(this.modalFormQuestionDestroy);
+
+            // this.modalFormQuestionDestroy.stopListening();
+            // this.modalFormQuestionDestroy.undelegateEvents();   
+
+            this.modalFormQuestionDestroy = new app.FormWindow({
+                model: this.FormQuestionModel,
+                parameters: {
+                    title: 'Eliminar pregunta',
+                    template: _.template( ($('#confirmation-remove-question-tpl').html() || '') ),
+                    data: {
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        question: question,
+                        removeQuestion: true,
+                    },
+                }
+            });
+
+            this.modalFormQuestionDestroy.render();
+            
+            // console.log(this);
+        },
+
+        loadSpinner: function() {
+            console.log('Load');
+        },
+
+        responseServer: function () {
+            console.log('Response');
+        }
+    });
+})(jQuery, this, this.document);
+
+/**
+ * Class FormQuestionItem extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
 
 //Global App Backbone
 app || (app = {});
 
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 (function ($, window, document, undefined) {
     app.FormQuestionItem = Backbone.View.extend({
         el: '#pagination',
@@ -26475,6 +27656,7 @@ app || (app = {});
  * @author TuProyecto || Desarrollador : @dortegon
  * @link http://TuProyecto.com
  */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 
 //Global App Backbone
 app || (app = {});
@@ -26556,6 +27738,89 @@ app || (app = {});
                         }
                         confCrop =  $.extend({}, _this.configAlert, config);
 
+=======
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.OptionsQuestionsListView = Backbone.View.extend({
+        tagName: 'tr',
+        templateOption: _.template( ( $('#field-option-tpl').html()  || '' ) ),
+        templateOptionMatriz: _.template( ($('#field-option-matriz-tpl').html() || '' ) ),
+        events: {
+            'click .btn-inactive': 'onDelete'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize: function (opts) {
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Events Listeners
+            this.listenTo( this.model, 'change', this.render );
+        },
+
+        render: function () {
+            var attributes = this.model.toJSON();
+            if (attributes.matrizOption) {
+                this.$el.html( this.templateOptionMatriz(attributes) );
+            } else {
+                this.$el.html( this.templateOption(attributes) );
+            }
+
+            return this;
+        },
+
+        // Inactive option question
+        onDelete: function (e) {
+            e.preventDefault();
+
+            var _this = this, dataOption = $(e.currentTarget).data('option');
+
+            if(dataOption > 10 && !this.model.get('codigo_encuesta')){
+                this.model.destroy({wait: true, silent: true,
+                    success: function (model, resp) {
+                        // complete proccess
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
+                        });
+
+                        // response success or error
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
+
+                        if( _.isObject( resp.errors ) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop =  $.extend({}, _this.configAlert, config);
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                         //complete proccess
                         if( resp.success !== undefined ){
                             if( resp.success ){
@@ -26645,12 +27910,21 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function ( target, xhr, opts ) {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 
             if( target instanceof Backbone.Model ){
                 window.Misc.setSpinner( this.$el );
             }
         },
 
+=======
+
+            if( target instanceof Backbone.Model ){
+                window.Misc.setSpinner( this.$el );
+            }
+        },
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         /**
         * response of the server
         */
@@ -26754,6 +28028,7 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 
             var _this = this;
 
@@ -26853,6 +28128,107 @@ app || (app = {});
         },
 
         /**
+=======
+
+            var _this = this;
+
+            // initialize reference to elements
+            this.$formFilter    = this.$('#forum-category');
+            this.$wrapPagination    = this.$('.wrap-pagination-category');
+            this.$blockFiltersMenu  = this.$('#forum-category-filter-content');
+            this.$wrapperAssignmentCategory = this.$('#wrapper-assignment-category');
+
+            // set paginations
+			this.$wrapPagination.each(function(index, el) {
+
+				var pagination = new app.Paginator({
+					className: 'right pagination tablet-text-right',
+					collection: _this.collection,
+					parameters: {
+						'nameForm': this.$formFilter,
+						'data': _.extend(_this.parameters.dataFilter, _this.parameters.data)
+					}
+				});
+
+				$(el).html( pagination.render().el );
+
+			}.bind(this));
+
+            // set block filter
+            this.$blockFiltersMenu.each(function(index, el) {
+                var blockFilterMenu = new app.FilterData({
+                    el: el,
+                    collection: _this.collection,
+                    parameters: {
+                        'nameForm': _this.$formFilter,
+                        'callBackFilter': function (newDataFilter) {
+                            _this.getData(_.extend( _.pick(newDataFilter, 'forum_category_name') ), true);
+                        },
+                        'dataFilter': _.extend( _this.parameters.dataFilter )
+                    }
+                });
+            });
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+
+             // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+            this.on('getdata', this.getData);
+        },
+
+        render: function () {
+            //
+        },
+
+        /**
+        * get reset data
+        *
+        */
+        getData: function  (dataFilter, replace) {
+            dataFilter || (dataFilter = {});
+            replace || (replace = false);
+
+            // if data replaced to override dataFilter
+            if(replace) {
+                _.extend(this.parameters.dataFilter, _.omit(this.parameters.dataFilter, function (value, key, object) {
+                    if( !_.findKey(dataFilter, key) ) {
+                        delete object[key];
+                    }
+                    return !_.findKey(dataFilter, key);
+                }), dataFilter);
+            }else{
+                _.extend(this.parameters.dataFilter, dataFilter);
+            }
+
+            var passedPage = parseInt(this.parameters.dataFilter.page),
+                firstPage = this.collection.state.firstPage,
+                pageSize = this.collection.state.pageSize;
+
+            // Calculate passed page from query params
+            passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
+
+            this.collection.getPage(passedPage, {
+                reset: true,
+                data: _.clone(this.parameters.dataFilter)
+            });
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            // reload plugins
+        },
+
+        /**
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         * Render view comment by model
         * @param Object forumCategory Model instance
         */
@@ -26987,6 +28363,7 @@ app || (app = {});
                 window.Misc.setSpinner( this.$wrapperAssignmentCategory );
             }
         },
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 
         /**
         * response of the server
@@ -27019,6 +28396,40 @@ app || (app = {});
                 fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
             }
 
+=======
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( target, resp, opts ) {
+
+            // remove spinner
+            window.Misc.removeSpinner({
+                'wrap': this.$wrapperAssignmentCategory,
+                'direct': false
+            });
+
+            // set result count
+			this.resultCount(this.collection.state);
+        },
+
+        /**
+		* set result count
+		* @param Object states
+		*/
+		resultCount: function (states) {
+            var fromResult = 0,
+                toResult = 0;
+
+			if( !(this.collection instanceof Backbone.PageableCollection) ){
+                return;
+            }
+
+            if(this.collection.state.totalPages){
+                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
+            }
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
 
 			this.$('.wrap-result-count-category').html(this.templateResultCount({
@@ -29681,8 +31092,13 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 * Class MarketplaceAssignmentDetailView extends of Backbone View
 * @author TuProyecto || Desarrollador : @krobing
+=======
+* Class AgreementView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 * @link http://TuProyecto.com
 */
 
@@ -29690,6 +31106,7 @@ app || (app = {});
 app || (app = {});
 
 (function ($, window, document, undefined) {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 
     app.MarketplaceAssignmentDetailView = Backbone.View.extend({
         el: '#marketplace-assignment-content',
@@ -29699,6 +31116,26 @@ app || (app = {});
         },
         parameters: {
             codigo_registro_fase: null
+=======
+
+    app.AgreementView = Backbone.View.extend({
+
+        el: '#marketplaces-content',
+        template: _.template( ($('#marketplace-agreement-tpl').html() || '') ),
+        templateShow: _.template( ($('#marketplace-agreement-show-tpl').html() || '') ),
+        templateLiquidate: _.template( ($('#marketplace-agreement-liquidate-tpl').html() || '') ),
+        templateEnlarge: _.template( ($('#marketplace-agreement-enlarge-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-agreement-tpl').html() || '') ),
+        events: {
+            'apply.daterangepicker #fecha_inicial_actividad_acuerdo': 'onDate',
+            'click .btn-agreement-enlarge': 'onAgreementEnlarge',
+            'click .btn-evaluation-liquidate': 'onAgreementLiquidate',
+            'submit #form-liquidate': 'onStoreLiquidate',
+            'submit #form-enlarge': 'onStoreEnlarge'
+        },
+        parameters: {
+            dataFilter: {}
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
@@ -29707,6 +31144,7 @@ app || (app = {});
         initialize : function(opts) {
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
@@ -29931,20 +31369,243 @@ app || (app = {});
             this.$('#codigo_usuario').val('');
         }
    });
+=======
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
 
-})(jQuery, this, this.document);
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
 
+            //Init Attribute
+            this.discussionList = new app.DiscussionSaleAgreementList();
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+            this.listenTo( this.model, 'change:codigo_estado', this.render );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            // render
+            this.$el.html( this.template({ }) );
+
+            // references
+            this.$wrapperDiscussion = this.$('#wrapper-sale-agreement-discussion');
+            this.$wrapperAgreement = this.$('#wrapper-render-agreement');
+            this.$actionsAgreement = this.$('#agreement-actions');
+
+            if ( this.discussionListView instanceof Backbone.View ){
+                this.discussionListView.stopListening();
+                this.discussionListView.undelegateEvents();
+            }
+
+            // instance to discussion
+            this.discussionListView = new app.DiscussionListView({
+                el: this.$wrapperDiscussion,
+                collection: this.discussionList,
+                parameters: {
+                    formDiscussion: '#form-discussion-sale-greement',
+                    dataFilter: {
+                        'codigo_acuerdo_compra' : this.model.get('codigo_acuerdo_compra')
+                    }
+                }
+            });
+
+            // reference to views
+            this.referenceViews();
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' ) {
+                window.initComponent.select2Trigger();
+            }
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function') {
+                window.initComponent.datepickerTrigger();
+            }
+
+            if( typeof(window.initComponent.autosizeTrigger) == 'function') {
+                window.initComponent.autosizeTrigger();
+            }
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.multiselectTrigger == 'function' ) {
+                window.initComponent.multiselectTrigger();
+            }
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+
+            if(!this.model.get('assignment') || this.model.get('codigo_estado') == window._tp.getState['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['active'] || this.model.get('codigo_estado') == window._tp.getState['progress'] || this.model.get('codigo_estado') == window._tp.getState['to_finalize'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) {
+                var attributes = this.model.toJSON();
+                attributes.dataFilter = this.parameters['dataFilter'];
+
+                this.$wrapperAgreement.html( this.templateShow(attributes) );
+            }else{
+                // undelegate events
+                if ( this.agreementEditView instanceof Backbone.View ){
+                    this.agreementEditView.stopListening();
+                    this.agreementEditView.undelegateEvents();
+                }
+
+                this.agreementEditView = new app.EditSaleAgreementView({
+                    model: this.model
+                });
+
+                this.agreementEditView.render();
+            }
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        },
+
+        onDate: function (e) {
+            e.preventDefault();
+
+            var initDate = $(e.target).val();
+
+            $('#fecha_final_actividad_acuerdo').daterangepicker({
+                startDate: initDate,
+                minDate: initDate,
+                singleDatePicker: true,
+                locale: {
+                    format: 'YYYY-MM-DD'
+                }
+            });
+        },
+
+        onAgreementEnlarge: function (e) {
+            e.preventDefault();
+            var attributes = this.model.toJSON();
+
+            this.$actionsAgreement.html( this.templateEnlarge( attributes ) );
+
+            this.ready();
+        },
+
+        onAgreementLiquidate: function (e) {
+            e.preventDefault();
+            this.$actionsAgreement.html( this.templateLiquidate( { } ) );
+
+            this.ready();
+        },
+
+        onStoreLiquidate: function (e) {
+            e.preventDefault();
+
+            this.listenToOnce( this.model, 'request', this.loadSpinnerAgreementActions );
+
+            var _this = this,
+                data = window.Misc.formToJson(e.target);
+
+            data.liquidate_agreement = true;
+            _.extend(data, this.model.toJSON());
+
+            this.model.set({ liquidate: true });
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm(this.model.toJSON()),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.model.save(data, {patch: true, success: function(model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 /**
 * Class MarketplaceAssignmentListView extends of Backbone View
 * @author TuProyecto || Desarrollador : @krobing
 * @link http://TuProyecto.com
 */
+=======
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
-//Global App Backbone
-app || (app = {});
+                                if( _.isObject( resp.errors ) ) {
 
-(function ($, window, document, undefined) {
+                                    var listError = '<ul>';
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
     app.MarketplaceAssignmentListView = Backbone.View.extend({
         tagName: 'table',
         events: {
@@ -30007,10 +31668,41 @@ app || (app = {});
 
             // initialize reference to element
             this.$noResults = this.$('.no-results-filter');
+=======
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
 
-            return this;
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                // //complete proccess
+                                if( resp.success !== undefined ){
+                                    window.Misc.showAlertBox(_this.configAlert);
+
+                                    _this.$actionsAgreement.html("");
+                                    _this.ready();
+
+                                    window.Misc.redirect();
+                                }
+                            }
+                        })
+                    }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+                }
+            });
+            this.acceptConfirm.render();
         },
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         /**
         * Fires before of run render function
         */
@@ -30149,13 +31841,95 @@ app || (app = {});
         clearForm: function ($formReset) {
 
             $formReset[0].reset();
+=======
+        onStoreEnlarge: function (e) {
+            e.preventDefault();
+
+            this.listenToOnce( this.model, 'request', this.loadSpinnerAgreementActions );
+
+            var _this = this,
+                data = window.Misc.formToJson(e.target);
+
+                data.update_date_ending = true;
+                _.extend(data, this.model.toJSON());
+
+            this.model.set({ liquidate: false });
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm(this.model.toJSON()),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.model.save(data, {patch: true, success: function(model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ) {
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    window.Misc.showAlertBox(_this.configAlert);
+
+                                    _this.$actionsAgreement.html("");
+                                    _this.ready();
+
+                                    window.Misc.redirect();
+                                }
+                            }
+                        })
+                    }
+
+                }
+            });
+            this.acceptConfirm.render();
+        },
+
+        /**
+         * Load spinner on the request
+         */
+        loadSpinnerAgreementActions: function () {
+            window.Misc.setSpinner( this.$actionsAgreement );
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         }
    });
 
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 * Class MarketplaceAssignmentMemberView extends of Backbone View
+=======
+* Class MarketplaceAssignmentDetailView extends of Backbone View
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 * @author TuProyecto || Desarrollador : @krobing
 * @link http://TuProyecto.com
 */
@@ -30165,6 +31939,7 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
     app.MarketplaceAssignmentMemberView = Backbone.View.extend({
         tagName: 'tr',
         template: _.template( ($('#marketplace-assignment-member-tpl').html() || '') ),
@@ -30173,11 +31948,22 @@ app || (app = {});
         },
         parameters: {
             //
+=======
+    app.MarketplaceAssignmentDetailView = Backbone.View.extend({
+        el: '#marketplace-assignment-content',
+        events: {
+            'submit #form-assignment-marketplace-member': 'onAddAssignment',
+            'focusout #email': 'onValidateEmail'
+        },
+        parameters: {
+            codigo_registro_fase: null
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
         * Constructor Method
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         initialize: function (opts) {
             if( opts !== undefined && _.isObject(opts.parameters) )
                 this.parameters = _.extend({}, this.parameters, opts.parameters);
@@ -30199,11 +31985,57 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
             // references to elements
+=======
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
-            return this;
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+            this.emailOld = '';
+            this.assignmentList = new app.MarketplaceAssignmentList();
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 15000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            // Initialize attributes
+            this.$wrapperAssignments = this.$('#wrapper-assignment-members');
+            this.$formAssignment = this.$('#form-assignment-marketplace-member');
+            this.$fldEmail = this.$('#email');
+
+            this.referenceViews();
         },
 
         /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         * remove DOM element
         */
         remove: function () {
@@ -30220,6 +32052,48 @@ app || (app = {});
 
             if( target instanceof Backbone.Model )
                 window.Misc.setSpinner( this.$el );
+=======
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // reload plugins
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            // instance of member assignment view
+            this.assignmentListView = new app.MarketplaceAssignmentListView({
+                el: this.$wrapperAssignments,
+                collection: this.assignmentList,
+                parameters: {
+                    codigo_registro_fase: this.parameters['codigo_registro_fase']
+                }
+            });
+            this.assignmentListView.render();
+            this.assignmentList.fetch({ data: {'codigo_registro_fase': this.parameters['codigo_registro_fase']}, reset:true });
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
@@ -30236,6 +32110,7 @@ app || (app = {});
         /**
         * remove item and send a request to the server
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         onRemove: function (e) {
             e.preventDefault();
 
@@ -30260,6 +32135,137 @@ app || (app = {});
     });
 
 })(jQuery, this, this.document)
+=======
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        },
+
+        /**
+        * add member to the assignment marketplace
+        */
+        onAddAssignment: function (e) {
+            e.preventDefault();
+
+            // evaluate the form using generic validaing
+            if( !validator.checkAll($(e.target)) )
+                return false;
+
+            // validate email exits
+            $.when( this.onValidateEmail() ).done(function (resp) {
+
+                var data = window.Misc.formToJson(e.target);
+                data['codigo_usuario'] = resp.codigo_usuario;
+
+                if(resp.success) this.assignmentList.trigger('store', data, $(e.target));
+            }.bind(this));
+        },
+
+        /**
+        * validate email
+        */
+        onValidateEmail: function (e) {
+
+            var _this = this,
+                $elField = e !== undefined ? $(e.currentTarget) : this.$('#email'),
+                email = $elField.val(),
+                sendData = {
+                    'email': email
+                };
+
+            return this.validateEmail(sendData, function (respState, respAlert, resp) {
+
+                window.Misc.removeSpinner({
+                    'wrap': _this.$formAssignment,
+                    'direct': true
+                });
+
+                if( !respState ){
+                    validator.mark($elField, 'El email ingresado no se encuentra registrado');
+                }else{
+                    validator.unmark($elField);
+                }
+
+                this.emailOld = email;
+            });
+        },
+
+        /**
+        * validate E-mail of the team project
+        * @param sendData Object, email
+        * @param callback Function
+        * @return Array | [Boolean, Object]
+        */
+        validateEmail: function (sendData, callback) {
+
+            var _this = this,
+                respReturn = true,
+                configAlert = this.configAlert,
+                _data = {
+                    'email': ''
+                };
+
+            if( _.isObject(sendData) )
+                _.extend(_data, sendData);
+
+            if( window.Misc.isEmail(_data['email']) ) {
+
+                window.Misc.setSpinner(_this.$formAssignment);
+                return $.get(document.url + Route.route('usuario.valid.email'), _data, function (resp) {
+
+                    if( resp.success !== undefined ) {
+
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                   (resp.message !== undefined ? resp.message : '')
+                                   : resp.errors;
+
+                        if( _.isObject(resp.errors) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                 listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var conf = {
+                            'text': text,
+                            'type': type
+                        };
+                        _.extend(configAlert, conf);
+
+                        if (!resp.success) {
+
+                            respReturn = false;
+                        }
+                    }
+
+                    if( typeof callback == 'function' ){
+                        callback.call(null, respReturn, configAlert, resp);
+                    }
+                });
+            }
+        },
+
+        /*
+        * clean fields View Element
+        */
+        cleanfields: function(){
+
+            this.$('#email').val('');
+            this.$('#codigo_usuario').val('');
+        }
+   });
+
+})(jQuery, this, this.document);
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
 /**
 * Class MarketplaceAssignmentListView extends of Backbone View
@@ -30272,6 +32278,7 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
     app.MarketplaceAssignmentsView = Backbone.View.extend({
         el: '#marketplace-assignment-content',
         // template: _.template(),
@@ -30281,11 +32288,21 @@ app || (app = {});
         },
         parameters: {
             dataFilter: {}
+=======
+    app.MarketplaceAssignmentListView = Backbone.View.extend({
+        tagName: 'table',
+        events: {
+            //
+        },
+        parameters: {
+            codigo_registro_fase: null
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
         * Constructor Method
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         initialize: function (opts) {
             // extends parameters
             if( opts !== undefined && _.isObject(opts.parameters) )
@@ -30581,11 +32598,104 @@ app || (app = {});
         },
 
         onReadyFile: function (id, name) {
+=======
+        initialize : function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // Extend options parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Initialize attributes
+            this.$formData = null;
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+
+            // custom events listener
+            this.listenTo( this.collection, 'store', this.storeOne );
+
+             // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+
+            // initialize reference to element
+            this.$noResults = this.$('.no-results-filter');
+
+            return this;
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            // reload plugins
+        },
+
+        /**
+        * Render view comment by model
+        * @param Object assignmentModel Model instance
+        */
+        addOne: function (assignmentModel, collection, opts) {
+            if( _.isUndefined(assignmentModel.id) )
+                return;
+
+            var view = new app.MarketplaceAssignmentMemberView({
+                model: assignmentModel
+            });
+
+            this.$el.find('tbody').append( view.render().el );
+>>>>>>> backend01:public/build/js/app-460e642b96.js
             this.ready();
 
             this.$inputBill.val(name);
         },
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         onCompleteFetchFiles: function (resp, success) {
             this.uploaderFile = $('#uploader-bill');
 
@@ -30613,23 +32723,66 @@ app || (app = {});
 
             $itemFile.find('select').addClass('qq-hide')
                 .next('.select2-container').addClass('qq-hide');
+=======
+        /**
+        * Render all view jury of the collection
+        */
+        addAll: function () {
+            this.$el.find('tbody').html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * stores a assignment jury
+        * @param form element
+        */
+        storeOne: function ( data, $formData ) {
+            data || (data = {});
+
+            var _this = this;
+
+            data['codigo_registro_fase_usuario'] = this.parameters['codigo_registro_fase'];
+
+            if( $formData.length ) this.$formData = $formData;
+
+            this.collection.create(data, {patch:true, wait:true});
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
          * Load spinner on the request
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         loadSpinner: function () {
              window.Misc.setSpinner( this.$wrapperForm );
+=======
+        loadSpinner: function ( target, xhr, opts ) {
+
+            this.$noResults.css('display', 'none');
+
+            if( target instanceof Backbone.Collection )
+                window.Misc.setSpinner( this.$el );
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
         * response of the server
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         responseServer: function ( model, resp, opts ) {
             window.Misc.removeSpinner({
                 'wrap': this.$wrapperForm,
                 'direct': true
             });
+=======
+        responseServer: function ( target, resp, opts ) {
+
+            if( target instanceof Backbone.Collection && !target.length ){
+                this.$noResults.fadeIn('fast');
+            }else {
+                this.$noResults.css('display', 'none');
+            }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
             // response success or error
             var type = resp.success ? 'success' : 'alert',
@@ -30646,6 +32799,7 @@ app || (app = {});
                 txt = listError;
             }
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             //complete proccess
             if( !_.isUndefined(resp.success) ){
                 if( resp.success ){
@@ -30660,11 +32814,38 @@ app || (app = {});
                         title: 'Error',
                         text: txt
                     });
+=======
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            // remove spinner
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+
+                    window.Misc.showAlertBox(this.configAlert);
+
+                    if( this.$formData ){
+                        this.clearForm( this.$formData );
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                    return false;
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                 }
             }
         },
 
         /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         * onStore
         */
         onStore: function (e) {
@@ -30754,14 +32935,21 @@ app || (app = {});
                 }
                 this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado'), state_agreement: this.deliverablesModel.get('state_agreement'), codigo_compra_encrypt: this.deliverablesModel.get('codigo_compra_encrypt'), codigo_acuerdo_compra: this.deliverablesModel.get('codigo_acuerdo_compra')} ) );
             }
+=======
+        * clean form
+        * @param Object | jQuery $formReset
+        */
+        clearForm: function ($formReset) {
+
+            $formReset[0].reset();
         }
    });
 
 })(jQuery, this, this.document);
 
 /**
-* Class MarketplaceListView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
+* Class MarketplaceAssignmentMemberView extends of Backbone View
+* @author TuProyecto || Desarrollador : @krobing
 * @link http://TuProyecto.com
 */
 
@@ -30770,6 +32958,120 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+    app.MarketplaceAssignmentMemberView = Backbone.View.extend({
+        tagName: 'tr',
+        template: _.template( ($('#marketplace-assignment-member-tpl').html() || '') ),
+        events: {
+            'click .remove-member': 'onRemove'
+        },
+        parameters: {
+            //
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            if( opts !== undefined && _.isObject(opts.parameters) )
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+
+            // initialize attributes
+
+            // Events listeners
+            this.listenTo(this.model, 'destroy', this.remove);
+            this.listenTo(this.model, 'request', this.loadSpinner);
+            this.listenTo(this.model, 'sync', this.responseServer);
+        },
+
+        /**
+        * Render View Element
+        */
+        render: function () {
+            var attributes = this.model.toJSON();
+
+            this.$el.html( this.template(attributes) );
+
+            // references to elements
+
+            return this;
+        },
+
+        /**
+        * remove DOM element
+        */
+        remove: function () {
+
+            this.$el.fadeOut('fast', function() {
+                this.$el.remove();
+            }.bind(this));
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            if( target instanceof Backbone.Model )
+                window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( target, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
+            });
+        },
+
+        /**
+        * remove item and send a request to the server
+        */
+        onRemove: function (e) {
+            e.preventDefault();
+
+            var deleteConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: _.template( ($('#msg-confirm-remove-member-tpl').html() || '') ),
+                    titleConfirm: '¡Quitar integrante!',
+                    callBack: function (respState, resp, dataFilter) {
+
+                        if( respState ) {
+                            window.Misc.showAlertBox({
+                                text: resp.message !== undefined ? resp.message : '...',
+                                type: 'success'
+                            });
+                        }
+                    }
+                }
+            });
+            deleteConfirm.render();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        }
+    });
+
+})(jQuery, this, this.document)
+
+/**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+* Class MarketplaceListView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+=======
+* Class MarketplaceAssignmentListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @krobing
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
     app.MarketplaceListView = Backbone.View.extend({
         el: '#marketplaces-content',
         template: _.template( ($('#marketplace-list-tpl').html() || '') ),
@@ -30784,6 +33086,14 @@ app || (app = {});
             'click .btn-approve': 'onModalConfirm',
             'click .btn-inactive': 'onModalConfirm',
             'click .data-export': 'onFilterExport'
+=======
+    app.MarketplaceAssignmentsView = Backbone.View.extend({
+        el: '#marketplace-assignment-content',
+        // template: _.template(),
+        events: {
+            'submit #form-assignments-members-filter': 'onFilter',
+            'click .btn-clear-filter': 'onClearFilter'
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
         parameters: {
             dataFilter: {}
@@ -30792,6 +33102,7 @@ app || (app = {});
         /**
         * Constructor Method
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         initialize : function(opts) {
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
@@ -30824,11 +33135,20 @@ app || (app = {});
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
+=======
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) )
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+
+            // Initialize attributes
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /*
         * Render View Element
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         render: function() {
 
             var attributes = {};
@@ -30845,10 +33165,19 @@ app || (app = {});
             this.$filterCity = this.$('#codigo_ciudad');
 
             // overwrite model id attribute
+=======
+        render: function () {
+            // references to elements
+            this.$assignmentsTable = this.$('#assignments-marketplace-table');
+            this.$formFilter = this.$('#form-assignments-members-filter');
+
+            // get references to views
+>>>>>>> backend01:public/build/js/app-460e642b96.js
             this.referenceViews();
         },
 
         /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         * Fires before of run render function
         */
         beforeRender: function () {
@@ -30885,6 +33214,14 @@ app || (app = {});
 
             var _this = this;
             this.productsSearchTable = this.$productsSearchTable.DataTable({
+=======
+        * reference to views
+        */
+        referenceViews: function () {
+            var _this = this;
+
+            this.gridAssignments = this.$assignmentsTable.DataTable({
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
@@ -30892,6 +33229,7 @@ app || (app = {});
                 serverSide: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                     url: window.Misc.urlFull( Route.route('marketplace.index') ),
                     data: function( data ) {
                         data.codigo_estado  = _this.$searchordenpState.val();
@@ -30910,13 +33248,29 @@ app || (app = {});
                     { data: 'nombre_clase_producto', name: 'nombre_clase_producto' },
                     { data: 'precio_producto', name: 'precio_producto' }
 
+=======
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = window._tp.getProgram['invitation_entrepreneurs'];
+                        data.phase = [ window._tp.getPhases['three_challenge'], window._tp.getPhases['four_challenge'] ].join(',');
+                        data.number_register = _this.$formFilter.find('#number_register').val();
+                        data.emprendimiento = _this.$formFilter.find('#emprendimiento').val();
+                        data.asignacion = _this.$formFilter.find('#asignacion').val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                 ],
                 order: [
-                    [ 0, 'desc' ]
+                    [ 0, 'asc' ]
                 ],
                 columnDefs: [
                     {
                         targets: 0,
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                         render: function ( data, type, full, row ) {
                             if( full.codigo_estado == window._tp.getState['review'] ) {
                                 return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto" style="color:#F88B26">'+full.nombre_producto+'</a>';
@@ -30948,9 +33302,21 @@ app || (app = {});
                     {
                         targets: 6,
                         orderable: false,
+=======
+                        width: '10%'
+                    },
+                    {
+                        targets: 3,
+                        width: '10%',
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                         className: 'text-center',
+                        orderable: false,
                         render: function ( data, type, full, row ) {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                             return _this.templateButtonsAction( {full: full} )
+=======
+                            return '<a href="'+ window.Misc.urlFull(Route.route('marketplace.asignaciones.show', {asignacione: full.codigo_registro_fase})) +'" title="Asignar integrantes" class="btn btn-default btn-xs" data-turn="false"><i class="fa fa-file-text-o"></i></a>';
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                         }
                     }
                 ],
@@ -30966,6 +33332,7 @@ app || (app = {});
             });
         },
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         /**
         * Load spinner on the request
         */
@@ -31077,10 +33444,15 @@ app || (app = {});
                     }
                 }
             });
+=======
+        onFilter: function(e) {
+            e.preventDefault();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
-            this.acceptConfirm.render();
+            this.gridAssignments.ajax.reload();
         },
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         /**
          *  Modal refused product
          */
@@ -31130,9 +33502,95 @@ app || (app = {});
 
 //Global App Backbone
 app || (app = {});
+=======
+        onClearFilter: function(e) {
+            e.preventDefault();
+
+            // reset inputs
+            this.$formFilter.find(':input').not(':button, :submit, :reset, :hidden, :checkbox, :radio').val('');
+            this.$formFilter[0].reset();
+
+            this.gridAssignments.ajax.reload();
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class AgreementView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
 
 (function ($, window, document, undefined) {
 
+    app.MarketplaceEvaluationView = Backbone.View.extend({
+
+        el: '#marketplaces-evaluation-content',
+        template: _.template( ($('#marketplace-evaluation-tpl').html() || '') ),
+        templateButtons: _.template( ($('#button-action-deliverables-tpl').html() || '') ),
+        events: {
+            'submit #form-create-eval-purchase': 'onStore',
+            'submit #form-bill': 'onStoreBill',
+            'click .btn-approve': 'onApprove',
+            'click .btn-refused': 'onRefused',
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'render', 'onReadyFile', 'onCompleteFetchFiles', 'onDeleteFile');
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            // Init Attribute
+            this.$wrapperForm = this.$('#wrapper-form-evaluation');
+            this.$wrapperAction = this.$('#wrapper-action-deliverables');
+            this.$wrapperSaleAgreementDeliverables = this.$('#wrapper-sale-agreement-deliverables');
+            this.$commentaryRefuse = this.$('#comentario_rechazo');
+            this.$inputBill = this.$('#bill_req');
+            this.deliverablesModel = new app.PurchaseModel();
+            this.deliverablesModel.set({'codigo_compra': this.model.get('codigo_compra')}, {'silent': true});
+            this.deliverablesModel.fetch();
+
+            // Events Listener
+            this.listenTo( this.model, 'change:itemsevaluacion', this.render );
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+            this.listenTo( this.deliverablesModel, 'change:codigo_estado', this.deliverablesButtons );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            var attributes = this.model.toJSON();
+
+            this.$wrapperForm.html( this.template(attributes) );
+            this.deliverablesButtons();
+        },
+
+        ready: function () {
+            // reload plugins
+            if( typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+                window.initComponent.autosizeTrigger();
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
     app.MarketplacePromotionListView = Backbone.View.extend({
         el: '#marketplace-promotion-content',
         templateConfirm: _.template( ($('#active-confirm-tpl').html() || '') ),
@@ -31171,18 +33629,140 @@ app || (app = {});
                 'speedClose': 500
             };
 
+=======
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+
+
+        /**
+         * Uploader Bill @backend01
+         */
+
+        renderUploaderFileBill: function () {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
             var _this = this;
-            this.render = _.wrap(this.render, function(render) {
 
-                _this.trigger('beforeRender');
+            this.uploaderFile = $('#wrapper-uploader-agreement');
 
-                render();
+            this.uploaderFile.fineUploader({
+                debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('marketplace.transacciones.factura')),
+                    params: {
+                        'codigo_compra': _this.model.get('codigo_compra'),
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('marketplace.transacciones.facturauploader')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_compra': _this.model.get('codigo_compra')
+                    }
+                },
+                deleteFile: {
+                    enabled: true,
+                    endpoint: window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.index')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_compra': _this.model.get('codigo_compra'),
+                        'delete_bill' : true
+                    }
+                },
+                thumbnails: {
+                    placeholders: {
+                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+                    }
+                },
+                autoUpload: true,
+                multiple: false,
+                validation: {
+                    allowedExtensions: ['pdf'],
+                    itemLimit: 0,
+                    stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                },
+                // Events handlers
+                callbacks: {
+                    onSubmitted: _this.onReadyFile,
+                    onSessionRequestComplete: _this.onCompleteFetchFiles,
+                    onSubmitDelete: this.onDeleteFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+                },
+                dragAndDrop: {
+                    extraDropzones: []
+                },
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...',
+                },
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+                },
+                showConfirm: function (message) {
+                    var promise = new qq.Promise();
 
-                _this.trigger('afterRender');
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+                    return promise;
+                },
+                showPrompt: function (message, defaultValue) {
+                    var promise = new qq.Promise();
 
-                return _this;
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+                    return promise;
+                }
             });
+        },
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
@@ -31200,30 +33780,102 @@ app || (app = {});
 
             // overwrite model id attribute
             this.referenceViews();
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-
+=======
+        onReadyFile: function (id, name) {
             this.ready();
+
+            this.$inputBill.val(name);
+        },
+
+        onCompleteFetchFiles: function (resp, success) {
+            this.uploaderFile = $('#uploader-bill');
+
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+                    var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', count);
+                    this.itemWasLoaded($itemFile, file);
+                    this.$inputBill.val(file.name);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        onDeleteFile: function(id) {
+            this.$inputBill.val('');
+        },
+
+        itemWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
-        * fires libraries js
+         * Load spinner on the request
         */
-        ready: function () {
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$wrapperForm );
+        },
 
-            var _this = this;
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+            window.Misc.removeSpinner({
+                'wrap': this.$wrapperForm,
+                'direct': true
+            });
 
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                txt = resp.success ?
+                    (resp.message !== undefined ? resp.message : '...')
+                    : resp.errors;
+
+            if( _.isObject( resp.errors ) ){
+                var listError = '<ul>';
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+                txt = listError;
+            }
+
+            //complete proccess
+            if( !_.isUndefined(resp.success) ){
+                if( resp.success ){
+                    new PNotify({
+                        title: 'La evaluación ha sido modificada exitosamente!!!',
+                        text:  txt,
+                        type: 'success',
+                        addclass: "stack-custom2"
+                    });
+                }else{
+                   new PNotify({
+                        title: 'Error',
+                        text: txt
+                    });
+                }
+            }
+        },
+
+        /**
+        * onStore
+        */
+        onStore: function (e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson( e.target );
+            this.model.save( data, {wait: true} );
+        },
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             // reload plugins
             if(typeof window.initComponent.select2Trigger == 'function' ){
                 window.initComponent.select2Trigger();
@@ -31232,11 +33884,47 @@ app || (app = {});
             if( typeof(window.initComponent.datepickerTrigger) == 'function'){
                 window.initComponent.datepickerTrigger();
             }
+=======
+        onStoreBill: function(e) {
+            e.preventDefault();
+            var _this = this,
+            data = window.Misc.formToJson( e.target );
+            data.codigo_acuerdo_compra = this.model.get('codigo_compra');
+
+            this.deliverablesModel.save(data, {wait: true, success:function() {
+                    _this.listenTo( _this.deliverablesModel, 'request', _this.loadSpinner );
+                    _this.listenTo( _this.deliverablesModel, 'sync', _this.responseServer );
+                }
+            });
+            this.stopListening(this.deliverablesModel, 'request');
+            this.stopListening(this.deliverablesModel, 'sync');
         },
 
         /**
-        * reference to views
+        *   Reject deliverables
         */
+        onRefused: function (e) {
+            e.preventDefault();
+
+            this.deliverablesModal = new app.DeliverablesWindow({
+                model: this.deliverablesModel,
+                parameters: {
+                    data:{
+                        codigo_compra: this.model.get('codigo_compra'),
+                        module: window._tp.getModule['agreements'],
+                        refused_deliverables: true
+                    }
+                }
+            });
+
+            this.deliverablesModal.render();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        /**
+        *   Approve deliverables
+        */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         referenceViews: function () {
 
             var _this = this;
@@ -31340,12 +34028,124 @@ app || (app = {});
                     change_state: true,
                     codigo_promocion: target.data('id')
                 };
+=======
+        onApprove: function (e) {
+            e.preventDefault();
 
-            if( this.acceptConfirm instanceof Backbone.View ) {
-                this.acceptConfirm.stopListening();
-                this.acceptConfirm.undelegateEvents();
+            var isChecked = this.$wrapperSaleAgreementDeliverables.find('input:checkbox:checked');
+            var numCheck = this.$wrapperSaleAgreementDeliverables.find('input:checkbox');
+
+            if (isChecked.length === numCheck.length ) {
+                this.deliverablesModal = new app.DeliverablesWindow({
+                    model: this.deliverablesModel,
+                    parameters: {
+                        data:{
+                            codigo_compra: this.model.get('codigo_compra'),
+                            approve_deliverables: true
+                        }
+                    }
+                });
+                this.deliverablesModal.render();
+            } else {
+                var conf = {
+                    'text': 'Debes seleccionar todos los entregables',
+                    'type': 'alert'
+                };
+                _.extend(this.configAlert, conf);
+
+                window.Misc.showAlertBox(this.configAlert);
             }
 
+        },
+
+        /*
+        * Render buttons deliverables
+        */
+        deliverablesButtons: function () {
+            if(this.deliverablesModel.get('codigo_estado')){
+                if (this.deliverablesModel.get('codigo_estado') === window._tp.getState['finalized']) {
+                    var checkBox = this.$wrapperSaleAgreementDeliverables.find('input:checkbox');
+                    checkBox.attr("disabled", true);
+                } else {
+                    var checkBox = this.$wrapperSaleAgreementDeliverables.find('input:checkbox');
+                    checkBox.attr("disabled", false);
+                }
+                this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado'), state_agreement: this.deliverablesModel.get('state_agreement'), codigo_compra_encrypt: this.deliverablesModel.get('codigo_compra_encrypt'), codigo_acuerdo_compra: this.deliverablesModel.get('codigo_acuerdo_compra')} ) );
+            }
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class MarketplaceListView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.MarketplaceListView = Backbone.View.extend({
+        el: '#marketplaces-content',
+        template: _.template( ($('#marketplace-list-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#active-confirm-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateRefuse: _.template( ($('#comment-refused-product-tpl').html() || '') ),
+        events: {
+            'click .btn-clear': 'clear',
+            'click .btn-search': 'search',
+            'click .btn-back': 'onModalRefuse',
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-approve': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm',
+            'click .data-export': 'onFilterExport'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            this.productModel = new app.ProductModel();
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.promotionModel,
                 parameters: {
@@ -31371,17 +34171,50 @@ app || (app = {});
                                         : resp.errors;
 
                                 if( _.isObject( resp.errors ) ){
+=======
+        /*
+        * Render View Element
+        */
+        render: function() {
 
-                                    var listError = '<ul>';
+            var attributes = {};
+            this.$el.html( this.template(attributes) );
 
+            // Initialize attributes
+            this.$searchordenpState = this.$('#codigo_estado');
+            this.$searchordenpCategory = this.$('#category');
+            this.$formFilters = this.$('#form-product-filter');
+            this.$searchordenpSubcategory = this.$('#subcategory');
+            this.$searchordenpNameProduct = this.$('#name_product');
+            this.$productsSearchTable = this.$('#products-search-table');
+            this.$filterProvider = this.$('#seg_codigo_usuario');
+            this.$filterCity = this.$('#codigo_ciudad');
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            // overwrite model id attribute
+            this.referenceViews();
+        },
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                                     $.each(resp.errors, function(field, item) {
                                          listError += '<li>'+ item[0] +'</li>';
                                     });
                                     listError += '</ul>';
+=======
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
-                                    text = listError;
-                                }
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                                 var config = {
                                     'text': text,
                                     'type': type
@@ -31406,249 +34239,7 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        },
-
-        search: function(e) {
-            e.preventDefault();
-            this.promotionsSearchTable.ajax.reload();
-        },
-
-        clear: function(e) {
-            e.preventDefault();
-
-            this.$searchState.val('');
-            this.$searchOwner.val('');
-
-            this.promotionsSearchTable.ajax.reload();
-        },
-
-        /**
-        * confirm turn
-        */
-        onModalConfirm: function (e) {
-            e.preventDefault();
-
-            var _this = this,
-                target = $(e.currentTarget),
-                action = target.data('action'),
-                name = target.data('name'),
-                data = {
-                    action: action,
-                    change_state: true,
-                    codigo_promocion: target.data('id')
-                };
-
-            if( this.acceptConfirm instanceof Backbone.View ) {
-                this.acceptConfirm.stopListening();
-                this.acceptConfirm.undelegateEvents();
-            }
-
-            this.acceptConfirm = new app.ConfirmWindow({
-                model: this.promotionModel,
-                parameters: {
-                    template: this.templateConfirm( {
-                        codigo_promocion: target.data('id'),
-                        action: action,
-                        tipo: name
-                    } ),
-                    titleConfirm: "Confirmación",
-                    onConfirm: function () {
-                        _this.promotionModel.save( data, {patch: true, wait:true,
-                            success: function (model, resp) {
-                                // complete proccess
-                                window.Misc.removeSpinner({
-                                    'wrap': _this.$el,
-                                    'direct': false
-                                });
-
-                                // response success or error
-                                var type = resp.success ? 'success' : 'alert',
-                                    text = resp.success ?
-                                        (resp.message !== undefined ? resp.message : '...')
-                                        : resp.errors;
-
-                                if( _.isObject( resp.errors ) ){
-
-                                    var listError = '<ul>';
-
-                                    $.each(resp.errors, function(field, item) {
-                                         listError += '<li>'+ item[0] +'</li>';
-                                    });
-                                    listError += '</ul>';
-
-                                    text = listError;
-                                }
-
-                                var config = {
-                                    'text': text,
-                                    'type': type
-                                }
-                                _.extend(_this.configAlert, config);
-
-                                //complete proccess
-                                if( resp.success !== undefined ){
-                                    if( resp.success ){
-                                        window.Misc.showAlertBox( _.extend({title:'Estado...'}, _this.configAlert) );
-                                        _this.promotionsSearchTable.ajax.reload( null, false );
-                                    }else{
-                                        window.Misc.showAlertBox( _.extend({title:'Error!'}, _this.configAlert) );
-                                    }
-                                }
-                            }
-                        });
-                    }
-                }
-            });
-
-            this.acceptConfirm.render();
-        },
-
-        /**
-         * Modal refused promotion
-         */
-        onModalRefused: function (e) {
-            e.preventDefault();
-
-            var target = $(e.currentTarget),
-                action = target.data('action');
-
-            this.actionModal = new app.ActionWindow({
-                model: this.promotionModel,
-                parameters: {
-                    template: this.templateRefuse,
-                    data: {
-                        title: 'Rechazar promoción',
-                        table: this.promotionsSearchTable
-                    },
-                    dataFilter: {
-                        action: action,
-                        change_state: true,
-                        codigo_promocion: $(e.currentTarget).data('id')
-                    }
-                }
-            });
-
-            this.actionModal.render();
-        }
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class MarketplaceTransactionListView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.MarketplaceTransactionListView = Backbone.View.extend({
-
-        el: '#marketplaces-content',
-        template: _.template( ($('#transactions-list-tpl').html() || '') ),
-        templateButtonsAction: _.template( ($('#buttons-action-transactions-tpl').html() || '') ),
-        events: {
-            'click .btn-search': 'search',
-            'click .btn-clear': 'clear',
-            'click .data-export': 'onFilterExport'
-        },
-        parameters: {
-            dataFilter: {}
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Events Listener
-
-            // Events Listener custome
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            var attributes = {};
-            this.$el.html( this.template(attributes) );
-
-            // Initialize attributes
-            this.$searchordenpState = this.$('#state');
-            this.$searchordenpCategory = this.$('#category');
-            this.$searchordenCity = this.$('#codigo_ciudad');
-            this.$searchordenNumber = this.$('#number_register');
-            this.$searchordenpNameProduct = this.$('#name_product');
-            this.$searchordenSeller = this.$('#seg_codigo_usuario');
-            this.$searchordenpStatePurchase = this.$('#state_purchase');
-            this.$searchNumberPostulation = this.$('#number_postulation');
-            this.$searchordenChallengePeople = this.$('#challenge_people');
-            this.$productsSearchTable = this.$('#transactions-search-table');
-            this.$filterEntrepreneur  = this.$('#nombre_emprendedor_filter_data');
-            this.$searchEntrepreneur  = this.$('#correo_electronico_emprendedor_filter_data');
-
-            this.$formFilters = this.$('#form-transactions-filter');
-
-            // overwrite model id attribute
-            this.referenceViews();
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-
+=======
             this.ready();
         },
 
@@ -31681,6 +34272,482 @@ app || (app = {});
                 serverSide: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
+                    url: window.Misc.urlFull( Route.route('marketplace.index') ),
+                    data: function( data ) {
+                        data.codigo_estado  = _this.$searchordenpState.val();
+                        data.category       = _this.$searchordenpCategory.val();
+                        data.subcategory    = _this.$searchordenpSubcategory.val();
+                        data.name_product   = _this.$searchordenpNameProduct.val();
+                        data.codigo_ciudad  = _this.$filterCity.val();
+                        data.seg_codigo_usuario = _this.$filterProvider.val();
+                    }
+                },
+                columns: [
+                    { data: 'nombre_producto', name: 'nombre_producto' },
+                    { data: 'entity_name', name: 'entity_name' },
+                    { data: 'nombre_cat_padre_producto', name: 'nombre_cat_padre_producto' },
+                    { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
+                    { data: 'nombre_clase_producto', name: 'nombre_clase_producto' },
+                    { data: 'precio_producto', name: 'precio_producto' }
+
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            if( full.codigo_estado == window._tp.getState['review'] ) {
+                                return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto" style="color:#F88B26">'+full.nombre_producto+'</a>';
+                            }else if(full.codigo_estado == window._tp.getState['inactive']){
+                                return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto" style="color:#C9302C">'+full.nombre_producto+'</a>';
+                            }else{
+                                return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto">'+full.nombre_producto+'</a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 1,
+                        render: function (data, type, full, row) {
+                            var data = data.toLowerCase();
+                            return data.charAt(0).toUpperCase() + data.slice(1) + ' <br> '+ full.entity_email.toLowerCase();
+                        }
+                    },
+                    {
+                        targets: 4,
+                        className: 'text-capitalize',
+                        render: function (data, type, full, row) {
+                            return data.toLowerCase();
+                        }
+                    },
+                    {
+                        targets: 5,
+                        className: 'text-right',
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} )
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                    if ( data.codigo_estado == window._tp.getState['review'] ) {
+                        $(row).css( {"color":"#F88B26"} );
+                    }
+
+                    if(data.codigo_estado == window._tp.getState['inactive']){
+                        $(row).css( {"color":"#C9302C"} );
+                    }
+                }
+            });
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        },
+
+        search: function(e) {
+            e.preventDefault();
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            this.promotionsSearchTable.ajax.reload();
+=======
+            this.productsSearchTable.ajax.reload();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            this.$searchState.val('');
+            this.$searchOwner.val('');
+
+            this.promotionsSearchTable.ajax.reload();
+=======
+            this.$searchordenpState.val('');
+            this.$searchordenpCategory.val('');
+            this.$searchordenpSubcategory.val('');
+            this.$searchordenpNameProduct.val('');
+            this.$filterCity.select2('val', '');
+            this.$filterProvider.select2('val', '');
+
+            this.productsSearchTable.ajax.reload();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        /**
+        * confirm turn
+        */
+        onModalConfirm: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+                target = $(e.currentTarget),
+                action = target.data('action'),
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                name = target.data('name'),
+                data = {
+                    action: action,
+                    change_state: true,
+                    codigo_promocion: target.data('id')
+=======
+                data = {
+                    action: action,
+                    change_state: true,
+                    codigo_producto: target.data('id')
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                model: this.promotionModel,
+                parameters: {
+                    template: this.templateConfirm( {
+                        codigo_promocion: target.data('id'),
+                        action: action,
+                        tipo: name
+                    } ),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.promotionModel.save( data, {patch: true, wait:true,
+=======
+                model: this.productModel,
+                parameters: {
+                    template: this.templateConfirm( {
+                        product: target.data('name'),
+                        action: action
+                    } ),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.productModel.save( data, {patch: true, wait:true,
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                _.extend(_this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( _.extend({title:'Estado...'}, _this.configAlert) );
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                                        _this.promotionsSearchTable.ajax.reload( null, false );
+=======
+                                        _this.productsSearchTable.ajax.reload( null, false );
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                                    }else{
+                                        window.Misc.showAlertBox( _.extend({title:'Error!'}, _this.configAlert) );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+        },
+
+        /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+         * Modal refused promotion
+         */
+        onModalRefused: function (e) {
+=======
+         *  Modal refused product
+         */
+        onModalRefuse: function (e) {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+            e.preventDefault();
+
+            var target = $(e.currentTarget),
+                action = target.data('action');
+
+            this.actionModal = new app.ActionWindow({
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                model: this.promotionModel,
+                parameters: {
+                    template: this.templateRefuse,
+                    data: {
+                        title: 'Rechazar promoción',
+                        table: this.promotionsSearchTable
+=======
+                model: this.productModel,
+                parameters: {
+                    template: this.templateRefuse,
+                    data: {
+                        title: 'Rechazar producto',
+                        table: this.productsSearchTable
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                    },
+                    dataFilter: {
+                        action: action,
+                        change_state: true,
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                        codigo_promocion: $(e.currentTarget).data('id')
+=======
+                        codigo_producto: $(e.currentTarget).data('id')
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                    }
+                }
+            });
+
+            this.actionModal.render();
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+=======
+        },
+
+        /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+
+            e.preventDefault();
+            data = window.Misc.formToJson(this.$formFilters);
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'marketplace.exportar', data) ) );
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+* Class MarketplaceTransactionListView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+=======
+* Class MarketplacePromotionListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+    app.MarketplaceTransactionListView = Backbone.View.extend({
+
+        el: '#marketplaces-content',
+        template: _.template( ($('#transactions-list-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-transactions-tpl').html() || '') ),
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'click .data-export': 'onFilterExport'
+=======
+    app.MarketplacePromotionListView = Backbone.View.extend({
+        el: '#marketplace-promotion-content',
+        templateConfirm: _.template( ($('#active-confirm-tpl').html() || '') ),
+        templateActivation: _.template( ($('#activation-promotion-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateRefuse: _.template( ($('#comment-refused-promotion-tpl').html() || '') ),
+        events: {
+            'click .btn-clear': 'clear',
+            'click .btn-search': 'search',
+            'click .btn-back': 'onModalRefused',
+            'click .btn-approve': 'onModalConfirm',
+            'click .confirm-turn': 'onChangeState',
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            this.promotionModel = new app.PromotionModel();
+
+            //Init Attribute
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+=======
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            // Events Listener
+
+=======
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+
+            var attributes = {};
+            this.$el.html( this.template(attributes) );
+
+            // Initialize attributes
+            this.$searchordenpState = this.$('#state');
+            this.$searchordenpCategory = this.$('#category');
+            this.$searchordenCity = this.$('#codigo_ciudad');
+            this.$searchordenNumber = this.$('#number_register');
+            this.$searchordenpNameProduct = this.$('#name_product');
+            this.$searchordenSeller = this.$('#seg_codigo_usuario');
+            this.$searchordenpStatePurchase = this.$('#state_purchase');
+            this.$searchNumberPostulation = this.$('#number_postulation');
+            this.$searchordenChallengePeople = this.$('#challenge_people');
+            this.$productsSearchTable = this.$('#transactions-search-table');
+            this.$filterEntrepreneur  = this.$('#nombre_emprendedor_filter_data');
+            this.$searchEntrepreneur  = this.$('#correo_electronico_emprendedor_filter_data');
+
+            this.$formFilters = this.$('#form-transactions-filter');
+=======
+            // Initialize attributes
+            this.$searchState = this.$('#codigo_estado');
+            this.$searchOwner = this.$('#correo_electronico');
+            this.$formFilters = this.$('#form-promotions-filter');
+            this.$promotionsSearchTable = this.$('#promotions-marketplace-table');
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            // overwrite model id attribute
+            this.referenceViews();
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            var _this = this;
+
+            // reload plugins
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger();
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
+=======
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function'){
+                window.initComponent.datepickerTrigger();
+            }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+
+            var _this = this;
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            this.productsSearchTable = this.$productsSearchTable.DataTable({
+=======
+            this.promotionsSearchTable = this.$promotionsSearchTable.DataTable({
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                     url: window.Misc.urlFull( Route.route('marketplace.transacciones.index') ),
                     data: function( data ) {
                         data.state = _this.$searchordenpState.val();
@@ -32016,6 +35083,165 @@ app || (app = {});
                     }
                 }
             });
+=======
+                    url: window.Misc.urlFull( Route.route('marketplace.promociones.index') ),
+                    data: function( data ) {
+                        data.codigo_estado  = _this.$searchState.val();
+                        data.correo_electronico = _this.$searchOwner.val();
+                    }
+                },
+                columns: [
+                    { data: 'codigo_promocion', name: 'codigo_promocion' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'nombre_estado', name: 'nombre_estado' }
+
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            if(full.tipo_promocion == window._tp.getTypePromo['promotion']){
+                                tipo = 'promoción';
+                            }
+
+                            if(full.tipo_promocion == window._tp.getTypePromo['advertisement']){
+                                tipo = 'anuncio';
+                            }
+
+                            return '<a href="' + window.Misc.urlFull( Route.route('marketplace.promociones.show', {promocione: full.codigo_promocion})) + '" title="Ver '+tipo+' ">'+full.codigo_promocion+'</a>';
+                        }
+                    },
+                    {
+                        targets: 4,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            console.log('Full data', full);
+                            if(full.tipo_promocion == window._tp.getTypePromo['promotion']){
+                                full.tipo = 'la promoción';
+                            }
+
+                            if(full.tipo_promocion == window._tp.getTypePromo['advertisement']){
+                                full.tipo = 'el anuncio';
+                            }
+
+                            if(full.codigo_estado != window._tp.getState['pending']) {
+                                if (full.codigo_estado == window._tp.getState['active']) {
+                                    return '<a href="#" title="Desactivar" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-id="'+ full.codigo_promocion +'" data-name="' + full.tipo + '" data-action="desactivar"> <i class="fa fa-toggle-on"></i></a>';
+                                } else {
+                                    return '<a href="#" title="Activar" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-id="'+ full.codigo_promocion +'" data-name="'+ full.tipo +'" data-action="activar"> <i class="fa fa-toggle-off"></i></a>';
+                                }
+                            } else {
+                                return full.tipo + ' no ha sido aprobada';
+                            }
+                        }
+                    },
+                    {
+                        targets: 5,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            if(full.tipo_promocion == window._tp.getTypePromo['promotion']){
+                                full.tipo = 'la promoción';
+                            }
+
+                            if(full.tipo_promocion == window._tp.getTypePromo['advertisement']){
+                                full.tipo = 'el anuncio';
+                            }
+
+                            return _this.templateButtonsAction( {full: full} )
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                    //
+                }
+            });
+        },
+
+        onChangeState: function(e) {
+            e.preventDefault();
+
+            var _this = this,
+                target = $(e.currentTarget),
+                name = target.data('name'),
+                action = target.data('action'),
+                data = {
+                    turn: $(e.currentTarget).data('turn'),
+                    action: action,
+                    change_state: true,
+                    codigo_promocion: target.data('id')
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.promotionModel,
+                parameters: {
+                    template: this.templateConfirm( {
+                        codigo_promocion: target.data('id'),
+                        action: target.data('turn') ? 'Activar' : 'Desactivar',
+                        tipo: name
+                    } ),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.promotionModel.save( data, {patch: true, wait:true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                _.extend(_this.configAlert, config);
+
+                                console.log('Response', resp);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( _.extend({title:'Estado...'}, _this.configAlert) );
+                                        _this.promotionsSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( _.extend({title:'Error!'}, _this.configAlert) );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
             this.acceptConfirm.render();
         },
 
@@ -32030,6 +35256,7 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 
             window.Misc.removeSpinner({
                 'wrap': this.$el,
@@ -32037,100 +35264,137 @@ app || (app = {});
             });
         }
    });
+=======
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
-})(jQuery, this, this.document);
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        },
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 /**
 * Class MarketplaceAssignmentListView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
+=======
+        search: function(e) {
+            e.preventDefault();
+            this.promotionsSearchTable.ajax.reload();
+        },
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
-//Global App Backbone
-app || (app = {});
+        clear: function(e) {
+            e.preventDefault();
 
-(function ($, window, document, undefined) {
+            this.$searchState.val('');
+            this.$searchOwner.val('');
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
     app.MarketplaceVoucherListView = Backbone.View.extend({
         tagName: 'table',
         events: {
         },
         parameters: {
             codigo_compra: null
+=======
+            this.promotionsSearchTable.ajax.reload();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
-        * Constructor Method
+        * confirm turn
         */
-        initialize : function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+        onModalConfirm: function (e) {
+            e.preventDefault();
 
-            // Extend options parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ){
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            var _this = this,
+                target = $(e.currentTarget),
+                action = target.data('action'),
+                name = target.data('name'),
+                data = {
+                    action: action,
+                    change_state: true,
+                    codigo_promocion: target.data('id')
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
             }
 
-            // Initialize attributes
-            this.$formData = null;
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.promotionModel,
+                parameters: {
+                    template: this.templateConfirm( {
+                        codigo_promocion: target.data('id'),
+                        action: action,
+                        tipo: name
+                    } ),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.promotionModel.save( data, {patch: true, wait:true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
 
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
 
-                _this.trigger('beforeRender');
+                                if( _.isObject( resp.errors ) ){
 
-                render();
+                                    var listError = '<ul>';
 
-                _this.trigger('afterRender');
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
 
-                return _this;
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                _.extend(_this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( _.extend({title:'Estado...'}, _this.configAlert) );
+                                        _this.promotionsSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( _.extend({title:'Error!'}, _this.configAlert) );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
             });
 
-            // Events Listener
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner );
-            this.listenTo( this.collection, 'sync', this.responseServer );
-
-            // custom events listener
-            this.listenTo( this.collection, 'store', this.storeOne );
-
-             // Events Listener custome
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-
-            // initialize reference to element
-            this.$noResults = this.$('.no-results-filter');
-
-            return this;
+            this.acceptConfirm.render();
         },
 
         /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
+         * Modal refused promotion
+         */
+        onModalRefused: function (e) {
+            e.preventDefault();
 
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
+            var target = $(e.currentTarget),
+                action = target.data('action');
 
-            this.ready();
-        },
-
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         /**
         * fires libraries js
         */
@@ -32222,20 +35486,42 @@ app || (app = {});
 
                     if( this.$formData ){
                         this.clearForm( this.$formData );
+=======
+            this.actionModal = new app.ActionWindow({
+                model: this.promotionModel,
+                parameters: {
+                    template: this.templateRefuse,
+                    data: {
+                        title: 'Rechazar promoción',
+                        table: this.promotionsSearchTable
+                    },
+                    dataFilter: {
+                        action: action,
+                        change_state: true,
+                        codigo_promocion: $(e.currentTarget).data('id')
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                     }
-                }else {
-                    window.Misc.showAlertBox(this.configAlert);
-                    return false;
                 }
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             }
+=======
+            });
+
+            this.actionModal.render();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         }
    });
 
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 * Class MarketplaceAssignmentMemberView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
+=======
+* Class MarketplaceTransactionListView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 * @link http://TuProyecto.com
 */
 
@@ -32244,67 +35530,108 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
     app.MarketplaceVoucherPurchaseView = Backbone.View.extend({
         tagName: 'tr',
         template: _.template( ($('#marketplace-voucher-purchase-tpl').html() || '') ),
         events: {
+=======
+    app.MarketplaceTransactionListView = Backbone.View.extend({
+
+        el: '#marketplaces-content',
+        template: _.template( ($('#transactions-list-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-transactions-tpl').html() || '') ),
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'click .data-export': 'onFilterExport'
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
         parameters: {
-            //
+            dataFilter: {}
         },
 
         /**
         * Constructor Method
         */
-        initialize: function (opts) {
-            if( opts !== undefined && _.isObject(opts.parameters) )
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
-            // initialize attributes
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
 
-            // Events listeners
-            this.listenTo(this.model, 'destroy', this.remove);
-            this.listenTo(this.model, 'request', this.loadSpinner);
-            this.listenTo(this.model, 'sync', this.responseServer);
+            //Init Attribute
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
         },
 
-        /**
+        /*
         * Render View Element
         */
-        render: function () {
-            var attributes = this.model.toJSON();
+        render: function() {
 
+            var attributes = {};
             this.$el.html( this.template(attributes) );
 
-            // references to elements
+            // Initialize attributes
+            this.$searchordenpState = this.$('#state');
+            this.$searchordenpCategory = this.$('#category');
+            this.$searchordenCity = this.$('#codigo_ciudad');
+            this.$searchordenNumber = this.$('#number_register');
+            this.$searchordenpNameProduct = this.$('#name_product');
+            this.$searchordenSeller = this.$('#seg_codigo_usuario');
+            this.$searchordenpStatePurchase = this.$('#state_purchase');
+            this.$searchNumberPostulation = this.$('#number_postulation');
+            this.$searchordenChallengePeople = this.$('#challenge_people');
+            this.$productsSearchTable = this.$('#transactions-search-table');
+            this.$filterEntrepreneur  = this.$('#nombre_emprendedor_filter_data');
+            this.$searchEntrepreneur  = this.$('#correo_electronico_emprendedor_filter_data');
 
-            return this;
+            this.$formFilters = this.$('#form-transactions-filter');
+
+            // overwrite model id attribute
+            this.referenceViews();
         },
 
         /**
-        * remove DOM element
+        * Fires before of run render function
         */
-        remove: function () {
-
-            this.$el.fadeOut('fast', function() {
-                this.$el.remove();
-            }.bind(this));
+        beforeRender: function () {
+            //
         },
 
         /**
-        * Load spinner on the request
+        * Fires before of run render function
         */
-        loadSpinner: function ( target, xhr, opts ) {
+        afterRender: function () {
 
-            if( target instanceof Backbone.Model )
-                window.Misc.setSpinner( this.$el );
+            this.ready();
         },
 
         /**
-        * response of the server
+        * fires libraries js
         */
-        responseServer: function ( target, resp, opts ) {
+        ready: function () {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             window.Misc.removeSpinner({
                 wrap: this.$el,
                 direct: false
@@ -32356,15 +35683,31 @@ app || (app = {});
 
             // get references to views
             this.referenceViews();
+=======
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger();
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
         * reference to views
         */
         referenceViews: function () {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             var _this = this;
 
             this.gridVouchers = this.$vouchersTable.DataTable({
+=======
+
+            var _this = this;
+            this.productsSearchTable = this.$productsSearchTable.DataTable({
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
@@ -32372,6 +35715,7 @@ app || (app = {});
                 serverSide: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                     url: window.Misc.urlFull( Route.route('marketplace.vouchers.index') ),
                     data: function( data ) {
                         data.correo_electronico = _this.getUserMail.val();
@@ -32386,12 +35730,39 @@ app || (app = {});
                     { data: 'valor_detalle_voucher',    name: 'valor_detalle_voucher' },
                     { data: 'saldo_detalle_voucher',    name: 'saldo_detalle_voucher' },
                     { data: 'estado',                   name: 'estado' },
+=======
+                    url: window.Misc.urlFull( Route.route('marketplace.transacciones.index') ),
+                    data: function( data ) {
+                        data.state = _this.$searchordenpState.val();
+                        data.codigo_ciudad = _this.$searchordenCity.val();
+                        data.category = _this.$searchordenpCategory.val();
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.name_product = _this.$searchordenpNameProduct.val();
+                        data.seg_codigo_usuario = _this.$searchordenSeller.val();
+                        data.state_purchase = _this.$searchordenpStatePurchase.val();
+                        data.number_postulation = _this.$searchNumberPostulation.val();
+                        data.challenge_people = _this.$searchordenChallengePeople.val();
+                        data.correo_electronico_emprendedor = _this.$searchEntrepreneur.val();
+                        data.datatables = true;
+                    }
+                },
+                columns: [
+                    { data: 'codigo_compra', name: 'codigo_compra' },
+                    { data: 'nombre_comprador', name: 'nombre_comprador' },
+                    { data: 'nombre_vendedor', name: 'nombre_vendedor' },
+                    { data: 'nombre_producto', name: 'nombre_producto' },
+                    { data: 'state_purchase_name', name: 'state_purchase_name' },
+                    { data: 'state_agreement_name', name: 'state_agreement_name', 'defaultContent': '' },
+                    { data: 'codigo_acuerdo_compra', name: 'codigo_acuerdo_compra' },
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                 ],
                 order: [
-                    [ 0, 'asc' ]
+                    [ 0, 'desc' ]
                 ],
                 columnDefs: [
                     {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                         targets: 0,
                         width: '10%',
                         render: function ( data, type, full, row ) {
@@ -32413,16 +35784,97 @@ app || (app = {});
                     {
                         // targets: 3,
                         width: '10%',
-                        orderable: false,
+=======
+                        targets: [1],
+                        className: 'text-capitalize',
+                        render: function (data, type, full, row) {
+                            return data.toLowerCase() + ' <br> ' + full.buyer_entity_name;
+                        }
+                    },
+                    {
+                        targets: [2],
+                        className: 'text-capitalize',
                         render: function ( data, type, full, row ) {
+                            return data.toLowerCase() + ' <br>' + full.entity_name.toLowerCase();
+                        }
+                    },
+                    {
+                        targets: [3],
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.nombre_categoria_producto;
+                        }
+                    },
+                    {
+                        targets: [4],
+                        className: 'text-capitalize',
+                        render: function (data, type, full, row) {
+                            return data.toLowerCase();
+                        }
+                    },
+                    {
+                        targets: [5],
+                        className: 'text-capitalize',
+                        render: function (data, type, full, row) {
+                            if(!_.isNull(data)){
+                                return data.toLowerCase();
+                            }
+                        }
+                    },
+                    {
+                        targets: [6],
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                        orderable: false,
+                        width: '63px',
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+=======
+                            if(!full.acuerdo_producto || full.codigo_acuerdo_compra !== null){
+                                return _this.templateButtonsAction( {full: full} );
+                            }else{
+                                return '';
+                            }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                         }
                     }
                 ],
                 fnRowCallback: function( row, data ) {
+                    var date = new Date();
+                    date.setMonth(date.getMonth() + 1);
+                    var monthCurrent = date.getMonth();
+                    var dateStartRevision = data.fecha_inicio_revision;
+                    var dateEndRevision = data.fecha_fin_revision;
+
+                    if ( data.state_agreement == window._tp.getStateAgreement['confirm'] || data.state_agreement == window._tp.getStateAgreement['correction'] ) {
+                        $(row).css( {"color":"#C9302C"} );
+                    }
+                    if(data.state_purchase == window._tp.getState['finalized'] && data.state_agreement == window._tp.getStateAgreement['finalized']){
+                        $(row).css( {"color":"#3FC1A5"} );
+                    }
+
+                    if (typeof dateStartRevision == 'string' && typeof dateEndRevision == 'string') {
+                        dateStartRevision = dateStartRevision.split('-');
+                        dateEndRevision = dateEndRevision.split('-');
+                        if (date.getMonth() < 9) {
+                            monthCurrent = '0' + date.getMonth();
+                        }
+                        if (dateStartRevision[1] == monthCurrent) {
+                            if (date.getDate() >= dateStartRevision[2] && date.getDate() <= dateEndRevision[2]) {
+                                $(row).css( {"color":"#FFAF33"} );
+                            }
+                        }
+                    }
                 }
             });
         },
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
+        },
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         search: function(e) {
             e.preventDefault();
 
@@ -32430,19 +35882,69 @@ app || (app = {});
         },
 
         clear: function(e) {
-            e.preventDefault();
+=======
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
 
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        },
+
+        search: function(e) {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+            e.preventDefault();
+            this.productsSearchTable.ajax.reload();
+        },
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             this.getUserMail.val('');
             this.getEmprendimiento.val('');
             this.gridVouchers.ajax.reload();
         }
 
     });
+=======
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchordenpState.val('');
+            this.$searchordenNumber.val('');
+            this.$searchEntrepreneur.val('');
+            this.$filterEntrepreneur.val('');
+            this.$searchordenpCategory.val('');
+            this.$searchNumberPostulation.val('');
+            this.$searchordenpNameProduct.val('');
+            this.$searchordenpStatePurchase.val('');
+            this.$searchordenCity.select2('val', '');
+            this.$searchordenSeller.select2('val', '');
+            this.$searchordenChallengePeople.select2('val', '');
+
+            this.productsSearchTable.ajax.reload();
+        },
+
+        /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+            e.preventDefault();
+            data = window.Misc.formToJson(this.$formFilters);
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'marketplace.transacciones.exportar', data) ) );
+        }
+   });
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 * Class MentorDetailView extends of Backbone View
+=======
+* Class MarketplaceVoucherDetailView extends of Backbone View
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -32452,6 +35954,7 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
     app.MentorDetailView = Backbone.View.extend({
         el: '#mentor-content',
         events: {
@@ -32514,23 +36017,48 @@ app || (app = {});
         },
         parameters: {
             dataFilter: {}
+=======
+    app.MarketplaceVoucherDetailView = Backbone.View.extend({
+        el: '#marketplace-voucher-content',
+        template: _.template( ($('#marketplace-voucher-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-remove-transaction-tpl').html() || '') ),
+        events: {
+            'click .cancelTransaction': 'onCancelTransaction',
+        },
+        parameters: {
+            codigo_compra: null
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
         * Constructor Method
         */
         initialize : function(opts) {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+=======
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             this.configAlert = {
                 'wrapper': '#main-wrap',
                 'closeTime': 20000,
+=======
+            //Init Attribute
+            this.voucherList = new app.PurchasesList();
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 15000,
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                 'speedOpen': 500,
                 'speedClose': 500
             };
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             // Reference to elements
             this.$wrapperEventOrganizers = this.$('.to_do');
 
@@ -32539,12 +36067,34 @@ app || (app = {});
 			this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'sync', this.responseServer);
             this.listenTo( this.collection, 'request', this.loadSpinner );
+=======
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Models
+
+            this.voucher = new app.VoucherModel();
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /*
         * Render View Element
         */
         render: function() {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             this.$formAddOrganizers = this.$('#form-add-organizers-event');
         },
 
@@ -32787,13 +36337,146 @@ app || (app = {});
             this.$filterEntrepreneur.val('');
 
             this.mentorListSearchTable.ajax.reload();
+=======
+
+            // Initialize attributes
+            this.$wrapperVouchers = this.$('#wrapper-voucher-detail');
+
+            this.referenceViews();
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // reload plugins
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            // instance of voucher view
+            this.voucherListView = new app.MarketplaceVoucherListView({
+                el: this.$wrapperVouchers,
+                collection: this.voucherList,
+                parameters: {
+                    codigo_compra: this.parameters['codigo_compra']
+                }
+            });
+            this.voucherListView.render();
+            this.voucherList.fetch({data: {voucher : this.parameters['codigo_detalle_voucher']},reset:true});
+        },
+
+        // On cancel transaction
+
+        onCancelTransaction: function(e) {
+          e.preventDefault();
+            var _this = this, purchase = $(e.currentTarget).data('purchase');
+
+            this.voucher.set({codigo_voucher: this.parameters.codigo_detalle_voucher});
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.voucher,
+                parameters: {
+                    template: this.templateConfirm,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.voucher.save({purchase: purchase}, {
+                            success: function (model, resp) {
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox({
+                                            text: resp.message,
+                                            type: 'success',
+                                            closeTime: 5000
+                                        });
+
+                                        window.Misc.redirect();
+                                    }else{
+                                        window.Misc.showAlertBox({
+                                            text: resp.errors,
+                                            type: 'alert',
+                                            closeTime: 5000
+                                        });
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+            this.acceptConfirm.render();
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         }
     });
 
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 * Class MentorsListView extends of Backbone View
+=======
+* Class MarketplaceAssignmentListView extends of Backbone View
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -32803,6 +36486,7 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
     app.MentorsListView = Backbone.View.extend({
 
         el: '#advisory-content',
@@ -32814,24 +36498,72 @@ app || (app = {});
             'click .btn-clear': 'clear',
             'click .success': 'onModalConfirm',
             'click .danger': 'onModalConfirm'
+=======
+    app.MarketplaceVoucherListView = Backbone.View.extend({
+        tagName: 'table',
+        events: {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
         parameters: {
-            dataFilter: {}
+            codigo_compra: null
         },
 
         /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
          * Constructor Method
          */
         initialize : function(opts) {
             this.advisoryModel = new app.AdvisoryModel();
+=======
+        * Constructor Method
+        */
+        initialize : function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
-            // Events Listener custome
+            // Extend options parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Initialize attributes
+            this.$formData = null;
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+
+            // custom events listener
+            this.listenTo( this.collection, 'store', this.storeOne );
+
+             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
 
         },
 
         /*
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
          * Render View Element
          */
         render: function() {
@@ -32847,12 +36579,20 @@ app || (app = {});
             this.$searchCity                = this.$('#codigo_ciudad');
             this.$searchState               = this.$('#codigo_estado');
             this.$formFilters               = this.$('#form-user-filter');
+=======
+        * Render View Element
+        */
+        render: function(){
 
-            // overwrite model id attribute
-            this.referenceViews();
+            // initialize reference to element
+            this.$noResults = this.$('.no-results-filter');
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            return this;
         },
 
         /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
          * reference to views
          */
         referenceViews: function () {
@@ -32956,12 +36696,76 @@ app || (app = {});
                     'codigo_estado': target.data('state'),
                     'change_state': true
                 };
+=======
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
 
-            if( this.acceptConfirm instanceof Backbone.View ) {
-                this.acceptConfirm.stopListening();
-                this.acceptConfirm.undelegateEvents();
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            // reload plugins
+        },
+
+        /**
+        * Render view comment by model
+        * @param Object assignmentModel Model instance
+        */
+        addOne: function (voucherModel, collection, opts) {
+
+            var view = new app.MarketplaceVoucherPurchaseView({
+                model: voucherModel
+            });
+
+            this.$el.find('tbody').append( view.render().el );
+            this.ready();
+        },
+
+        /**
+        * Render all view jury of the collection
+        */
+        addAll: function () {
+            this.$el.find('tbody').html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            this.$noResults.css('display', 'none');
+
+            if( target instanceof Backbone.Collection )
+                window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( target, resp, opts ) {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            if( target instanceof Backbone.Collection && !target.length ){
+                this.$noResults.fadeIn('fast');
+            }else {
+                this.$noResults.css('display', 'none');
             }
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
                     template: this.templateConfirm( {
@@ -32983,19 +36787,27 @@ app || (app = {});
                                     text = resp.success ?
                                         (resp.message !== undefined ? resp.message : '...')
                                         : resp.errors;
+=======
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
-                                if( _.isObject( resp.errors ) ){
+            if( _.isObject( resp.errors ) ) {
 
-                                    var listError = '<ul>';
+                var listError = '<ul>';
 
-                                    $.each(resp.errors, function(field, item) {
-                                         listError += '<li>'+ item[0] +'</li>';
-                                    });
-                                    listError += '</ul>';
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
 
-                                    text = listError;
-                                }
+                text = listError;
+            }
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                                 var config = {
                                     'text': text,
                                     'type': type
@@ -33018,6 +36830,34 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
+=======
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            // remove spinner
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+
+                    window.Misc.showAlertBox(this.configAlert);
+
+                    if( this.$formData ){
+                        this.clearForm( this.$formData );
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                    return false;
+                }
+            }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         }
 
     });
@@ -33025,8 +36865,13 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 * Class BaseMenuView extends of Backbone View
 * @author TuProyecto || Desarrolladora : @xindykatalina
+=======
+* Class MarketplaceAssignmentMemberView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 * @link http://TuProyecto.com
 */
 
@@ -33035,25 +36880,62 @@ app || (app = {});
 
 (function  ($, window, document, undefined) {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
     app.BaseMenuView = Backbone.View.extend({
 
         el: '#menu-content',
         template: _.template( ($('#menu-list-tpl').html() || '') ),
         events: {
+=======
+    app.MarketplaceVoucherPurchaseView = Backbone.View.extend({
+        tagName: 'tr',
+        template: _.template( ($('#marketplace-voucher-purchase-tpl').html() || '') ),
+        events: {
+        },
+        parameters: {
+            //
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
         * Constructor Method
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         initialize: function ( ) {
             // Init Attributes
             this.menuList = new app.MenuList();
             this.menuSitemapList = new app.MenuList();
+=======
+        initialize: function (opts) {
+            if( opts !== undefined && _.isObject(opts.parameters) )
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+
+            // initialize attributes
+
+            // Events listeners
+            this.listenTo(this.model, 'destroy', this.remove);
+            this.listenTo(this.model, 'request', this.loadSpinner);
+            this.listenTo(this.model, 'sync', this.responseServer);
         },
 
-        /*
+        /**
         * Render View Element
         */
+        render: function () {
+            var attributes = this.model.toJSON();
+
+            this.$el.html( this.template(attributes) );
+
+            // references to elements
+
+            return this;
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        /**
+        * remove DOM element
+        */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         render: function () {
 
             // Initialize Attributes
@@ -33124,11 +37006,86 @@ app || (app = {});
         template: _.template( ($('#menu-confirm-hide-tpl').html() || '') ),
         parameters: {
             'titleConfirm': 'Eliminar Menu'
+=======
+        remove: function () {
+
+            this.$el.fadeOut('fast', function() {
+                this.$el.remove();
+            }.bind(this));
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            if( target instanceof Backbone.Model )
+                window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( target, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
+            });
+        }
+    });
+
+})(jQuery, this, this.document)
+
+/**
+* Class MarketplaceAssignmentListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.MarketplaceVouchersView = Backbone.View.extend({
+        el: '#marketplace-voucher-content',
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+        },
+        parameters: {
+            dataFilter: {}
         },
 
         /**
         * Constructor Method
         */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) )
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+            // references to elements
+            this.$vouchersTable = this.$('#vouchers-marketplace-table');
+
+            this.getUserMail = this.$('#correo_electronico');
+            this.getEmprendimiento = this.$('#emprendimiento');
+
+            // get references to views
+            this.referenceViews();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        /**
+        * Constructor Method
+        */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         initialize : function(opts) {
             _.bindAll(this, 'render');   
             // Init Attributes
@@ -33137,6 +37094,635 @@ app || (app = {});
         /*
         * Render View Element
         */
+        render: function() {
+            _this = this;
+            var attributes = {};
+            this.$el.find('.content-modal').html( this.template(attributes) );
+
+            // Change modal title
+            this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
+            this.$el.modal('show');
+            // delegate events
+            $(this.el).off();
+            this.delegateEvents({
+                'click .confirm-action': 'onConfirm'
+            });
+     
+                (new PNotify({
+                    title: 'Eliminar Menu',
+                    text: this.template(attributes),
+                    icon: 'glyphicon glyphicon-question-sign',
+                    hide: false,
+                    confirm: {
+                        confirm: true,
+                        // buttons:[{
+                        //     text: "Confirmar", 
+                        //     addClass: "confirm-action", 
+                        //     // promptTrigger: true, 
+                        //     click: function(){ 
+                        //         this.onConfirm()
+                        //     }
+                        // },{
+                        //    text: "Cancelar",
+                        //    // addClass: "", 
+                        //    click: function(notice){ 
+                        //    notice.remove(); 
+                        //    // notice.removeAll();
+                        //    // notice.get().trigger("pnotify.cancel", notice); 
+                        //     }
+                        // }]
+                        buttons:[{
+                            text: "Ok", 
+                            addClass: "", 
+                            promptTrigger: true, 
+                            click: function(notice){ 
+                                alert('coso');
+                                // this.onConfirm();
+                                notice.remove(); 
+                                // notice.get().trigger("pnotify.confirm", [notice, value]); 
+                            }
+                            },{
+                                text: "Cancel", 
+                                addClass: "", 
+                                click: function(notice){ 
+                                notice.remove(); 
+                                notice.get().trigger("pnotify.cancel", notice); }
+                        }]
+                    },
+                    buttons: {
+                        closer: false,
+                        sticker: false
+                    },
+                    history: {
+                        history: false
+                    },
+                    addclass: 'stack-modal',
+                    stack: {'dir1': 'down', 'dir2': 'right', 'modal': false}
+                })).get().on('pnotify.confirm', function() {
+                    //
+                }).on('pnotify.cancel', function() {
+                     notice.pnotify_remove();
+                });
+
+
+            return this;
+        },
+
+        /**
+        * Menu cancel hide
+        */
+        onCancel: function (e) {
+            e.preventDefault();
+            // console.log( 'cancel' );
+            // this.$el.modal('hide');
+        },
+
+        /**
+        * Menu confirm hide
+        */
+        onConfirm: function (e) {
+            e.preventDefault();
+            this.$el.modal('hide');
+            this.model.destroy({
+                processData: true,
+                wait: true,
+                data: {
+                    '_token': $('meta[name="csrf-token"]').attr('content') 
+=======
+        referenceViews: function () {
+            var _this = this;
+
+            this.gridVouchers = this.$vouchersTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('marketplace.vouchers.index') ),
+                    data: function( data ) {
+                        data.correo_electronico = _this.getUserMail.val();
+                        data.emprendimiento     = _this.getEmprendimiento.val();
+                    }
+                },
+                columns: [
+                    { data: 'codigo_detalle_voucher',   name: 'codigo_detalle_voucher' },
+                    { data: 'nombre_usuario',           name: 'nombre_usuario' },
+                    { data: 'correo_electronico',       name: 'correo_electronico' },
+                    { data: 'nombre_emprendimiento',    name: 'nombre_emprendimiento' },
+                    { data: 'valor_detalle_voucher',    name: 'valor_detalle_voucher' },
+                    { data: 'saldo_detalle_voucher',    name: 'saldo_detalle_voucher' },
+                    { data: 'estado',                   name: 'estado' },
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%',
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlFull( Route.route('marketplace.vouchers.show', {voucher: full.codigo_detalle_voucher }) )  + '" title="Ver compra">'+full.codigo_detalle_voucher+'</a>';
+                        }
+                    },
+                    {
+                        targets: 4,
+                        render: function ( data, type, full, row ) {
+                            return window.copCurrencyF.to(parseFloat(full.valor_detalle_voucher));
+                        }
+                    },
+                    {
+                        targets: 5,
+                        render: function ( data, type, full, row ) {
+                            return window.copCurrencyF.to(parseFloat(full.saldo_detalle_voucher));
+                        }
+                    },
+                    {
+                        // targets: 3,
+                        width: '10%',
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                }
+            });
+        }
+   });
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+})(jQuery, this, this.document);
+/**
+* Class MenuPlatformItemView extend of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+ 	app.MenuPlatformItemView = Backbone.View.extend({
+        template: _.template( ($('#menu-item-list-tpl').html() || '') ),
+        events: {
+            'click .menu-post-hide': 'onHide'
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts){
+
+            // Extend options parameters
+            if( _.isObject(opts.parameters) ){
+                _.extend(this.parameters, opts.parameters);
+            }
+
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            //Init Attributes
+            this.confirmHide = new app.MenuHideView({ model:this.model });
+
+            // Events Listener
+            this.listenTo( this.model, "change", this.render );
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            // this.listenTo( this.model, 'destroy', this.remove );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+
+            //Init Attributes
+            var attributes = this.model.toJSON();
+
+            this.$el.html( this.template(attributes) );
+
+            return this;
+=======
+        search: function(e) {
+            e.preventDefault();
+
+            this.gridVouchers.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.getUserMail.val('');
+            this.getEmprendimiento.val('');
+            this.gridVouchers.ajax.reload();
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class BaseMenuView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function  ($, window, document, undefined) {
+
+    app.BaseMenuView = Backbone.View.extend({
+
+        el: '#menu-content',
+        template: _.template( ($('#menu-list-tpl').html() || '') ),
+        events: {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        /**
+        * Constructor Method
+        */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        loadSpinner: function ( target, xhr, opts ) {
+
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /*
+        * Remove View Element
+        */
+        remove: function(){
+
+            var _this = this;
+            this.$el.fadeOut('normal', function (){
+                _this.$el.remove();
+            });
+        },
+
+        /**
+        * hides item menu
+        */
+        onHide: function (e) {
+            e.preventDefault();  
+            this.confirmHide.render();
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function (target, resp, opts) {
+
+            // response success or error
+            var text = !resp.success ? resp.errors: '',
+                type = resp.success ? 'success' : 'alert';
+
+            if( _.isObject(resp.errors) ){
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var config = {
+                'text': text,
+                'type': type
+            };
+            _.extend( this.configAlert, config );
+
+            //complete proccess
+            this.$el.find('#spinner-load-posts').remove();
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+            if( resp.success !== undefined ){
+                if( resp.success ){
+                    this.remove();
+                }else if(!resp.success){
+                    new PNotify({
+                        title: "ADVERTENCIA",
+                        type: "info",
+                        text: this.configAlert.text,
+                        addclass: 'dark',
+                        styling: 'bootstrap3',
+                        hide: true,
+                        mobile: {
+                            swipe_dismiss: false
+                        }
+                    });
+                }
+            }
+        }
+=======
+        initialize: function ( ) {
+            // Init Attributes
+            this.menuList = new app.MenuList();
+            this.menuSitemapList = new app.MenuList();
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+
+            // Initialize Attributes
+            var attributes = {};
+            this.$el.html( this.template(attributes) );
+
+          // reference to views
+            this.referenceViews();
+        }, 
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+
+            if( this.menuPlatformListView instanceof Backbone.View ) {
+                this.menuPlatformListView.stopListening();
+                this.menuPlatformListView.undelegateEvents();
+            } 
+
+            // Intance and get Data of Menu Platform list view
+            this.menuPlatformListView = new app.MenuPlatformListView( {
+                collection: this.menuList,
+                parameters: {
+                    dataFilter: {} 
+               }
+            } );
+            this.menuPlatformListView.render();
+            this.menuPlatformListView.trigger('getdata');
+            this.menuList.fetch( {data: {'type': 2}, reset:true} );
+
+
+            // if( this.menuSitemapListView instanceof Backbone.View ) {
+            //     this.menuSitemapListView.stopListening();
+            //     this.menuSitemapListView.undelegateEvents();
+            // } 
+
+            // // Intance and get Data of Menu Platform list view
+            // this.menuSitemapListView = new app.MenuSitemapListView( {
+            //     collection: this.menuSitemapList,
+            //     parameters: {
+            //         dataFilter: {} 
+            //    }
+            // } );
+            // this.menuSitemapListView.render();
+            // this.menuSitemapListView.trigger('getdata');
+            // this.menuSitemapList.fetch({data: {'type': 3}, reset:true});
+        }
+
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+    });
+
+})(jQuery, this, this.document);
+
+/**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+* Class MenuPlatformListView of Backbone View
+=======
+* Class MenuHideView extend of Backbone View
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+    app.MenuPlatformListView = Backbone.View.extend({
+
+        el: '#menu-content',
+        attributes: {
+           // 
+        },
+        events: {
+
+=======
+    app.MenuHideView = Backbone.View.extend({
+
+        el: '#menu-content',
+        template: _.template( ($('#menu-confirm-hide-tpl').html() || '') ),
+        parameters: {
+            'titleConfirm': 'Eliminar Menu'
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        /**
+        * Constructor Method
+        */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        initialize : function(){
+            // Init Attributes
+
+            
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+            this.listenTo( this.collection, 'all', this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+            
+            // Init Attributes
+            this.$menuplatform = this.$('#menu-list-platform');
+            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
+
+            return this;
+        },
+
+        /**
+        * Render view menu platform model
+        * @param Object menuModel Model instance
+        */
+        addOne: function (menuModel) {
+            var view = new app.MenuPlatformItemView({
+                model: menuModel, 
+                attributes: {}
+            });
+
+            this.$menuplatform.append( view.render().el );
+        },
+
+        /**
+        * Render all view category of the collection
+        */
+        addAll: function () {
+            this.$menuplatform.html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+
+            window.Misc.setSpinner( this.$spinnerPosts );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
+
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class MenuSitemapItemView extend of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+ 	app.MenuSitemapItemView = Backbone.View.extend({
+
+        tagName: 'dd',
+        className: 'accordion-navigation-theme',
+        template: _.template( ($('#menu-item-sitemap-list-tpl').html() || '') ),
+=======
+        initialize : function(opts) {
+            _.bindAll(this, 'render');   
+            // Init Attributes
+        },
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+        /*
+        * Render View Element
+        */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        render: function(){
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            //Init Attributes
+            return this;
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class MenuSitemapListView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.MenuSitemapListView = Backbone.View.extend({
+
+        el: '#menu-content',
+        attributes: {
+           // 
+        },
+        events: {
+
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(){
+            // Init Attributes
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+            this.listenTo( this.collection, 'all', this.render );
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+            // Init Attributes
+            this.$menusitemap = this.$('#menu-list-sitemap');
+
+            return this;
+        },
+
+        /**
+        * Render view menu platform model
+        * @param Object menuModel Model instance
+        */
+        addOne: function (menuModel) {
+            var view = new app.MenuSitemapItemView({
+                model: menuModel,
+                attributes: {}
+            });
+
+            this.$menusitemap.append( view.render().el );
+        },
+
+        /**
+        * Render all view category of the collection
+        */
+        addAll: function () {
+            this.$menusitemap.html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
+
+   });
+=======
         render: function() {
             _this = this;
             var attributes = {};
@@ -33374,12 +37960,18 @@ app || (app = {});
             }
         }
     });
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+* Class NotificationsCreateEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+=======
 * Class MenuPlatformListView of Backbone View
 * @author TuProyecto || Desarrollador : @xindykatalina
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 * @link http://TuProyecto.com
 */
 
@@ -33388,6 +37980,32 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+    app.NotificationsCreateEditView = Backbone.View.extend({
+        el: '#output-content',
+        templateBlog: _.template( ($('#module-resource-blog-tpl').html() || '') ),
+        templateCourse: _.template( ($('#module-resource-course-tpl').html() || '') ),
+        templateProgram: _.template( ($('#module-resource-program-tpl').html() || '') ),
+        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
+        templateUsersSearch: _.template( ($('#search-users-toggle-tpl').html() || '') ),
+        templateAddressee: _.template( ($('#addressee-notification-tpl').html() || '') ),
+        templateConfirmNoti: _.template( ($('#confirm-notification-tpl').html() || '') ),
+        templateCalendar: _.template( ($('#module-resource-calendar-tpl').html() || '') ),
+        templateNotificationText: _.template( ($('#notification-text-tpl').html() || '') ),
+        templateFiltersAddressee: _.template( ($('#filters-addressee-tpl').html() || '') ),
+        templateTextNotificaction: _.template( ($('#type-text-notification-tpl').html() || '') ),
+        templateMultiSelect: _.template( ($('#multiselect-channel-notification-tpl').html() || '') ),
+        templateModuleNotificaction: _.template( ($('#type-module-notification-tpl').html() || '') ),
+        events: {
+            'change #codigo_modulo': 'onDataModule',
+            'submit #form-output-notifications': 'addNotification',
+            'change #tipo_notificacion': 'onChangeTypeNotification',
+            'click #add-user-notification': 'onAddUserNotification',
+            'change #destinatarios_notificacion': 'onChangeAddressee',
+            'click .btn-clear-user-notification': 'clearUserNotification'
+        },
+        parameters: {
+=======
     app.MenuPlatformListView = Backbone.View.extend({
 
         el: '#menu-content',
@@ -33395,12 +38013,46 @@ app || (app = {});
            // 
         },
         events: {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
         },
 
         /**
         * Constructor Method
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        initialize : function(opts) {
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            // initialize reference to elements
+            this.$contentNotification = this.$('.content-notification');
+            this.$formOutputNotification = this.$('#form-output-notifications');
+
+            // Initialize models
+            this.event = new app.EventModel();
+            this.notification = new app.NotificationOutputModel();
+            
+            // Initialize collections
+            this.usersList = new app.UsersNotificationList();
+
+            // Events Listener
+            this.listenTo( this.usersList, 'add', this.addOneNotification );
+            this.listenTo( this.usersList, 'remove', this.addAllNotifications );
+            this.listenTo( this.notification, 'request', this.loadSpinner );
+            this.listenTo( this.notification, 'sync', this.responseServer );
+=======
         initialize : function(){
             // Init Attributes
 
@@ -33411,11 +38063,104 @@ app || (app = {});
             this.listenTo( this.collection, 'request', this.loadSpinner );
             this.listenTo( this.collection, 'sync', this.responseServer );
             this.listenTo( this.collection, 'all', this.render );
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /*
         * Render View Element
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        render: function() {
+            var typeNotification = this.$('#tipo_notificacion').val(); 
+
+            this.$typeNotification  = this.$('#type-notification');
+            this.$addresseeNotification  = this.$('#addressee-notification');
+
+            if(typeNotification == window._tp.getTypeNotification['text']){
+                this.onRenderChangeTNotification(typeNotification);
+            }
+
+            this.channels = new app.ChannelsContentList();
+            this.channels.fetch();
+        },
+
+        /**
+        * fires libraries jscourseModel
+        */
+        ready: function () {
+            if( typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
+        },
+
+        // Add user by notification
+        onAddUserNotification: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson(this.$formOutputNotification);
+
+            newData = _.pick(data, 'correo_electronico');
+            newData.item = true;
+                
+            this.usersList.create(newData, {wait: true, reset: true,
+                success: function(model, resp, opts){
+
+                window.Misc.removeSpinner({
+                    'wrap': this.$el,
+                    'direct': false
+                });
+
+                // response success or error
+                var type = resp.success ? 'success' : 'alert',
+                    text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                        : resp.errors;
+
+                if( _.isObject( resp.errors ) ){
+
+                    var listError = '<ul>';
+
+                    $.each(resp.errors, function(field, item) {
+                        listError += '<li>'+ item[0] +'</li>';
+                    });
+                    listError += '</ul>';
+
+                    text = listError;
+                }
+
+                var config = {
+                    'text': text,
+                    'type': type
+                }
+                _.extend(this.configAlert, config);
+
+                //complete proccess
+                if( resp.success !== undefined ){
+                    if( resp.success ){
+                        window.Misc.showAlertBox( this.configAlert );
+                        this.$('#correo_electronico_filter_data').val('');
+                        this.$('#nombre_usuario_filter_data').val('');
+                    }else{
+                        window.Misc.showAlertBox( this.configAlert );
+                    }
+                }
+            }.bind(this)});
+        },
+
+        // Model one to one 
+        addOneNotification: function (user) {
+            var view = new app.NotificacionUserItemView({
+                model: user,
+                collection: this.usersList,
+                parameters: {
+                    dataFilter: this.parameters.dataFilter
+                }
+            });
+=======
         render: function(){
             
             // Init Attributes
@@ -33498,20 +38243,86 @@ app || (app = {});
         }
 
     });
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
-})(jQuery, this, this.document);
+            this.$postsWrap.append( view.render().el );
+        },
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        /**
+		* Render all view notification of the collection
+		*/
+		addAllNotifications: function () {
+=======
 /**
 * Class MenuSitemapListView of Backbone View
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
 */
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
-//Global App Backbone
-app || (app = {});
+			this.$postsWrap.html('');
+			this.usersList.forEach( this.addOneNotification, this );
+		},
 
-(function ($, window, document, undefined) {
+        // Cahange type notification
+        onChangeTypeNotification: function (e) {
+            e.preventDefault();
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            this.onRenderChangeTNotification( $(e.target).val() );
+        },
+
+        // Render type change notification
+        onRenderChangeTNotification: function (type) {
+            if(type == window._tp.getTypeNotification['module']){
+                this.$typeNotification.html( this.templateModuleNotificaction() );
+            }
+            
+            if(type == window._tp.getTypeNotification['text']){
+                this.$typeNotification.html( this.templateTextNotificaction() );
+            }
+        },
+
+        // Get data module
+        onDataModule: function (e) {
+            e.preventDefault();
+            var module_code = $(e.target).val();
+
+            this.$('#notification-text').html( this.templateNotificationText({ module_code: module_code }) );
+            this.moduleResourceNotification = this.$('#module-resource-notification');
+
+            if(module_code == window._tp.getModule['calendar']){
+                this.moduleResourceNotification.html( this.templateCalendar );
+            }
+
+            if(module_code == window._tp.getModule['course']){
+                this.moduleResourceNotification.html( this.templateCourse );
+            }
+
+            if(module_code == window._tp.getModule['blog']){
+                this.moduleResourceNotification.html( this.templateBlog );
+            }
+
+            if(module_code == window._tp.getModule['program']){
+                this.moduleResourceNotification.html( this.templateProgram );
+            }
+
+            this.ready();
+        },
+
+        // Render addressee to notification
+        onChangeAddressee: function (e) {
+            var attributes = {},
+                addressee = $(e.target).val(),
+                channelContent = this.$('#section-channel-content'); 
+            
+            if(addressee == window._tp.getAddressee['addressee_to']){
+                this.$addresseeNotification.html( this.templateAddressee() );
+
+                this.$usersSearch   = this.$('#search-users-toggle');
+                this.$postsWrap     = this.$('#list-content-article');
+=======
     app.MenuSitemapListView = Backbone.View.extend({
 
         el: '#menu-content',
@@ -33543,10 +38354,101 @@ app || (app = {});
         render: function(){
             // Init Attributes
             this.$menusitemap = this.$('#menu-list-sitemap');
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
-            return this;
+                attributes.channels = this.channels.toJSON();
+                channelContent.html( this.templateMultiSelect( attributes ) );
+                this.ready();
+            }
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            if(addressee == window._tp.getAddressee['global']){
+                this.$addresseeNotification.html('');
+                channelContent.html('');
+                
+                if(!_.isEmpty(this.usersList)){
+                    this.usersList.reset();                
+                }
+            }
+
+            if(addressee == window._tp.getAddressee['filters']){
+                this.$addresseeNotification.html( this.templateFiltersAddressee() );
+
+                this.$searchProgram = this.$('#codigo_convocatoria');
+                this.$searchBirthdate = this.$('#fecha_nacimiento_usuario');
+                this.$searchLevelEducation = this.$('#codigo_nivel_educacion');
+                this.$searchEmployment = this.$('#codigo_lista_ocupacion');
+                this.$searchCity = this.$('#codigo_ciudad_usuario');
+                this.$searchLocations = this.$('#codigo_localidad_ciudad');
+                this.$searchZone = this.$('#codigo_barrio_localidad');
+                this.$searchStratum = this.$('#codigo_estrato');
+                this.$searchHousingType = this.$('#codigo_tipo_vivienda');
+                this.$searchHeadOfFamily = this.$('#jefe_hogar'); 
+                this.$searchWorkSector = this.$('#codigo_sector_trabajo');
+                this.$searchEnterprise = this.$('#enterprise');
+                this.$searchSelfDenomination = this.$('#codigo_autodenominacion');
+                this.$searchPopulationGroup = this.$('#codigo_grupo_poblacional');
+                this.$searchCommunityGroup = this.$('#codigo_grupo_comunitario');
+                this.$searchSocialGroup = this.$('#codigo_grupo_social');
+                this.$searchDisability = this.$('#disability');
+                this.ready();
+            }
         },
 
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$contentNotification );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                wrap: this.$contentNotification,
+                direct: false
+            });
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+            if( _.isObject( resp.errors ) ) {
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+
+                    window.Misc.showAlertBox(this.configAlert);
+                    app.AppRouter.navigate( Route.route('notificacion.output.index') );
+
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                }
+            }
+        },
+=======
         /**
         * Render view menu platform model
         * @param Object menuModel Model instance
@@ -33594,12 +38496,136 @@ app || (app = {});
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
-//Global App Backbone
-app || (app = {});
+        /*
+         * Add notification
+        */
+        addNotification: function (e) {
+            e.preventDefault();
 
-(function ($, window, document, undefined) {
+            var _this = this,
+                data = window.Misc.formToJson( e.target );
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            if(data.destinatarios_notificacion == window._tp.getAddressee['addressee_to']){
+                data.users = this.usersList.pluck('codigo_usuario');
+            }
+
+            this.notification.clear();
+
+            if(data.codigo_modulo){
+                if(!data.codigo_recurso_modulo){
+                    var resource = '';
+    
+                    if(data.codigo_modulo == window._tp.getModule['calendar']){
+                        resource = 'un evento';
+                    }
+    
+                    if(data.codigo_modulo == window._tp.getModule['course']){
+                        resource = 'un curso';
+                    }
+    
+                    if(data.codigo_modulo == window._tp.getModule['blog']){
+                        resource = 'un blog';
+                    }
+    
+                    if(data.codigo_modulo == window._tp.getModule['program']){
+                        resource = 'una convocatoria';
+                    }
+    
+                    window.Misc.showAlertBox( {text: 'Debes seleccionar ' +resource, type: 'alert'} );
+                    return;
+                }                
+            }
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirmNoti(),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.notification.save(data, {wait: true, 
+                            success: function(model, resp, options){
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                            listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.redirect( app.AppRouter.navigate( Route.route('notificacion.output.index') ) );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+        },
+
+        /**
+         * Clear filters of search from user
+         * @param {*} e 
+         */
+        clearUserNotification: function (e) {
+            e.preventDefault();
+console.log('entra');
+
+            this.$searchProgram.select2('val', '');
+            this.$searchBirthdate.val('');
+            this.$searchLevelEducation.val('');
+            this.$searchEmployment.val('');
+            this.$searchCity.select2('val', '');
+            this.$searchLocations.val('');
+            this.$searchZone.val('');
+            this.$searchStratum.val('');
+            this.$searchHousingType.val('');
+            this.$searchHeadOfFamily.val('');
+            this.$searchWorkSector.val('');
+            this.$searchEnterprise.val('');
+            this.$searchSelfDenomination.val('');
+            this.$searchPopulationGroup.val('');
+            this.$searchCommunityGroup.val('');
+            this.$searchSocialGroup.val('');
+            this.$searchDisability.val('');
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class NotificationListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+=======
     app.NotificationsCreateEditView = Backbone.View.extend({
         el: '#output-content',
         templateBlog: _.template( ($('#module-resource-blog-tpl').html() || '') ),
@@ -33698,6 +38724,7 @@ app || (app = {});
             e.preventDefault();
 
             var data = window.Misc.formToJson(this.$formOutputNotification);
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
             newData = _.pick(data, 'correo_electronico');
             newData.item = true;
@@ -33710,6 +38737,104 @@ app || (app = {});
                     'direct': false
                 });
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+    app.NotificationListView = Backbone.View.extend({
+        el: '#output-content',
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateConfirmNoti: _.template( ($('#confirm-notification-tpl').html() || '') ),
+        events: {
+            'click .btn-clear': 'clear',
+            'click .btn-search': 'search',
+            'click .danger': 'onModalConfirm',
+            'click .success': 'onReturnNotification'
+        },
+        parameters: {
+            //
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize : function(opts) {
+            
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            this.notificationOutputModel = new app.NotificationOutputModel();
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+        },
+
+        /*
+         * Render View Element
+         */
+        render: function() {
+            // Initialize attributes
+            this.$searchType    = this.$('#tipo_notificacion');
+            this.$searchDate    = this.$('#fecha_notificacion');
+            this.$formFilters   = this.$('#notification-output-filter');
+            this.$notificationListSearchTable   = this.$('#notification-list-search-table');
+
+            // overwrite model id attribute
+            this.referenceViews();      
+        },
+
+        /**
+         * reference to views
+         */
+        referenceViews: function () {
+
+            var _this = this;
+            this.notificationListSearchTable = this.$notificationListSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('notificacion.output.index') ),
+                    data: function( data ) {
+                        data.tipo_notificacion  = _this.$searchType.val();
+                        data.fecha_notificacion = _this.$searchDate.val();
+                    }
+                },
+                columns: [
+                    { data: 'titulo_notificacion',  name: 'titulo_notificacion' },
+                    { data: 'texto_notificacion',   name: 'texto_notificacion'  },
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 2,
+                        width: '10%',
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} );
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                }
+            });
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.notificationListSearchTable.ajax.reload();
+        },
+=======
                 // response success or error
                 var type = resp.success ? 'success' : 'alert',
                     text = resp.success ?
@@ -33875,12 +39000,55 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
             window.Misc.removeSpinner({
                 wrap: this.$contentNotification,
                 direct: false
             });
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            this.$searchDate.val('');
+            this.$searchType.val('');
+
+            this.notificationListSearchTable.ajax.reload();
+        },
+
+        // Modal confirm
+        onModalConfirm: function (e) {
+            e.preventDefault();
+            
+            var _this = this,
+                action = $(e.currentTarget).attr('data-action'),
+                noti_name = $(e.currentTarget).attr('data-name'),
+                data = {
+                    'codigo_notificacion': $(e.currentTarget).data('id')
+                };
+
+            // init model
+            this.notificationOutputModel.set(data);
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirmNoti({
+                        action : action,
+                        noti_name: noti_name
+                    }),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.notificationOutputModel.destroy({
+                            success: function(model, resp){
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+=======
             // response success or error
             var type = resp.success ? 'success' : 'alert',
                 text = resp.success ?
@@ -33908,6 +39076,7 @@ app || (app = {});
             //complete proccess
             if( resp.success !== undefined ) {
                 if( resp.success ){
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
                     window.Misc.showAlertBox(this.configAlert);
                     app.AppRouter.navigate( Route.route('notificacion.output.index') );
@@ -33918,11 +39087,18 @@ app || (app = {});
             }
         },
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                                    $.each(resp.errors, function(field, item) {
+                                            listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+=======
         /*
          * Add notification
         */
         addNotification: function (e) {
             e.preventDefault();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
             var _this = this,
                 data = window.Misc.formToJson( e.target );
@@ -33997,7 +39173,14 @@ app || (app = {});
                                 //complete proccess
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                                        window.Misc.showAlertBox( confCrop );
+                                        _this.notificationListSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+=======
                                         window.Misc.redirect( app.AppRouter.navigate( Route.route('notificacion.output.index') ) );
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                                     }
                                 }
                             }
@@ -34008,6 +39191,8 @@ app || (app = {});
 
             this.acceptConfirm.render();
         },
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+=======
 
         /**
          * Clear filters of search from user
@@ -34044,12 +39229,144 @@ console.log('entra');
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+        // Confirm return notification 
+        onReturnNotification: function(e) {
+            e.preventDefault();
+
+            var _this = this,
+                action = $(e.currentTarget).attr('data-action'),
+                noti_name = $(e.currentTarget).attr('data-name'),
+                data = {
+                    codigo_notificacion: $(e.currentTarget).data('id')
+                };
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            // init model
+            this.notificationOutputModel.set(data);
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+    
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirmNoti({
+                        action : action,
+                        noti_name: noti_name
+                    }),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.notificationOutputModel.save(data, {wait: true, patch: true,
+                            success: function(model, resp, options){
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+    
+                                if( _.isObject( resp.errors ) ){
+    
+                                    var listError = '<ul>';
+    
+                                    $.each(resp.errors, function(field, item) {
+                                            listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+    
+                                    text = listError;
+                                }
+    
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+    
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( confCrop );
+                                        _this.notificationListSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+    
+            this.acceptConfirm.render();
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class NotificacionUserItemView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
 
 //Global App Backbone
 app || (app = {});
 
 (function ($, window, document, undefined) {
 
+    app.NotificacionUserItemView = Backbone.View.extend({
+        tagName: 'li',
+        template: _.template( ($('#user-notification-list-tpl').html() || '') ),
+        events: {
+            'click .danger': 'onRemoveUser'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Events Listener
+			this.listenTo( this.model, "change", this.render );
+            this.listenTo( this.model, 'destroy', this.remove );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+            return this;
+        },
+
+        /**
+        * remove DOM element
+        */
+        remove: function () {
+            this.$el.fadeOut('fast', function() {
+                this.$el.remove();
+            }.bind(this));
+        },
+
+        // remove user notification
+        onRemoveUser: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.collection.remove(this.model);
+=======
     app.NotificationListView = Backbone.View.extend({
         el: '#output-content',
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
@@ -34296,6 +39613,7 @@ app || (app = {});
             });
     
             this.acceptConfirm.render();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         }
 
     });
@@ -34303,71 +39621,11 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
-* Class NotificacionUserItemView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.NotificacionUserItemView = Backbone.View.extend({
-        tagName: 'li',
-        template: _.template( ($('#user-notification-list-tpl').html() || '') ),
-        events: {
-            'click .danger': 'onRemoveUser'
-        },
-        parameters: {
-            dataFilter: {}
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function (opts) {
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ) {
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
-            }
-
-            // Events Listener
-			this.listenTo( this.model, "change", this.render );
-            this.listenTo( this.model, 'destroy', this.remove );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function () {
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-            return this;
-        },
-
-        /**
-        * remove DOM element
-        */
-        remove: function () {
-            this.$el.fadeOut('fast', function() {
-                this.$el.remove();
-            }.bind(this));
-        },
-
-        // remove user notification
-        onRemoveUser: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            this.collection.remove(this.model);
-        }
-    });
-
-})(jQuery, this, this.document);
-
-/**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 * Class CategoriesProgramListView extends of Backbone View
+=======
+* Class NotificacionUserItemView extends of Backbone View
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -34377,6 +39635,7 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
     app.CategoriesProgramListView = Backbone.View.extend({
 
         el: '#category-content',
@@ -34388,12 +39647,20 @@ app || (app = {});
             'click .btn-clear': 'clear',
             'click .success': 'onModalConfirm',
             'click .danger': 'onModalConfirm'
+=======
+    app.NotificacionUserItemView = Backbone.View.extend({
+        tagName: 'li',
+        template: _.template( ($('#user-notification-list-tpl').html() || '') ),
+        events: {
+            'click .danger': 'onRemoveUser'
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
         parameters: {
             dataFilter: {}
         },
 
         /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
          * Constructor Method
          */
         initialize : function(opts) {
@@ -34646,6 +39913,248 @@ app || (app = {});
             this.$el.fadeOut('slow', function (){
                 $(this).remove();
             });
+=======
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Events Listener
+			this.listenTo( this.model, "change", this.render );
+            this.listenTo( this.model, 'destroy', this.remove );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+            return this;
+        },
+
+        /**
+        * remove DOM element
+        */
+        remove: function () {
+            this.$el.fadeOut('fast', function() {
+                this.$el.remove();
+            }.bind(this));
+        },
+
+        // remove user notification
+        onRemoveUser: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.collection.remove(this.model);
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class CategoriesProgramListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.CategoriesProgramListView = Backbone.View.extend({
+
+        el: '#category-content',
+        template: _.template( ($('#categories-list-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-categories-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'click .success': 'onModalConfirm',
+            'click .danger': 'onModalConfirm'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize : function(opts) {
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+         * Render View Element
+         */
+        render: function() {
+
+            var attributes = {};
+            this.$el.html( this.template(attributes) );
+
+            // Initialize attributes
+            this.$searchState   = this.$('#codigo_estado');
+            this.$formFilters   = this.$('#form-categories-filter');
+            this.$searchNombre  = this.$('#nombre_categoria_proceso');
+            this.$categoriesListSearchTable = this.$('#categories-list-search-table');
+
+            // overwrite model id attribute
+            this.referenceViews();
+        },
+
+        /**
+         * reference to views
+         */
+        referenceViews: function () {
+            var _this = this;
+            this.categoriesListSearchTable = this.$categoriesListSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.categoria.index') ),
+                    data: function( data ) {
+                        data.nombre_categoria_proceso   = _this.$searchNombre.val();
+                        data.codigo_estado  = _this.$searchState.val();
+                    },
+                },
+                columns: [
+                    { data: 'nombre_categoria_proceso', name: 'nombre_categoria_proceso' },
+                    { data: 'descripcion_categoria_proceso', name: 'descripcion_categoria_proceso' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.categoria.edit', {categorium: full.codigo_categoria_proceso}) ) + '" title="Ver categoria" style="color:#3FC1A5">'+full.nombre_categoria_proceso+'</a>';
+                        }
+                    },
+                    {
+                        targets: 2,
+                        width: '10%',
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} )
+                        }
+                    }
+                ]
+            });
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$gridSearchTable );
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.categoriesListSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchNombre.val('');
+            this.$searchState.val('');
+
+            this.categoriesListSearchTable.ajax.reload();
+        },
+
+        // Modal confirm
+        onModalConfirm: function (e) {
+            e.preventDefault();
+            this.categoryProgramModel = new app.CategoryProgramModel();
+            this.listenToOnce( this.categoryProgramModel, 'request', this.loadSpinner );
+
+            var _this = this,
+                action = $(e.currentTarget).attr('data-action'),
+                category_name = $(e.currentTarget).attr('data-name'),
+                data = {
+                    'codigo_categoria_proceso': $(e.currentTarget).data('id'),
+                    'change_state': true
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm({
+                        action : action,
+                        category_name: category_name
+                    }),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.categoryProgramModel.save(data, {wait: true, patch: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( confCrop );
+                                        _this.categoriesListSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         }
 
     });
@@ -34653,7 +40162,11 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
 * Class CategoryProductListView extend of Backbone View
+=======
+* Class CategoryProductItemView of Backbone View
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
 */
@@ -34663,6 +40176,206 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+    app.CategoryProductListView = Backbone.View.extend({
+
+        tagName: 'ul',
+=======
+    app.CategoryProductItemView = Backbone.View.extend({
+
+        tagName: 'tr',
+        template: _.template( ($('#category-product-item-tpl').html() || '') ),
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        events: {
+            'change .valid-checkbox': 'onValidCheck',
+            'ifChecked .valid-checkbox': 'onValidCheck'
+        },
+        parameters: {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            //dataFilter: {}
+=======
+            dataFilter: {}
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts){
+
+            // Extend options parameters
+            if( _.isObject(opts.parameters) ){
+                _.extend(this.parameters, opts.parameters);
+            }
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            // Events Listener
+
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+            this.listenTo( this.collection, 'all', this.render );
+=======
+            //Init Attributes
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            // Events Listener
+            this.listenTo( this.model, "change", this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        render: function(){
+
+            var attributes = {},
+            _this = this;
+
+            // initialize reference
+            this.$noResults = this.$('.no-results-filter');
+
+            return this;
+        },
+
+        /**
+        * Render view comment by model
+        * @param Object CategoryProductModel Model instance
+        */
+        addOne: function (CategoryProductModel) {
+
+            var view = new app.CategoryProductItemView({
+                model: CategoryProductModel,
+                parameters: {
+                    dataFilter: this.parameters.dataFilter
+                }
+            });
+
+            this.$el.find('tbody').append( view.render().el );
+
+            // reload plugins
+            if( typeof window.initComponent.icheckTrigger == 'function' && _.has($.fn, 'iCheck'))
+            window.initComponent.icheckTrigger();
+        },
+
+        /**
+        * Render all view participant of the collection
+        */
+        addAll: function () {
+
+            this.$el.find('tbody').html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            window.Misc.setSpinner( this.$('table') );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( target, resp, opts ) {
+
+            if( target instanceof Backbone.Collection && !target.length ){
+                this.$noResults.fadeIn('fast');
+            }else {
+                this.$noResults.css('display', 'none');
+            }
+
+            window.Misc.removeSpinner({
+                'wrap': this.$('table'),
+                'direct': false
+=======
+        render: function () {
+
+            var attributes = this.model.toJSON();
+            attributes.dataFilter = this.parameters['dataFilter'];
+            this.$el.html( this.template(attributes) );
+
+            return this;
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function (target, resp, opts) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
+        },
+
+        /*
+        * Remove View Element
+        */
+        remove: function(){
+            var _this = this;
+            this.$el.fadeOut('slow', function (){
+                $(this).remove();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+            });
+        },
+
+        /*
+        * validate check multiples
+        */
+        onValidCheck: function (e) {
+            var $elCheck = $(e.target);
+            if ( $('.valid-checkbox:checked').length > 3 ) {
+
+                if( $elCheck.data('iCheck') != undefined ) {
+                    setTimeout(function(){ $elCheck.iCheck('uncheck'); }, 1);
+
+                    return;
+                }
+
+                $elCheck.prop('checked', false);
+            }
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+/**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+* Class CategoryProgramCreateEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+=======
+* Class CategoryProductListView extend of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+    app.CategoryProgramCreateEditView = Backbone.View.extend({
+        el: '#category-content',
+        events: {
+            'submit #form-category': 'addCategory'
+        },
+        parameters: {
+            //
+=======
     app.CategoryProductListView = Backbone.View.extend({
 
         tagName: 'ul',
@@ -34672,11 +40385,31 @@ app || (app = {});
         },
         parameters: {
             //dataFilter: {}
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
         * Constructor Method
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        initialize: function(opts){
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            // Events Listener
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+=======
         initialize : function(opts){
 
             // Extend options parameters
@@ -34692,11 +40425,90 @@ app || (app = {});
             this.listenTo( this.collection, 'sync', this.responseServer );
             this.listenTo( this.collection, 'all', this.render );
 
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /*
         * Render View Element
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        render: function() {
+            // Reference to elements
+            this.$formCreate = this.$('#form-profession');
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$('#section-content') );
+        },
+
+        /**
+        * Add new profession
+        */
+        addCategory: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+            this.model.save( data, {wait: true, patch:true} );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                wrap: this.$('#section-content'),
+                direct: false
+            });
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+            if( _.isObject( resp.errors ) ) {
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.Misc.showAlertBox(this.configAlert);
+
+                    if(resp.redirect){
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.categoria.edit',{categorium: this.model.get('codigo_categoria_proceso')}) ));
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                    return false;
+                }
+            }
+        }
+    });
+})(jQuery, this, this.document);
+
+/**
+* Class ProgramCommitmentView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+=======
         render: function(){
 
             var attributes = {},
@@ -34785,6 +40597,7 @@ app || (app = {});
 /**
 * Class CategoryProgramCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 * @link http://TuProyecto.com
 */
 
@@ -34793,6 +40606,21 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+    app.ProgramCommitmentView = Backbone.View.extend({
+
+        el: '#programs-content',
+        template: _.template( ($('#program-commitment-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#commitment-confirm-tpl').html() || '') ),
+        templateCommitmentChangeConfirm: _.template( ($('#program-comitment-change-confirm-tpl').html() || '') ),
+        events: {
+            'submit #form-program-commitment': 'onStore',
+            'click .closed-commitment': 'onConfirm',
+            'change #codigo_clase_empre_insti': 'onProgramClass'
+        },
+        parameters: {
+            dataFilter: {}
+=======
     app.CategoryProgramCreateEditView = Backbone.View.extend({
         el: '#category-content',
         events: {
@@ -34800,16 +40628,182 @@ app || (app = {});
         },
         parameters: {
             //
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         },
 
         /**
         * Constructor Method
         */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+=======
         initialize: function(opts){
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo(this.model, 'request', this.loadSpinner);
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            var attributes = this.model.toJSON();
+            attributes.dataFilter = this.parameters['dataFilter'];
+
+            console.log(attributes);
+
+            this.$el.html( this.template(attributes) );
+
+            console.log(attributes);
+
+            // Initialize attributes
+         	this.$formCommitment = this.$('#form-program-commitment');
+
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            if( target instanceof Backbone.Model )
+                window.Misc.setSpinner( this.$formCommitment );
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            var _this = this;
+
+            // reload plugins
+            if( typeof window.initComponent.select2Trigger == 'function' && _.has($.fn, 'select2') )
+                window.initComponent.select2Trigger();
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
+
+            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+                window.initComponent.autosizeTrigger();
+
+            if( typeof(window.initComponent.icheckTrigger) == 'function')
+                window.initComponent.icheckTrigger();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$formCommitment,
+                'direct': true
+            });
+
+            this.$formCommitment.find(':submit').removeClass('disabled');
+        },
+
+        /**
+        * Store
+        */
+        onStore: function (e) {
+            e.preventDefault();
+            this.$formCommitment.find(':submit').addClass('disabled');
+            var data = window.Misc.formToJson( e.target );
+            data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
+            this.model.save( data, {patch: true, wait: true,
+                success: function (model, resp) {
+
+                    // response success or error
+                    var type = resp.success ? 'success' : 'alert',
+                        txt = resp.success ?
+                            (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+                    if( _.isObject( resp.errors ) ){
+
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        txt = listError;
+                    }
+                    //complete proccess
+                    if( resp.success !== undefined ){
+                        if( resp.success ){
+                            new PNotify({
+                                title: 'Estado...',
+                                text:  txt,
+                                type: 'success',
+                                addclass: "stack-custom2"
+
+                            });
+                        }else{
+                           new PNotify({
+                                title: 'Error!',
+                                text: txt
+                            });
+                        }
+                    }
+                }
+            });
+        },
+
+        /**
+=======
 
             //Init Attribute
             this.configAlert = {
@@ -35093,6 +41087,7 @@ app || (app = {});
         },
 
         /**
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         * Notification Close Confirm
         */
         onConfirm: function (e) {
@@ -35165,6 +41160,8 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+=======
         },
 
         /*
@@ -35258,6 +41255,156 @@ app || (app = {});
         parameters: {
             'codigo_convocatoria': null,
             'data': []
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+        },
+
+        /*
+        *   Confirm change program class
+        */
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        onProgramClass: function (e) {
+            e.preventDefault();
+
+            var  data = {},
+                _this = this,
+                text = '¿Realmente desea clasificar a empresa?';
+=======
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyFile', 'onCompleteLoadFile', 'onCompleteFetchFiles', 'onDeleteFile');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            data.codigo_clase_empre_insti = $(e.target).val();
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            if(this.$('#codigo_clase_empre_insti').val() == window._tp.getProgramClass['project']){
+                text = '¿Realmente desea clasificar a proyecto?';
+            }
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: this.templateCommitmentChangeConfirm({text: text}),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        window.Misc.setSpinner( _this.$formCommitment );
+                        $.ajax({
+                            type: 'PUT',
+                            url: window.Misc.urlFull(Route.route('entidad.update', {entidad: _this.model.get('codigo_entidad')})),
+                            data: data
+                        }).done(function(resp) {
+
+                            //complete proccess
+                            if( resp.success !== undefined ) {
+                                if( resp.success ){
+                                    // complete proccess
+                                    window.Misc.removeSpinner({
+                                        'wrap': _this.$el,
+                                        'direct': false
+                                    });
+
+                                    location.reload();
+                                }else {
+                                    window.Misc.showAlertBox({
+                                        text: resp.errors !== undefined ? resp.errors : '...',
+                                        type: 'success'
+                                    });
+                                    return false;
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+            this.acceptConfirm.render();
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ProgramCreateEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+=======
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            this.changes_in_form = [];
+
+            this.stateUpload = "";
+
+            // Model AttachmentModel
+            this.AttachmentModel = new app.AttachmentModel;
+
+            // init collection
+            this.usersProgramList = new app.UsersProgramList;
+
+            if(this.model.id){
+                this.fieldsShow(this.$el.find('#tipo_convocatoria').val());
+            }
+
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            // references
+            this.$wrapperProgramUsers = this.$('#wrapper-render-users');
+            this.$wrapperProgramPhases = this.$('#wrapper-render-phases');
+            this.$searchEntityId      = this.$('#id_entidad_filter_data');
+            this.$searchEntityName = this.$('#entidad_filter_data');
+            this.$userListSearchTable = this.$('#entity-search-table');
+            this.$userAddEntity = this.$('.btn-add-user-entity');
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+    app.ProgramCreateEditView = Backbone.View.extend({
+        el: '#programs-content',
+        templateSurvey: _.template( ($('#survey-program-tpl').html() || '') ),
+        templateUrlExternal: _.template( ($('#url-external-program-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-entity-tpl').html() || '') ),
+        events: {
+            'submit #form-program': 'addProgram',
+            'change #tipo_convocatoria': 'onFields',
+            /* Boton encargado de realizar busquedas en la tabla entidad */
+            // 'click .btn-search-user-entity': 'searchEntity',
+            'click .btn-clear-user-entity': 'clearEntity',
+            'click .btn-add-user-entity': 'addEntity',
+            'click .btn-unlink-entities': 'unlinkEntity',
+            'submit #program-add-results': 'addResults'
+        },
+        parameters: {
+            'codigo_convocatoria': null,
+            'data': []
         },
 
         /**
@@ -35327,6 +41474,130 @@ app || (app = {});
             this.$userListSearchTable = this.$('#entity-search-table');
             this.$userAddEntity = this.$('.btn-add-user-entity');
 
+            // Initialize attributes
+            this.$wrapperImgToCrop = this.$('#wrap-program-uploader-tocrop');
+            this.$formCreate = this.$('#form-program');
+
+            this.ready();
+            this.referenceViews();
+            this.renderDatatableEntity();
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+            this.ready();
+
+            // render uploader and cropper of image
+            this.setImgUploaderCrop();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            // reload plugins
+            if( typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+                window.initComponent.autosizeTrigger();
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        renderDatatableEntity: function() {
+            var _this = this;
+
+            this.userListSearchTable = this.$userListSearchTable.DataTable({
+                retrieve: true,
+                paging: false,
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('usuario.searchEntities') ),
+                    data: function( data ) {
+                        data.identificacion_entidad = _this.$searchEntityId.val();
+                        data.codigo_convocatoria = _this.model.get('codigo_convocatoria');
+                    }
+                },
+                columns: [
+                    { data: 'nombre_usuario',       name: 'nombre_usuario'      },
+                    { data: 'nickname_usuario',     name: 'nickname_usuario'    },
+                    { data: 'ciudad',               name: 'ciudad'              },
+                    { data: 'codigo_usuario',       name: 'codigo_usuario'      },
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets : 3 ,
+                        visible : false
+                    },
+                    {
+                        targets : 4,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction({codigo_entidad: full.codigo_usuario, codigo_convocatoria: _this.model.get('codigo_convocatoria')});
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                }
+            });
+        },
+
+        // searchEntity: function(e) {
+        //     e.preventDefault();
+        //     this.userListSearchTable.ajax.reload();
+        // },
+
+        clearEntity: function(e) {
+          e.preventDefault();
+
+            this.$searchEntityId.val('');
+            this.$searchEntityName.val('');
+
+            this.userListSearchTable.ajax.reload();
+        },
+
+        addEntity: function(e) {
+            e.preventDefault();
+            var data = {};
+            var _this = this;
+            if (this.$searchEntityId.val() &&  this.$searchEntityName.val()) {
+                this.stopListening(this.model, 'change');
+                  data.codigo_convocatoria = this.model.get('codigo_convocatoria');
+                  data.codigo_entidad = this.$searchEntityId.val();
+                  this.model.save(data, { patch: true, success: function() {
+                          _this.userListSearchTable.ajax.reload();
+                          _this.listenTo( _this.model, 'change', _this.render );
+                    }
+                  });
+=======
             // Initialize attributes
             this.$wrapperImgToCrop = this.$('#wrap-program-uploader-tocrop');
             this.$formCreate = this.$('#form-program');
@@ -35765,8 +42036,381 @@ app || (app = {});
             if( param == window._tp.typeProgram['external'] ){
                 urlExternalProgram.html( this.templateUrlExternal );
                 $('#survey-section').remove();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+            }
+        },
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        unlinkEntity: function(e) {
+          e.preventDefault();
+          var _this = this;
+          var codigo_entidad = $('.' + e.target.className).data('entidad');
+          var codigo_convocatoria = $('.' + e.target.className).data('convocatoria');
+          var data = {};
+          data.codigo_convocatoria = codigo_convocatoria;
+          data.codigo_entidad = codigo_entidad;
+          data.unlink_entity = true;
+            this.stopListening(this.model, 'change');
+          this.model.save(data, { wait: true, patch: true, success: function(){
+                  _this.userListSearchTable.ajax.reload();
+                  _this.listenTo( _this.model, 'change', _this.render );
+              }
+          })
+        },
+
+        // Uploader
+
+        renderUploaderFile: function () {
+            var _this = this;
+
+            this.uploaderFile = $('#upload-program-editor');
+
+            this.uploaderFile.fineUploader({
+                debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
+                    params: {
+                        'codigo_convocatoria': _this.model.get('codigo_convocatoria'),
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('file.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_convocatoria': _this.model.get('codigo_convocatoria')
+                    }
+                },
+                deleteFile: {
+                    enabled: true,
+                    endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    }
+                },
+                thumbnails: {
+                    placeholders: {
+                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+                    }
+                },
+                autoUpload: false,
+                multiple: true,
+                validation: {
+                    allowedExtensions: ['doc', 'pdf', 'xlsx', 'pptx'],
+                    itemLimit: 0,
+                    stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                },
+                // Events handlers
+                callbacks: {
+                    onSubmitted: _this.onReadyFile,
+                    onComplete: _this.onCompleteLoadFile,
+                    onSessionRequestComplete: _this.onCompleteFetchFiles,
+                    onSubmitDelete: this.onDeleteFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+                },
+                dragAndDrop: {
+                    extraDropzones: []
+                },
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...',
+                },
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+                },
+                showConfirm: function (message) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+                    return promise;
+                },
+                showPrompt: function (message, defaultValue) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+                    return promise;
+                }
+            });
+        },
+
+        onReadyFile: function (id, name) {
+            this.ready();
+        },
+
+        onCompleteLoadFile: function (id, name, resp) {
+            var _this = this;
+            this.uploaderFile = $('#upload-program-editor');
+            var dataAttachment = {
+                'direccion_adjunto': resp.file_path,
+                'nombre_adjunto': name,
+                'codigo_convocatoria': this.model.get('codigo_convocatoria')
+            };
+            var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', id);
+            this.itemWasLoaded($itemFile, dataAttachment);
+            this.AttachmentModel.idAttribute = null;
+            this.AttachmentModel.save(dataAttachment, { type: 'POST', wait: true, success: function(){
+                _this.parameters.data.push({"codigo_adjunto" : _this.AttachmentModel.get('codigo_adjunto')});
+            }});
+        },
+
+        onCompleteFetchFiles: function (resp, success) {
+            this.uploaderFile = $('#upload-program-editor');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', count);
+                    this.itemWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemWasLoaded: function ($itemFile, fileObj) {
+            console.log(fileObj);
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        onDeleteFile: function(id) {
+            var data = this.parameters.data[id];
+            var parameters = {
+                "codigo_convocatoria": this.model.get('codigo_convocatoria'),
+                "codigo_adjunto": data.codigo_adjunto
+            };
+            this.uploaderFile.fineUploader('setDeleteFileParams', parameters, id);
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            // Render view phases
+            this.programPhasesListView = new app.ProgramPhaseView({
+                el: this.$wrapperProgramPhases,
+                model: this.model,
+                collection: this.collection,
+                parameters: {
+                    data: {
+                        codigo_convocatoria: this.parameters.codigo_convocatoria
+                    }
+                }
+            });
+
+            this.programPhasesListView.render();
+
+            // Render multiselect channel content
+            if( this.$('#section-channel-content').length > 0 ){
+                this.channelContentView = new app.ChannelContentView({
+                    el: this.$('#section-channel-content'),
+                    parameters:{
+                        id_contenido: this.model.get('codigo_convocatoria'),
+                        tipo_contenido: window._tp.getModule['program']
+                    }
+                });
             }
 
+            if(this.model.get('codigo_orientacion_convocatoria') == window._tp.orientationProgram['user']){
+                
+                // Render view users
+                this.programUsersListView = new app.ProgramUsersListView({
+                    el: this.$el,
+                    model: this.model,
+                    collection: this.usersProgramList,
+                    parameters: {
+                        data: {
+                            program: this.model.get('codigo_convocatoria')
+                        }
+                    }
+                }); 
+
+                this.programUsersListView.trigger('getdata', {program: this.model.get('codigo_convocatoria')});
+            }
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$('#section-content') )
+        },
+
+        /**
+        * Add new program
+        */
+        addProgram: function (e) {
+            e.preventDefault();
+            var _this = this;
+            this.uploaderFile = $('#upload-program-editor');
+            var data = window.Misc.formToJson(e.target);
+            var changes = this.changesInForm(data);
+            var getUploadsSubmitted = this.uploaderFile.fineUploader('getUploads', ({
+                status: [qq.status.SUBMITTED]
+            }));
+            if (getUploadsSubmitted.length === 0) {
+                this.model.save(data, {wait: true, patch: true});
+            }
+
+            if (getUploadsSubmitted.length > 0 && changes === false) {
+                this.uploaderFile.fineUploader('uploadStoredFiles');
+            }
+
+            if (getUploadsSubmitted.length > 0 && changes === true) {
+                this.model.save(data, { wait: true, patch: true, success: function () {
+                        _this.uploaderFile.fineUploader('uploadStoredFiles');
+                    }
+                });
+            }
+        },
+
+        changesInForm: function(obj) {
+            var change = this.changes_in_form.push(obj);
+            if (change === 1) {
+                return true;
+            } else {
+                if (change > 1) {
+                    if (this.changes_in_form[change -  1] === this.changes_in_form[change - 2]) {
+                        return false;
+                    } else {
+                        return true
+                    }
+                }
+            }
+         },
+
+
+        addResults: function(e) {
+            e.preventDefault();
+            var _this = this;
+            var data = window.Misc.formToJson(e.target);
+            data.codigo_convocatoria = this.model.get('codigo_convocatoria');
+            this.stopListening(this.model, 'change');
+            this.model.save(data, { wait: true, patch: true, success: function() {
+                _this.listenTo( _this.model, 'change', _this.render );
+            }});
+        },
+
+
+        // Event change field
+        onFields: function (e) {
+            e.preventDefault();
+            this.fieldsShow($(e.target).val());
+        },
+
+        // Render section url external and survey
+        fieldsShow: function (param) {
+            var urlExternalProgram = this.$el.find('#url-external-program');
+            var surveyProgram = this.$el.find('#survey-program');
+
+            if( param == window._tp.typeProgram['external'] ){
+                urlExternalProgram.html( this.templateUrlExternal );
+                $('#survey-section').remove();
+            }
+
+            if( param == window._tp.typeProgram['internal'] ){
+                surveyProgram.html( this.templateSurvey );
+                this.ready();
+                $('#url-external-section').remove();
+            }
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+            var _this = this;
+            window.Misc.removeSpinner({
+                wrap: this.$('#section-content'),
+                direct: false
+            });
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                    (resp.message !== undefined ? resp.message : '...')
+                    : resp.errors;
+
+            if( _.isObject( resp.errors ) ) {
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                    listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.setTimeout(function() {
+                        window.Misc.showAlertBox(_this.configAlert);
+                    }, 2000);
+                    if(resp.redirect) {
+                        window.setTimeout(function() {
+                            window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: _this.model.get('codigo_convocatoria')}) ) )
+                        }, 3000);
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                    return false;
+=======
             if( param == window._tp.typeProgram['internal'] ){
                 surveyProgram.html( this.templateSurvey );
                 this.ready();
@@ -36210,6 +42854,528 @@ app || (app = {});
                         this.$searchordenCity = this.$('#city');
                         this.renderProgramEntity();
                         break;
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                }
+            }
+        },
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        // ===============================================================
+		//              start of image uploader crop
+		// ===============================================================
+
+		/**
+		* set image uploader crop
+		*/
+		setImgUploaderCrop: function () {
+
+			var _this = this;
+
+			this.$wrapperImgToCrop.imageUploaderCrop({
+				formCrop: this.$('#form-program'),
+				imgCrop: this.$('#img-program-tocrop'),
+				previewImg: this.$('#program-preview-tocrop'),
+				uploaderImg: this.$('#uploader-program-image'),
+				templateImgUploader: 'qq-img-uploader-crop-template',
+                btnToCrop: this.$('#btn-to-crop'),
+				configImg: {
+                    maxWidthImg : 590 * 4,
+					maxHeightImg : 354 * 4,
+					minWidthImg : 590,
+					minHeightImg : 354
+				},
+				uploadding: {
+					inputName: 'file',
+					endpoint: document.url + Route.route('file.temp'),
+					customHeaders: {
+						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+					},
+					params: {
+						'_token': $('meta[name="csrf-token"]').attr('content')
+					}
+				},
+				cropping: {
+					endpoint: document.url + Route.route('file.crop'),
+					params: {}
+				},
+				extraDropzones: [this.$('#image-crop-program')],
+				// Events handlers
+				callbacks: {
+					onLoadImg: function ($uploaderImg, id, name) {
+
+						window.Misc.setSpinner( $uploaderImg );
+					},
+					onCompleteLoad: function ($uploaderImg, id, name, res) {
+						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
+
+						window.Misc.removeSpinner({
+							'wrap': $uploaderImg,
+							'direct': false
+						});
+
+                        if(res.success){
+                            window.Misc.showAlertBox({
+                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
+                                type: 'info'
+                            });
+                        }
+					},
+					onCropping: function (jcrop_img) {
+						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
+					},
+					onCropComplete: function (jcrop_img, resp, jqXHR) {
+						// response success or error
+						var confCrop = {},
+							type = resp.success ? 'success' : 'alert',
+							text = resp.success ?
+								(resp.message !== undefined ? resp.message : '')
+								: resp.errors;
+
+						if( _.isObject( resp.errors ) ){
+
+							var listError = '<ul>';
+
+							$.each(resp.errors, function(field, item) {
+								 listError += '<li>'+ item[0] +'</li>';
+							});
+							listError += '</ul>';
+
+							text = listError;
+						}
+
+						var conf = {
+							wrapper: this.$element.find('.iuc__content-image-to-crop'),
+							text: text,
+							type: type
+						};
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						if( resp.success !== undefined ) {
+
+                            if( resp.success ){
+                                _this.$('[name="imagen_convocatoria"]').val(resp.file_path);
+                                window.Misc.showAlertBox( confCrop );
+							}else{
+								window.Misc.showAlertBox( confCrop );
+							}
+						}
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+					},
+					onCropError: function (jcrop_img, jqXHR, error) {
+						var confCrop = {},
+							conf = {
+								wrapper: this.$element.find('.iuc__content-image-to-crop'),
+								text: 'La imagen no puede ser ajustada.',
+								type: 'alert',
+								close: true
+							};
+
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+						window.Misc.showAlertBox( confCrop );
+					}
+				},
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+=======
+        /**
+         * Fires before of run render function
+         */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+         * Fires before of run render function
+         */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+         * fires libraries js
+         */
+        ready: function () {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+        }
+    });
+})(jQuery, this, this.document);
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+/**
+ * Class ProgramDetailView extends of Backbone View
+ * @author TuProyecto || Desarrolladora : @xindykatalina
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ProgramDetailView = Backbone.View.extend({
+        el: '#programs-content',
+        template: _.template( ($('#program-detail-tpl').html() || '') ),
+        templateAldea: _.template( ($('#program-participants-tpl').html() || '') ),
+        templateAldeaEmpodera: _.template( ($('#program-participants-empodera-tpl').html() || '') ),
+        templateSpecializedService: _.template( ($('#program-user-specialized-service-advisors-tpl').html() || '') ),
+        templateProgramUser: _.template( ($('#program-user-tpl').html() || '') ),
+        templateProgramMentoresProvedoresUser: _.template( ($('#program-mentores-provedores-user-tpl').html() || '') ),
+        templateProgramEntidadProvedoresUser: _.template( ($('#program-entity-provedores-tpl').html() || '') ),
+        templateProgramEntity: _.template( ($('#program-entity-tpl').html() || '') ),
+        templateProgramEmpodera2020: _.template( ($('#program-empodera-2020-tpl').html() || '') ),
+        templateProgramAldea20: _.template( ($('#program-aldea-20-tpl').html() || '') ),
+        templateProgramRegister: _.template( ($('#program-register-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
+        templateError: _.template( ($('#turn-error-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateButtonsActionAldea20: _.template( ($('#buttons-action-aldea20-tpl').html() || '') ),
+        templateButtonsActionEmpodera20: _.template( ($('#buttons-action-empodera20-tpl').html() || '') ),
+        templateButtonsActionEntidadProvedor: _.template( ($('#buttons-action-entidad-provedor-tpl').html() || '') ),
+        templateButtonsActionDinamiza: _.template( ($('#buttons-action-dinamiza-tpl').html() || '') ),
+        templateButtonsSpecializedService: _.template( ($('#buttons-action-specialized-service-tpl').html() || '') ),
+        templateConfirmForwardFourChallenge: _.template( ($('#forward_email_four_challenge-confirm-tpl').html() || '') ),
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'click .data-export': 'onFilterExport',
+            'click .confirm-turn': 'onConfirm',
+            'click #history-back': 'onBack',
+            'click .btn-search-empodera': 'searchEmpodera',
+            'click .btn-clear-empodera': 'clearEmpodera',
+            'click .btn-clear-aldea20': 'clearAldea20',
+            'click .forward_email_four_challenge': 'onForwardFourChallenge',
+            'click .slc': 'onSelectAllItems',
+            'click .btn-search-aldea' : 'searchAldea',
+            'click .btn-search-aldea_20': 'searchAldea20',
+            'click .btn-notify' : 'onNotifyMultiple',
+            'click .btn-notify-empodera-2020': 'onNotifyEmpodera2020',
+            'click .review__response__evaluation': 'onReviewReponse'
+        },
+        parameters: {
+            dataFilter: {},
+            tab: 'inscritos'
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if(!_.isUndefined(opts) && _.isObject(opts.parameters))
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            var attributes = this.model.toJSON();
+            attributes.dataFilter = this.parameters['dataFilter'];
+            this.$el.html( this.template(attributes) );
+
+            // overwrite model id attribute
+            if( this.model.changed.codigo_convocatoria !== undefined ) {
+                // Overwrite id attribute of the model
+                this.model.idAttribute = 'codigo_convocatoria';
+                this.model.set( {'codigo_convocatoria': this.model.get('codigo_convocatoria')}, {'silent':true} );
+=======
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger();
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
+        },
+
+        /**
+         * reference to views
+         */
+        renderAldea: function () {
+            var _this = this;
+            var selector = 'td:last-child';
+            this.$gridSearchTable = this.$('#participants-search-table');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                // "initComplete": function(e, dt, button, config) {
+                //     dt.ajax.reload()
+                // },
+                dom: "<'row'<'col-sm-5'l><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" + "<'row'<'col-sm-11'i><'col-sm-1'>>",
+                "lengthMenu": [[15, 25, 50, 100], [15, 25, 50, 100]],
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: true,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.email = _this.$searchordenEmail.val();
+                        data.phase = _this.$searchordenPhase.val();
+                        data.visualizacion = _this.$searchordenNotified.val();
+                        data.sortby = _this.$searchordenSortby.val();
+                        data.scoring = _this.$searchordenScoring.val();
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.sortby_2 = _this.$searchordenSortby_2.val();
+                        data.scoring_2 = _this.$searchordenScoring_2.val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' },
+                    { data: 'nombre_estado', name: 'nombre_estado' },
+                    { data: 'total_evaluation', name: 'total_evaluation' },
+                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
+                    { data: 'seleccion', name: 'seleccion' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 7,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 8,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} );
+                        }
+                    },
+                    {
+                        targets: 9,
+                        orderable: false,
+                        "visible": false,
+                        className: 'select-checkbox',
+                        render: function ( data, type, full, row ) {
+                            return '';
+                        }
+                    }
+                ]
+            });
+        },
+
+        onSelectAllItems: function (e) {
+            if($(e.target).is(':checked')){
+                this.gridSearchTable.rows().select();
+                this.dataSelection = this.gridSearchTable.rows().data();
+            } else {
+                this.gridSearchTable.rows().deselect();
+                this.dataSelection = this.gridSearchTable.rows().data();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+            }
+        },
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            if (this.model.get('codigo_orientacion_convocatoria') == window._tp.orientationProgram['user']) {
+                switch(this.model.get('codigo_convocatoria')) {
+                    case window._tp.getProgram['register']:
+                        this.$('#grid-container').html( this.templateProgramRegister( this.model.toJSON()) );
+                        this.$searchordenCity = this.$('#city');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.renderProgramRegister();
+                        break;
+
+                    case window._tp.getProgram['specialized_service_advisors']:
+                        this.$('#grid-container').html( this.templateSpecializedService( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderSpecializedService();
+                        break;
+
+                    case window._tp.getProgram['reg_mentores_provedores']:
+                        this.$('#grid-container').html( this.templateProgramMentoresProvedoresUser( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderProgramMentoresProvedores();
+                        break;
+
+                    default:
+                        this.$('#grid-container').html( this.templateProgramUser( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderProgramUser();
+                        break;
+                }
+            }else {
+                switch(this.model.get('codigo_convocatoria')) {
+                    case window._tp.getProgram['invitation_entrepreneurs']:
+                        this.$('#grid-container').html( this.templateAldea( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenNotified = this.$('#visualizacion');
+                        this.$searchordenSortby = this.$('#sortby');
+                        this.$searchordenScoring = this.$('#scoring');
+                        this.$searchordenSortby_2 = this.$('#sortby_2');
+                        this.$searchordenScoring_2 = this.$('#scoring_2');
+                        this.renderAldea();
+                        break;
+                    case window._tp.getProgram['empodera']:
+                        this.$('#grid-container').html( this.templateAldeaEmpodera( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenNotified = this.$('#visualizacion');
+                        this.$searchordenSortby = this.$('#sortby');
+                        this.$searchordenScoring = this.$('#scoring');
+                        this.$searchordenSortby_2 = this.$('#sortby_2');
+                        this.$searchordenScoring_2 = this.$('#scoring_2');
+                        this.renderAldeaEmpodera();
+                        break;
+
+                    case window._tp.getProgram['empodera__2020']:
+                        this.$('#grid-container').html( this.templateProgramEmpodera2020( this.model.toJSON()) );
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenCity = this.$('#city');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenState = this.$('#state');
+                        this.renderEmpodera2020();
+                    break;
+                    case window._tp.getProgram['reg_entidades_provedores']:
+                        this.$('#grid-container').html( this.templateProgramEntidadProvedoresUser( this.model.toJSON()) );
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderProgramEntidadesProvedores();
+                        break;
+                    case window._tp.getProgram['aldea__20']:
+                        this.$('#grid-container').html( this.templateProgramAldea20( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenNotified = this.$('#visualizacion');
+                        this.$searchordenSortby = this.$('#sortby');
+                        this.$searchordenScoring = this.$('#scoring');
+                        this.$searchordenSortby_2 = this.$('#sortby_2');
+                        this.$searchordenScoring_2 = this.$('#scoring_2');
+                        this.renderAldea20();
+                        break;
+                    default:
+                        this.$('#grid-container').html( this.templateProgramEntity( this.model.toJSON()) );
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderProgramEntity();
+                        break;
                 }
             }
         },
@@ -36352,6 +43518,14 @@ app || (app = {});
                 dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+=======
+        renderEmpodera2020: function () {
+            var _this = this;
+            this.$gridSearchTable = this.$('#participants-search-table-empodera-2020');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
                 processing: true,
                 serverSide: true,
                 language: window.Misc.dataTableES(),
@@ -36427,6 +43601,137 @@ app || (app = {});
             });
         },
 
+        renderAldea20: function () {
+            var _this = this;
+            this.$gridSearchTable = this.$('#participants-search-table-aldea-20');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom: "<'row'<'col-sm-5'l><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" + "<'row'<'col-sm-11'i><'col-sm-1'>>",
+                "lengthMenu": [[15, 25, 50, 100], [15, 25, 50, 100]],
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.email = _this.$searchordenEmail.val();
+                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.city = _this.$searchordenCity.val();
+                        data.phase = _this.$searchordenPhase.val();
+                        data.state = _this.$searchordenState.val();
+=======
+                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.email = _this.$searchordenEmail.val();
+                        data.phase = _this.$searchordenPhase.val();
+                        data.visualizacion = _this.$searchordenNotified.val();
+                        data.sortby = _this.$searchordenSortby.val();
+                        data.scoring = _this.$searchordenScoring.val();
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.sortby_2 = _this.$searchordenSortby_2.val();
+                        data.scoring_2 = _this.$searchordenScoring_2.val();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'nombre_estado', name: 'nombre_estado' },
+                    { data: 'nombre_fase', name: 'nombre_fase' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'puntaje', name: 'puntaje'},
+=======
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' },
+                    { data: 'nombre_estado', name: 'nombre_estado' },
+                    { data: 'puntaje', name: 'puntaje'},
+                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                    { data: 'seleccion', name: 'seleccion' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 2,
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 8,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+
+=======
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 7,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                        targets: 9,
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            console.log('Full Data', full);
+                            return _this.templateButtonsActionEmpodera20( {full: full} );
+                        }
+                    },
+                    {
+                        targets: 10,
+                        orderable: false,
+                        "visible": true,
+=======
+                        targets: 8,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            console.log('Full Data', full);
+                            return _this.templateButtonsActionAldea20( {full: full} );
+                        }
+                    },
+                    {
+                        targets: 9,
+                        orderable: false,
+                        "visible": false,
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                        className: 'select-checkbox',
+                        render: function ( data, type, full, row ) {
+                            return '';
+                        }
+                    }
+                ]
+            });
+        },
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
         renderAldea20: function () {
             var _this = this;
             this.$gridSearchTable = this.$('#participants-search-table-aldea-20');
@@ -36512,6 +43817,8 @@ app || (app = {});
             });
         },
 
+=======
+>>>>>>> backend01:public/build/js/app-460e642b96.js
         onReviewReponse: function(e) {
             e.preventDefault();
             var code_user = $(e.currentTarget).data('user'),
@@ -36545,6 +43852,7 @@ app || (app = {});
                         data.number_register = _this.$searchordenNumber.val();
                         data.sortby_2 = _this.$searchordenSortby_2.val();
                         data.scoring_2 = _this.$searchordenScoring_2.val();
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                     }
                 },
                 columns: [
@@ -36619,15 +43927,27 @@ app || (app = {});
                         data.phase = _this.$searchordenPhase.val();
                         data.number_register = _this.$searchordenNumber.val();
                         data.city = _this.$searchordenCity.val();
+=======
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                     }
                 },
                 columns: [
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'correo_electronico', name: 'correo_electronico' },
                     { data: 'nombre_ciudad', name: 'nombre_ciudad' },
                     { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
                     { data: 'nombre_fase', name: 'nombre_fase' }
+=======
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' },
+                    { data: 'nombre_estado', name: 'nombre_estado' },
+                    { data: 'total_evaluation', name: 'total_evaluation' },
+                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -36636,12 +43956,43 @@ app || (app = {});
                     {
                         targets: 0,
                         width: '10%'
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+=======
+                    },
+                    {
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 7,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 8,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} );
+                        }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                     }
                 ]
             });
         },
 
         /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
          * Render Mentores - Provedores
          */
 
@@ -36706,6 +44057,14 @@ app || (app = {});
             var _this = this;
 
             this.$gridSearchTable = this.$('#program-user-specialized-service-search-table');
+=======
+         * render program user
+         */
+        renderProgramUser: function (data) {
+            var _this = this;
+
+            this.$gridSearchTable = this.$('#program-user-search-table');
+>>>>>>> backend01:public/build/js/app-460e642b96.js
             this.gridSearchTable = this.$gridSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
@@ -36739,6 +44098,7 @@ app || (app = {});
                     {
                         targets: 0,
                         width: '10%'
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
                     },
                     {
                         targets: 6,
@@ -36747,9 +44107,789 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             return _this.templateButtonsSpecializedService( {full: full} );
                         }
+=======
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                     }
                 ]
             });
+        },
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+
+
+        /**
+         * render program register
+         */
+        renderProgramRegister: function (data) {
+            var _this = this;
+            this.$gridSearchTable = this.$('#program-register-search-table');
+=======
+
+        /**
+         * Render Mentores - Provedores
+         */
+
+        renderProgramMentoresProvedores: function (data) {
+            var _this = this;
+            this.$gridSearchTable = this.$('#program-user-mentores-provedores-search-table');
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.email = _this.$searchordenEmail.val();
+                        data.phase = _this.$searchordenPhase.val();
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.city = _this.$searchordenCity.val();
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+=======
+                        data.codigo_usuario = _this.model.get('codigo_usuario');
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 7,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsActionDinamiza( {full: full} );
+                        }
+                    }
+                ]
+            });
+        },
+
+        /**
+         * render program entity
+         */
+        renderProgramEntity: function (data) {
+            var _this = this;
+            this.$gridSearchTable = this.$('#participants-search-table');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+=======
+                            if( full.mentor ) {
+                                return '<a href="#" title="Quitar Rol" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Añadir Rol" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                ]
+            });
+        },
+
+        /**
+         * render program SpecializedService
+         */
+        renderSpecializedService: function (data) {
+            var _this = this;
+
+            this.$gridSearchTable = this.$('#program-user-specialized-service-search-table');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.email = _this.$searchordenEmail.val();
+                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+=======
+                        data.email = _this.$searchordenEmail.val();
+                        data.phase = _this.$searchordenPhase.val();
+                        data.number_register = _this.$searchordenNumber.val();
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                        data.city = _this.$searchordenCity.val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nickname_usuario', name: 'nickname_usuario'}
+=======
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 5,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
+                        }
+                    },
+                    {
+                        targets: 7,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} );
+=======
+                        targets: 6,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsSpecializedService( {full: full} );
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                        }
+                    }
+                ]
+            });
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        },
+
+        renderProgramEntidadesProvedores: function (data) {
+            var _this = this;
+            this.$gridSearchTable = this.$('#participants-search-entitdades-provedores-table');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.email = _this.$searchordenEmail.val();
+                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.city = _this.$searchordenCity.val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nickname_usuario', name: 'nickname_usuario'}
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 5,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            if( full.provedor ) {
+                                return '<a href="#" title="Quitar Rol" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Añadir Rol" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsActionEntidadProvedor( {full: full} );
+                        }
+                    },
+                ]
+            });
+        },
+
+        /**
+         * Load spinner on the request
+         */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$gridSearchTable );
+        },
+
+        /**
+         * response of the server
+         */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$gridSearchTable,
+                'direct': true
+            });
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.gridSearchTable.ajax.reload();
+        },
+
+        searchAldea: function(e) {
+            e.preventDefault();
+            if(this.$searchordenPhase.val() == _tp.getPhases['challenge_1.2'] && this.$searchordenNotified.val() === 'false') {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
+            } else if(this.$searchordenPhase.val() == _tp.getPhases['one_challenge'] && this.$searchordenNotified.val() === 'false') {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
+            } else if(this.$searchordenPhase.val() == _tp.getPhases['two_challenge'] && this.$searchordenNotified.val() === 'false') {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
+            } else {
+                $('div.col-sm-1').html('');
+                this.gridSearchTable.column(9).visible(false);
+                this.gridSearchTable.select.style('api');
+                this.gridSearchTable.ajax.reload();
+            }
+        },
+
+        searchAldea20: function(e) {
+            e.preventDefault();
+
+            // Code Here
+
+            this.gridSearchTable.ajax.reload();
+
+            // if(this.$searchordenPhase.val() == _tp.getPhases['aldea__20__moment_3']) {
+            //     $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+            //     this.gridSearchTable.column(8).visible(true);
+            //     this.gridSearchTable.select.style('multi');
+            //     this.gridSearchTable.select.selector('td:last-child');
+            //     this.gridSearchTable.ajax.reload();
+            // }  else {
+            //     $('div.col-sm-1').html('');
+            //     this.gridSearchTable.column(8).visible(false);
+            //     this.gridSearchTable.select.style('api');
+            //     this.gridSearchTable.ajax.reload();
+            // }
+        },
+
+        searchEmpodera: function(e) {
+            e.preventDefault();
+            this.gridSearchTableEmpodera.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchordenEmail.val('');
+            this.$searchordenNumber.val('');
+
+
+            if (this.model.get('codigo_orientacion_convocatoria') == window._tp.orientationProgram['user']) {
+                switch(this.model.get('codigo_convocatoria')) {
+                    default:
+                        this.$searchordenPhase.val('1');
+                        this.$searchordenCity.val('');
+                        break;
+                }
+            }else {
+                switch(this.model.get('codigo_convocatoria')) {
+                    case window._tp.getProgram['invitation_entrepreneurs']:
+                        this.$searchordenEntrepreneurship.val('');
+                        this.$searchordenPhase.val('1');
+                        this.$searchordenNotified.val('');
+                        this.$searchordenSortby.val('');
+                        this.$searchordenScoring.val('');
+                        this.$searchordenSortby_2.val('');
+                        this.$searchordenScoring_2.val('');
+                        break;
+
+                    default:
+                        this.$searchordenEntrepreneurship.val('');
+                        this.$searchordenCity.val('');
+                        break;
+                }
+            }
+
+            this.gridSearchTable.ajax.reload();
+        },
+
+        clearEmpodera: function(e) {
+            e.preventDefault();
+
+            this.$searchordenEmail.val('');
+            this.$searchordenNumber.val('');
+
+            switch(this.model.get('codigo_convocatoria')) {
+                case window._tp.getProgram['empodera']:
+                    this.$searchordenEntrepreneurship.val('');
+                    this.$searchordenPhase.val('1');
+                    this.$searchordenNotified.val('');
+                    this.$searchordenSortby.val('');
+                    this.$searchordenScoring.val('');
+                    this.$searchordenSortby_2.val('');
+                    this.$searchordenScoring_2.val('');
+                    break;
+
+                default:
+                    this.$searchordenEntrepreneurship.val('');
+                    this.$searchordenCity.val('');
+                    break;
+            }
+
+            this.gridSearchTableEmpodera.ajax.reload();
+        },
+
+        clearAldea20: function(e) {
+            e.preventDefault();
+
+            this.$searchordenEmail.val('');
+            this.$searchordenNumber.val('');
+
+
+            if (this.model.get('codigo_orientacion_convocatoria') == window._tp.orientationProgram['user']) {
+                switch(this.model.get('codigo_convocatoria')) {
+                    default:
+                        this.$searchordenPhase.val('1');
+                        this.$searchordenCity.val('');
+                        break;
+                }
+            }else {
+                switch(this.model.get('codigo_convocatoria')) {
+                    case window._tp.getProgram['aldea__20']:
+                        this.$searchordenEntrepreneurship.val('');
+                        this.$searchordenPhase.val('1');
+                        this.$searchordenNotified.val('');
+                        this.$searchordenSortby.val('');
+                        this.$searchordenScoring.val('');
+                        this.$searchordenSortby_2.val('');
+                        this.$searchordenScoring_2.val('');
+                        break;
+
+                    default:
+                        this.$searchordenEntrepreneurship.val('');
+                        this.$searchordenCity.val('');
+                        break;
+                }
+            }
+
+            this.gridSearchTable.ajax.reload();
+        },
+
+        /**
+         * confirm turn
+         */
+        onConfirm: function (e) {
+            e.preventDefault();
+            this.participantProgramModel = new app.ParticipantProgramModel();
+            this.listenToOnce( this.participantProgramModel, 'request', this.loadSpinner );
+
+            var _this = this,
+                data = {
+                    turn: $(e.currentTarget).data('turn'),
+                    codigo_registro_fase_usuario: $(e.currentTarget).data('register'),
+                    codigo_usuario: this.model.get('codigo_usuario')
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm(this.model.toJSON()) ,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.participantProgramModel.save( data, {patch: true, wait:true,
+                            success: function (model, resp) {
+
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ) {
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox(_this.configAlert);
+
+                                        switch(_this.model.get('codigo_convocatoria')) {
+                                            case window._tp.getProgram['empodera']:
+                                                _this.gridSearchTableEmpodera.ajax.reload( null, false );
+                                                break;
+
+                                            default:
+                                                _this.gridSearchTable.ajax.reload( null, false );
+                                                break;
+                                        }
+
+                                    }else{
+                                        window.Misc.showAlertBox(_this.configAlert);
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+            this.acceptConfirm.render();
+        },
+
+        /* @BrahianSánchez
+            Funcion encargada de la notificacion multiple de usuarios que pasen a la Fase 2
+         */
+
+        onNotifyMultiple: function(e) {
+            e.preventDefault();
+            var dataUser = [];
+            var seleccionados = this.gridSearchTable.rows({ selected: true }).data();
+            var dataUsersSelected = $.map(this.gridSearchTable.rows('.selected').data(), function (item) {
+                return item;
+            });
+            var _this = this;
+            dataUsersSelected.forEach(function (data, index) {
+                dataUser.push([data.codigo_registro_fase_usuario, data.visualizacion_usuario]);
+            });
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+            if(!seleccionados.length) {
+                this.acceptConfirm = new app.ConfirmWindow({
+                    parameters: {
+                        template: this.templateError(this.model.toJSON()),
+                        titleConfirm: "Error",
+                        onConfirm: function () {
+                            window.Misc.removeSpinner({
+                                'wrap': _this.$el,
+                                'direct': false
+                            });
+                            var conf = {
+                                'text': text,
+                                'type': type
+                            };
+                            _.extend(_this.configAlert, conf);
+                            window.Misc.showAlertBox(_this.configAlert);
+                        }
+                    }
+                });
+            } else {
+                this.acceptConfirm = new app.ConfirmWindow({
+                    parameters: {
+                        template: this.templateConfirm(this.model.toJSON()),
+                        titleConfirm: "Confirmación",
+                        onConfirm: function() {
+                            $.post( window.Misc.urlFull( Route.route('convocatoria.usuario.store') ), {
+                                '_token': $('meta[name=csrf-token]').attr('content'),
+                                data: {
+                                    codigo_registro_fase_usuario: dataUser,
+                                    turn: true
+                                }
+                            }).success(function (resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ) {
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox(_this.configAlert);
+                                        _this.gridSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox(_this.configAlert);
+                                    }
+                                }
+                            });
+                        }
+                    }
+                });
+            }
+            this.acceptConfirm.render();
+        },
+
+        onNotifyEmpodera2020: function(e) {
+            e.preventDefault();
+
+            var dataUser = [];
+            var seleccionados = this.gridSearchTable.rows({ selected: true }).data();
+            var dataUsersSelected = $.map(this.gridSearchTable.rows('.selected').data(), function (item) {
+                return item;
+            });
+            var _this = this;
+            dataUsersSelected.forEach(function (data, index) {
+                dataUser.push([data.codigo_registro_fase_usuario, data.visualizacion_usuario]);
+            });
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+            if(!seleccionados.length) {
+                this.acceptConfirm = new app.ConfirmWindow({
+                    parameters: {
+                        template: this.templateError(this.model.toJSON()),
+                        titleConfirm: "Error",
+                        onConfirm: function () {
+                            window.Misc.removeSpinner({
+                                'wrap': _this.$el,
+                                'direct': false
+                            });
+                            var conf = {
+                                'text': text,
+                                'type': type
+                            };
+                            _.extend(_this.configAlert, conf);
+                            window.Misc.showAlertBox(_this.configAlert);
+                        }
+                    }
+                });
+            } else {
+                this.acceptConfirm = new app.ConfirmWindow({
+                    parameters: {
+                        template: this.templateConfirm(this.model.toJSON()),
+                        titleConfirm: "Confirmación",
+                        onConfirm: function() {
+                            $.post( window.Misc.urlFull( Route.route('convocatoria.usuario.store') ), {
+                                '_token': $('meta[name=csrf-token]').attr('content'),
+                                data: {
+                                    codigo_registro_fase_usuario: dataUser,
+                                    turn: true
+                                }
+                            }).success(function (resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ) {
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox(_this.configAlert);
+                                        _this.gridSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox(_this.configAlert);
+                                    }
+                                }
+                            });
+                        }
+                    }
+                });
+            }
+            this.acceptConfirm.render();
+        },
+
+        /**
+         * Filter export
+         */
+        onFilterExport: function (e) {
+            e.preventDefault();
+            data = window.Misc.formToJson(this.$('#form-filter-program'));
+            data.program = this.model.get('codigo_convocatoria');
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
+        },
+
+        /**
+         * Return to history DOM
+         */
+        onBack: function (e) {
+            e.preventDefault();
+
+            window.history.back();
+        },
+
+        /**
+         * Forward email four challenge
+         */
+        onForwardFourChallenge: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+                codigo_registro_fase_usuario = $(e.currentTarget).data('register');
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirmForwardFourChallenge(this.model.toJSON()) ,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        // Load spinner
+                        _this.loadSpinner();
+
+                        // Send email
+                        $.get(document.url + Route.route('convocatoria.fase.notificacion', {'usuario': codigo_registro_fase_usuario}), function (resp) {
+                            if( resp.success !== undefined ) {
+
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+=======
         },
 
 
@@ -37466,10 +45606,19 @@ app || (app = {});
                                     'direct': false
                                 });
 
+>>>>>>> backend01:public/build/js/app-460e642b96.js
                                 var type = resp.success ? 'success' : 'alert',
                                     text = resp.success ?
                                         (resp.message !== undefined ? resp.message : '')
                                         : resp.errors;
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+
+                                if( _.isObject(resp.errors) ){
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+=======
 
                                 if( _.isObject(resp.errors) ){
                                     var listError = '<ul>';
@@ -37976,6 +46125,567 @@ app || (app = {});
 
                                     $.each(resp.errors, function(field, item) {
                                          listError += '<li>'+ item[0] +'</li>';
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                // Message
+                                window.Misc.showAlertBox( _this.configAlert );
+=======
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( confCrop );
+
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+                                    }
+                                }
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+                            }
+                        });
+                    }
+                }
+            });
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+
+            this.acceptConfirm.render();
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ProgramDocumenterView extends of Backbone View
+* @author TuProyecto || Desarrolladores : @xindykatalina | @krobing
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ProgramDocumenterView = Backbone.View.extend({
+
+        el: '#programs-content',
+        template: _.template( ($('#program-documenter-tpl').html() || '') ),
+        events: {
+            'submit #form-documenter': 'onStore'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyFile', 'onCompleteLoadFile');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+            this.categoryProductsList = new app.CategoryProductsList();
+            this.resultEvaluationList = new app.ResultEvaluationList();
+            this.resultEvaluationProgramList = new app.ResultEvaluationProgramList();
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            this.changes_in_form = [];
+
+            // Events Listener
+            this.listenTo( this.model, 'change:codigo_registro_fase_usuario', this.render );
+            this.listenTo(this.model, 'request', this.loadSpinner);
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            var attributes = this.model.toJSON();
+            console.log('attributes', attributes);
+            attributes.dataFilter = this.parameters['dataFilter'];
+            this.$el.html( this.template(attributes) );
+
+            // Initialize attributes
+            this.$wrapperCategory = this.$('#categories-list-product');
+            this.$wrapperResult = this.$('#result-list-evaluation');
+            this.$wrapperResultProgram__504 = this.$('#result_list_program__504');
+            this.$uploaderFile = this.$('#attach-file-program-documenter');
+
+            // overwrite model id attribute
+            if( this.model.changed.codigo_registro_fase_usuario !== undefined ) {
+                // Overwrite id attribute of the model
+                this.model.idAttribute = 'codigo_registro_fase_usuario';
+                this.model.set({'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario')}, {'silent':true});
+            }
+
+            // Initialize attributes
+         	this.$formDocumenter = this.$('#form-documenter');
+
+            this.referenceViews();
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+=======
+
+            this.acceptConfirm.render();
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ProgramListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ProgramListView = Backbone.View.extend({
+
+        el: '#programs-content',
+        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
+        events: {
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+            //
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+            this.renderUploaderFile();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+=======
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
+
+            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+                window.initComponent.autosizeTrigger();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+
+            // instance of Category product view
+            this.categoryProductListView = new app.CategoryProductListView({
+                el: this.$wrapperCategory,
+                collection: this.categoryProductsList,
+                parameters: {
+                    //
+                }
+            });
+
+            this.categoryProductListView.render();
+            this.categoryProductsList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+
+            // instance of participant program view
+            this.resultEvaluationListView = new app.ResultEvaluationListView({
+                el: this.$wrapperResult,
+                collection: this.resultEvaluationList,
+                parameters: {
+                    //
+                }
+            });
+
+            this.resultEvaluationListView.render();
+            this.resultEvaluationList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+
+            switch (this.model.get('codigo_convocatoria')) {
+                case window._tp.getProgram['aldea__20']:
+                    var attributes = {
+                        codigo_convocatoria: this.model.get('codigo_convocatoria'),
+                        register: this.model.get('codigo_registro_fase_usuario')
+                    }
+
+                    this.resultEvaluationProgramView = new app.ResultEvaluationProgramListView({
+                        el: this.$wrapperResultProgram__504,
+                        collection: this.resultEvaluationProgramList,
+                        parameters: {
+                            //
+                        }
+                    });
+
+                    this.resultEvaluationProgramView.render();
+                    this.resultEvaluationProgramList.fetch({ data: attributes, reset: true });
+
+                break;
+            }
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+            if( target instanceof Backbone.Model )
+                window.Misc.setSpinner( this.$formDocumenter );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$formDocumenter,
+                'direct': true
+            });
+
+            this.$formDocumenter.find(':submit').removeClass('disabled');
+        },
+
+        /**
+        * Store
+        */
+        onStore: function (e) {
+            e.preventDefault();
+            this.$formDocumenter.find(':submit').addClass('disabled');
+            var data = window.Misc.formToJson( e.target );
+            data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
+            this.model.save( data, {patch: true, wait: true,
+                success: function (model, resp) {
+
+                    // response success or error
+                    var type = resp.success ? 'success' : 'alert',
+                        txt = resp.success ?
+                            (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+                    if( _.isObject( resp.errors ) ){
+
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        txt = listError;
+                    }
+                    //complete proccess
+                    if( resp.success !== undefined ){
+                        if( resp.success ){
+                            new PNotify({
+                                title: 'Estado...',
+                                text:  txt,
+                                type: 'success',
+                                addclass: "stack-custom2"
+
+                            });
+                        }else{
+                           new PNotify({
+                                title: 'Error!',
+                                text: txt
+                            });
+                        }
+                    }
+                }
+            });
+        },
+
+        // ==============================================
+		//           start attachment uploader
+		// ==============================================
+		/**
+		* render files uploader
+		*/
+		renderUploaderFile: function () {
+			var _this = this;
+
+			this.$uploaderFile.fineUploader({
+				debug: false,
+				template: 'qq-attachments-template',
+				request: {
+					inputName: 'file',
+					endpoint: window.Misc.urlFull(Route.route('adjunto.documentador.index')),
+					customHeaders: {
+						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+					},
+					params: {
+						'_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario')
+					}
+				},
+				thumbnails: {
+					placeholders: {
+						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+					}
+				},
+				autoUpload: true,
+				multiple: false,
+				validation: {
+					allowedExtensions: ['pdf'],
+					itemLimit: 0,
+					stopOnFirstInvalidFile: false,
+					sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+				},
+				// Events handlers
+				callbacks: {
+					onSubmitted: _this.onReadyFile,
+					onComplete: _this.onCompleteLoadFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+
+                            // $element.find('.qq-attachment-required').val(dataDeliverable.direccion_adjunto);
+                            window.setTimeout(function () {
+                                var $itemFile = _this.$uploaderFile.fineUploader('getItemByFileId', id);
+                                _this.itemWasLoaded( $itemFile, {'direccion_adjunto': _this.model.get('adjunto_carta_notificacion').direccion_adjunto} );
+                            }, 500);
+                        }
+                    }
+				},
+				dragAndDrop: {
+					extraDropzones: []
+				},
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...'
+                },
+                messages: window._tp.messages,
+				showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+
+            // add initial file
+			if( !_.isEmpty(this.model.get('adjunto_carta_notificacion')) ) {
+				this.$uploaderFile.fineUploader('addInitialFiles', [this.model.get('adjunto_carta_notificacion')]);
+			}
+		},
+
+        /**
+        * when the file is put over loader
+        * @param Number id
+        * @param String name
+        */
+        onReadyFile: function (id, name) {
+        	this.ready();
+        },
+
+        /**
+		* complete upload of file
+		* @param Number id
+		* @param Strinf name
+		* @param Object resp
+		*/
+		onCompleteLoadFile: function (id, name, resp) {
+
+			var $itemFile = this.$uploaderFile.fineUploader('getItemByFileId', id);
+			this.$uploaderFile.fineUploader('setUuid', id, resp.uuid);
+			this.itemWasLoaded($itemFile, resp);
+		},
+
+        /**
+		* when item was loaded
+        * @param $itemFile Element
+        * @param fileObj Object
+		*/
+		itemWasLoaded: function ($itemFile, fileObj) {
+
+			$itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+		}
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ProgramItemView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ProgramItemView = Backbone.View.extend({
+        tagName: 'li',
+        template: _.template( ($('#program-list-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-program-tpl').html() || '') ),
+        events: {
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ) {
+
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Events Listener
+			this.listenTo( this.model, "change", this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+            return this;
+        },
+
+        // Modal confirm
+        onModalConfirm: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+                action = $(e.target).attr('data-value'),
+                data = {
+                    'change_state': true
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: this.templateConfirm( {action: action} ),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        this.model.save(data, {wait: true, patch: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
                                     });
                                     listError += '</ul>';
 
@@ -38001,8 +46711,105 @@ app || (app = {});
                         });
                     }
                 }
+=======
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
             });
 
+            // initialize reference to elements
+            this.$formFilter = this.$('#form-program-filter');
+            this.$postsWrap = this.$('#tp_list-content-article');
+            this.$wrapPagination = this.$('.wrap-pagination');
+            this.$blockFiltersMenu = this.$('#content-form-program-filter');
+            this.$noResults = this.$('#article-list > .no-results-filter');
+
+			// set paginations
+			this.$wrapPagination.each(function(index, el) {
+                console.log(el);
+				var pagination = new app.Paginator({
+					className: 'right pagination tablet-text-right',
+					collection: _this.collection,
+					parameters: {
+						// 'nameForm': '#form-program-filter',
+						'data': _this.parameters.dataFilter
+					}
+				});
+				$(el).html( pagination.render().el );
+			}.bind(this));
+
+            // Events Listener custome
+			this.listenTo( this.collection, 'add', this.addOne );
+			this.listenTo( this.collection, 'reset', this.addAll );
+			this.listenTo( this.collection, 'request', this.loadSpinner);
+			this.listenTo( this.collection, 'sync', this.responseServer);
+            this.on('getdata', this.getData);
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        render: function () {
+            var _this = this;
+            // set block filter
+            this.$blockFiltersMenu.each(function(index, el) {
+                var blockFilterMenu = new app.FilterData({
+                    el: el,
+                    collection: _this.collection,
+                    parameters: {
+                        'nameForm': _this.$formFilter,
+                        'callBackFilter': function (newDataFilter) {
+
+                            // navigate to route
+                            app.AppRouter.navigate(
+                                Route.route('convocatoria.index'),
+                                {trigger: false, replace: true}
+                            );
+                            _this.getData(newDataFilter, true);
+                        },
+                        'dataFilter': _.extend({}, _this.parameters.dataFilter)
+                    }
+                });
+            });
+        },
+
+        /**
+        * get reset data
+        * @param dataFilter Object
+        * @param replace Boolean
+        */
+        getData: function  (dataFilter, replace) {
+            dataFilter || (dataFilter = {});
+            replace || (replace = false);
+
+            // if data replaced to override dataFilter
+            if(replace) {
+                _.extend(this.parameters.dataFilter, _.omit(this.parameters.dataFilter, function (value, key, object) {
+                    if( !_.findKey(dataFilter, key) ) {
+                        delete object[key];
+                    }
+                    return !_.findKey(dataFilter, key);
+                }), dataFilter);
+            }else{
+                _.extend(this.parameters.dataFilter, dataFilter);
+            }
+
+            var passedPage = parseInt(this.parameters.dataFilter.page),
+                firstPage = this.collection.state.firstPage,
+                pageSize = this.collection.state.pageSize;
+
+            // Calculate passed page from query params
+            passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
+
+            this.collection.getPage(passedPage, {
+                reset: true,
+                data: _.clone(this.parameters.dataFilter)
+>>>>>>> backend01:public/build/js/app-460e642b96.js
+            });
+
+<<<<<<< HEAD:public/build/js/app-a1d0d9e071.js
             this.acceptConfirm.render();
         }
     });
@@ -38182,6 +46989,45 @@ app || (app = {});
         },
 
         /**
+=======
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function'){
+                window.initComponent.datepickerTrigger();
+            }
+
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
+
+        /**
+>>>>>>> backend01:public/build/js/app-460e642b96.js
 		* Render view comment by model
 		* @param Object programModel Model instance
 		*/
