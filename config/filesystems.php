@@ -53,35 +53,36 @@ return [
 			'host'     => 'ftps.compensar.co',
 			'username' => 'SVCFTPTUPROYECTO',
 			'password' => 'Pr0y3ct0.2019',
-      'port'     => 1015,
+      		'port'     => 1015,
 			// Optional FTP Settings...
 			// 'port'     => 21,
 			// 'root'     => '',
 			// 'passive'  => true,
 			// 'ssl'      => true,
-      // 'timeout'  => 30,
+      		// 'timeout'  => 30,
 		],
 
-    'sftp' => [
-      'driver'   => 'sftp',
-      'host'     => 'ftps.compensar.co',
-      'username' => 'SVCFTPTUPROYECTO',
-      'password' => 'SVCFTPTUPROYECTO',
+		'sftp' => [
+			'driver'   => 'sftp',
+			'host'     => 'ftps.compensar.co',
+			'username' => 'SVCFTPTUPROYECTO',
+			'password' => 'SVCFTPTUPROYECTO',
 
-      // Optional FTP Settings...
-      // 'port'     => 21,
-      // 'root'     => '',
-      // 'passive'  => true,
-      // 'ssl'      => true,
-      // 'timeout'  => 30,
-    ],
+			// Optional FTP Settings...
+			// 'port'     => 21,
+			// 'root'     => '',
+			// 'passive'  => true,
+			// 'ssl'      => true,
+			// 'timeout'  => 30,
+		],
 
 		's3' => [
 			'driver' => 's3',
 			'key'    => 'AKIAIHA6MKLO5U7CECGA',
 			'secret' => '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',
 			'region' => env('AWS_REGION', 'us-west-2'),
-			'bucket' => 'static.tuproyecto.com'
+			'bucket' => 'static.tuproyecto.com',
+			'url' => 'drp6skpdlhxna.cloudfront.net',
 		],
 
 		'rackspace' => [
