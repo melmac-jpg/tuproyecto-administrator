@@ -48,7 +48,7 @@ class LoadUsers extends Command
     public function handle()
     {
         $history = array();
-        Excel::load('users_sja.xlsx', function($reader) use($history) {
+        Excel::load('users_sja_1.xlsx', function($reader) use($history) {
             $results = $reader->get()->toArray();
             $rol_institucion = 60;
             $codigo_institucion = 57;
@@ -105,9 +105,9 @@ class LoadUsers extends Command
                 $direccion = trim($resul['direccion']);
                 $genero = trim($resul['genero']);
                 $codigo_genero = "";
-                if($genero == 'M'){
+                if($genero == 'm'){
                     $codigo_genero = 1;
-                }else if($genero == 'F'){
+                }else if($genero == 'f'){
                     $codigo_genero = 2;
                 }else{
                     $codigo_genero = null;

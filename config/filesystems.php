@@ -82,7 +82,7 @@ return [
 			'secret' => 'b1HmNkaxb+/nGZKC3vbRQvTzZV1WpQn6b4phTwUY',
 			'region' => env('AWS_REGION', 'us-west-2'),
 			'bucket' => 'static.tuproyecto.com',
-			'url' => 'drp6skpdlhxna.cloudfront.net',
+			// 'url' => 'drp6skpdlhxna.cloudfront.net',
 		],
 
 		'rackspace' => [
