@@ -11,6 +11,7 @@ use App\Models\Core\RespuestaEncuesta;
 use App\Models\Core\TipoCampoPregunta;
 use App\Models\Core\RegistroFaseUsuario;
 use App\Models\Param\TerminosCondiciones;
+use App\Models\Core\ResultadoEvaluation;
 
 class Terpel {
     public static function getExportTerpel($institution, $program, $filters, $arQuestions, $matriz, $cities, $sectors, $levels) {
@@ -154,5 +155,15 @@ class Terpel {
          $object->data = $data;
      
          return $object;
+    }
+
+    public static function calculateScore__Terpel_2020($register) {
+        $query = ResultadoEvaluation::query();
+        $query->select(DB::raw('SUM(puntaje_resul_eval_empren) as total'));
+        $query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+        $query->where('asignacion_jurado.codigo_registro_fase_usuario', '=', $register);
+
+        return $query->first();
     }
 }

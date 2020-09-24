@@ -11,7 +11,7 @@ use Illuminate\Support\Collection as Collection;
 
 use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto, AWS;
 
-use Custom\Innpulsa, Custom\Dinamiza;
+use Custom\Innpulsa, Custom\Dinamiza, App\Custom\Terpel;
 
 use App\Models\Core\Convocatoria, App\Models\Core\PuntajeRegistroFase, App\Models\Core\CategoriaProducto, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
 
@@ -1864,6 +1864,51 @@ class FaseUsuarioController extends Controller
 								SendEmail::notification($data);
 							break;
 						}
+						$registerPhase->save();
+					break;
+
+					case Institucion::institution('terpel'):
+						switch ($phase->codigo_fase) {
+							case Fase::getIdPhase('terpel__20_inscription'):
+								if($request->turn || $request->data['turn']){
+									$score = Terpel::calculateScore__Terpel_2020($registerPhase->codigo_registro_fase_usuario);
+
+									if(!$score instanceof ResultadoEvaluation) {
+										DB::rollback();
+										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
+										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
+									}
+
+									// Insert Score
+
+									$registerScore = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
+
+									if($registerScore instanceof PuntajeRegistroFase) {
+										$registerScore->valor_puntaje_registro_fase = $score->total;
+										$registerScore->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+										$registerScore->save();
+									} else {
+										$newRegisterScore = new PuntajeRegistroFase();
+										$newRegisterScore->codigo_estado = Estado::getState('active');
+										$newRegisterScore->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+										$newRegisterScore->valor_puntaje_registro_fase = $score->total;
+										$newRegisterScore->save();
+									}
+
+									$registerPhase->codigo_estado = Estado::getState('active');
+									$registerPhase->visualizacion_usuario = true;
+									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+									$registerPhase->notificacion_registro_fase_usuario = true;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+								} else {
+									$registerPhase->visualizacion_usuario = false;
+									$registerPhase->notificacion_registro_fase_usuario = false;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+								}
+							break;
+						}
+
 						$registerPhase->save();
 					break;
 				}
