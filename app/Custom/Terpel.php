@@ -13,6 +13,7 @@ use App\Models\Core\TipoCampoPregunta;
 use App\Models\Core\RegistroFaseUsuario;
 use App\Models\Param\TerminosCondiciones;
 use App\Models\Core\ResultadoEvaluation;
+use App\Models\Core\Fase;
 
 class Terpel {
     public static function getExportTerpel($institution, $program, $filters, $arQuestions, $matriz, $cities, $sectors, $levels) {
@@ -211,6 +212,10 @@ class Terpel {
 
 		if(isset($filters['city']) && !empty($filters['city'])){
 			$query->where('person.codigo_ciudad', $filters['city']);
+        }
+        
+        if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
+			$query->whereIn('registro_fase_usuario.codigo_fase', explode(',',$filters['phase']));
 		}
 
 		return Datatables::of($query)

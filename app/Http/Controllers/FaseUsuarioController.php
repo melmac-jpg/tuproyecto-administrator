@@ -1898,11 +1898,22 @@ class FaseUsuarioController extends Controller
 										$newRegisterScore->save();
 									}
 
-									$registerPhase->codigo_estado = Estado::getState('active');
+									$registerPhase->codigo_estado = Estado::getState('finalized');
 									$registerPhase->visualizacion_usuario = true;
 									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 									$registerPhase->notificacion_registro_fase_usuario = true;
 									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+									//Insert Register Phase User
+									$register = new RegistroFaseUsuario;
+									$register->codigo_fase = Fase::getIdPhase('terpel__20_second');
+									$register->codigo_usuario = $registerPhase->codigo_usuario;
+									$register->fecha_registro_fase_usuario = date('Y-m-d');
+									$register->hora_registro_fase_usuario = date('H:i:s');
+									$register->codigo_estado = Estado::getState('active');
+									$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+									$register->visualizacion_usuario = false;
+									$register->save();
 
 								} else {
 									$registerPhase->visualizacion_usuario = false;

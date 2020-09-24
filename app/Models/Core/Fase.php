@@ -77,6 +77,7 @@ class Fase extends BaseModel
 			case 'aldea__20_second__challenge': return 256;
 			case 'aldea__20_three__challenge': return 271;
 			case 'terpel__20_inscription': return 237;
+			case 'terpel__20_second': return 272;
 		default: return 'Not phase identified';
 		endswitch;
     }

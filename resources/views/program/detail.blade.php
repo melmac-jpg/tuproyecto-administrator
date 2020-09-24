@@ -798,7 +798,16 @@
 				            <label>Ciudad</label>
 				            <select name="city" id="city" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
 							</select>
-				        </div>
+						</div>
+						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<label>Fase</label>
+							<select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+								<option value="1">General</option>
+								<% _.each(phases, function (option) { %>
+									<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
+								<% }); %>
+							</select>
+						</div>
 				    </div>
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
                     <div class="col-md-7 col-md-offset-5">

@@ -36210,6 +36210,7 @@ app || (app = {});
                         this.$searchordenEmail = this.$('#email');
                         this.$searchordenEntrepreneurship = this.$('#emprendimiento');
                         this.$searchordenCity = this.$('#city');
+                        this.$searchordenPhase = this.$('#phase');
                         this.renderProgramTerpel20();
                     break;
                     default:
@@ -36928,6 +36929,7 @@ app || (app = {});
                         data.email = _this.$searchordenEmail.val();
                         data.emprendimiento = _this.$searchordenEntrepreneurship.val();
                         data.city = _this.$searchordenCity.val();
+                        data.phase = _this.$searchordenPhase.val();
                     }
                 },
                 columns: [
@@ -37153,11 +37155,15 @@ app || (app = {});
                         this.$searchordenSortby_2.val('');
                         this.$searchordenScoring_2.val('');
                         break;
-
+                    case window._tp.getProgram['terpel__20']:
+                        this.$searchordenEntrepreneurship.val('');
+                        this.$searchordenCity.val('');
+                        this.$searchordenPhase.val('1');
+                    break;
                     default:
                         this.$searchordenEntrepreneurship.val('');
                         this.$searchordenCity.val('');
-                        break;
+                    break;
                 }
             }
 
