@@ -71,6 +71,9 @@ class FaseUsuarioController extends Controller
 							case Convocatoria::getProgram('aldea__20'):
 								$respuesta =  Innpulsa::getParticipantsAldea20($program, $request->all());
 							break;
+							case Convocatoria::getProgram('terpel__20'):
+								$respuesta = Terpel::getParticipantsTerpel20($program, $request->all());
+							break;
 							default :
 								$respuesta = RegistroFaseUsuario::getProgramEntity($program, $request->all());
 							break;

@@ -771,6 +771,70 @@
       	</div>
 	</script>
 
+	{{-- Grid Program terpel 20 view --}}
+	<script type="text/template" id="program-terpel-20-tpl">
+		@if (session('message'))
+		    <div class="alert alert-info">
+		        {{ session('message') }}
+		    </div>
+		@endif
+		<div id="program-user-list">
+		  	<div class="well">
+	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
+					<div class="row">
+						<div class="col-md-1 col-sm-12 col-xs-12 form-group">
+					        <label>Aplicación</label>
+                            <input type="number" name="number_register" id="number_register" class="form-control">
+                     	</div>
+		                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+				        	<label>Email</label>
+				            <input type="text" id="email" name="email" class="form-control">
+				        </div>
+				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				         	<label>Emprendimiento</label>
+				            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+				        </div>
+				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				            <label>Ciudad</label>
+				            <select name="city" id="city" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+							</select>
+				        </div>
+				    </div>
+                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
+                    <div class="col-md-7 col-md-offset-5">
+                      		<button type="button" class="btn btn-primary btn-search"> Buscar</button>
+							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
+	                		<button type="button" class="btn btn-success data-export"> Exportar</button>
+		           		@endif
+		            </div>
+			    {!! Form::close() !!}
+		   	</div>
+			<br/>
+            <!-- start user club -->
+            <div class="table-responsive">
+				<table id="participants-search-table" class="table table-striped table-bordered" data-page-length="15">
+					<thead>
+						<tr>
+							<th>Aplicación</th>
+							<th>Emprendimiento</th>
+							<th>Usuario</th>
+							<th>Ciudad</th>
+							<th>Registro</th>
+							<th>Puntaje</th>
+							<th>&nbsp;</th>
+							<th>&nbsp;</th>
+							<th>Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- Render view  -->
+					</tbody>
+				</table>
+			</div>
+      	</div>
+	</script>
+
   {{-- Grid Program entidades provedores view --}}
   <script type="text/template" id="program-entity-provedores-tpl">
     @if (session('message'))
