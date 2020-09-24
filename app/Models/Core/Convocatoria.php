@@ -89,6 +89,7 @@ class Convocatoria extends Model
 			case 'disena_cambio': return 203;
 			case 'empodera__2020': return 471;
 			case 'aldea__20': return 504;
+			case 'terpel__20': return 436;
 			default: return 'Not program identified';
 		endswitch;
 	}

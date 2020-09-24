@@ -266,7 +266,8 @@
                 'reg_mentores_provedores': 350,
 				'reg_entidades_provedores': 351,
 				'empodera__2020': 471,
-				'aldea__20': 504
+				'aldea__20': 504,
+				'terpel__20': 436
 		    },
 
 		    getStateAgreement: {
