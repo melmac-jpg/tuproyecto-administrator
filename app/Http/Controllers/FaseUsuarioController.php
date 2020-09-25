@@ -1874,29 +1874,6 @@ class FaseUsuarioController extends Controller
 						switch ($phase->codigo_fase) {
 							case Fase::getIdPhase('terpel__20_inscription'):
 								if($request->turn || $request->data['turn']){
-									$score = Terpel::calculateScore__Terpel_2020($registerPhase->codigo_registro_fase_usuario);
-
-									if(!$score instanceof ResultadoEvaluation) {
-										DB::rollback();
-										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
-										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
-									}
-
-									// Insert Score
-
-									$registerScore = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
-
-									if($registerScore instanceof PuntajeRegistroFase) {
-										$registerScore->valor_puntaje_registro_fase = $score->total;
-										$registerScore->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
-										$registerScore->save();
-									} else {
-										$newRegisterScore = new PuntajeRegistroFase();
-										$newRegisterScore->codigo_estado = Estado::getState('active');
-										$newRegisterScore->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
-										$newRegisterScore->valor_puntaje_registro_fase = $score->total;
-										$newRegisterScore->save();
-									}
 
 									$registerPhase->codigo_estado = Estado::getState('finalized');
 									$registerPhase->visualizacion_usuario = true;
