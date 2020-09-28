@@ -1719,7 +1719,7 @@ class FaseUsuarioController extends Controller
 										// Insert Register Phase User
 										$register = new RegistroFaseUsuario;
 										$register->codigo_fase = Fase::getIdPhase('aldea__20_three__challenge');
-										$register->codigo_estado = Estado::getState('active');
+										$register->codigo_estado = Estado::getState('no_linked');
 										$register->codigo_usuario = $registerPhase->codigo_usuario;
 										$register->fecha_registro_fase_usuario = date('Y-m-d');
 										$register->hora_registro_fase_usuario = date('H:i:s');
