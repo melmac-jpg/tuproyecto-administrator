@@ -48,7 +48,7 @@ class LoadUsers extends Command
     public function handle()
     {
         $history = array();
-        Excel::load('users_sja.xlsx', function($reader) use($history) {
+        Excel::load('users_bwee.xlsx', function($reader) use($history) {
             $results = $reader->get()->toArray();
             $rol_institucion = 65;
             $codigo_institucion = 73;
