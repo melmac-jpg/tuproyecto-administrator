@@ -830,6 +830,7 @@
 							<th>Usuario</th>
 							<th>Ciudad</th>
 							<th>Registro</th>
+							<th>Fase</th>
 							<th>Puntaje</th>
 							<th>&nbsp;</th>
 							<th>&nbsp;</th>

@@ -945,6 +945,7 @@ app || (app = {});
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'nombre_ciudad', name: 'nombre_ciudad' },
                     { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'fase', name: 'fase'},
                     { data: 'puntaje', name: 'puntaje'}
                 ],
                 order: [
@@ -962,7 +963,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 6,
+                        targets: 7,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -975,14 +976,14 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 7,
+                        targets: 8,
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
                         }
                     },
                     {
-                        targets: 8,
+                        targets: 9,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
