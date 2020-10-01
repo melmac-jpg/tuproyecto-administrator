@@ -147,32 +147,8 @@
   
     <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tr>
-        <td style="font-size:6px;line-height:10px;padding:40px 0px 30px 0px;" valign="top" align="center">
-          <img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/d523b5eefd459a03061d6eecf2ce5535ef336a10196fb595622057745cbc9f321299dc6f5ae07f4e0d0c20ddc2b55ace88668983d4a124273cfdff6523f0b8bd.png" alt="" width="600">
-        </td>
-      </tr>
-    </table>
-  
-    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
-      <tr>
         <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;" valign="top" align="center">
-          <a href="https://disenaelcambio.fundacionterpel.org/blog/conoce-reto/reconocimientos-y-premios"><img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/521e9fd2ddf7a2a7a78b0f662a522265186e89e2c66c990dba1b2ec0b3764ed3e2e4b45838325a4c938b80b83de68ed8b2452c248a97ccf56105a3f411f8c1bf.png" alt="" width="600"></a>
-        </td>
-      </tr>
-    </table>
-  
-    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
-      <tr>
-        <td style="font-size:6px;line-height:10px;padding:0px 25px 0px 15px;" valign="top" align="center">
-          <a href="https://disenaelcambio.fundacionterpel.org/convocatoria/disena-el-cambio-2020"><img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/27de9ddd11ea8a1967efc9d9ae41a3ae56e8231ba706bc0fc57c847ea21802ff02b00621c9dc6c5dd177b44ba011ae2cc2ae20b2668ec91d745889aa5e1ea2e4.png" alt="" width="600"></a>
-        </td>
-      </tr>
-    </table>
-  
-    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
-      <tr>
-        <td style="font-size:6px;line-height:10px;padding:0px 030px 0px 030px;" valign="top" align="center">
-          <a href="https://disenaelcambio.fundacionterpel.org/blog/conoce-reto/reconocimientos-y-premios"><img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:95% !important;width:95%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/82a955da5a914817bfaceaf6174c0c09eba0a9fbfe4c6f182c3b9302c6bb06d44d8b8596a671924ac7e6b681d408a7c8c127ea897fa732c91ae4bcd6897f09c4.png" alt="" width="570"></a>
+          <a href="https://disenaelcambio.fundacionterpel.org/aprende/cursos/educacion/como-votar-por-tu-proyecto-favorito"><img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/53417654f8110dda8678295ed2a81b78fe402524a7b5cb3918726a6512a9081980fad4e8f341178df21acac4335a842748de902bf1a108614ef4dca3854b85be.jpg" alt="" width="600"></a>
         </td>
       </tr>
     </table>

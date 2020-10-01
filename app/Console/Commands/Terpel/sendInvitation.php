@@ -40,13 +40,13 @@ class sendInvitation extends Command
      */
     public function handle()
     {
-        $usuarios = $this->getUsers();
+        $usuarios = $this->getUsers();        
         try{
             \Log::info("Usuarios encontrados ".$usuarios->count());    
             
             $data['_template'] = 'emails.mailing.mail';
             $data['_inst_name'] = 'Fundación Terpel - Diseña el cambio';
-            $data['_subject'] = '¡Participa en el reto Fundación Terpel 2020!';
+            $data['_subject'] = '¿Cómo votar por tu proyecto favorito 2020?';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -75,7 +75,7 @@ class sendInvitation extends Command
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: Init ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: Votación ".$contador_enviados." -> ".$data['_to']);  
                 // }                
             }
             \Log::info("Se termino el proceso de envio");
@@ -87,14 +87,13 @@ class sendInvitation extends Command
 
     public static function getUsers() {
 
-        $codigo_convocatoria = 203;
-        $codigo_fase = 216;
+        $codigo_convocatoria = 436; // 203, 436
+        $codigo_fase = 237; // 216, 237
         $codigo_institucion = 37;
         $terminos = 5; //39 Aldea, 25, coomeva, 76 Dinamiza, 30 Emprendepais, 5 Terpel
         $ciudades = ["Bogotá D.C.","CUNDINAMARCA","Cundinamarca","Norte de Santander","SANTANDER","Santander","Antioquia","Valle del Cauca", "Valle del cauca","Tolima"];
-        $usuario = 'a.rozo@corpoeducacion.org.co';
-
-        $codigo_encuesta = 110;
+        $usuario = 'diego.gomez@tuproyecto.com';
+        $codigo_encuesta = 75; // 99, 75
 
         // $query = Usuario::query();
         // $query -> select("usuario.*");                
@@ -117,10 +116,10 @@ class sendInvitation extends Command
         $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');
         $query->join('core.registro_fase_usuario as rfu', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu.codigo_registro_convocatoria');
         $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
-        // $query->where('registro_convocatoria.codigo_estado', '=', 8);
+        $query->where('registro_convocatoria.codigo_estado', '=', 8);
         $query->where('rfu.codigo_fase', '=', $codigo_fase);
         // $query->where('rfu.codigo_estado', '=', 24);
-        // $query->whereNotNull('rfu.valor_asignacion_rfu');            
+        $query->whereNotNull('rfu.valor_asignacion_rfu');            
         $query->whereNotNull('propietario.correo_electronico');
         $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
         $users = $query->get();
