@@ -73,7 +73,14 @@
 									{{-- Render template id="activities-log-tpl" --}}
 								</div>
 							  	<!-- end activities log -->
-			  				</div>
+              </div>
+              <div role="tabpanel" class="tab-pane fade" id="update" aria-labelledby="update-tab">
+                <!-- start activities log -->
+                <div id="update-user">
+                  {{-- Render template id="update-user-tpl" --}}
+                </div>
+                <!-- end activities log -->
+              </div>
                 <div role="tabpanel" class="tab-pane fade" id="mentoring" aria-labelledby="mentoring-tab">
                   <!-- start mentoring  tab -->
                   <section id="mentoring-content" class="mentoring-content">
@@ -96,13 +103,31 @@
 				<option value="<%- option.id %>" <%- option.comparator ? 'selected' : '' %> ><%- option.title %></option>
 			<% }); %>
 		</select>
-	</script>
+  </script>
+
+  <script type="text/template" id="update-user-tpl">
+    {!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-update-user') ) !!}
+      <div class="row form-group">
+        <div class="col-md-6 col-sm-12 col-xs-12">
+            <label> Correo Electronico </label>
+            <input type="email" name="inp__Mail" id="inp__Mail" class="form-control" required>
+        </div>
+      </div>
+      <div class="row form-group">
+        <div class="col-md-2 col-sm-2 col-xs-2">
+          <button type="submit" class="form-control btn-success"> Actualizar </button>
+        </div>
+      </div>
+    {!! Form::close() !!}
+  </script>
 
   <script type="text/template" id="user-detail-nav-tab-tpl">
     <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
       <li role="presentation" class="active"><a href="#roles" id="roles-tab" role="tab" data-toggle="tab" aria-expanded="true">Roles</a>
       </li>
       <li role="presentation"><a href="#activities" id="activities-tab" role="tab" data-toggle="tab" aria-expanded="true">Actividad</a>
+      </li>
+      <li role="presentation"><a href="#update" id="update-tab" role="tab" data-toggle="tab" aria-expanded="true">Actualizacion</a>
       </li>
       <li role="presentation" id="mentoring-tab-list-item"><a href="#mentoring" id="mentoring-tab" role="tab" data-toggle="tab" aria-expanded="true">Mentoría</a>
       </li>

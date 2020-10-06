@@ -203,11 +203,12 @@ class UsuarioController extends Controller
      */
     public function show($id)
     {
-		$user = Usuario::getPersonByUser($id);
-		if(!$user instanceof Usuario){
-			abort(404);
-		}
-        return view('users.detail', compact('user'));
+      $user = Usuario::getPersonByUser($id);
+      if(!$user instanceof Usuario){
+        abort(404);
+      }
+
+      return view('users.detail', compact('user'));
     }
 
     /**
@@ -230,7 +231,25 @@ class UsuarioController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        DB::beginTransaction();
+        try {
+          $user = Usuario::where('correo_electronico', $request->inp__Mail)->first();
+
+          if($user instanceof Usuario) {
+            return response()->json(['success' => false, 'errors' => 'Ya existe un usuario con este correo electronico']);
+          } else {
+            Usuario::where('codigo_usuario', $id)
+              ->update(['correo_electronico' => $request->inp__Mail]);
+          }
+
+          // Commit Transaction
+          DB::commit();
+          return response()->json(['success' => true, 'message' => 'Se actualizo correctamente el usuario']);
+        } catch (\Exception $e) {
+          DB::rollback();
+          Log::error(sprintf('%s:%s', 'Error al actualizar usuario', $e->getMessage()));
+          return response()->json(['success' => false, 'errors' => 'Ocurrio un error al intentar actualizar el usuario']);
+        }
     }
 
     /**
