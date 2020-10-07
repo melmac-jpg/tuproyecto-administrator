@@ -23,18 +23,18 @@ class Institucion extends Model
 
     public static function institution($institution) {
     	switch ($institution) :
-		    case 'andi': return 17;
-		    case 'unisabana': return 20;
+			case 'andi': return 17;
+			case 'unisabana': return 20;
 			case 'redcoo': return 29;
 			case 'compensar': return 30;
 			case 'terpel': return 37;
 			case 'bolivar': return 38;
 			case 'cenisoft': return 46;
-		    case 'demo': return 48;
-		    case 'innpulsa': return 51;
-		    case 'ecopetrol': return 53;
-		    case 'creame': return 64;
-		    case 'medellinstartupcity': return 66;
+			case 'demo': return 48;
+			case 'innpulsa': return 51;
+			case 'ecopetrol': return 53;
+			case 'creame': return 64;
+			case 'medellinstartupcity': return 66;
 			case 'copo': return 68;
 			case 'dinamiza': return 69;
 			case 'sacudete': return 70;
@@ -43,6 +43,8 @@ class Institucion extends Model
 			case 'propace': return 75;
 			case 'hilandoempresa': return 23;
 			case 'bwee': return 73;
+			case 'colabora': return 79;
+			case 'tureto': return 77;
 			default: return 'Not institution identified';
 		endswitch;
     }
@@ -52,7 +54,9 @@ class Institucion extends Model
    		$institution = self::institution('innpulsa');
 		if (strpos(Request::getHost(), 'terpel') !== false) {
 			$institution = self::institution('terpel');
-  		}elseif (strpos(Request::getHost(), 'hilandoempresa') !== false) {
+  		}elseif (strpos(Request::getHost(), 'colabora') !== false) {
+			$institution = self::institution('colabora');
+		}elseif (strpos(Request::getHost(), 'hilandoempresa') !== false) {
 			$institution = self::institution('hilandoempresa');
 		}elseif (strpos(Request::getHost(), 'innpulsa') !== false) {
 			$institution = self::institution('innpulsa');
@@ -90,6 +94,8 @@ class Institucion extends Model
 			$institution = self::institution('propace');
 		}elseif (strpos(Request::getHost(), 'bwee') !== false) {
 			$institution = self::institution('bwee');
+		}elseif (strpos(Request::getHost(), 'tureto') !== false) {
+			$institution = self::institution('tureto');
 		}
 
 		$institution = self::findOrFail($institution);
@@ -105,15 +111,15 @@ class Institucion extends Model
 			case 'plataforma':
 				return 2;
 			break;
-			
+
 			default:
 				return null;
 			break;
 		}
 	}
-	
+
 	public static function getInstitutions(array $filters = []) {
-		
+
 		$institution = Institucion::query();
 		$institution->select('institucion.codigo_institucion', 'institucion.nombre_institucion', 'institucion.codigo_estado');
 
@@ -161,16 +167,16 @@ class Institucion extends Model
 		$home = '';
 		switch ($institution) {
             case 'muro':
-                $home = 'Comunidad';    
+                $home = 'Comunidad';
             break;
             case 'cursos':
-                $home = 'Cursos';    
+                $home = 'Cursos';
             break;
             case 'programas':
-                $home = 'Convocatoria';    
+                $home = 'Convocatoria';
             break;
 		}
-		
+
 		return $home;
 	}
 
@@ -186,7 +192,7 @@ class Institucion extends Model
 		$query->where('parametro.codigo_tipo_campo', '=', self::getTypeCamp($type));
 		$query->where('parametro.codigo_estado', '=', Estado::getState('active'));
 		$query->orderBy('codigo_tipo_parametro', 'ASC');
-		
+
 		return $query->get();
 	}
 

@@ -166,10 +166,8 @@ class CartaCompromisoController extends Controller
                 // Notify
                 if(in_array($commitmentPurchase->codigo_estado, [Estado::getState('closed')]))
                 {
-
-
                     switch ($registerPhase->codigo_fase) {
-                        case Fase::getIdPhase('three_challenge'): 
+                        case Fase::getIdPhase('three_challenge'):
                             $data = [];
                             $data['_template'] = 'emails.program.innpulsa.cartacompromiso';
                             $data['_inst'] = session('institution')->codigo_institucion;
@@ -177,24 +175,44 @@ class CartaCompromisoController extends Controller
                             $data['_to'] = $user->correo_electronico;
                             $data['_to_name'] = ucwords(strtolower($user->user_name));
                             $data['_url_action'] = '/marketplace';
-					        SendEmail::notification($data);
-                        break;    
-                        case Fase::getIdPhase('empodera2020_two'): 
+                            SendEmail::notification($data);
+
+                            Innpulsa::notificationLetterEngagement($registerPhase->codigo_registro_fase_usuario, $user);
+                        break;
+                        case Fase::getIdPhase('empodera__2020_intermediate__phase'):
                             $data = [];
-                            $data['_template'] = 'emails.program.innpulsa.cartacompromiso';
+                            $data['_template'] = 'emails.program.innpulsa.cartacompromiso_empodera';
                             $data['_inst'] = session('institution')->codigo_institucion;
-                            $data['_subject'] = 'Bienvenido a la etapa 2 de Empodera';
+                            $data['_subject'] = 'Finaliza tu vinculación a Empodera';
                             $data['_to'] = $user->correo_electronico;
                             $data['_to_name'] = ucwords(strtolower($user->user_name));
                             $data['_url_action'] = '/comunidad';
-					        SendEmail::notification($data);
-                        break;   
-                    }  
+                            SendEmail::notification($data);
+
+                            $registerPhase->codigo_estado = Estado::getState('no_linked');
+                            $registerPhase->save();
+                        break;
+                        case Fase::getIdPhase('aldea__20_three__challenge'):
+                            $data = [];
+                            $data['_template'] = 'emails.program.innpulsa.cartacompromiso';
+                            $data['_inst'] = session('institution')->codigo_institucion;
+                            $data['_subject'] = 'Bienvenido al Reto 3 de Aldea ¡Conéctate con tu asesor! - ALDEA';
+                            $data['_to'] = $user->correo_electronico;
+                            $data['_to_name'] = ucwords(strtolower($user->user_name));
+                            $data['_url_action'] = '/marketplace';
+                            SendEmail::notification($data);
+
+                            Innpulsa::notificationLetterEngagement($registerPhase->codigo_registro_fase_usuario, $user);
+
+                            $registerPhase->codigo_estado = Estado::getState('linked');
+                            $registerPhase->save();
+                        break;
+                    }
 
 					// Other actions institution
 					switch (session('institution')->codigo_institucion) {
 						case Institucion::institution('innpulsa'):
-							Innpulsa::notificationLetterEngagement($registerPhase->codigo_registro_fase_usuario, $user);
+							// Innpulsa::notificationLetterEngagement($registerPhase->codigo_registro_fase_usuario, $user);
 						break;
 					}
                 }

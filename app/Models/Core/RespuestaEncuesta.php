@@ -272,13 +272,28 @@ class RespuestaEncuesta extends Model
 					case PreguntaEncuesta::getType('matriz'):
 						if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
 							foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
-							   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
+								foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
 									$respuesta = '';
 									$key = "{$codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
 									$answer = isset($answers[$key]) ? $answers[$key] : '';
 									if($answer instanceof RespuestaEncuesta){
 										$respuesta = $answer->texto_respuesta_encuesta;
 									}
+
+									if($choice->tipo_campo_opcion == TipoCampoPregunta::getTypeQuestion('select')) {
+										$nombre_item_x = ItemOpcionEncuesta::where('codigo_item_opcion_encuesta', $answer instanceof RespuestaEncuesta ? (int)$answer->texto_respuesta_encuesta : null)->first();
+										if($nombre_item_x instanceof ItemOpcionEncuesta) {
+											$respuesta = $nombre_item_x->nombre_item_opcion_encuesta;
+										}
+									}
+
+									if ($choicey->tipo_campo_opcion == TipoCampoPregunta::getTypeQuestion('select')) {
+										$nombre_item = ItemOpcionEncuesta::where('codigo_item_opcion_encuesta', $answer instanceof RespuestaEncuesta ? (int)$answer->texto_respuesta_encuesta : null )->first();
+										if($nombre_item instanceof ItemOpcionEncuesta) {
+											$respuesta = $nombre_item->nombre_item_opcion_encuesta;
+										}
+									}
+
 									$record[] = $respuesta;
 								}
 							}

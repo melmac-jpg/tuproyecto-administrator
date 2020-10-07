@@ -17,7 +17,9 @@ app || (app = {});
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
-            'click .btn-clear': 'clear'
+            'click .btn-clear': 'clear',
+            'submit #form-filter-user-answer': 'search',
+            'click .data-export': 'onFilterExport'
         },
         parameters: {
             dataFilter: {},
@@ -32,7 +34,7 @@ app || (app = {});
             if(!_.isUndefined(opts) && _.isObject(opts.parameters)){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
-
+            console.log(".FormDetailView!");
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'sync', this.responseServer );
@@ -127,6 +129,17 @@ app || (app = {});
 
             this.$searchNombre.val('');
             this.usersAnswerListSearchTable.ajax.reload();
+        },
+
+        /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            data = window.Misc.formToJson(this.$formFilters);
+            data.evaluation = this.model.get('codigo_encuesta');
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'formulario.evaluacion.exportar.index', data) ) );
         }
     });
 

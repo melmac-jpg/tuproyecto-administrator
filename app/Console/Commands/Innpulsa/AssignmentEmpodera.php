@@ -61,7 +61,7 @@ class AssignmentEmpodera extends Command
 		$query->whereRaw('usuario_encuesta.puntaje_total_encuesta >= 0');
 		// $query->whereRaw("(EXTRACT(DAY FROM age(timestamp 'now()',date(fecha_registro_convocatoria) ) )) >= 5");
 		$items = $query->get();		
-		// DB::beginTransaction();
+		DB::beginTransaction();
 		try {
 			// Notification
 			foreach ($items as $registerPhase) {
@@ -84,7 +84,7 @@ class AssignmentEmpodera extends Command
                 // Commit Transaction
 			}
 
-			// DB::commit();
+			DB::commit();
 			$this->info("Rutina finalizada con exito! ({$items->count()}) Notificados");
 
 		}catch(\Exception $e){

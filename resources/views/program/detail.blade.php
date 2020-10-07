@@ -543,6 +543,15 @@
 									<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
 								<% }); %>
 							</select>
+						</div>
+						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				            <label>Estado</label>
+				            <select name="state" id="state" class="form-control"  data-placeholder="Selecciona una estado" placeholder="Selecciona una estado" tabindex="-1" required>
+								<option value="0" selected> Selecciona </option>
+								<option value="{{ App\Models\Core\Estado::getState('active') }}"> Activo </option>
+								<option value="{{ App\Models\Core\Estado::getState('linked') }}"> Vinculado </option>
+								<option value="{{ App\Models\Core\Estado::getState('no_linked') }}"> No Vinculado </option>
+							</select>
 				        </div>
 				    </div>
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
@@ -565,6 +574,8 @@
 							<th>Emprendimiento</th>
 							<th>Usuario</th>
 							<th>Ciudad</th>
+							<th>Estado</th>
+							<th>Fase</th>
 							<th>Registro</th>
 							<th>Puntaje</th>
 							<th>&nbsp;</th>
@@ -590,41 +601,84 @@
 		<div id="program-user-list">
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
-					<div class="row">
-						<div class="col-md-1 col-sm-12 col-xs-12 form-group">
-					        <label>Aplicación</label>
-                            <input type="number" name="number_register" id="number_register" class="form-control">
-                     	</div>
-		                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
-				        	<label>Email</label>
-				            <input type="text" id="email" name="email" class="form-control">
-				        </div>
-				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-				         	<label>Emprendimiento</label>
-				            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
-				        </div>
-				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-				            <label>Ciudad</label>
-				            <select name="city" id="city" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
-							</select>
-				        </div>
-						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-				            <label>Fase</label>
-				            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
-								<% _.each(phases, function (option) { %>
-									<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
-								<% }); %>
-							</select>
-				        </div>
-				    </div>
-                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
-                    <div class="col-md-7 col-md-offset-5">
-                      		<button type="button" class="btn btn-primary btn-search-aldea_20"> Buscar </button>
-							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
-						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
-	                		<button type="button" class="btn btn-success data-export"> Exportar</button>
-		           		@endif
-		            </div>
+				<div class="row">
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Email</label>
+						<input type="text" id="email" name="email" class="form-control">
+					</div>
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Fase</label>
+						<select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+							<option value="1">General</option>
+							<% _.each(phases, function (option) { %>
+								<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
+							<% }); %>
+						</select>
+					 </div>
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Notificado</label>
+						<select id="visualizacion" name="visualizacion" class="form-control" tabindex="-1">
+						   <option value="">Selecciona una opción</option>
+						   <option value="true">Si</option>
+						   <option value="false">No</option>
+					  </select>
+					</div>
+
+					<div class="col-md-1 col-sm-12 col-xs-12 form-group">
+						<label>Aplicación</label>
+						<input type="number" name="number_register" id="number_register" class="form-control">
+					 </div>
+					<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+						<label>Emprendimiento</label>
+						<input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+					</div>
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Rango inferior</label>
+						<div class="row">
+							<div class="col-md-8 col-xs-12">
+								<select id="sortby" name="sortby" class="form-control" tabindex="-1">
+									<option value="">Selecciona un operador</option>
+									<option value=">">Mayor</option>
+									   <option value="<">Menor</option>
+									<option value="=">Igual</option>
+									<option value=">=">Mayor igual</option>
+									<option value="<=">Menor igual</option>
+							   </select>
+							  </div>
+							<div class="col-md-4 col-xs-12">
+								<input type="number" name="scoring" id="scoring" step="0.5" class="form-control">
+							</div>
+						</div>
+					</div>
+
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Rango superior</label>
+						<div class="row">
+							<div class="col-md-8 col-xs-12">
+								<select id="sortby_2" name="sortby_2" class="form-control" tabindex="-1">
+									<option value="">Selecciona un operador</option>
+									<option value=">">Mayor</option>
+									   <option value="<">Menor</option>
+									<option value="=">Igual</option>
+									<option value=">=">Mayor igual</option>
+									<option value="<=">Menor igual</option>
+							   </select>
+							  </div>
+							<div class="col-md-4 col-xs-12">
+								<input type="number" name="scoring_2" id="scoring_2" step="0.5" class="form-control">
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
+				<div class="col-md-7 col-md-offset-5">
+					<button type="button" class="btn btn-primary btn-search btn-search-aldea">Buscar</button>
+					<button type="button" class="btn btn-default btn-clear-aldea20">Limpiar</button>
+					@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
+						<button type="button" class="btn btn-success data-export">Exportar</button>
+					@endif
+				</div>
 			    {!! Form::close() !!}
 		   	</div>
 			<br/>
@@ -636,11 +690,12 @@
 							<th>Aplicación</th>
 							<th>Emprendimiento</th>
 							<th>Usuario</th>
-							<th>Ciudad</th>
 							<th>Registro</th>
+							<th>Fase</th>
+							<th>Momento</th>
 							<th>Puntaje</th>
 							<th>Notificación</th>
-							<th>Acciones</th>
+							<th class="text-center">Acciones</th>
 							<th><input type="checkbox" class="slc"></th>
 						</tr>
 					</thead>
@@ -649,6 +704,7 @@
 					</tbody>
 				</table>
 			</div>
+			<button class="btn btn-success btn-notify-empodera-2020">Notificar</button>
 		</div>
 	</script>
 
@@ -702,6 +758,80 @@
 							<th>Usuario</th>
 							<th>Ciudad</th>
 							<th>Registro</th>
+							<th>&nbsp;</th>
+							<th>&nbsp;</th>
+							<th>Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- Render view  -->
+					</tbody>
+				</table>
+			</div>
+      	</div>
+	</script>
+
+	{{-- Grid Program terpel 20 view --}}
+	<script type="text/template" id="program-terpel-20-tpl">
+		@if (session('message'))
+		    <div class="alert alert-info">
+		        {{ session('message') }}
+		    </div>
+		@endif
+		<div id="program-user-list">
+		  	<div class="well">
+	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
+					<div class="row">
+						<div class="col-md-1 col-sm-12 col-xs-12 form-group">
+					        <label>Aplicación</label>
+                            <input type="number" name="number_register" id="number_register" class="form-control">
+                     	</div>
+		                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+				        	<label>Email</label>
+				            <input type="text" id="email" name="email" class="form-control">
+				        </div>
+				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				         	<label>Emprendimiento</label>
+				            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+				        </div>
+				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				            <label>Ciudad</label>
+				            <select name="city" id="city" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<label>Fase</label>
+							<select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+								<option value="1">General</option>
+								<% _.each(phases, function (option) { %>
+									<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
+								<% }); %>
+							</select>
+						</div>
+				    </div>
+                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
+                    <div class="col-md-7 col-md-offset-5">
+                      		<button type="button" class="btn btn-primary btn-search"> Buscar</button>
+							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
+	                		<button type="button" class="btn btn-success data-export"> Exportar</button>
+		           		@endif
+		            </div>
+			    {!! Form::close() !!}
+		   	</div>
+			<br/>
+            <!-- start user club -->
+            <div class="table-responsive">
+				<table id="participants-search-table" class="table table-striped table-bordered" data-page-length="15">
+					<thead>
+						<tr>
+							<th>Aplicación</th>
+							<th>Emprendimiento</th>
+							<th>Usuario</th>
+							<th>Ciudad</th>
+							<th>Registro</th>
+							<th>Fase</th>
+							<th>Puntaje</th>
 							<th>&nbsp;</th>
 							<th>&nbsp;</th>
 							<th>Acciones</th>
@@ -938,7 +1068,38 @@
 		                  			</div>
 		                  		</div>
 		                  	</div>
-	                  	</div>
+						</div>
+
+						<% if(codigo_convocatoria == window._tp.getProgram['aldea__20']) { %>
+							<div class="form-group">
+								<label class="control-label col-md-1" for="">
+								</label>
+								<div class="col-md-10 col-sm-12 col-xs-12" >
+									<div id="result_list_program__504">
+										<!-- start Categories Product -->
+										<div class="table-responsive">
+											<table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+												<thead>
+													<tr>
+														<th colspan="3" class="text-center">Resultados obtenidos</th>
+													</tr>
+													<tr>
+														<th>Pregunta</th>
+														<th>Resultado</th>
+														<th>Puntaje</th>
+													</tr>
+												</thead>
+											@include('public.noresults', ['message' => 'No hay Resultados'])
+												<tbody >
+													<!-- Render view  -->
+												</tbody>
+											</table>
+											<!-- end Result Evaluations -->
+										</div>
+									</div>
+								</div>
+							</div>
+						<% } %>
 
 	                  	<div class="form-group">
 	            			<label class="control-label col-md-1" for=""></label>
@@ -953,10 +1114,10 @@
 		                            	<tbody>
 										<% _.each(grupos, function(group){ %>
 											<tr>
-												<td class="text-left">
+												<td class="text-left col-md-6">
 													<%- group.nombre_grupo_item_eval %>
 												</td>
-												<td class="text-left">
+												<td class="text-left col-md-6">
 													<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="texto_comentario_documentador_<%-group.codigo_grupo_item_eval %>" name="texto_comentario_documentador_<%- group.codigo_grupo_item_eval %>" required> <%- group.texto_comentario_documentador %></textarea>
 												</td>
 											</tr>
@@ -964,7 +1125,20 @@
 										<tr>
 											<td class="text-left">General</td>
 											<td class="text-left">
-												<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario"><%-observaciones_registro_fase_usuario%></textarea>
+												<% if(!comentario_cerrado){ %>
+													<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario"><%-observaciones_registro_fase_usuario%></textarea>
+												<% } else { %>
+													<select class="form-control" name="comentario_general_aldea_20" id="comentario-general-aldea-20">
+														<option  value="0"> Selecciona... </option>
+														<% if(typeof comentarios_evaluacion == 'undefined') { %>
+															<option  value="0"> No se encontraron comentarios </option>
+														<% } else { %>
+															<% _.each(comentarios_evaluacion, function(comentario){ %>
+																<option value="<%- comentario.codigo_coment_eval_emprendi %>" <%- typeof comentario_general != 'undefined' ? comentario_general == comentario.codigo_coment_eval_emprendi ? 'selected' : '' : '' %>> <%- comentario.name_coment_eval_emprendi %> </option>
+															<% }) %>
+														<% } %>
+													</select>
+												<% } %>
 											</td>
 										</tr>
 										</tbody>
@@ -1046,6 +1220,12 @@
 	<script type="text/template" id="result-evaluation-item-tpl">
 		<td><%- nombre_usuario %></td>
 		<td><%- comentario_resultado_evaluacion %></td>
+	</script>
+
+	<script type="text/template" id="result-evaluation-program-item-tpl">
+		<td><%- texto_pregunta_encuesta.replace("<br>", "") %></td>
+		<td><%- respuesta != null ? respuesta : 'No se encontro respuesta' %></td>
+		<td><%- puntaje %></td>
 	</script>
 
 	<script type="text/template" id="turn-confirm-tpl">
@@ -1224,6 +1404,71 @@
 					</li>
 				<% } %>
 				
+				<% if( full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_2'] ) { %>
+					<li><a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" target="_blank"><i class="fa fa-file-text"></i> Aplicación</a>
+					</li>
+				<% } %>
+				
+				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario && full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] ) { %>
+					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
+					</li>
+				<% } %>
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3']){ %>
+					<li><a class="review__response__evaluation" data-user="<%- full.codigo_usuario_encuesta %>" data-register="<%- full.codigo_registro_fase_usuario %>" title="Ver respuestas" target="_blank"><i class="fa fa-check-square"></i> Repuestas</a></li>
+				<% } %>
+				
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] ) { %>
+					<li>
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>" title="Documentador"><i class="fa fa-pencil-square-o"></i> Documentador</a>
+						<% if(full.puntaje != 0){ %>
+							<a href="<%- window.Misc.urlFull(Route.route('convocatoria.carta.llave.show', {'llave': full.codigo_registro_fase_usuario})) %>" title="Carta Llaves"><i class="fa fa-key"></i> Carta Llaves </a>
+						<% } %>
+					</li>
+				<% } %>
+
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_3'] ) { %>
+					<li>
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>" title="Documentador"><i class="fa fa-pencil-square-o"></i> Documentador</a>
+						<a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario })) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
+					</li>
+				<% } %>
+
+				<% if(full.codigo_fase == window._tp.getPhases['three_challenge'] || full.codigo_fase == window._tp.getPhases['four_challenge']) { %>
+					<li>
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.registro_fase_reto_3})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
+					</li>
+				<% } %>
+				<% console.log(full) %>
+				<% if(full.codigo_fase == window._tp.getPhases['empodera2020_two'] && typeof full.codigo_registro_fase_usuario !== 'undefined' && full.codigo_registro_fase_usuario) { %>
+					<li>
+				
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
+					</li>
+				<% } %>
+
+				@if( Auth::user()->ability('admin,super-admin', 'notification', ['module'  => '/convocatoria']) )
+					<% if(full.codigo_fase == window._tp.getPhases['four_challenge']) { %>
+						<li>
+							<a href="#" title="Carta Compromiso" class="forward_email_four_challenge" data-register="<%- full.codigo_registro_fase_usuario %>" ><i class="fa fa-share"></i> Reenviar email </a>
+						</li>
+					<% } %>
+				@endif
+			</ul>
+		</div>
+	</script>
+
+	<script type="text/template" id="buttons-action-empodera20-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<% if( typeof full.codigo_usuario_encuesta != 'undefined' && full.codigo_usuario_encuesta ) { %>
+					<li><a href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.exportar', {'usersurvey': full.codigo_usuario_encuesta})) %>" title="Ver pdf" target="_blank"><i class="fa fa-file-pdf-o"></i> PDF</a>
+					</li>
+				<% } %>
+				
 				<% if( typeof full.url_encuesta != 'undefined' && typeof full.codigo_usuario_encuesta != 'undefined' && full.url_encuesta && full.codigo_usuario_encuesta ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" target="_blank"><i class="fa fa-file-text"></i> Aplicación</a>
 					</li>
@@ -1233,16 +1478,16 @@
 					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
 					</li>
 				<% } %>
-				
-				<% if(full.codigo_fase == window._tp.getPhases['two_challenge'] || full.codigo_fase == window._tp.getPhases['three_challenge'] || full.codigo_fase == window._tp.getPhases['four_challenge'] ) { %>
-					<li>
-						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>" title="Documentador"><i class="fa fa-pencil-square-o"></i> Documentador</a>
-					</li>
-				<% } %>
 
-				<% if(full.codigo_fase == window._tp.getPhases['three_challenge'] || full.codigo_fase == window._tp.getPhases['four_challenge']) { %>
+				<% if(full.codigo_fase == window._tp.getPhases['empodera2020_intermedate']) { %>
 					<li>
-						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.registro_fase_reto_3})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
+						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
+					</li>
+					<li>
+						<a href="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/iNNpulsaEmpodera__2020_<%- full.codigo_registro_convocatoria %>.pdf" title="Carta Compromiso"><i class="fa fa-paper-plane"></i> Notificacion </a>
+					</li>
+					<li>
+						<a href="<%- window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) %>" title="Ver emprendimiento" ><i class="fa fa-file-text"></i> Emprendimiento </a>
 					</li>
 				<% } %>
 				<% console.log(full) %>

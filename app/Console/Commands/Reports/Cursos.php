@@ -60,11 +60,12 @@ class Cursos extends Command
 
             // Prepare data
             $query = Curso::query();
-            $query->select('curso.nombre_curso as nombre_curso', 'usuario.correo_electronico as correo_electronico', 'usuario.movil_usuario as movil_usuario', 'usuario.telefono_usuario as telefono_usuario','inscripcion_curso.fecha_inscripcion_curso as fecha_inscripcion', 'inscripcion_curso.hora_inscripcion_curso as hora_inscripcion',
-                DB::raw('initcap(usuario.nombre_usuario) as nombre_persona'), 
+            $query->select('curso.nombre_curso as nombre_curso', 'usuario.identificacion_usuario', 'usuario.correo_electronico as correo_electronico', 'usuario.movil_usuario as movil_usuario', 'usuario.telefono_usuario as telefono_usuario','inscripcion_curso.fecha_inscripcion_curso as fecha_inscripcion', 'inscripcion_curso.hora_inscripcion_curso as hora_inscripcion',
+                DB::raw('tipo_identificacion.nombre_tipo_identificacion as tipo_identificacion_usuario'),
+                DB::raw('initcap(usuario.nombre_usuario) as nombre_persona'),
                 DB::raw('initcap(persona.primer_apellido_persona) as primer_apellido'),
                 DB::raw('initcap(persona.segundo_apellido_persona) as segundo_apellido'),
-                DB::raw('initcap(ciudad.nombre_ciudad) as nombre_ciudad') 
+                DB::raw('initcap(ciudad.nombre_ciudad) as nombre_ciudad')
                 );
             $query->join('seguridad.usuario as creador','creador.codigo_usuario','=','curso.codigo_usuario');
             $query->join('aprende.curso_institucion as curso_institucion', function($join) use($institucion){
@@ -76,9 +77,10 @@ class Cursos extends Command
                 $join->on('inscripcion_curso.codigo_curso','=','curso.codigo_curso')
                     ->where('inscripcion_curso.codigo_institucion','=',$institucion->codigo_institucion)
                     ->where('inscripcion_curso.codigo_estado','=',  Estado::getState('active') );
-            });  
+            });
             $query->join('seguridad.usuario','usuario.codigo_usuario','=','inscripcion_curso.codigo_usuario');
-			$query->join('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+			      $query->join('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+            $query->leftJoin('core.tipo_identificacion','tipo_identificacion.codigo_tipo_identificacion','=','usuario.tipo_identificacion_usuario');
             $query->leftJoin('core.ciudad','ciudad.codigo_ciudad','=','usuario.codigo_ciudad');
             $query->where('curso.codigo_estado','=', Estado::getState('active'));
             $query->orderBy('fecha_inscripcion','desc');
@@ -88,14 +90,16 @@ class Cursos extends Command
 
             // Prepare header
             $header = [];
-            $header[] = 'Nombre Usuario';             
-            $header[] = 'Primer Apellido'; 
-            $header[] = 'Segundo Apellido'; 
+            $header[] = 'Nombre Usuario';
+            $header[] = 'Primer Apellido';
+            $header[] = 'Segundo Apellido';
+            $header[] = 'Tipo de Identificacion';
+            $header[] = 'Identificacion';
             $header[] = 'Correo Electronico';
-            $header[] = 'Movil'; 
-            $header[] = 'Telefono'; 
-            $header[] = 'Curso'; 
-            $header[] = 'Ciudad'; 
+            $header[] = 'Movil';
+            $header[] = 'Telefono';
+            $header[] = 'Curso';
+            $header[] = 'Ciudad';
             $header[] = 'Fecha Inscripcion';
             $header[] = 'Hora Inscripcion';
 
@@ -107,6 +111,8 @@ class Cursos extends Command
                 $record[] = $register->nombre_persona;
                 $record[] = $register->primer_apellido;
                 $record[] = $register->segundo_apellido;
+                $record[] = $register->tipo_identificacion_usuario;
+                $record[] = $register->identificacion_usuario;
                 $record[] = $register->correo_electronico;
                 $record[] = $register->movil_usuario;
                 $record[] = $register->telefono_usuario;
@@ -114,10 +120,10 @@ class Cursos extends Command
                 $record[] = $register->nombre_ciudad;
                 $record[] = $register->fecha_inscripcion;
                 $record[] = $register->hora_inscripcion;
-               
+
                 $data[] = $record;
             }
-            
+
 
             // Prepare file
             $filename = sprintf('%s_%s.xlsx', 'reporte_cursos', date('YmdHms'));
@@ -133,31 +139,31 @@ class Cursos extends Command
                         ->setVertical(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 
                 $excel->sheet('Reporte Cursos', function($sheet) use($header, $data) {
-                    
+
                     // borders
                     $sheet->setAllBorders('thin');
-                    
+
                     // Font family
                     $sheet->setFontFamily('Calibri');
-                   
+
                     // Set auto size for sheet
                     $sheet->setAutoSize(true);
 
                      // Titles
                     $sheet->appendRow($header);
                     $lastHeaderColumm = $sheet->getHighestColumn();
-                        
+
                     // Data
                     $sheet->rows($data);
-                    
+
                     // Add First Row with title
                     $sheet->prependRow(1,['Cursos']);
-   
+
                     // Set Row Styles:
                     $sheet->row(1, function($row) {
                         $row->setBackground('#A9F5F2');
                         $row->setAlignment('center');
-                        
+
                         // Set font
                         $row->setFont(array(
                             'size'       => '14'
@@ -167,14 +173,14 @@ class Cursos extends Command
                     $sheet->cells('A2:'.$lastHeaderColumm.'2', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
-                        
+
                         // Set font
                         $cells->setFont(array(
                             'size'       => '12'
                         ));
                     });
 
-                    $lastColumm = $sheet->getHighestColumn();    
+                    $lastColumm = $sheet->getHighestColumn();
                     $colummnRange = 'A1:'.$lastColumm.'1';
                     $sheet->mergeCells($colummnRange);
                 });
@@ -189,7 +195,7 @@ class Cursos extends Command
 
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-            
+
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';
@@ -201,6 +207,7 @@ class Cursos extends Command
             SendEmail::notification($data);
 
         }catch(\Exception $e) {
+            $this->error($e->getMessage());
             Log::error(sprintf('%s:%s', 'ReportsCursos:Command', $e->getMessage()));
             abort(500);
         }

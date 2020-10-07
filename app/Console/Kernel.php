@@ -23,7 +23,8 @@ class Kernel extends ConsoleKernel
         Commands\LoadExcel::class,
         Commands\LoadInstitution::class,
         Commands\LoadUserRol::class,
-              
+        Commands\LoadEntities::class,        
+
         // Reports
         Commands\Reports\Users::class,
         Commands\Reports\UsersModule::class,
@@ -31,6 +32,7 @@ class Kernel extends ConsoleKernel
         Commands\Reports\MonitoringProgram::class,
         Commands\Reports\ReportVotes::class,
         Commands\Reports\Cursos::class,
+        Commands\Reports\Formularios::class,
         Commands\Reports\ReportUniqueEmpodera::class,
         Commands\Reports\Evaluation::class,
         Commands\Compensar\Events::class,
@@ -44,6 +46,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportReto3::class,
         Commands\Innpulsa\ReportReto4::class,
         Commands\Innpulsa\ReportMonitoreo::class,
+        Commands\Innpulsa\ReportMonitoreoAldea20::class,
         Commands\Innpulsa\UpdateScoringEmpodera::class,
         Commands\Innpulsa\ReportEvents::class,
         Commands\Innpulsa\ReportEmpodera::class,
@@ -51,6 +54,9 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\CloseAgreement::class,
         Commands\Innpulsa\ReportEvaluationGeneral::class,
         Commands\Innpulsa\AssignmentEmpodera::class,
+        Commands\Innpulsa\ValidateResources::class,
+        Commands\Innpulsa\ChangeNumberApplication::class,
+        Commands\Innpulsa\UpdateScoringAldea20::class,
 
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
@@ -75,6 +81,19 @@ class Kernel extends ConsoleKernel
 
         // Terpel
         Commands\Terpel\sendInvitation::class,
+
+        // Propace
+        Commands\Propace\LoadUsers::class,
+        Commands\Propace\UpdateScoreEvaluation::class,
+
+        // Bwee
+        Commands\Bewee\LoadUsers::class,
+
+        // Sja
+        Commands\Sja\LoadUsers::class,
+
+        // Promotions
+        Commands\Promotions\ChangeStatePromotions::class,
     ];
 
     /**
@@ -99,15 +118,20 @@ class Kernel extends ConsoleKernel
 //        ->appendOutputTo($filePathCompensar)
 //        ->emailOutputTo(['backend01tuproyecto@gmail.com', 'backend01tuproyecto@gmail.com']);
 
-         $filePathEmpodera = storage_path('cron/scheduled_tasks_innpulsa_empodera_2020.txt');
-         $schedule->command('innpulsa:notabsoluteempodera')->dailyAt('08:00')
-             ->appendOutputTo($filePathEmpodera)
-             ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+        //  $filePathEmpodera = storage_path('cron/scheduled_tasks_innpulsa_empodera_2020.txt');
+        //  $schedule->command('innpulsa:notabsoluteempodera')->dailyAt('08:00')
+        //      ->appendOutputTo($filePathEmpodera)
+        //      ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
         // Redcoomeva
         // $filePath = storage_path('cron/scheduled_tasks_redcoomeva.txt');
         // $schedule->command('redcoomeva:syncmembership')->dailyAt('01:00')
         //     ->appendOutputTo($filePath)
         //     ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+
+        $filePathPromotion = storage_path('cron/scheduled_promotion-inactive.txt');
+        $schedule->command('promotions:state')->dailyAt('01:00')
+            ->appendOutputTo($filePathPromotion)
+            ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
     }
 }

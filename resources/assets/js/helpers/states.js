@@ -245,7 +245,13 @@
 		        'four_challenge': 139,
 				'challenge_1.2': 150,
 				'empodera2020_two': 250,
-				'aldea__20__moment_3': 255
+				'empodera2020_one': 249,
+				'empodera2020_intermedate': 251,
+				'aldea__20__challenge_1': 253,
+				'aldea__20__challenge_1_2': 254,
+				'aldea__20__challenge_1_3': 255,
+				'aldea__20__challenge_2': 256,
+				'aldea__20__challenge_3': 271
 		    },
 
 		    getProgram: {
@@ -260,7 +266,8 @@
                 'reg_mentores_provedores': 350,
 				'reg_entidades_provedores': 351,
 				'empodera__2020': 471,
-				'aldea__20': 504
+				'aldea__20': 504,
+				'terpel__20': 436
 		    },
 
 		    getStateAgreement: {

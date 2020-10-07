@@ -54,23 +54,31 @@ class Fase extends BaseModel
    	public static function getIdPhase($phase) {
     	switch ($phase) :
 		    case 'general': return 1;
-        case 'one_challenge': return 134;
-        case 'one_challenge_empodera': return 204;
-        case 'two_challenge': return 137;
-        case 'two_challenge_empodera': return 213;
-        case 'three_challenge': return 138;
-        case 'three_challenge_empodera': return 214;
-        case 'four_challenge': return 139;
-        case 'challenge_1.2': return 150;
-        case 'challenge_empodera_1.2': return 212;
-        case 'register': return 202;
-        case 'reg_emprende_bog_2019' : return 210;
-        case 'diag_emprende_bog_2019' : return 219;
-        case 'reg_mentores_provedores' : return 230;
-		case 'reg_entidades_provedores': return 228;
-		case 'empodera___2020': return 249;
-		case 'empodera___2020_second__phase': return 250;
-		case 'empodera__2020_intermediate__phase': return 251;
+			case 'one_challenge': return 134;
+			case 'one_challenge_empodera': return 204;
+			case 'two_challenge': return 137;
+			case 'two_challenge_empodera': return 213;
+			case 'three_challenge': return 138;
+			case 'three_challenge_empodera': return 214;
+			case 'four_challenge': return 139;
+			case 'challenge_1.2': return 150;
+			case 'challenge_empodera_1.2': return 212;
+			case 'register': return 202;
+			case 'reg_emprende_bog_2019' : return 210;
+			case 'diag_emprende_bog_2019' : return 219;
+			case 'reg_mentores_provedores' : return 230;
+			case 'reg_entidades_provedores': return 228;
+			case 'empodera___2020': return 249;
+			case 'empodera___2020_second__phase': return 250;
+			case 'empodera__2020_intermediate__phase': return 251;
+			case 'aldea__20_first__challenge': return 253;
+			case 'aldea__20_challenge__1_2': return 254;
+			case 'aldea__20_challenge__1_3': return 255;
+			case 'aldea__20_second__challenge': return 256;
+			case 'aldea__20_three__challenge': return 271;
+			case 'terpel__20_inscription': return 237;
+			case 'terpel__20_second': return 272;
+			case 'terpel__20_three': return 273;
 		default: return 'Not phase identified';
 		endswitch;
     }

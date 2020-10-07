@@ -34,8 +34,8 @@ class Encuesta extends Model
 		$query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
 		$query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
 		$query->orderBy('grupo_pregunta_encuesta.pagina_grupo_pregunta', 'asc');
-    $query->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc');
-    $query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
+		$query->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc');
+		$query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
 
 		return $query->get();
 	}

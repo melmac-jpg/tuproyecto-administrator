@@ -26,7 +26,7 @@ class ConvocatoriaController extends Controller
 	 */
 	public function index(Request $request)
 	{
-		if($request->has('program'))
+        if($request->has('program'))
 		{
 	        \Artisan::queue('reports:registeredprogram', [
     	        'user' => \Auth::user()->codigo_usuario,

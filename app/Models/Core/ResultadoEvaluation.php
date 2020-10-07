@@ -8,9 +8,11 @@ use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
 
 use Tuproyecto;
 
+use Custom\Innpulsa;
+
 use Illuminate\Support\Collection as Collection;
 
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Core\UsuarioEncuesta, App\Models\Core\Entidad, App\Models\Core\RespuestaEncuesta, App\Models\Core\PuntajeRegistroFase;
 
 class ResultadoEvaluation extends Model
 {
@@ -67,7 +69,93 @@ class ResultadoEvaluation extends Model
 		}
 		return $results;
 
-    }
+	}
+	
+	/**
+	 * Build result list program
+	 */
+
+	public static function buildResultEvaluationProgram($program) {
+		$object = new \stdClass();
+		$object->response = [ResultadoEvaluation::getCityOfEntrepreneurship($program->codigo_usuario),
+		ResultadoEvaluation::getTotalScoreMomentThree($program->codigo_registro_convocatoria),
+		ResultadoEvaluation::getTotalScoreMomentFour($program->codigo_registro_fase_usuario),
+		ResultadoEvaluation::getUserEntity($program->codigo_usuario),
+		ResultadoEvaluation::getTotal($program)];
+
+		return $object;
+	}
+
+	public static function getTotal($program) {
+		$total = 0;
+		$total += ResultadoEvaluation::getCityOfEntrepreneurship($program->codigo_usuario)->puntaje;
+		$total += ResultadoEvaluation::getTotalScoreMomentThree($program->codigo_registro_convocatoria)->puntaje;
+		$total += ResultadoEvaluation::getTotalScoreMomentFour($program->codigo_registro_fase_usuario)->puntaje;
+		$total += ResultadoEvaluation::getUserEntity($program->codigo_usuario)->puntaje;
+
+		$object = new \stdClass();
+		$object->texto_pregunta_encuesta = 'Total';
+		$object->respuesta = 'Ponderado Total';
+		$object->puntaje = round($total, 2);
+
+		return $object;
+	}
+
+	public static function getUserEntity($user) {
+		$entidad = Entidad::select('sector_interes.codigo_sector_interes', 'nombre_sector_interes')->where('codigo_usuario', $user)->join('core.sector_interes', 'sector_interes.codigo_sector_interes', '=', 'entidad.codigo_sector_interes')->first();
+
+		$object = new \stdClass();
+		$object->texto_pregunta_encuesta = 'Codigo CIIU';
+		$object->respuesta = $entidad instanceof Entidad ? $entidad->codigo_sector_interes.' - '.$entidad->nombre_sector_interes : 'CIIU no encontrado';
+		$object->puntaje = $entidad instanceof Entidad ? Innpulsa::getScoreDocumenter__CIIU__aldea20($entidad->codigo_sector_interes) : 0;
+
+		return $object;
+	}
+
+	public static function getCityOfEntrepreneurship($user) {
+		$userSurvey = UsuarioEncuesta::where('codigo_usuario', $user)->where('codigo_encuesta', 126)->first();
+		if(!$userSurvey instanceof UsuarioEncuesta) {
+			abort(404);
+		}
+
+		$query = RespuestaEncuesta::query();
+		$query->select('pregunta_encuesta.texto_pregunta_encuesta', DB::raw("CONCAT(ciudad.nombre_ciudad, ' - ', ciudad.distrito_ciudad) as respuesta"), 'respuesta_encuesta.texto_respuesta_encuesta');
+		$query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta');
+		$query->join('core.ciudad', 'ciudad.codigo_ciudad', '=', DB::raw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER'));
+		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $userSurvey->codigo_usuario_encuesta);
+		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4287);
+		$data = $query->first();
+
+		$object = new \stdClass();
+		$object->texto_pregunta_encuesta = $data->texto_pregunta_encuesta;
+		$object->respuesta = $data->respuesta;
+		$object->puntaje = Innpulsa::getScoreDocumenter__4287__aldea20($data->texto_respuesta_encuesta);
+
+		return $object;
+	}
+
+	public static function getTotalScoreMomentThree($user) {
+		$registerPhase = RegistroFaseUsuario::where('codigo_registro_convocatoria', $user)->where('codigo_fase', Fase::getIdPhase('aldea__20_challenge__1_3'))->first();
+		$query = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
+
+		$object = new \stdClass();
+		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 3';
+		$object->respuesta = $query instanceof PuntajeRegistroFase ? round($query->valor_puntaje_registro_fase, 2) : null;
+		$object->puntaje = Innpulsa::getScoreDocumenter__Moment_Three_aldea20($object->respuesta);
+
+		return $object;
+	}
+
+	public static function getTotalScoreMomentFour($user) {
+		$query = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $user)->first();
+
+		$object = new \stdClass();
+		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 4';
+		$object->respuesta = $query instanceof PuntajeRegistroFase ? $query->valor_puntaje_registro_fase : null;
+		$object->puntaje = $object->puntaje = Innpulsa::getScoreDocumenter__Moment_Four_aldea20($object->respuesta);
+
+		return $object;
+	}
 
     /**
 	 * Build Ressult Evaluation.
@@ -85,6 +173,19 @@ class ResultadoEvaluation extends Model
 		$object->codigo_evaluacion_emprendimiento = $result->codigo_evaluacion_emprendimiento;
 		$object->observaciones_registro_fase_usuario = $result->observaciones_registro_fase_usuario;
 		$object->documentado = $result->documentado;
+		$object->comentario_cerrado = $result->comentario_evaluacion_cerrado;
+		if($result->comentario_evaluacion_cerrado) {
+			$comment_evaluation = ComentarioEvaluacionEmprendimiento::where('codigo_evaluacion_emprendimiento', $result->codigo_evaluacion_emprendimiento)->get();
+			if(count($comment_evaluation) > 0) {
+				$object->comentarios_evaluacion = $comment_evaluation;
+			}
+
+			$comment_general = ComentDefDocument::where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
+			if($comment_general instanceof ComentDefDocument) {
+				$object->comentario_general = $comment_general->codigo_coment_eval_emprendi;
+			}
+
+		}
 		$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
 
 		$object->adjunto_carta_notificacion = null;
@@ -150,6 +251,7 @@ class ResultadoEvaluation extends Model
 
 		$object->promedio_total = 0;
 		$groupsItem = collect([]);
+		$total = 0;
 		foreach ($groups as $group) {
 			$itemgroup = new \stdClass();
 			$itemgroup->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
@@ -158,6 +260,11 @@ class ResultadoEvaluation extends Model
 				case GrupoItemEval::getGroup('market'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 25%"; break;
 				case GrupoItemEval::getGroup('product'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 25%"; break;
 				case GrupoItemEval::getGroup('productive_chains'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 10%"; break;
+				case GrupoItemEval::getGroup('innovation_component'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 32%"; break;
+				case GrupoItemEval::getGroup('market_2020'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 33%"; break;
+				case GrupoItemEval::getGroup('enterprising_team_2020'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 15%"; break;
+				case GrupoItemEval::getGroup('objetives'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 12%"; break;
+				case GrupoItemEval::getGroup('recomendations'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 8%"; break;
 				default: $itemgroup->nombre_grupo_item_eval = $group->nombre_grupo_item_eval; break;
 			}
 
@@ -171,16 +278,25 @@ class ResultadoEvaluation extends Model
 				$object->promedio_total += ( ($promedio_grupo / 100) * 25);
 			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('productive_chains')]) ) {
 				$object->promedio_total += ( ($promedio_grupo / 100) * 10);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('innovation_component')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 32);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('market_2020')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 33);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team_2020')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 15);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('objetives')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 12);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('recomendations')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 8);
 			}
 
 			// Calificación
 			$itemgroup->totales = [];
 			foreach ($experts as $expert) {
 				$valort_experto = 0;
-
 				$itemt = new \stdClass();
 				$itemt->codigo_usuario = $expert->codigo_usuario;
-				$itemt->valor_experto = sprintf('%s %s', GrupoItemEval::averageGroup($group, $result->codigo_registro_fase_usuario, $expert->codigo_usuario), '%');
+				$itemt->valor_experto = GrupoItemEval::averageGroup($group, $result->codigo_registro_fase_usuario, $expert->codigo_usuario);
 				$itemgroup->totales[] = $itemt;
 			}
 
@@ -195,7 +311,6 @@ class ResultadoEvaluation extends Model
 					$item->codigo_tipo_evaluacion_item = $itemeval->codigo_tipo_evaluacion_item;
 					$item->codigo_grup_opc_eval_pregunta = $itemeval->codigo_grup_opc_eval_pregunta;
 					$item->nombre_grup_opc_eval_pregunta = $itemeval->nombre_grup_opc_eval_pregunta;
-
 					// Porcentajes
 					foreach ($experts as $expert) {
 						unset($calification);
@@ -204,6 +319,7 @@ class ResultadoEvaluation extends Model
 						$itemx->codigo_usuario = $expert->codigo_usuario;
 						$calification = $califications->where('codigo_usuario', $expert->codigo_usuario)->where('codigo_item_evaluacion', $itemeval->codigo_item_evaluacion)->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval)->first();
 						$valor_experto = 0;
+
 						if($calification instanceof EvaluacionItemEmprendimiento) {
 							if( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team')]) ) {
 								$valor_experto = round(($calification->valor_opc_eval_pregunta * 100) / 8);
@@ -213,6 +329,33 @@ class ResultadoEvaluation extends Model
 								$valor_experto = round(($calification->valor_opc_eval_pregunta * 100) / 6.25);
 							}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('productive_chains')]) ) {
 								$valor_experto = round(($calification->valor_opc_eval_pregunta * 100) / 10);
+							}
+							elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('innovation_component')]) ) {
+								$valor_experto = round((($calification->valor_opc_eval_pregunta * 0.32) * 10), 2);
+								$total += $valor_experto;
+							}
+							elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('market_2020')]) ) {
+								$valor_experto = round((($calification->valor_opc_eval_pregunta * 0.11) * 10), 2);
+								$total += $valor_experto;
+							}
+							elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team_2020')]) ) {
+								switch ($calification->codigo_item_evaluacion) {
+									case 182:
+										$valor_experto = round((($calification->valor_opc_eval_pregunta * 0.10) * 10), 2);
+									break;
+									case 183:
+										$valor_experto = round((($calification->valor_opc_eval_pregunta * 0.05) * 10), 2);
+									break;
+								}
+								$total += $valor_experto;
+							}
+							elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('objetives')]) ) {
+								$valor_experto = round(((($calification->valor_opc_eval_pregunta * 0.12) * 100) / 12), 2);
+								$total += $valor_experto;
+							}
+							elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('recomendations')]) ) {
+								$valor_experto = round(((($calification->valor_opc_eval_pregunta * 0.08) * 100) / 8), 2);
+								$total += $valor_experto;
 							}
 						}
 						$itemx->valor_experto = "$valor_experto %";
@@ -227,6 +370,8 @@ class ResultadoEvaluation extends Model
 			// Add itemgroup
 			$groupsItem[] = $itemgroup;
 		}
+		$total = $total / 3;
+
 		$object->grupos = $groupsItem;
 		return $object;
    	}

@@ -23,6 +23,7 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
+            'convocatoria/respuestas/evaluacion/:evaluacion': 'getResponseEvaluation',
             'institucion': 'getInstitutionMain',
             'institucion/create': 'getInstitutionCreate',
             'institucion/:institucion/edit': 'getInstitutionEdit',
@@ -31,10 +32,14 @@ app || (app = {});
             'contenido/:article/edit': 'getArticleCreate',
             'curso(/)': 'getCourseMain',
             'curso/create': 'getCourseCreate',
+            'curso/evaluacion/:evaluation(?*queryString)':'getCourseEvaluation',
             'curso/:course/edit': 'getCourseEdit',
-            'evaluacion(/)': 'getEvaluationMain',
+            'curso/:course(?*queryString)': 'getCourse',
+            'evaluacion/comentario/create': 'getEvaluationCommentCreate',
+            'evaluacion/comentario(/)': 'getEvaluationCommentMain',
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
+            'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
             'marketplace(/)': 'getProductMain',
             'marketplace/transacciones(/)': 'getTransactionsMain',
@@ -120,7 +125,7 @@ app || (app = {});
             // Program Resources
             this.programList = new app.ProgramList();
 
-            // Institution Resources 
+            // Institution Resources
             this.institutionList = new app.InstitutionList();
 
             // Program phases
@@ -537,14 +542,14 @@ app || (app = {});
                 nameField: "terminos_condiciones",
                 required: true
             }, null), document.getElementById('terminos_condiciones'));
-            
+
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "politicas_privacidad",
                 required: true
             }, null), document.getElementById('politicas_privacidad'));
-            
+
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
@@ -570,7 +575,7 @@ app || (app = {});
             $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());
             $('#upload_imagen_administrador_institucion').html(this.institutionCreateEdit.renderUploaderFileImageAdmin());
             $('#upload_imagen_reporte_institucion').html(this.institutionCreateEdit.renderUploaderFileImageReport());
-            
+
          },
 
 
@@ -672,7 +677,7 @@ app || (app = {});
             this.courseModel.fetch();
 
             // Collection themes
-            this.courseThemesList.fetch( {data: {course: course}} );
+            this.courseThemesList.fetch( {data: {course: course}, reset: true} );
 
             // Render list course
             this.courseCreateEditView = new app.CourseCreateEditView({
@@ -687,6 +692,79 @@ app || (app = {});
 
             $('#upload-attach-course').html(this.courseCreateEditView.renderUploaderFile());
         },
+
+
+        /**
+        * show detail view of course
+        * @param String show
+        */
+        getCourse: function (course, queryString) {
+
+            var queries = this.parseQueryString(queryString);
+            queries.tab || (queries.tab = 'tab_main');
+
+            var parameters = {
+                dataFilter: queries,
+                course: course
+            };
+
+            this.courseModel = new app.CourseModel();
+            this.courseModel.idAttribute = 'codigo_curso';
+            this.courseModel.set( {'codigo_curso': course}, {'silent':true} );
+            this.courseModel.fetch();
+
+            // Collection themes
+            this.courseThemesList.fetch( {data: {course: course}, reset: true} );
+
+
+            if ( this.courseDetailView instanceof Backbone.View ){
+                this.courseDetailView.stopListening();
+                this.courseDetailView.undelegateEvents();
+            }
+
+
+            this.courseDetailView = new app.CourseDetailView({
+                    model: this.courseModel,
+                    parameters: parameters
+                });
+
+            this.courseDetailView.render();
+
+
+    },
+
+     /**
+        * show detail view of course evalution
+        * @param String show
+        */
+       getCourseEvaluation: function (evaluacion, queryString) {
+
+        var queries = this.parseQueryString(queryString);
+
+        var parameters = {
+            dataFilter: queries,
+           evaluacion: evaluacion
+        };
+
+        var formModel = new app.FormModel();
+        formModel.idAttribute = 'codigo_encuesta';
+        formModel.set( {'codigo_encuesta': evaluacion}, {'silent':true} );
+        formModel.fetch();
+
+        if ( this.courseEvaluationDetailView instanceof Backbone.View ){
+            this.courseEvaluationDetailView.stopListening();
+            this.courseEvaluationDetailView.undelegateEvents();
+        }
+
+        this.courseEvaluationDetailView = new app.CourseEvaluationDetailView( {
+            model: formModel,
+            parameters: parameters
+
+        });
+
+        // Render list anwers
+        this.courseEvaluationDetailView.render();
+    },
 
         /**
         * get evaluations for institution
@@ -703,6 +781,41 @@ app || (app = {});
             // Render list evaluation
             this.evaluationListView.render();
         },
+
+         /**
+        * get evaluations for institution
+        */
+       getEvaluationCommentMain : function() {
+
+        if ( this.evaluationCommentListView instanceof Backbone.View ){
+            this.evaluationCommentListView.stopListening();
+            this.evaluationCommentListView.undelegateEvents();
+        }
+
+        this.evaluationCommentListView = new app.EvaluationCommentListView( {parameters:  ''} );
+
+        // Render list evaluation
+        this.evaluationCommentListView.render();
+    },
+
+    getEvaluationCommentCreate: function() {
+
+
+        if( this.evaluationCommentCreateEditView instanceof Backbone.View ) {
+            this.evaluationCommentCreateEditView.stopListening;
+            this.evaluationCommentCreateEditView.undelegateEvents;
+        }
+        // Render create view evaluationComment
+         this.evaluationCommentCreateEditView = new app.EvaluationCommentCreateEditView({
+             model: new app.EvaluationCommentModel(),
+             parameters: {
+
+             }
+         });
+
+         // Render list evaluation
+        this.evaluationCommentCreateEditView.render();
+    },
 
         /**
         * show view in DetailEvaluation
@@ -1616,7 +1729,7 @@ app || (app = {});
             this.marketplaceEvaluationView = new app.MarketplaceEvaluationView({model: this.evaluationPurchaseModel});
             this.evaluationPurchaseModel.fetch();
 
-            $('#wrapper-uploader-agreement').html(this.marketplaceEvaluationView.renderUploaderFileBill());
+            //$('#wrapper-uploader-agreement').html(this.marketplaceEvaluationView.renderUploaderFileBill());
         },
 
         /**
@@ -1713,6 +1826,20 @@ app || (app = {});
 
             // Render list reports
             this.managementListView.render();
+        },
+
+        getResponseEvaluation: function(userSurvey) {
+
+            this.ResponseEvaluationModel = new app.RespuestaEvaluacionModel({ codigo_usuario_encuesta: userSurvey });
+
+            this.ResponseEvaluationView = new app.ResponseEvaluationView({
+                model: this.ResponseEvaluationModel,
+                parameters: {
+                    user_survey: userSurvey
+                }
+            });
+
+            this.ResponseEvaluationView.render();
         }
     }) );
 

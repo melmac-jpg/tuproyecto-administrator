@@ -14,9 +14,11 @@ app || (app = {});
         el: '#user-content',
         templateMultiSelect: _.template( ($('#multiselect-tpl').html() || '') ),
         templateMentoring: _.template( ($('#mentor-detail-tpl').html() || '') ),
+        templateUpdateUser: _.template( ($('#update-user-tpl').html() || '') ),
         templateNavTabs: _.template( ($('#user-detail-nav-tab-tpl').html() || '') ),
         events: {
             'submit #form-mentor-profile': 'submitMentor',
+            'submit #form-update-user': 'onUpdateUser',
             'change #my-select-rol':'switchMentorTab',
             'click #btn-mentor-terms':'sendMentorTerms',
             'change #forma_ayuda_mentoria':'onChangeField',
@@ -51,6 +53,10 @@ app || (app = {});
             this.mentorModel.set( {codigo_usuario:this.parameters['userCode']}, {'silent': true} );
             this.mentorModel.fetch({'codigo_usuario':this.parameters['userCode']});
 
+            // User Model
+
+            this.userModel = new app.UserModel();
+
             this.changes_in_form = [];
 
             var _this = this;
@@ -70,6 +76,8 @@ app || (app = {});
             this.listenTo( this.mentorModel, 'sync', this.render );
             this.listenTo( this.mentorModel, 'request', this.loadSpinner );
             this.listenTo( this.mentorModel, 'sync', this.responseServer );
+            this.listenTo( this.userModel, 'request', this.loadSpinnerUpdateUser );
+            this.listenTo( this.userModel, 'sync', this.responseServer );
 
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
@@ -91,6 +99,8 @@ app || (app = {});
             this.$('#user-detail-nav-tab').html( this.templateNavTabs( attributes ) );
            
             this.$('#multiple-select').html( this.templateMultiSelect( attributes ) );
+
+            this.$('#update-user').html( this.templateUpdateUser() );
 
             this.$('#mentoring-content').html( this.templateMentoring( attributes) );
             this.$('#mentoring-tab-list-item').hide();
@@ -117,6 +127,22 @@ app || (app = {});
 
             this.ready();
             this.renderUploaderMentorFile();
+        },
+
+        /**
+         * Update users Data
+         */
+
+        onUpdateUser: function(e) {
+            e.preventDefault();
+
+            this.loadSpinnerUpdateUser();
+
+            this.userModel.set({ codigo_usuario: this.parameters['userCode'] });
+
+            var data = window.Misc.formToJson(e.target);
+
+            this.userModel.save(data);
         },
 
         /**
@@ -292,6 +318,14 @@ app || (app = {});
          */
         loadSpinner: function ( target, xhr, opts ) {
             window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+         * Load spiner on the request update user
+         */
+
+        loadSpinnerUpdateUser: function( target, xhr, opts ) {
+            window.Misc.setSpinner( this.$('#update-user') );
         },
 
         /**

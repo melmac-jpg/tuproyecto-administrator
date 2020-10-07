@@ -15,7 +15,8 @@ app || (app = {});
             'submit #form-add-themes-course' : 'onAddTheme'
         },
         parameters: {
-            dataFilter: {}
+            dataFilter: {},
+            totalthemes: 0
         },
 
         /**
@@ -74,11 +75,11 @@ app || (app = {});
 		* @param Object courseTheme Model instance
 		*/
 		addOne: function (courseTheme) {
-
             var view = new app.CourseThemeListView({
 				model: courseTheme,
 				parameters: _.extend(this.parameters, {
-					template: 'templateThemeCourse'
+                    template: 'templateThemeCourse',
+                    totalthemes: this.parameters.totalthemes
 				})
 			});
 
@@ -91,6 +92,7 @@ app || (app = {});
 		* Render all view Course of the collection
 		*/
 		addAll: function () {
+            this.parameters.totalthemes = this.collection.length;
 			this.$wrapperThemes.html('');
 			this.collection.forEach( this.addOne, this );
 		},

@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 use DB, Lang, App, Log, View;
-use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CategoriaProducto, App\Models\Core\RecomProductoEval, App\Models\Core\ResultadoEvaluation, App\Models\Core\GrupoItemEval, App\Models\Core\ComenDocumentador;
+use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\ComentDefDocument, App\Models\Core\CategoriaProducto, App\Models\Core\RecomProductoEval, App\Models\Core\ResultadoEvaluation, App\Models\Core\GrupoItemEval, App\Models\Core\ComenDocumentador;
 
 class DocumentadorController extends Controller
 {
@@ -97,7 +97,6 @@ class DocumentadorController extends Controller
 	public function update(Request $request, $id)
 	{
 		if ($request->ajax()) {
-
 			DB::beginTransaction();
 			try {
 
@@ -107,6 +106,22 @@ class DocumentadorController extends Controller
 				}
 
 				$registerPhase->observaciones_registro_fase_usuario = $request->observaciones_registro_fase_usuario;
+
+				$comentay_general = ComentDefDocument::where('codigo_registro_fase_usuario', $request->codigo_registro_fase_usuario)->first();
+				if($request->comentario_general_aldea_20 != 0) {
+					if($comentay_general instanceof ComentDefDocument) {
+						$comentay_general->codigo_coment_eval_emprendi = $request->comentario_general_aldea_20;
+						$comentay_general->save();
+					} else {
+						$comentay_general = new ComentDefDocument();
+						$comentay_general->codigo_estado = Estado::getState('active');
+						$comentay_general->codigo_registro_fase_usuario = $request->codigo_registro_fase_usuario;
+						$comentay_general->codigo_coment_eval_emprendi = $request->comentario_general_aldea_20;
+						$comentay_general->save();
+					}
+				}
+
+				$registerPhase->codigo_coment_def_document = $request->comentario_general_aldea_20 != 0 ? $request->comentario_general_aldea_20 : null;
 				$registerPhase->save();
 
 				$groups = GrupoItemEval::select('nombre_grupo_item_eval', 'codigo_grupo_item_eval')->get();
@@ -137,18 +152,18 @@ class DocumentadorController extends Controller
 				$items = CategoriaProducto::getCategories();
 				RecomProductoEval::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->delete();
 				foreach ($items as $item) {
-            if($request->has("codigo_categoria_producto_$item->codigo_categoria_producto")) {
-              $cat_product = CategoriaProducto::getCategorieForFather($item->codigo_categoria_producto);
-              foreach ($cat_product as $cat_item) {
+					if($request->has("codigo_categoria_producto_$item->codigo_categoria_producto")) {
+					$cat_product = CategoriaProducto::getCategorieForFather($item->codigo_categoria_producto);
+						foreach ($cat_product as $cat_item) {
 
-                // Recom Product Eval
-                $recom = new RecomProductoEval;
-                $recom->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
-                $recom->codigo_estado = Estado::getState('active');
-                $recom->codigo_categoria_producto = $cat_item->categoria_producto;
-                $recom->save();
-              }
-            }
+							// Recom Product Eval
+							$recom = new RecomProductoEval;
+							$recom->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+							$recom->codigo_estado = Estado::getState('active');
+							$recom->codigo_categoria_producto = $cat_item->categoria_producto;
+							$recom->save();
+						}
+					}
 				}
 
 				// Prepare response

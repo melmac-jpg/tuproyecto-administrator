@@ -1,0 +1,860 @@
+<?php
+
+namespace App\Console\Commands\Innpulsa;
+
+use App\Models\Core\CategoriaProducto;
+use App\Models\Core\PreguntaEncuesta, App\Models\Core\RespuestaEncuesta;
+use App\Models\Core\TipoCampoPregunta;
+use Illuminate\Console\Command;
+use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Fase, App\Models\Core\PuntajeRegistroFase, App\Models\Core\AsignacionJurado, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
+use DB, Log, Excel, Storage, SendEmail, DateTime;
+
+class ReportMonitoreoAldea20 extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'innpulsa:monitoreo20 {user}';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Reporte seguimiento unico Aldea20 iNNpulsa';
+
+    /**
+     * Create a new command instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return mixed
+     */
+    public function handle()
+    {
+        try {
+        // Valid user
+        $user = Usuario::find($this->argument('user'));
+        if(!$user instanceof Usuario) {
+            throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
+        }
+        \Log::info("empezo consulta \n");
+        $query = RegistroConvocatoria::query();
+        $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12', 'rfu_reto12.codigo_registro_fase_usuario as crfu_reto12',
+            DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.apellidos_representante_legal', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto2.codigo_registro_fase_usuario as register_phase_2', 'sector_interes.nombre_sector_interes', 'sector_interes.codigo_sector_interes', 'sector_economico.nombre_sector_economico', 'registro_convocatoria.codigo_usuario_encuesta',
+            DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
+            DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
+            DB::raw("trim(initcap(cue.nombre_ciudad)) as ciudad_usuario_entidad"),
+            DB::raw("trim(initcap(cue.distrito_ciudad)) as departamento_usuario_entidad"),
+            DB::raw("(uev.nombre_usuario || ' ' || COALESCE(puev.primer_apellido_persona, '') || ' ' || COALESCE(puev.segundo_apellido_persona, '')) as nombre_evaluador"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4263 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4313 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_identificacion_rep_legal"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4268 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_documento"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1245 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_cuenta_con"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1246 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as producto_compite_gana"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1250 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as perfil_equipo_emprendedor"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1254 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as estado_desarrollo_producto"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4263 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4282 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as personeria_juridica"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4269 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
+            DB::raw("(SELECT nivel_educacion.nombre_nivel_educacion FROM core.respuesta_encuesta as pgencu LEFT JOIN core.nivel_educacion ON nivel_educacion.codigo_nivel_educacion = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1224 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta ) as nivel_estudio_usuario"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4272 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4284 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as menos_anos"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4372 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as equipo_emprendedor"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4336 and pgencu.cor_codigo_opcion_encuesta = 7146 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as total_ano_actual"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4336 and pgencu.cor_codigo_opcion_encuesta = 7147 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as total_ano_anterior"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4342 and pgencu.cor_codigo_opcion_encuesta = 7174 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as mas_de_100"),
+            DB::raw("(SELECT item_opcion_encuesta.nombre_item_opcion_encuesta FROM core.respuesta_encuesta as pgencu INNER JOIN core.item_opcion_encuesta ON item_opcion_encuesta.codigo_item_opcion_encuesta::varchar(255) = pgencu.texto_respuesta_encuesta::varchar(255) WHERE pgencu.codigo_pregunta_encuesta = 4373 and pgencu.cor_codigo_opcion_encuesta = 7269 AND pgencu.codigo_opcion_encuesta = 7262 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as dedicacion"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4317 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_rep_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4324 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_rep_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4318 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as celular_rep_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4319 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as correo_rep_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4311 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as nombre_representante_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4314 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as identificacion_rep_legal"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4273 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as movil_usuario"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1244 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as cantidad_empleados"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1255 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as describe_producto"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1260 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ventas_actuales_producto"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1286 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as como_genera_ingreso_empresa"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4279 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_usuario"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1929 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_postal_usuario"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1965 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ventas_actuales_negocio"),
+            DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 4270 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as lugar_expedicion_documento"),
+            DB::raw("(SELECT ciudpreg.nombre_ciudad FROM core.respuesta_encuesta as ciudpregenc JOIN core.ciudad as ciudpreg ON ciudpreg.codigo_ciudad = ciudpregenc.texto_respuesta_encuesta::integer WHERE ciudpregenc.codigo_pregunta_encuesta = 4287 and ciudpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_pregunta"),
+            DB::raw("(SELECT ciudpreg.nombre_ciudad FROM core.respuesta_encuesta as ciudpregenc JOIN core.ciudad as ciudpreg ON ciudpreg.codigo_ciudad = ciudpregenc.texto_respuesta_encuesta::integer WHERE ciudpregenc.codigo_pregunta_encuesta = 4315 and ciudpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_expedicion_epresentante"),
+            DB::raw("(SELECT ciudpreg.nombre_ciudad FROM core.respuesta_encuesta as ciudpregenc JOIN core.ciudad as ciudpreg ON ciudpreg.codigo_ciudad = ciudpregenc.texto_respuesta_encuesta::integer WHERE ciudpregenc.codigo_pregunta_encuesta = 4322 and ciudpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_residencia_rep"),
+            DB::raw("(SELECT ciuddistripre.distrito_ciudad FROM core.respuesta_encuesta as distrpregenc JOIN core.ciudad as ciuddistripre ON ciuddistripre.codigo_ciudad = distrpregenc.texto_respuesta_encuesta::integer WHERE distrpregenc.codigo_pregunta_encuesta = 4322 and distrpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as distrito_residencia_rep"),
+            DB::raw("(SELECT ciuddistripre.distrito_ciudad FROM core.respuesta_encuesta as distrpregenc JOIN core.ciudad as ciuddistripre ON ciuddistripre.codigo_ciudad = distrpregenc.texto_respuesta_encuesta::integer WHERE distrpregenc.codigo_pregunta_encuesta = 4287 and distrpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as distrito_pregunta"),
+            DB::raw("(SELECT ciudregpregenc.region_ciudad FROM core.respuesta_encuesta as regpregenc JOIN core.ciudad as ciudregpregenc ON ciudregpregenc.codigo_ciudad = regpregenc.texto_respuesta_encuesta::integer WHERE regpregenc.codigo_pregunta_encuesta = 4287 and regpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as region_pregunta"),
+            DB::raw("(SELECT codigo_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 4296 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_ciiu"),
+            DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 4296 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
+            DB::raw("(SELECT nombre_sector_economico FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer JOIN core.sector_economico ON sector_interes.codigo_sector_economico = sector_economico.codigo_sector_economico WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as actividad_economica")
+        );
+        // User entity
+        $query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
+        $query->join('core.entidad', 'ue.codigo_usuario', '=', 'entidad.codigo_usuario');
+        $query->leftJoin('core.ciudad as cue', 'ue.codigo_ciudad', '=', 'cue.codigo_ciudad');
+        $query->leftJoin('core.sector_interes', 'sector_interes.codigo_sector_interes','=', 'entidad.codigo_sector_interes');
+        $query->leftJoin('core.sector_economico', 'sector_economico.codigo_sector_economico','=', 'sector_interes.codigo_sector_economico');
+        // User
+        $query->join('seguridad.usuario as uo', 'entidad.seg_codigo_usuario', '=', 'uo.codigo_usuario');
+        $query->join('core.persona', 'uo.codigo_usuario', '=', 'persona.codigo_usuario');
+        $query->join('core.ciudad', 'uo.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+        $query->join('core.usuario_institucion', function($join) {
+            $join->on('usuario_institucion.codigo_usuario', '=', 'ue.codigo_usuario')
+            ->where('usuario_institucion.codigo_institucion', '=', 51);
+        });
+        $query->join('core.estado', 'estado.codigo_estado', '=', 'registro_convocatoria.codigo_estado');
+        $query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
+        $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
+        $query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
+        $query->join('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
+        $query->leftJoin('core.categoria_proyecto as ce', 'dato_entidad.cor_codigo_categoria_proyecto', '=', 'ce.codigo_categoria_proyecto');
+        $query->join('core.usuario_encuesta', 'registro_convocatoria.codigo_usuario_encuesta', '=', 'usuario_encuesta.codigo_usuario_encuesta');
+        // Momento 1
+        $query->join('core.registro_fase_usuario as rfu_reto1', function($join){
+            $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto1.codigo_registro_convocatoria')
+            ->where('rfu_reto1.codigo_fase', '=', 253);
+        });
+        // Momento 2
+        $query->leftJoin('core.registro_fase_usuario as rfu_reto12', function($join){
+            $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto12.codigo_registro_convocatoria')
+            ->where('rfu_reto12.codigo_fase', '=', 254);
+        });
+        $query->leftJoin('core.asignacion_jurado', function($join) {
+            $join->on('rfu_reto12.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario')
+            ->where('asignacion_jurado.codigo_estado', '!=', Estado::getState('removed'));
+        });
+        $query->leftJoin('core.resultado_evaluacion_emprendimiento', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+        $query->leftJoin('seguridad.usuario as uev', 'asignacion_jurado.codigo_usuario', '=', 'uev.codigo_usuario');
+        $query->leftJoin('core.persona as puev', 'uev.codigo_usuario', '=', 'puev.codigo_usuario');
+        // Momento 3
+        $query->leftJoin('core.registro_fase_usuario as rfu_reto2', function($join){
+            $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto2.codigo_registro_convocatoria')
+            ->where('rfu_reto2.codigo_fase', '=', 255);
+        });
+
+        // Momento 4
+        $query->leftJoin('core.registro_fase_usuario as rfu_reto3', function($join){
+            $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto3.codigo_registro_convocatoria')
+            ->where('rfu_reto3.codigo_fase', '=', 256);
+        });
+        $query->leftJoin('core.carta_compormiso_compra', 'rfu_reto3.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
+        $query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
+        $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
+        $query->where('registro_convocatoria.codigo_convocatoria', '=', 504);
+        // $query->where('registro_convocatoria.numero_registro_convocatoria', '=', 6874);
+        $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
+        $query->orderBy('fecha_registro_convocatoria', 'asc');
+        $query->orderBy('hora_registro_convocatoria','asc');
+        $data = $query->get();
+        \Log::info("termino consulta \n");
+        // Prepare file
+        $filename = sprintf('%s_%s.xlsx', 'reporte_unico_aldea_20', date('YmdHms'));
+        $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
+        \Log::info("empezo excel \n");
+        $file = Excel::create($filename, function($excel) use($data) {
+            // Set sheet alignement
+            $excel->getDefaultStyle()
+            ->getAlignment()
+            ->setVertical(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+            $excel->sheet('Reporte único', function($sheet)  use($data) {
+            // One level titles
+            $sheet->appendRow([
+                'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
+                'MOMENTO 1 y 2','','','','','','','','','','','','','','','','','','','',
+                'MOMENTO 3','','','','','','',
+            ]);
+            $sheet->mergeCells('A1:AM1');
+            $sheet->cells('A1:AM1', function($cells) {
+                $cells->setBackground('#A9F5F2');
+                $cells->setAlignment('center');
+            });
+            $sheet->mergeCells('AN1:BJ1');
+            $sheet->cells('AN1:BJ1', function($cells) {
+                $cells->setBackground('#F5D0A9');
+                $cells->setBorder('none', 'thin', 'none', 'thin');
+                $cells->setAlignment('center');
+            });
+
+            $sheet->mergeCells('BK1:BT1');
+            $sheet->cells('BK1:CB1', function($cells) {
+                $cells->setBackground('#F5BCA9');
+                $cells->setBorder('none', 'thin', 'none', 'thin');
+                $cells->setAlignment('center');
+            });
+
+            // Two level titles
+            $sheet->appendRow([
+                '','','','','','','','',
+                'Emprendedor (No tiene empresa legalmente constituida)',
+                '','','','','','','','','','','','','',
+                'Persona Jurídica',
+                '','','','','','','','','','','','','','','','','','','','','','','','',
+                '','','','','','','','','','','','','','','',
+                // RETO 2 - RETO 4
+                '','','','','','','','','','','','','','','','','','','','',
+                // // RETO 2 - RETO 3 - RETO 4
+                // '','','','','',
+                // // TRANSVERSAL
+                // '',
+                // // RETO 3
+                // '','','','','','','',
+                // // RETO 4
+                // '','','','','','','','','',
+            ]);
+            $sheet->mergeCells('I2:U2');
+            $sheet->cells('I2:U2', function($cells) {
+                $cells->setBorder('thin', 'thin', 'none', 'thin');
+            });
+            $sheet->mergeCells('V2:AM2');
+            $sheet->setBorder('V2:AM2', 'thin');
+            $sheet->cells('A2:AM2', function($cells) {
+                $cells->setBackground('#A9F5F2');
+                $cells->setAlignment('center');
+            });
+
+            $sheet->cells('V2', function ($cells) {
+                $cells->setBorder('none', 'none', 'none', 'thin');
+            });
+            $sheet->cells('AI2:AO2', function($cells) {
+                $cells->setBorder('none', 'none', 'none', 'thin');
+            });
+            $sheet->cells('AN2:BJ2', function($cells) {
+                $cells->setBackground('#F5D0A9');
+                $cells->setBorder('none', 'thin', 'none', 'thin');
+                $cells->setAlignment('center');
+            });
+            $sheet->cells('AN2:BJ2', function($cells) {
+                $cells->setBackground('#F5D0A9');
+                $cells->setAlignment('center');
+            });
+            $sheet->cells('BK2:CB2', function($cells) {
+                $cells->setBackground('#F5BCA9');
+                $cells->setBorder('none', 'thin', 'none', 'thin');
+                $cells->setAlignment('center');
+            });
+
+            // Three level titles
+            $sheet->appendRow([
+                '','','','','','','','',
+                '','','','','','','','','','','','','','',
+                // Datos de Representante Legal
+                'Datos de Representante Legal',
+                '','','','','','','','','','','',
+                '','','','','','','',
+                //'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
+            ]);
+
+            $sheet->mergeCells('V3:AJ3');
+
+            $sheet->cells('A3:H3', function ($cells) {
+                $cells->setBorder('none', 'none', 'thin', 'none');
+                $cells->setBackground('#A9F5F2');
+            });
+
+            $sheet->cells('V3:AJ3', function($cells) {
+                $cells->setBackground('#A9F5F2');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+            $sheet->cells('BK3:CB3', function($cells) {
+                $cells->setBackground('#F5BCA9');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+
+            $sheet->cells('AK3:AM3', function($cells) {
+                $cells->setBackground('#A9F5F2');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+            $sheet->cells('AN3:BJ3', function($cells) {
+                $cells->setBackground('#F5D0A9');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+            $sheet->cells('I3:U3', function($cells) {
+                $cells->setBackground('#A9F5F2');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+            // Three level titles
+            $sheet->appendRow([
+                'Código Secuencial',
+                'Fecha de Postulación/Registro',
+                'Tienes empresa legalmente constituida (SI/NO)',
+                'Tipo de Postulación (Persona Natural / Persona Jurídica) Proyecto-Empresa',
+                'Nombre proyecto/Empresa',
+                'Ciudad del emprendimiento',
+                'Departamento del emprendimiento',
+                'Región',
+                'Género',
+                'Nombres',
+                'Primer Apellido',
+                'Segundo Apellido',
+                'Tipo de Documento',
+                'No. Identificación',
+                'Lugar de Expedición',
+                'Número de Teléfono',
+                'Número de Celular',
+                'Correo Electrónico',
+                'Ciudad de Residencia',
+                'Departamento',
+                'Dirección de Correspondencia',
+                'Nombres Completos',
+                'Apellidos Completos',
+                'Tipo de Documento',
+                'No. Identificación',
+                'Lugar de Expedición',
+                'Número de Teléfono',
+                'Número de Celular',
+                'Correo Electrónico',
+                'Ciudad de Residencia',
+                'Departamento',
+                'Dirección de Domicilio',
+                'Nombres',
+                'NIT',
+                'Razón Social',
+                'CIIU',
+                'Actividad Económica',
+                'Sector Económico o Industria',
+                'Nivel de estudio del Emprendedor o Empresario',
+                // Momento 1
+                'Empresa constituida ( Puntaje obtenido )',
+                'Personería Jurídica',
+                'Personería Jurídica ( Puntaje obtenido )',
+                'Menos de 7 años',
+                'Menos de 7 años ( Puntaje obtenido )',
+                'Más de $100 millones',
+                'Más de $100 millones ( Puntaje obtenido )',
+                'Proyecciones año 3 $100M + ventas iniciales',
+                'Proyecciones año 3 $100M + ventas iniciales ( Puntaje obtenido )',
+                'Equipo emprendedor',
+                'Equipo emprendedor ( Puntaje obtenido )',
+                'Dedicación 100% líder',
+                'Dedicación 100% líder ( Puntaje obtenido )',
+                'No está buscando trabajo',
+                'No está buscando trabajo ( Puntaje obtenido )',
+                'Total Puntaje Final Momento 1',
+                // Momento 2
+                'Observaciones Evaluación Momento 2',
+                'Resultado Reto 1.2',
+                'Nombre del Evaluador Momento 2',
+                'Fecha de asignación de la postulación al evaluador',
+                'Fecha Evaluación Momento 2',
+                'Fecha de Notificación',
+                'Puntaje final Momento 2',
+                // Momento 3
+                'Nombre evaluador 1',
+                'Fecha asignacion evaluador 1',
+                'Puntaje evaluador 1',
+                'Comentario evaluador 1',
+                'Fecha asignacion evaluador 2',
+                'Nombre evaluador 2',
+                'Puntaje evaluador 2',
+                'Comentario evaluador 2',
+                'Promedio final',
+                'Lider 1 - Nombres y apellidos',
+                'Lider 1 - Sexo',
+                'Integrante 2 - Nombres y apellidos',
+                'Integrante 2 - Sexo',
+                'Integrante 3 - Nombres y apellidos',
+                'Integrante 3 - Sexo',
+                'Integrante 4 - Nombres y apellidos',
+                'Integrante 4 - Sexo',
+                'Resultado final reto 1',
+            ]);
+
+            $sheet->setBorder('A4:AM4', 'thin');
+            $sheet->setBorder('AV4:BR4', 'thin');
+            $sheet->setBorder('I4:V4', 'thin');
+            $sheet->setBorder('W4:AH4', 'thin');
+            $sheet->setBorder('BK4:CB4', 'thin');
+
+            $sheet->cells('A4:AM4', function ($cells) {
+                $cells->setBorder('none', 'thin', 'thin', 'none');
+                $cells->setBackground('#A9F5F2');
+            });
+            $sheet->cells('AN4:BJ4', function($cells) {
+                $cells->setBackground('#F5D0A9');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+            $sheet->cells('I4:U4', function($cells) {
+                $cells->setBackground('#A9F5F2');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+
+            $sheet->cells('W4:AH4', function($cells) {
+                $cells->setBackground('#A9F5F2');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+            $sheet->cells('BK4:CB4', function($cells) {
+                $cells->setBackground('#F5BCA9');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+
+            foreach ($data as $value) {
+                $categorias_marketplace = []; // explode(',', $value->categorias_marketplace)
+                if (isset($value->register_phase_2)) {
+                    foreach ($this->getCategoriesSelected($value->register_phase_2) as $category) {
+                        $categorias_marketplace[] = $category->nombre_cat_padre_producto;
+                    }
+                }
+                $ciiu = str_pad($value->codigo_sector_interes,4,'0',STR_PAD_LEFT).'-'.$value->nombre_sector_interes;
+
+                // Evaluadore momento 3
+                $promedio_momento3 = 0;
+                $puntaje_evaluador1_momento3 = 0;
+                $puntaje_evaluador2_momento3 = 0;
+                $evaluador1_momento3 = "";
+                $comentario_evaluador1_momento3 = "";
+                $puntaje_evaluador1_momento3 = 0;
+                $evaluador2_momento3 = "";
+                $comentario_evaluador2_momento3 = "";
+                $puntaje_evaluador2_momento3 = 0;
+                $fecha_asignacion_evaluador1_momento3 = "";
+                $fecha_asignacion_evaluador2_momento3 = "";
+
+                $evaluadores_momento3 = $this->getEvaluatorMoment3($value->crfu_reto2);
+
+                if(count($evaluadores_momento3) > 0){
+                    $evaluador1_momento3 = $evaluadores_momento3[0]->nombre_evaluador_momento3;
+                    $comentario_evaluador1_momento3 = $evaluadores_momento3[0]->comentario_resultado_evaluacion;
+                    $puntaje_evaluador1_momento3 = $evaluadores_momento3[0]->puntaje_total_eval_emprendi;
+                    $fecha_asignacion_evaluador1_momento3 = $evaluadores_momento3[0]->fecha_asignacion_jurado;
+                } else if(count($evaluadores_momento3) > 1){
+                    $evaluador2_momento3 = $evaluadores_momento3[1]->nombre_evaluador_momento3;
+                    $comentario_evaluador2_momento3 = $evaluadores_momento3[1]->comentario_resultado_evaluacion;
+                    $puntaje_evaluador2_momento3 = $evaluadores_momento3[1]->puntaje_total_eval_emprendi;
+                    $fecha_asignacion_evaluador2_momento3 = $evaluadores_momento3[1]->fecha_asignacion_jurado;
+                }
+
+                $promedio_momento3 = ($puntaje_evaluador1_momento3+$puntaje_evaluador2_momento3)/2;
+
+                $sheet->appendRow([
+                    $value->numero_registro_convocatoria,
+                    $value->fecha_registro_convocatoria . " " .$value->hora_registro_convocatoria,
+                    $value->empresa_constituida,
+                    $value->nombre_clase_emprendimiento,
+                    $value->nombre_proyecto,
+                    $value->ciudad_pregunta,
+                    $value->distrito_pregunta,
+                    $value->region_pregunta,
+                    isset(Usuario::$gender[$value->genero_persona]) ? Usuario::$gender[$value->genero_persona]: '',
+                    $value->nombre_usuario,
+                    $value->primer_apellido_persona,
+                    $value->segundo_apellido_persona,
+                    $value->tipo_documento,
+                    $value->numero_documento,
+                    $value->lugar_expedicion_documento,
+                    $value->telefono_usuario,
+                    $value->movil_usuario,
+                    $value->correo_electronico,
+                    $value->ciudad_usuario,
+                    $value->departamento_usuario,
+                    $value->direccion_usuario,
+                    $value->nombre_representante_legal,
+                    $value->apellidos_representante_legal,
+                    $value->tipo_identificacion_rep_legal,
+                    $value->identificacion_rep_legal,
+                    $value->ciudad_expedicion_epresentante,
+                    $value->telefono_rep_legal,
+                    $value->celular_rep_legal,
+                    $value->correo_rep_legal,
+                    $value->ciudad_residencia_rep,
+                    $value->distrito_residencia_rep,
+                    $value->direccion_rep_legal,
+                    $value->nombre_usuario,
+                    $value->identificacion_usuario,
+                    $value->nombre_proyecto,
+                    $ciiu,
+                    $value->nombre_sector_economico,
+                    $value->nombre_categoria_proyecto,
+                    $value->nivel_estudio_usuario,
+                    isset($this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response) ? $this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response : 0,
+                    $value->personeria_juridica,
+                    isset($this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response) ? $this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response : 0,
+                    $value->menos_anos,
+                    $this->getDifferenceYears($value->codigo_usuario_encuesta),
+                    $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual) : money_format("%i", $value->total_ano_anterior),
+                    $this->getMasDe100__4336($value->codigo_usuario_encuesta) instanceof RespuestaEncuesta ? 10 : 0,
+                    money_format("%i", $value->mas_de_100),
+                    $this->getProyecionMas__4342($value->codigo_usuario_encuesta),
+                    $value->equipo_emprendedor,
+                    isset($this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response) ? $this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response : 0,
+                    $value->dedicacion,
+                    $this->getDedicacion__4373($value->codigo_usuario_encuesta),
+                    $this->getQuestion7323($value->codigo_usuario_encuesta),
+                    isset($this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->response) ? $this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->response : 0,
+                    $value->puntaje_total_encuesta,
+                    $value->comentario_resultado_evaluacion,
+                    isset($this->getResultEvaluationChallenge__1_2($value->crfu_reto12)->componente) ? $this->getResultEvaluationChallenge__1_2($value->crfu_reto12)->componente : '',
+                    $value->nombre_evaluador,
+                    $value->fecha_asignacion_jurado,
+                    $value->fecha_resultado_evaluacion,
+                    $value->notificacion_cambio_registro_fase,
+                    $value->puntaje_total_eval_emprendi,
+                    $evaluador1_momento3,
+                    $fecha_asignacion_evaluador1_momento3,
+                    $puntaje_evaluador1_momento3,
+                    $comentario_evaluador1_momento3,
+                    $fecha_asignacion_evaluador2_momento3,
+                    $evaluador2_momento3,
+                    $puntaje_evaluador2_momento3,
+                    $comentario_evaluador2_momento3,
+                    $promedio_momento3,
+                    isset($this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre : '',
+                    isset($this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero : '',
+                    isset($this->getNameAndGenderTeam('SecondIntegrant__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('SecondIntegrant__Name', $value->codigo_usuario_encuesta)->nombre : '',
+                    isset($this->getNameAndGenderTeam('SecondIntegrant__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('SecondIntegrant__Gender', $value->codigo_usuario_encuesta)->genero : '',
+                    isset($this->getNameAndGenderTeam('ThreeIntegrant__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('ThreeIntegrant__Name', $value->codigo_usuario_encuesta)->nombre : '',
+                    isset($this->getNameAndGenderTeam('ThreeIntegrant__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('ThreeIntegrant__Gender', $value->codigo_usuario_encuesta)->genero : '',
+                    isset($this->getNameAndGenderTeam('FourIntegrant__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('FourIntegrant__Name', $value->codigo_usuario_encuesta)->nombre : '',
+                    isset($this->getNameAndGenderTeam('FourIntegrant__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('FourIntegrant__Gender', $value->codigo_usuario_encuesta)->genero : '',
+                    $this->getFinalScore($value->crfu_reto2)
+                ]);
+            }
+
+            });
+        })->string('xlsx');
+        \Log::info("Termino excel \n");
+        // Store file to s3
+        Storage::put($filepath, $file, 'public');
+        // File valid
+        if(!Storage::has($filepath)) {
+            throw new \Exception("Error recuperando xlsx reporte reto monitoreo File($filepath).");
+        }
+        // Get url
+        $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+        \Log::info("Almaceno archivo \n");
+        // Send mail
+        $data = [];
+        $data['_template'] = 'emails.report';
+        $data['_subject'] = 'Reporte único';
+        $data['_to'] = $user->correo_electronico;
+        $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+        $data['_inst'] = Institucion::institution('innpulsa');
+        $data['_url'] = $fileurl;
+        SendEmail::notification($data);
+        \Log::info("envio correo \n");
+        }catch(\Exception $e) {
+            \Log::error(sprintf('%s:%s', 'ReportUnicoInnpulsa:Command', $e->getMessage()));
+            abort(500);
+        }
+    }
+
+    public function getQuestion7323($user) {
+        $query = RespuestaEncuesta::query();
+        $query->select('opcion_encuesta.texto_opcion_encuesta');
+        $query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4392);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+        return $query->first()->texto_opcion_encuesta;
+    }
+
+    public function getCategoriesSelected($register){
+        $categories = [];
+        $query = CategoriaProducto::query();
+        $query->select('cat_padre_producto.nombre_cat_padre_producto');
+        $query->join('core.categoria_producto_insti', function($join) {
+            $join->on('categoria_producto.codigo_categoria_producto', '=', 'categoria_producto_insti.codigo_categoria_producto')
+                ->where('categoria_producto_insti.codigo_institucion', '=', Institucion::institution('innpulsa'))
+                ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
+        });
+
+        $query->join('core.recom_producto_eval', function($join) use($register){
+            $join->on('recom_producto_eval.codigo_categoria_producto', '=', 'categoria_producto_insti.codigo_categoria_producto')
+                ->where('recom_producto_eval.codigo_registro_fase_usuario', '=', $register);
+        });
+
+        $query->join('core.cat_padre_producto', 'cat_padre_producto.codigo_cat_padre_producto', '=', 'categoria_producto_insti.codigo_cat_padre_producto');
+
+        // Get total posts
+        $query->groupBy('cat_padre_producto.codigo_cat_padre_producto');
+        // Get posts
+        return $query->get();
+    }
+
+    /**
+	 * Get difference of years
+	 */
+
+	public function getDifferenceYears($user) {
+        $query = RespuestaEncuesta::query();
+        $query->select('respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.fecha_respuesta_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4284);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+        $data = $query->first();
+
+        $response = 0;
+        if($data instanceof RespuestaEncuesta) {
+            $response__Data = new DateTime($data->texto_respuesta_encuesta);
+            $actual__Date = new DateTime($data->fecha_respuesta_encuesta);
+            $diff__years = $actual__Date->diff($response__Data);
+            if ($diff__years->y >= 1 && $diff__years->y <= 7) {
+                $response = 10;
+            }
+        }
+
+        return $response;
+    }
+
+    /**
+     * Get Empresa Constituida
+     */
+
+    public function getEmpresaConstituida__4263($user) {
+        $query = RespuestaEncuesta::query();
+        $query->select(DB::raw('COALESCE( (
+            CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4263 AND respuesta_encuesta.codigo_opcion_encuesta = 7015
+            THEN 10
+            ELSE 0
+            END
+        ), 0) as response'));
+        $query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'respuesta_encuesta.codigo_pregunta_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4263);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+
+        return $query->first();
+    }
+
+    /**
+     * Get Persona Juridica
+     */
+
+    public function getPersonaJuridica__4282($user) {
+        $query = RespuestaEncuesta::query();
+        $query->select(DB::raw('COALESCE( (
+            CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4282 AND respuesta_encuesta.codigo_opcion_encuesta = 7045
+            THEN 10
+            ELSE 0
+            END
+        ), 0) as response'));
+        $query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'respuesta_encuesta.codigo_pregunta_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4282);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+
+        return $query->first();
+    }
+
+    /**
+     * Get Mas de 100
+     */
+
+    public function getMasDe100__4336($user) {
+		$query = RespuestaEncuesta::query();
+		$query->select('respuesta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta');
+		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
+		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4336);
+		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7146, 7147]);
+		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+		$query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER >= 100000000');
+
+		return $query->first();
+    }
+
+    /**
+     * Get Proyecion a mas de 3
+     */
+
+    public function getProyecionMas__4342($user) {
+		$query = RespuestaEncuesta::query();
+		$query->select('respuesta_encuesta.texto_respuesta_encuesta');
+		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
+		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4342);
+		$query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', '=', 7174);
+		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+
+		$total__score = 0;
+		$expected__response = 0;
+		if (self::getMasDe100__4336($user) != null) {
+			$expected__response = (int)self::getMasDe100__4336($user)->texto_respuesta_encuesta + 100000000;
+
+			if((int)$query->first()->texto_respuesta_encuesta >= $expected__response) {
+				$total__score = 10;
+			}
+		}
+
+		return $total__score;
+    }
+
+    /**
+     * Get equipo emprendedor
+     */
+
+    public function getEquipoEmprendedor__4372($user) {
+        $query = RespuestaEncuesta::query();
+        $query->select(DB::raw('COALESCE( (
+            CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4372 AND respuesta_encuesta.texto_respuesta_encuesta::INTEGER >= 2
+            THEN 10
+            ELSE 0
+            END
+        ), 0) as response'));
+        $query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'respuesta_encuesta.codigo_pregunta_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4372);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+
+        return $query->first();
+    }
+
+    /**
+     * Get dedicacion
+     */
+
+    public static function getDedicacion__4373($usuario) {
+		$query = RespuestaEncuesta::query();
+		$query->select('respuesta_encuesta.texto_respuesta_encuesta');
+		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
+		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
+		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7262);
+		$query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', '=', 7269);
+		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $usuario);
+		$query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta IN (102::varchar(255), 105::varchar(255))');
+        $data = $query->first();
+
+        $result = 0;
+        if($data instanceof RespuestaEncuesta) {
+            $result = 10;
+        }
+
+		return $result;
+    }
+    
+    /**
+     * Get esta buscando trabajo
+     */
+
+    public function getBuscandoTrabajo__4392($user) {
+        $query = RespuestaEncuesta::query();
+        $query->select(DB::raw('COALESCE( (
+            CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4392 AND respuesta_encuesta.codigo_opcion_encuesta != 7323
+            THEN 10
+            ELSE 0
+            END
+        ), 0) as response'));
+        $query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'respuesta_encuesta.codigo_pregunta_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4392);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+
+        return $query->first();
+    }
+
+    public function getEvaluatorMoment3($codigo_registro_fase_usuario) {
+        $query = AsignacionJurado::query();
+        $query->select('evaluador.nombre_usuario as nombre_evaluador_momento3','puntaje_total_eval_emprendi','comentario_resultado_evaluacion', 'fecha_asignacion_jurado');
+        $query->join('core.resultado_evaluacion_emprendimiento as ree', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'ree.codigo_asignacion_jurado');
+        $query->join('seguridad.usuario as evaluador', 'asignacion_jurado.codigo_usuario', '=', 'evaluador.codigo_usuario');
+        $query->join('core.persona as pevaluador', 'evaluador.codigo_usuario', '=', 'pevaluador.codigo_usuario');
+        $query->where('asignacion_jurado.codigo_registro_fase_usuario', '=', $codigo_registro_fase_usuario);
+        $data = $query->get();
+        return $data;
+    }
+
+    /**
+     * Get Result Evaluation Challenge 1.2
+     */
+
+    public function getResultEvaluationChallenge__1_2($register){
+        $query = RegistroFaseUsuario::query();
+        $query->select('opc_eval_pregunta.nombre_opc_eval_pregunta as componente');
+        $query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+        $query->join('core.resultado_evaluacion_emprendimiento', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado');
+        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+        $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+        $query->where('registro_fase_usuario.codigo_registro_fase_usuario', $register);
+
+        return $query->first();
+    }
+
+    /**
+     * Get Name and Gender of Team
+     */
+
+    public function getNameAndGenderTeam($integrant, $userSurvey) {
+        $query = RespuestaEncuesta::query();
+        switch ($integrant) {
+            case 'Leader__Name':
+                $query->select('texto_respuesta_encuesta as nombre');
+                $query->where('codigo_opcion_encuesta', 7251);
+                $query->where('cor_codigo_opcion_encuesta', 7269);
+            break;
+            case 'SecondIntegrant__Name':
+                $query->select('texto_respuesta_encuesta as nombre');
+                $query->where('codigo_opcion_encuesta', 7251);
+                $query->where('cor_codigo_opcion_encuesta', 7270);
+            break;
+            case 'ThreeIntegrant__Name':
+                $query->select('texto_respuesta_encuesta as nombre');
+                $query->where('codigo_opcion_encuesta', 7251);
+                $query->where('cor_codigo_opcion_encuesta', 7271);
+            break;
+            case 'FourIntegrant__Name':
+                $query->select('texto_respuesta_encuesta as nombre');
+                $query->where('codigo_opcion_encuesta', 7251);
+                $query->where('cor_codigo_opcion_encuesta', 7272);
+            break;
+            case 'Leader__Gender':
+                $query->select('nombre_item_opcion_encuesta as genero');
+                $query->join('core.item_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', '=', DB::raw('item_opcion_encuesta.codigo_item_opcion_encuesta::varchar(255)'));
+                $query->where('respuesta_encuesta.codigo_opcion_encuesta', 7252);
+                $query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', 7269);
+            break;
+            case 'SecondIntegrant__Gender':
+                $query->select('nombre_item_opcion_encuesta as genero');
+                $query->join('core.item_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', '=', DB::raw('item_opcion_encuesta.codigo_item_opcion_encuesta::varchar(255)'));
+                $query->where('respuesta_encuesta.codigo_opcion_encuesta', 7252);
+                $query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', 7270);
+            break;
+            case 'ThreeIntegrant__Gender':
+                $query->select('nombre_item_opcion_encuesta as genero');
+                $query->join('core.item_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', '=', DB::raw('item_opcion_encuesta.codigo_item_opcion_encuesta::varchar(255)'));
+                $query->where('respuesta_encuesta.codigo_opcion_encuesta', 7252);
+                $query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', 7271);
+            break;
+            case 'FourIntegrant__Gender':
+                $query->select('nombre_item_opcion_encuesta as genero');
+                $query->join('core.item_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', '=', DB::raw('item_opcion_encuesta.codigo_item_opcion_encuesta::varchar(255)'));
+                $query->where('respuesta_encuesta.codigo_opcion_encuesta', 7252);
+                $query->where('respuesta_encuesta.cor_codigo_opcion_encuesta', 7272);;
+            break;
+        }
+        $query->where('codigo_pregunta_encuesta', 4373);
+        $query->where('codigo_usuario_encuesta', $userSurvey);
+
+        return $query->first();
+    }
+
+    public function getFinalScore($register) {
+        $query = PuntajeRegistroFase::query();
+        $query->select('valor_puntaje_registro_fase');
+        $query->where('codigo_registro_fase_usuario', $register);
+        $query->where('codigo_estado', Estado::getState('active'));
+        $data = $query->first();
+        $response = '';
+
+        if($data instanceof PuntajeRegistroFase) {
+            if ($data->valor_puntaje_registro_fase > 60) {
+                $response = 'PASA';
+            } else {
+                $response = 'NO PASA';
+            }
+        }
+
+        return $response;
+    }
+}

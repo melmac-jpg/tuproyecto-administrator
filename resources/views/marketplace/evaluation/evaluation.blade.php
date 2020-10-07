@@ -152,7 +152,7 @@
                                   <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
                                     <thead>
                                     <tr>
-                                      <th colspan="100%" class="text-center">Certificado de Existencia y Representación Legal no mayor a 30 días </th>
+                                      <th colspan="100%" class="text-center">Entregables Compilados</th>
                                     </tr>
                                     <tr>
                                       <th>Acciones</th>
@@ -171,7 +171,7 @@
                                           </div>
                                         </td>
                                         <td class="text-justify text-left" >
-                                          Certificado
+                                          PDF unificado con todos los entregables acordados
                                         </td>
                                         <td class="text-right" >
                                           @if( $entregable_camara->direccion_adjunto != null)
@@ -186,15 +186,6 @@
                               </div>
                             </div>
                           @endif
-
-                          <div class="row">
-                            <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-                              <label> Acta de aprobación de pago </label>
-                              <div id="wrapper-uploader-agreement">
-                                {{-- uploader-agreement-tpl" --}}
-                              </div>
-                            </div>
-                          </div>
                           <br>
                           <div class="row">
                             <div class="col-md-12 col-sm-12 col-xs-12 text-center">
@@ -481,7 +472,9 @@
 	</script>
 
 	{{-- template section button action deliverables --}}
-	<script type="text/template" id="button-action-deliverables-tpl">
+  <script type="text/template" id="button-action-deliverables-tpl">
+    <% console.log('estado', codigo_estado) %>
+    <% console.log('state_aggremment', state_agreement) %>
 		<% if(codigo_estado == window._tp.getState['confirmed'] && state_agreement == window._tp.getStateAgreement['to_finalize']) { %>
 			<button class="btn btn-success btn-approve">Aceptar</button>
 			<button class="btn btn-danger btn-refused">Rechazar</button>

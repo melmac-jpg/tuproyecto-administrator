@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 
-use App\Models\Core\ResultadoEvaluation, App\Models\Core\RegistroFaseUsuario, App\Models\Core\DetalleVoucher;
+use App\Models\Core\ResultadoEvaluation, App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\DetalleVoucher;
 
 class ResultadoEvaluacionController extends Controller
 {
@@ -31,13 +31,22 @@ class ResultadoEvaluacionController extends Controller
      */
     public function index(Request $request)
     {
-         if($request->ajax()) {
+        if($request->ajax()) {
             $register = RegistroFaseUsuario::find($request->register);
             if(!$register instanceof RegistroFaseUsuario) {
                 abort(404);
             }
 
-            return response()->json(ResultadoEvaluation::getResultEvaluations($register));
+            if($request->has('codigo_convocatoria')) {
+                switch ($request->codigo_convocatoria) {
+                    case Convocatoria::getProgram('aldea__20'):
+                        return response()->json(ResultadoEvaluation::buildResultEvaluationProgram($register));
+                    break;
+                }
+            } else {
+                return response()->json(ResultadoEvaluation::getResultEvaluations($register));
+            }
+
         }
         return view('program.detail');
     }

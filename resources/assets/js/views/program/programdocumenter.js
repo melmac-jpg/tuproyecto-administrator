@@ -33,6 +33,7 @@ app || (app = {});
             //Init Attribute
             this.categoryProductsList = new app.CategoryProductsList();
             this.resultEvaluationList = new app.ResultEvaluationList();
+            this.resultEvaluationProgramList = new app.ResultEvaluationProgramList();
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -65,12 +66,14 @@ app || (app = {});
         render: function() {
 
             var attributes = this.model.toJSON();
+            console.log('attributes', attributes);
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
 
             // Initialize attributes
             this.$wrapperCategory = this.$('#categories-list-product');
             this.$wrapperResult = this.$('#result-list-evaluation');
+            this.$wrapperResultProgram__504 = this.$('#result_list_program__504');
             this.$uploaderFile = this.$('#attach-file-program-documenter');
 
             // overwrite model id attribute
@@ -148,6 +151,27 @@ app || (app = {});
 
             this.resultEvaluationListView.render();
             this.resultEvaluationList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+
+            switch (this.model.get('codigo_convocatoria')) {
+                case window._tp.getProgram['aldea__20']:
+                    var attributes = {
+                        codigo_convocatoria: this.model.get('codigo_convocatoria'),
+                        register: this.model.get('codigo_registro_fase_usuario')
+                    }
+
+                    this.resultEvaluationProgramView = new app.ResultEvaluationProgramListView({
+                        el: this.$wrapperResultProgram__504,
+                        collection: this.resultEvaluationProgramList,
+                        parameters: {
+                            //
+                        }
+                    });
+
+                    this.resultEvaluationProgramView.render();
+                    this.resultEvaluationProgramList.fetch({ data: attributes, reset: true });
+
+                break;
+            }
         },
 
         /**

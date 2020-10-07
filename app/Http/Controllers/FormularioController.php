@@ -8,7 +8,7 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use Datatables, Log, DB, Auth;
-use App\Models\Core\Formulario, App\Models\Core\Estado, App\Models\Core\TipoFormulario, App\Models\Core\OrientacionFormulario, App\Models\Core\PrivacidadContenido, App\Models\Core\VersionFormulario, App\Models\Core\FormularioInstitucion;
+use App\Models\Core\Formulario, App\Models\Core\EncuestaInstitucion, App\Models\Core\Estado, App\Models\Core\TipoFormulario, App\Models\Core\OrientacionFormulario, App\Models\Core\PrivacidadContenido, App\Models\Core\VersionFormulario, App\Models\Core\FormularioInstitucion, App\Models\Seguridad\Usuario;
 
 class FormularioController extends Controller
 {
@@ -57,22 +57,22 @@ class FormularioController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->ajax()){
-			$data = $request->all();
+      if($request->ajax()){
+			  $data = $request->all();
 
 			$form = new Formulario;
 			if ($form->isValid($data)) {
 				DB::beginTransaction();
-	            try {
-					$form->fill($data);
-					$form->codigo_estado = Estado::getState('active');
-					$form->codigo_usuario = Auth::user()->codigo_usuario;
-					$form->fecha_encuesta = date('Y-m-d');
-					$form->hora_encuesta = date('H:m:s');
-					$form->codigo_institucion = session('institution')->codigo_institucion;
-					$form->url_encuesta = slugtp($request->nombre_encuesta, $form->getTable(), 'url_encuesta');
-					$form->editar_encuesta = $request->editar_encuesta ? TRUE : FALSE;
-					$form->save();
+      try {
+          $form->fill($data);
+          $form->codigo_estado = Estado::getState('active');
+          $form->codigo_usuario = Auth::user()->codigo_usuario;
+          $form->fecha_encuesta = date('Y-m-d');
+          $form->hora_encuesta = date('H:m:s');
+          $form->codigo_institucion = session('institution')->codigo_institucion;
+          $form->url_encuesta = slugtp($request->nombre_encuesta, $form->getTable(), 'url_encuesta');
+          $form->editar_encuesta = $request->editar_encuesta ? TRUE : FALSE;
+          $form->save();
 
 					$formVersion = new VersionFormulario;
 					$formVersion->codigo_encuesta = $form->codigo_encuesta;
@@ -184,8 +184,18 @@ class FormularioController extends Controller
 
 					$message = 'Se ha cambiado la versión del formulario correctamente.';
 				}else{
-					$form->fill($data);
-					$form->editar_encuesta = $request->editar_encuesta ? TRUE : FALSE;
+          if($request->has('change_state') && !empty($request->change_state)){
+            $form->codigo_estado = $form->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
+            EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+						->where('codigo_encuesta', $form->codigo_encuesta)
+						->update([
+							'codigo_estado' => $form->codigo_estado
+						]);
+          }else {
+            $form->fill($data);
+            $form->editar_encuesta = $request->editar_encuesta ? TRUE : FALSE;
+          }
+
 					$form->save();
 
 					$message = 'El formulario ha sido editado correctamente.';
@@ -207,6 +217,28 @@ class FormularioController extends Controller
 		}
 		abort(404);
     }
+
+    /**
+	 * Export pdf the specified resource.
+	 *
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function exportar(Request $request)
+	{
+    $data = $request->all();
+
+		if($request->has('evaluation') && !empty($request->evaluation))
+		{
+			$user = Usuario::find(Auth::user()->codigo_usuario);
+			if(!$user instanceof Usuario) {
+				throw new \Exception("Error recuperando usuario en sesión.");
+			}
+
+		}
+		abort(500);
+	}
+
 
     /**
      * Remove the specified resource from storage.

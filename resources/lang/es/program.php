@@ -1,9 +1,28 @@
 <?php
 
 return [
-	'mail.body' => '<span> Recibe un afectuoso saludo de iNNpulsa Colombia, la agencia del Gobierno Nacional que trabaja para forjar las empresas del futuro, empresas preparadas para asumir el reto de crecer colaborando y conectándose.</span>
-	<br><br>
-   <span> El resultado de tu aplicación ya se encuentra disponible, te invitamos a conocerlo ingresando con tu clave y usuario en el siguiente enlace:</span>',
+	'mail.body' => '<span>Recibe un afectuoso saludo de iNNpulsa Colombia, la agencia del Gobierno Nacional que trabaja para forjar los emprendimientos del futuro, emprendimientos preparados para asumir el reto de crecer colaborando y conectándose.</span>
+   <br><br>
+   <span>De antemano queremos agradecerte por permitirnos conocer tu emprendimiento</span>
+   <br><br>
+   <span><strong>:emprendimiento</strong></span>
+   <br><br>
+   <span>En esta ocasión, la Vicepresidencia de Aceleración y Emprendimiento de iNNpulsa Colombia, te informa que no has sido seleccionado(a) para participar en el segundo reto Conversa con expertos</span>
+   <br><br>
+   <span>Sin embargo, te recomendamos validar el cumplimiento, en su totalidad de los requisitos establecidos en el numeral 2, de nuestros términos de referencia Aldea e implementar acciones de mejora, para una próxima postulación.</span>
+   <br><br>
+   <span>Gracias por mostrar interés en ser parte de ALDEA. ¡Recuerda que eres el motor de nuestra organización!</span>
+   <br><br>
+   <span>Solo podrás volver a aplicar a esta convocatoria desde el <strong>:fecha_proxima_aplicacion</strong></span>
+   <br><br>
+   <span>Para volver a aplicar a esta convocatoria:</span>',
+   'mail.body.empodera2020reg' => '<span>Recibe un afectuoso saludo de iNNpulsa Colombia, la agencia del Gobierno Nacional que trabaja para forjar los emprendimientos del futuro, emprendimientos preparados para asumir el reto de crecer colaborando y conectándose.</span>
+   <br><br>
+   <span>De antemano queremos agradecerte por permitirnos conocer tu emprendimiento</span>   
+   <br><br>
+   <span>El resultado de la postulación lo podras encontrar en el documento adjunto a este correo.</span>
+   <br><br>
+   <span>Gracias por mostrar interés en ser parte de EMPODERA. ¡Recuerda que eres el motor de nuestra organización!</span>',
    'mail.body.empodera2020' => '<span>Estimado emprendedor</span>
    <br><br>
    <span>Te agradecemos por el interés en participar en este proceso de aceleración empresarial. De acuerdo con los datos suministrados en tu postulación, nos permitimos informar que para esta ocasión tu emprendimiento no ha sido seleccionado para participar en iNNpulsa Empodera, dado que no cumple con alguno(s) criterios de la convocatoria:</span>
@@ -24,7 +43,7 @@ return [
 		<p>Este acuerdo de negociación requiere ser modificado, revisa los ajustes aquí:</p>',
 	'mail.body.agreement.confirm' => '<h3 style="text-align: center">HOLA</h3>
 		<p>Este acuerdo de negociación ha sido aceptado por :institution, ya puedes iniciar las actividades correspondientes a este servicio.</p>',
-  'mail.body.agreement.enlarge.purchaser.confirm' => '<h3 style="text-align: center">Estimad(o/a) :purchaser_rep_leg </h3>
+   'mail.body.agreement.enlarge.purchaser.confirm' => '<h3 style="text-align: center">Estimad(o/a) :purchaser_rep_leg </h3>
     <p>Te informamos que Aldea de iNNpulsa Colombia ha aceptado la ampliación en la ejecución y finalización del servicio :product suscrito entre 
      :purchaser_rep_leg y :seller_rep_leg teniendo como nueva fecha máxima de ejecución de :date_final_agreement conforme a las siguientes observaciones:
      </p>
