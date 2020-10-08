@@ -728,14 +728,18 @@
 				            <input type="text" id="email" name="email" class="form-control">
 				        </div>
 				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-				         	<label>Emprendimiento</label>
+				         	<label>Aplicante</label>
 				            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
 				        </div>
-				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-				            <label>Ciudad</label>
-				            <select name="city" id="city" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<label>Fase</label>
+							<select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+								<option value="1">General</option>
+								<% _.each(phases, function (option) { %>
+									<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
+								<% }); %>
 							</select>
-				        </div>
+						 </div>
 				    </div>
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
                     <div class="col-md-7 col-md-offset-5">
@@ -754,13 +758,16 @@
 					<thead>
 						<tr>
 							<th>Aplicación</th>
-							<th>Emprendimiento</th>
+							<th>Aplicante</th>
 							<th>Usuario</th>
 							<th>Ciudad</th>
 							<th>Registro</th>
+							<th>Fase</th>
+							<th>Puntaje</th>
 							<th>&nbsp;</th>
 							<th>&nbsp;</th>
 							<th>Acciones</th>
+							<th><input type="checkbox" class="slc"></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -768,6 +775,7 @@
 					</tbody>
 				</table>
 			</div>
+			<button class="btn btn-success btn-notify">Notificar</button>
       	</div>
 	</script>
 
