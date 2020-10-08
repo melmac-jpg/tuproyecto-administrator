@@ -673,7 +673,7 @@
 
 				<input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
 				<div class="col-md-7 col-md-offset-5">
-					<button type="button" class="btn btn-primary btn-search btn-search-aldea">Buscar</button>
+					<button type="button" class="btn btn-primary btn-search-aldea_20">Buscar</button>
 					<button type="button" class="btn btn-default btn-clear-aldea20">Limpiar</button>
 					@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
 						<button type="button" class="btn btn-success data-export">Exportar</button>
@@ -704,7 +704,6 @@
 					</tbody>
 				</table>
 			</div>
-			<button class="btn btn-success btn-notify-empodera-2020">Notificar</button>
 		</div>
 	</script>
 

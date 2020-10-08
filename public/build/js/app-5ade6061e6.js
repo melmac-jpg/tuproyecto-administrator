@@ -37117,23 +37117,31 @@ app || (app = {});
 
         searchAldea20: function(e) {
             e.preventDefault();
-
             // Code Here
-
-            this.gridSearchTable.ajax.reload();
-
-            // if(this.$searchordenPhase.val() == _tp.getPhases['aldea__20__moment_3']) {
-            //     $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
-            //     this.gridSearchTable.column(8).visible(true);
-            //     this.gridSearchTable.select.style('multi');
-            //     this.gridSearchTable.select.selector('td:last-child');
-            //     this.gridSearchTable.ajax.reload();
-            // }  else {
-            //     $('div.col-sm-1').html('');
-            //     this.gridSearchTable.column(8).visible(false);
-            //     this.gridSearchTable.select.style('api');
-            //     this.gridSearchTable.ajax.reload();
-            // }
+            if(this.$searchordenPhase.val() == _tp.getPhases['aldea__20__challenge_1']) {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
+            } else if(this.$searchordenPhase.val() == _tp.getPhases['aldea__20__challenge_1_2']) {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
+            } else if(this.$searchordenPhase.val() == _tp.getPhases['aldea__20__challenge_1_3']) {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
+            }  else {
+                $('div.col-sm-1').html('');
+                this.gridSearchTable.column(9).visible(false);
+                this.gridSearchTable.select.style('api');
+                this.gridSearchTable.ajax.reload();
+            }
         },
 
         searchEmpodera: function(e) {

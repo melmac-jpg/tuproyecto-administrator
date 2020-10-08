@@ -713,7 +713,6 @@ class FaseUsuarioController extends Controller
 									$scoreRegisterPhase = PuntajeRegistroFase::where('codigo_registro_fase_usuario', '=', $registerPhase->codigo_registro_fase_usuario)->first();
 									if(!$scoreRegisterPhase instanceof PuntajeRegistroFase) {
 										DB::rollback();
-										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
 										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
 									}
 
@@ -1656,12 +1655,10 @@ class FaseUsuarioController extends Controller
 									$scoreRegisterPhase = PuntajeRegistroFase::where('codigo_registro_fase_usuario', '=', $registerPhase->codigo_registro_fase_usuario)->first();
 									if(!$scoreRegisterPhase instanceof PuntajeRegistroFase) {
 										DB::rollback();
-										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
 										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
 									}
 
 									if($scoreRegisterPhase->valor_puntaje_registro_fase >= $phase->rango_inferior_evaluacion) {
-
 										$registerPhase->codigo_estado = Estado::getState('forward');
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
