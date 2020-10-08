@@ -54,7 +54,8 @@ class LoadProducts extends Command
      */
     public function handle()
     {
-        Excel::load('products.xlsx', function($reader) {
+        $history = array();
+        Excel::load('products.xlsx', function($reader) use($history){
             $results = $reader->get()->toArray();
             foreach($results as $resul){
                 
@@ -233,9 +234,9 @@ class LoadProducts extends Command
 
                     SendEmail::notification($data);
                     
-                    \Log::info("CREA usuario: ".$correo_representante_legal."\n");                    
-                }
-                else{                  
+                    \Log::info("CREA usuario: ".$correo_representante_legal."\n");
+                    array_push($history, "Creo el usuario: ".$correo_representante_legal."\n");                
+                } else{                  
                     $codigo_usuario = $usuario->codigo_usuario;                    
 
                     if($cedula)
@@ -307,10 +308,12 @@ class LoadProducts extends Command
                         $data['_marketplace']  = "/marketplace";
 
                         SendEmail::notification($data);
+                        array_push($history, "Creo el usuario: ".$correo_representante_legal."\n");
                     }
                     else{
                         $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
                         \Log::info("YA existe usuario: ".$correo_representante_legal."\n");
+                        array_push($history, "YA existe el usuario: ".$correo_representante_legal."\n");
                     }
                 }
 
@@ -414,6 +417,7 @@ class LoadProducts extends Command
                     $empresa->save();
 
                     \Log::info("Ya existe empresa: ".$codigo_empresa." -> ".$proponente." -> ".$empresa->nombre_usuario."\n");
+                    array_push($history, "Ya existe empresa: ".$empresa->nombre_usuario."\n");
                 }
                 else{
                     if($proponente){
@@ -474,6 +478,7 @@ class LoadProducts extends Command
 
                         $codigo_empresa = $codigo_usuario_entidad;
                         \Log::info("CREA empresa: ".$proponente."\n");
+                        array_push($history, "CREA empresa: ".$proponente."\n");
                     }else{
                         $codigo_empresa = $codigo_usuario;
                     }		                
@@ -572,7 +577,7 @@ class LoadProducts extends Command
                     $codigo_producto = $nproducto->codigo_producto;
                     $contador_productos++;
                     \Log::info($contador_productos." Creo el producto: ".$nombre_servicio."\n");
-
+                    array_push($history, "Creo el producto: ".$nombre_servicio."\n");
                 }else{
 
                     $codigo_producto = $producto->codigo_producto;
@@ -599,8 +604,22 @@ class LoadProducts extends Command
                     
                     $producto->save();
                     \Log::info("Ya existe producto: ".$nombre_servicio."\n");
+                    array_push($history, "Ya existe producto: ".$nombre_servicio."\n");
                 }
-            }            
+            }
+            array_push($history, "Finalizo");
+
+            // Send notification
+            $data = [];
+            $data['_inst'] = 30;
+            $data['_to'] = 'emprendimiento@compensar.com';
+            $data['to_copy'] = 'administracion@tuproyecto.com';
+            $data['_to_name'] = 'Emprendimiento Compensar';
+            $data['_subject'] = "Carga de proveedores";
+            $data['_template'] = 'emails.user.notificationdata';
+            $data['_history'] = $history;
+
+            SendEmail::notification($data);         
         });
         \Log::info("Finalizo");
     }
