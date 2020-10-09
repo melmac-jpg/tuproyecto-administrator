@@ -221,7 +221,7 @@ class LoadUsers extends Command
 
                                 array_push($history, "Creo el usuario: ".$mail_rep_legal."\n");
                                 \Log::info("Creo el usuario: ".$mail_rep_legal."\n");
-                                } else {
+                            } else {
                                 array_push($history, "Usuario con codigo de identificacion : ".$documento_representante." ya se encuentra registrado \n");
                                 \Log::info("Usuario con codigo de identificacion : ".$documento_representante." ya se encuentra registrado \n");
                             }

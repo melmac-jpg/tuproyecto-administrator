@@ -713,7 +713,6 @@ class FaseUsuarioController extends Controller
 									$scoreRegisterPhase = PuntajeRegistroFase::where('codigo_registro_fase_usuario', '=', $registerPhase->codigo_registro_fase_usuario)->first();
 									if(!$scoreRegisterPhase instanceof PuntajeRegistroFase) {
 										DB::rollback();
-										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
 										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
 									}
 
@@ -909,6 +908,40 @@ class FaseUsuarioController extends Controller
 									$registerPhase->visualizacion_usuario = false;
 									$registerPhase->notificacion_registro_fase_usuario = false;
 									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+								}
+							break;
+							default:
+								if(isset($phase->cor_codigo_fase)) {
+									if (!Fase::find($phase->cor_codigo_fase) instanceof Fase) {
+										DB::rollback();
+										return response()->json(['success' => false, 'errors' => 'No se encontro la fase de Registro']);
+									}
+
+									if($request->turn || $request->data['turn']){
+										$registerPhase->codigo_estado = Estado::getState('forward');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										// Insert Register Phase User
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = $phase->cor_codigo_fase;
+										$register->codigo_estado = Estado::getState('active');
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = date('Y-m-d');
+										$register->hora_registro_fase_usuario = date('H:i:s');
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->visualizacion_usuario = false;
+										$register->save();
+									} else {
+										$registerPhase->visualizacion_usuario = false;
+										$registerPhase->notificacion_registro_fase_usuario = false;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+									}
+								} else {
+									DB::rollback();
+									return response()->json(['success' => false, 'errors' => 'No existe la siguiente fase']);
 								}
 							break;
 						}
@@ -1622,12 +1655,10 @@ class FaseUsuarioController extends Controller
 									$scoreRegisterPhase = PuntajeRegistroFase::where('codigo_registro_fase_usuario', '=', $registerPhase->codigo_registro_fase_usuario)->first();
 									if(!$scoreRegisterPhase instanceof PuntajeRegistroFase) {
 										DB::rollback();
-										Log::error(sprintf('%s:%s', 'Aun no se ha evaluado en este momento', $e->getMessage()));
 										return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
 									}
 
 									if($scoreRegisterPhase->valor_puntaje_registro_fase >= $phase->rango_inferior_evaluacion) {
-
 										$registerPhase->codigo_estado = Estado::getState('forward');
 										$registerPhase->visualizacion_usuario = true;
 										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
@@ -1820,6 +1851,40 @@ class FaseUsuarioController extends Controller
 									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 								}
 							break;
+							default:
+								if(isset($phase->cor_codigo_fase)) {
+									if (!Fase::find($phase->cor_codigo_fase) instanceof Fase) {
+										DB::rollback();
+										return response()->json(['success' => false, 'errors' => 'No se encontro la fase de Registro']);
+									}
+
+									if($request->turn || $request->data['turn']){
+										$registerPhase->codigo_estado = Estado::getState('forward');
+										$registerPhase->visualizacion_usuario = true;
+										$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+										$registerPhase->notificacion_registro_fase_usuario = true;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+										// Insert Register Phase User
+										$register = new RegistroFaseUsuario;
+										$register->codigo_fase = $phase->cor_codigo_fase;
+										$register->codigo_estado = Estado::getState('active');
+										$register->codigo_usuario = $registerPhase->codigo_usuario;
+										$register->fecha_registro_fase_usuario = date('Y-m-d');
+										$register->hora_registro_fase_usuario = date('H:i:s');
+										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+										$register->visualizacion_usuario = false;
+										$register->save();
+									} else {
+										$registerPhase->visualizacion_usuario = false;
+										$registerPhase->notificacion_registro_fase_usuario = false;
+										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+									}
+								} else {
+									DB::rollback();
+									return response()->json(['success' => false, 'errors' => 'No existe la siguiente fase']);
+								}
+							break;
 						}
 						$registerPhase->save();
 					break;
@@ -1927,9 +1992,7 @@ class FaseUsuarioController extends Controller
 						$registerPhase->save();
 					break;
 				}
-
-//
-//				// Commit Transaction
+				// Commit Transaction
 				DB::commit();
 				return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'visualizacion_usuario' => $request->turn, 'codigo_estado' => $registerPhase->codigo_estado]);
 
