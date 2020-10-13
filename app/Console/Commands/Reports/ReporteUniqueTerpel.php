@@ -120,16 +120,23 @@ class ReporteUniqueTerpel extends Command
                     $sheet->mergeCells('F1:N1');
                     $sheet->mergeCells('O1:W1');
 
+                    $sheet->cells('A1:E1', function($cells) {
+                        $cells->setBackground('#F5C691');
+                    });
+
                     $sheet->cells('F1:N1', function($cells) {
                         $cells->setAlignment('center');
+                        $cells->setBackground('#799FCB');
                     });
 
                     $sheet->cells('O1:W1', function($cells) {
                         $cells->setAlignment('center');
+                        $cells->setBackground('#F9665E');
                     });
 
                     $sheet->cells('X1', function($cells) {
                         $cells->setAlignment('center');
+                        $cells->setBackground('#90C978');
                     });
 
                     // Two level titles
@@ -158,6 +165,18 @@ class ReporteUniqueTerpel extends Command
                         // Headers Three Phase
                         'PUNTAJE TOTAL'
                     ]);
+
+                    $sheet->cells('F2:N2', function($cells) {
+                        $cells->setBackground('#799FCB');
+                    });
+
+                    $sheet->cells('O2:W2', function($cells) {
+                        $cells->setBackground('#F9665E');
+                    });
+
+                    $sheet->cells('X2', function($cells) {
+                        $cells->setBackground('#90C978');
+                    });
 
                     // Merge Columns
                     $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E'], 'rows' => [ [1,2] ] ]);
