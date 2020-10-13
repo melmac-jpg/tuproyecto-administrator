@@ -292,6 +292,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('reto4', 'Reportes\Reto4Controller', ['only' => ['index', 'store']]);
 		Route::resource('cursos', 'Reportes\CursoController', ['only' => ['index', 'store']]);
 		Route::resource('unicoempo', 'Reportes\UnicoEmpoderaController', ['only' => ['index', 'store']]);
+		Route::resource('unicoterp', 'Reportes\UnicoTerpelController', ['only' => ['index', 'store']]);
 		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
 		Route::resource('evaluaciones', 'Reportes\EvaluacionController', ['only' => ['index', 'store']]);
 		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);

@@ -34,6 +34,7 @@ class Kernel extends ConsoleKernel
         Commands\Reports\Cursos::class,
         Commands\Reports\Formularios::class,
         Commands\Reports\ReportUniqueEmpodera::class,
+        Commands\Reports\ReporteUniqueTerpel::class,
         Commands\Reports\Evaluation::class,
         Commands\Compensar\Events::class,
 
