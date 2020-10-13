@@ -263,7 +263,7 @@ class CompraController extends Controller
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 			}
 		}
-		abort(404);
+		abort(404); 
     }
 
     /**
