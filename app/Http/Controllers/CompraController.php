@@ -144,7 +144,7 @@ class CompraController extends Controller
 			}
 
 			DB::beginTransaction();
-			try {
+			try {				
 				if($request->refused_deliverables){
 					$purchase->codigo_estado = Estado::getState('confirmed');
 
@@ -155,7 +155,6 @@ class CompraController extends Controller
 					if(!$module instanceof Modulo) {
 						abort(403);
 					}
-
 
 					$discussion = new Discusion();
 					$discussion->codigo_estado = Estado::getState('active');
@@ -182,7 +181,7 @@ class CompraController extends Controller
 					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, $request->refused_deliverables, null);
 				}
 
-				if($request->approve_deliverables){
+				if($request->approve_deliverables) {
 					$queryUserAssigned = AcuerdoCompra::query();
 					$queryUserAssigned->select('asignacion_marketplace.codigo_usuario');
 					$queryUserAssigned->join('core.consumo_voucher', 'consumo_voucher.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
@@ -192,49 +191,47 @@ class CompraController extends Controller
 					$queryUserAssigned->where('acuerdo_compra.codigo_compra', '=', $purchase->codigo_compra);
 					$queryUserAssigned->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
 					$dataUserAssigned = $queryUserAssigned->first();
-
+					
 					if ($dataUserAssigned instanceof AcuerdoCompra) {
 						$purchaseAgreement->fecha_aprobacion_entregables = date('Y-m-d');
 						$purchase->codigo_estado = Estado::getState('finalized');
 						$purchaseAgreement->codigo_estado = Estado::getState('finalized');
 
 						$purchaseAgreement->save();
-						$encryptPurchase = TuProyecto::encryptSrcParams([$id]);
-
+						$encryptPurchase = TuProyecto::encryptSrcParams([$id]);						
+						
 						$data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
+						
+						$fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);						
 
-						$fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);
-
-
-
-            $pdf = App::make('dompdf.wrapper');
-            $pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
+						$pdf = App::make('dompdf.wrapper');
+						$pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
 
 
-            $s3 = AWS::createClient('s3');
+						$s3 = AWS::createClient('s3');
 
-            $bucket = 'static.tuproyecto.com';
+						$bucket = 'static.tuproyecto.com';
 
-            $filename = sprintf('%s_%s.pdf', 'acta_aprobacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
-            $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
+						$filename = sprintf('%s_%s.pdf', 'acta_aprobacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
+						$key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
 
-            $result = $s3->putObject([
-            'Bucket' => $bucket,
-            'Key' => $key,
-            'Body' => $pdf->output(),
-            'ACL' => 'public-read'
-            ]);
+						$result = $s3->putObject([
+							'Bucket' => $bucket,
+							'Key' => $key,
+							'Body' => $pdf->output(),
+							'ACL' => 'public-read'
+						]);
+						
+						$message = 'Se ha aceptado los entregables correctamente.';
 
-            $message = 'Se ha aceptado los entregables correctamente.';
+						if ($fileAgreement instanceof AcuerdoCompra) {
 
-            if ($fileAgreement instanceof AcuerdoCompra) {
+							Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result, $fileAgreement);
 
-              Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result, $fileAgreement);
+						} else {
 
-          } else {
-
-              Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result, null);
-          }
+							Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result, null);
+						}
 
 					} else {
 						return response()->json(['success' => false, 'errors' => transtp('marketplace.exception_assign')]);

@@ -124,7 +124,8 @@ class EvaluacionCompraController extends Controller
 
 			if ($evaluacionCompra->isValid($data))
 			{
-				DB::beginTransaction();
+        
+        DB::beginTransaction();
 				try {
 					// Purchase Evaluation
 					$evaluacionCompra->fill($data);

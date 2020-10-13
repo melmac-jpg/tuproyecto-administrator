@@ -133,7 +133,7 @@ class EvaluacionEmprendimiento extends Model
     if (!$purchase instanceof Compra) {
       abort(404);
     }
-
+    
     $query = Institucion::query();
     $query->select('institucion.logo_institucion', 'institucion.nombre_institucion');
     $query->where('institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -164,7 +164,7 @@ class EvaluacionEmprendimiento extends Model
     $queryRepSeller->select('usuario.nombre_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona');
     $queryRepSeller->join('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
     $queryRepSeller->where('usuario.codigo_usuario', '=', $product->codigo_usuario);
-    $queryRepSeller->where('usuario.codigo_estado', '=', Estado::getState('active'));
+    // $queryRepSeller->where('usuario.codigo_estado', '=', Estado::getState('active'));
     $repSeller = $queryRepSeller->first();
 
     $queryPuchaser = AcuerdoCompra::query();
@@ -209,7 +209,7 @@ class EvaluacionEmprendimiento extends Model
         $resultEvalBuyer = $result->promedio_evaluacion;
       }
     }
-
+    
     $data = [];
     $data['title'] = 'ACTA DE APROBACIÓN DE ENTREGABLES';
     $data['logo_inst'] = $inst->logo_institucion;
