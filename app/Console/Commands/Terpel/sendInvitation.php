@@ -46,7 +46,7 @@ class sendInvitation extends Command
             
             $data['_template'] = 'emails.mailing.mail';
             $data['_inst_name'] = 'Fundación Terpel - Diseña el cambio';
-            $data['_subject'] = '¿Cómo votar por tu proyecto favorito 2020?';
+            $data['_subject'] = 'Estás en la recta final🥇 postula ya tu proyecto.';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -75,7 +75,7 @@ class sendInvitation extends Command
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: Votación ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: recta final ".$contador_enviados." -> ".$data['_to']);  
                 // }                
             }
             \Log::info("Se termino el proceso de envio");
