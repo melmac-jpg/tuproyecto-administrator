@@ -38,9 +38,12 @@
     <p>
         Gracias por hacer parte de ALDEA. ¡Emprendedores de Alto Impacto!
     </p>
-    <p>Cordial saludo,</p>
-    <br><br><br>
-    <p>AMÉRICA MARÍA CASTIBLANCO</p>
-    <p>Vicepresidente de Aceleración y Emprendimiento</p>
+    <p class="justify">Cordial saludo,</p>
+    <br>
+    <img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/firma.jpg">
+    <br>
+    <b>AMÉRICA MARÍA CASTIBLANCO</b>
+    <br>
+    Vicepresidenta de Emprendimiento y Aceleración iNNpulsa Colombia<br>
     <p>iNNpulsa Colombia</p>
 @stop
