@@ -1411,12 +1411,12 @@
 					</li>
 				<% } %>
 				
-				<% if( full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_2'] ) { %>
+				<% if( full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_2'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3'] ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" target="_blank"><i class="fa fa-file-text"></i> Aplicación</a>
 					</li>
 				<% } %>
 				
-				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario && full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] ) { %>
+				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario && full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3'] ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
 					</li>
 				<% } %>
