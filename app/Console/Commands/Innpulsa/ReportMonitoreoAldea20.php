@@ -50,8 +50,8 @@ class ReportMonitoreoAldea20 extends Command
         }
         \Log::info("empezo consulta \n");
         $query = RegistroConvocatoria::query();
-        $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12', 'rfu_reto12.codigo_registro_fase_usuario as crfu_reto12',
-            DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.apellidos_representante_legal', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto2.codigo_registro_fase_usuario as register_phase_2', 'sector_interes.nombre_sector_interes', 'sector_interes.codigo_sector_interes', 'sector_economico.nombre_sector_economico', 'registro_convocatoria.codigo_usuario_encuesta',
+        $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto13.codigo_registro_fase_usuario as crfu_reto13', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as valor_llaves', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12', 'rfu_reto12.codigo_registro_fase_usuario as crfu_reto12',
+            DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto13.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto13.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.apellidos_representante_legal', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto13.codigo_registro_fase_usuario as register_phase_13', 'sector_interes.nombre_sector_interes', 'sector_interes.codigo_sector_interes', 'sector_economico.nombre_sector_economico', 'registro_convocatoria.codigo_usuario_encuesta', 'puntaje_registro_fase.valor_puntaje_registro_fase as puntaje_reto2',
             DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
             DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
             DB::raw("trim(initcap(cue.nombre_ciudad)) as ciudad_usuario_entidad"),
@@ -121,12 +121,12 @@ class ReportMonitoreoAldea20 extends Command
         $query->join('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
         $query->leftJoin('core.categoria_proyecto as ce', 'dato_entidad.cor_codigo_categoria_proyecto', '=', 'ce.codigo_categoria_proyecto');
         $query->join('core.usuario_encuesta', 'registro_convocatoria.codigo_usuario_encuesta', '=', 'usuario_encuesta.codigo_usuario_encuesta');
-        // Momento 1
+        // Reto 1
         $query->join('core.registro_fase_usuario as rfu_reto1', function($join){
             $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto1.codigo_registro_convocatoria')
             ->where('rfu_reto1.codigo_fase', '=', 253);
         });
-        // Momento 2
+        // Reto 1.2
         $query->leftJoin('core.registro_fase_usuario as rfu_reto12', function($join){
             $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto12.codigo_registro_convocatoria')
             ->where('rfu_reto12.codigo_fase', '=', 254);
@@ -138,22 +138,23 @@ class ReportMonitoreoAldea20 extends Command
         $query->leftJoin('core.resultado_evaluacion_emprendimiento', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
         $query->leftJoin('seguridad.usuario as uev', 'asignacion_jurado.codigo_usuario', '=', 'uev.codigo_usuario');
         $query->leftJoin('core.persona as puev', 'uev.codigo_usuario', '=', 'puev.codigo_usuario');
-        // Momento 3
-        $query->leftJoin('core.registro_fase_usuario as rfu_reto2', function($join){
-            $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto2.codigo_registro_convocatoria')
-            ->where('rfu_reto2.codigo_fase', '=', 255);
+        // Reto 1.3
+        $query->leftJoin('core.registro_fase_usuario as rfu_reto13', function($join){
+            $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto13.codigo_registro_convocatoria')
+            ->where('rfu_reto13.codigo_fase', '=', 255);
         });
 
-        // Momento 4
-        $query->leftJoin('core.registro_fase_usuario as rfu_reto3', function($join){
-            $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto3.codigo_registro_convocatoria')
-            ->where('rfu_reto3.codigo_fase', '=', 256);
+        // Reto 2
+        $query->leftJoin('core.registro_fase_usuario as rfu_reto2', function($join){
+            $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto2.codigo_registro_convocatoria')
+            ->where('rfu_reto2.codigo_fase', '=', 256);
         });
-        $query->leftJoin('core.carta_compormiso_compra', 'rfu_reto3.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
+        $query->leftJoin('core.carta_compormiso_compra', 'rfu_reto2.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
         $query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
-        $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
+        $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
+        $query->leftJoin('core.puntaje_registro_fase', 'puntaje_registro_fase.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->where('registro_convocatoria.codigo_convocatoria', '=', 504);
-        // $query->where('registro_convocatoria.numero_registro_convocatoria', '=', 6874);
+        $query->where('registro_convocatoria.numero_registro_convocatoria', '=', 7254);
         $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
         $query->orderBy('fecha_registro_convocatoria', 'asc');
         $query->orderBy('hora_registro_convocatoria','asc');
@@ -171,9 +172,10 @@ class ReportMonitoreoAldea20 extends Command
             $excel->sheet('Reporte único', function($sheet)  use($data) {
             // One level titles
             $sheet->appendRow([
-                'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
-                'MOMENTO 1 y 2','','','','','','','','','','','','','','','','','','','',
-                'MOMENTO 3','','','','','','',
+                'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
+                'Reto 1 y Reto 1.2','','','','','','','','','','','','','','','','','','','','','','',
+                'Reto 1.3','','','','','','','','','','','','','','','','','',
+                'Reto 2'
             ]);
             $sheet->mergeCells('A1:AM1');
             $sheet->cells('A1:AM1', function($cells) {
@@ -187,9 +189,16 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setAlignment('center');
             });
 
-            $sheet->mergeCells('BK1:BT1');
+            $sheet->mergeCells('BK1:CB1');
             $sheet->cells('BK1:CB1', function($cells) {
                 $cells->setBackground('#F5BCA9');
+                $cells->setBorder('none', 'thin', 'none', 'thin');
+                $cells->setAlignment('center');
+            });
+
+            $sheet->mergeCells('CC1:CR1');
+            $sheet->cells('CC1:CR1', function($cells) {
+                $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
@@ -245,6 +254,12 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setAlignment('center');
             });
 
+            $sheet->cells('CC2:CR2', function($cells) {
+                $cells->setBackground('#90C978');
+                $cells->setBorder('none', 'thin', 'none', 'thin');
+                $cells->setAlignment('center');
+            });
+
             // Three level titles
             $sheet->appendRow([
                 '','','','','','','','',
@@ -270,6 +285,12 @@ class ReportMonitoreoAldea20 extends Command
             });
             $sheet->cells('BK3:CB3', function($cells) {
                 $cells->setBackground('#F5BCA9');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+
+            $sheet->cells('CC3:CR3', function($cells) {
+                $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
@@ -330,7 +351,7 @@ class ReportMonitoreoAldea20 extends Command
                 'Actividad Económica',
                 'Sector Económico o Industria',
                 'Nivel de estudio del Emprendedor o Empresario',
-                // Momento 1
+                // Reto 1
                 'Empresa constituida ( Puntaje obtenido )',
                 'Personería Jurídica',
                 'Personería Jurídica ( Puntaje obtenido )',
@@ -347,15 +368,15 @@ class ReportMonitoreoAldea20 extends Command
                 'No está buscando trabajo',
                 'No está buscando trabajo ( Puntaje obtenido )',
                 'Total Puntaje Final Momento 1',
-                // Momento 2
-                'Observaciones Evaluación Momento 2',
+                // Reto  1.2
+                'Observaciones Evaluación Reto 1.2',
                 'Resultado Reto 1.2',
-                'Nombre del Evaluador Momento 2',
+                'Nombre del Evaluador Reto 1.2',
                 'Fecha de asignación de la postulación al evaluador',
-                'Fecha Evaluación Momento 2',
+                'Fecha Evaluación Reto 1.2',
                 'Fecha de Notificación',
-                'Puntaje final Momento 2',
-                // Momento 3
+                'Puntaje final Reto 1.2',
+                // Reto 1.3
                 'Nombre evaluador 1',
                 'Fecha asignacion evaluador 1',
                 'Puntaje evaluador 1',
@@ -373,7 +394,24 @@ class ReportMonitoreoAldea20 extends Command
                 'Integrante 3 - Sexo',
                 'Integrante 4 - Nombres y apellidos',
                 'Integrante 4 - Sexo',
-                'Resultado final reto 1',
+                'Resultado final reto 1.3',
+                // Reto 2
+                'Nombre evaluador 1',
+                'Puntaje evaluador 1',
+                'Comentario evaluador 1',
+                'Nombre evaluador 2',
+                'Puntaje evaluador 2',
+                'Comentario evaluador 2',
+                'Nombre evaluador 3',
+                'Puntaje evaluador 3',
+                'Comentario evaluador 3',
+                'Fecha de conversatorio',
+                'Resultado',
+                'Llave asignada',
+                'Categoria asignada 1',
+                'Categoria asignada 2',
+                'Categoria asignada 3',
+                'Puntaje Final Reto 2'
             ]);
 
             $sheet->setBorder('A4:AM4', 'thin');
@@ -381,6 +419,7 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->setBorder('I4:V4', 'thin');
             $sheet->setBorder('W4:AH4', 'thin');
             $sheet->setBorder('BK4:CB4', 'thin');
+            $sheet->setBorder('CC4:CR4', 'thin');
 
             $sheet->cells('A4:AM4', function ($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
@@ -408,43 +447,101 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setAlignment('center');
             });
 
+            $sheet->cells('CC4:CR4', function($cells) {
+                $cells->setBackground('#90C978');
+                $cells->setBorder('none', 'thin', 'thin', 'thin');
+                $cells->setAlignment('center');
+            });
+
             foreach ($data as $value) {
-                $categorias_marketplace = []; // explode(',', $value->categorias_marketplace)
-                if (isset($value->register_phase_2)) {
-                    foreach ($this->getCategoriesSelected($value->register_phase_2) as $category) {
+                $categorias_marketplace = [];
+                $categorias_marketplace_reto2 = []; // explode(',', $value->categorias_marketplace)
+                if (isset($value->register_phase_13)) {
+                    foreach ($this->getCategoriesSelected($value->register_phase_13) as $category) {
                         $categorias_marketplace[] = $category->nombre_cat_padre_producto;
+                    }
+                }
+
+                if (isset($value->crfu_reto2)) {
+                    foreach ($this->getCategoriesSelected($value->crfu_reto2) as $category) {
+                        $categorias_marketplace_reto2[] = $category->nombre_cat_padre_producto;
                     }
                 }
                 $ciiu = str_pad($value->codigo_sector_interes,4,'0',STR_PAD_LEFT).'-'.$value->nombre_sector_interes;
 
-                // Evaluadore momento 3
-                $promedio_momento3 = 0;
-                $puntaje_evaluador1_momento3 = 0;
-                $puntaje_evaluador2_momento3 = 0;
-                $evaluador1_momento3 = "";
-                $comentario_evaluador1_momento3 = "";
-                $puntaje_evaluador1_momento3 = 0;
-                $evaluador2_momento3 = "";
-                $comentario_evaluador2_momento3 = "";
-                $puntaje_evaluador2_momento3 = 0;
-                $fecha_asignacion_evaluador1_momento3 = "";
-                $fecha_asignacion_evaluador2_momento3 = "";
+                // Evaluadores reto 1.3
+                $promedio_reto13 = 0;
+                $puntaje_evaluador1_reto13 = 0;
+                $puntaje_evaluador2_reto13 = 0;
+                $evaluador1_reto13 = "";
+                $comentario_evaluador1_reto13 = "";
+                $puntaje_evaluador1_reto13 = 0;
+                $evaluador2_reto13 = "";
+                $comentario_evaluador2_reto13 = "";
+                $puntaje_evaluador2_reto13 = 0;
+                $fecha_asignacion_evaluador1_reto13 = "";
+                $fecha_asignacion_evaluador2_reto13 = "";
 
-                $evaluadores_momento3 = $this->getEvaluatorMoment3($value->crfu_reto2);
+                // Evaluadores reto 2
+                $promedio_reto2 = 0;
+                $puntaje_evaluador1_reto2 = 0;
+                $puntaje_evaluador2_reto2 = 0;
+                $puntaje_evaluador3_reto2 = 0;
+                $evaluador1_reto2 = "";
+                $comentario_evaluador1_reto2 = "";
+                $puntaje_evaluador1_reto2 = 0;
+                $evaluador2_reto2 = "";
+                $comentario_evaluador2_reto2 = "";
+                $puntaje_evaluador2_reto2 = 0;
+                $evaluador3_reto2 = "";
+                $comentario_evaluador3_reto2 = "";
+                $puntaje_evaluador3_reto2 = 0;
+                $fecha_conversatorio = "";
 
-                if(count($evaluadores_momento3) > 0){
-                    $evaluador1_momento3 = $evaluadores_momento3[0]->nombre_evaluador_momento3;
-                    $comentario_evaluador1_momento3 = $evaluadores_momento3[0]->comentario_resultado_evaluacion;
-                    $puntaje_evaluador1_momento3 = $evaluadores_momento3[0]->puntaje_total_eval_emprendi;
-                    $fecha_asignacion_evaluador1_momento3 = $evaluadores_momento3[0]->fecha_asignacion_jurado;
-                } else if(count($evaluadores_momento3) > 1){
-                    $evaluador2_momento3 = $evaluadores_momento3[1]->nombre_evaluador_momento3;
-                    $comentario_evaluador2_momento3 = $evaluadores_momento3[1]->comentario_resultado_evaluacion;
-                    $puntaje_evaluador2_momento3 = $evaluadores_momento3[1]->puntaje_total_eval_emprendi;
-                    $fecha_asignacion_evaluador2_momento3 = $evaluadores_momento3[1]->fecha_asignacion_jurado;
+                $evaluadores_reto13 = $this->getEvaluators($value->crfu_reto13);
+                $evaluadrores_reto2 = $this->getEvaluators($value->crfu_reto2);
+
+                if(count($evaluadores_reto13) > 0){
+                    $evaluador1_reto13 = $evaluadores_reto13[0]->nombre_evaluador_momento3;
+                    $comentario_evaluador1_reto13 = $evaluadores_reto13[0]->comentario_resultado_evaluacion;
+                    $puntaje_evaluador1_reto13 = $evaluadores_reto13[0]->puntaje_total_eval_emprendi;
+                    $fecha_asignacion_evaluador1_reto13 = $evaluadores_reto13[0]->fecha_asignacion_jurado;
+                } else if(count($evaluadores_reto13) > 1){
+                    $evaluador2_reto13 = $evaluadores_reto13[1]->nombre_evaluador_momento3;
+                    $comentario_evaluador2_reto13 = $evaluadores_reto13[1]->comentario_resultado_evaluacion;
+                    $puntaje_evaluador2_reto13 = $evaluadores_reto13[1]->puntaje_total_eval_emprendi;
+                    $fecha_asignacion_evaluador2_reto13 = $evaluadores_reto13[1]->fecha_asignacion_jurado;
                 }
 
-                $promedio_momento3 = ($puntaje_evaluador1_momento3+$puntaje_evaluador2_momento3)/2;
+                if(count($evaluadrores_reto2) == 1){
+                    $evaluador1_reto2 = $evaluadrores_reto2[0]->nombre_evaluador_momento3;
+                    $comentario_evaluador1_reto2 = $evaluadrores_reto2[0]->comentario_resultado_evaluacion;
+                    $puntaje_evaluador1_reto2 = $evaluadrores_reto2[0]->puntaje_total_eval_emprendi;
+                    $fecha_conversatorio = $evaluadrores_reto2[0]->fecha_evaluacion_jurado;
+                } else if(count($evaluadrores_reto2) == 2){
+                    $evaluador1_reto2 = $evaluadrores_reto2[0]->nombre_evaluador_momento3;
+                    $comentario_evaluador1_reto2 = $evaluadrores_reto2[0]->comentario_resultado_evaluacion;
+                    $puntaje_evaluador1_reto2 = $evaluadrores_reto2[0]->puntaje_total_eval_emprendi;
+                    $evaluador2_reto2 = $evaluadrores_reto2[1]->nombre_evaluador_momento3;
+                    $comentario_evaluador2_reto2 = $evaluadrores_reto2[1]->comentario_resultado_evaluacion;
+                    $puntaje_evaluador2_reto2 = $evaluadrores_reto2[1]->puntaje_total_eval_emprendi;
+                    $fecha_conversatorio = $evaluadrores_reto2[1]->fecha_evaluacion_jurado;
+                } else if(count($evaluadrores_reto2) == 3){
+                    $evaluador1_reto2 = $evaluadrores_reto2[0]->nombre_evaluador_momento3;
+                    $comentario_evaluador1_reto2 = $evaluadrores_reto2[0]->comentario_resultado_evaluacion;
+                    $puntaje_evaluador1_reto2 = $evaluadrores_reto2[0]->puntaje_total_eval_emprendi;
+                    $evaluador2_reto2 = $evaluadrores_reto2[1]->nombre_evaluador_momento3;
+                    $comentario_evaluador2_reto2 = $evaluadrores_reto2[1]->comentario_resultado_evaluacion;
+                    $puntaje_evaluador2_reto2 = $evaluadrores_reto2[1]->puntaje_total_eval_emprendi;
+                    $evaluador3_reto2 = $evaluadrores_reto2[2]->nombre_evaluador_momento3;
+                    $comentario_evaluador3_reto2 = $evaluadrores_reto2[2]->comentario_resultado_evaluacion;
+                    $puntaje_evaluador3_reto2 = $evaluadrores_reto2[2]->puntaje_total_eval_emprendi;
+                    $fecha_conversatorio = $evaluadrores_reto2[2]->fecha_evaluacion_jurado;
+                }
+
+                $promedio_reto13 = ($puntaje_evaluador1_reto13+$puntaje_evaluador2_reto13)/2;
+                $promedio_reto2 = ($puntaje_evaluador1_reto2+$puntaje_evaluador2_reto2+$puntaje_evaluador3_reto2)/3;
+                dd($evaluadrores_reto2);
 
                 $sheet->appendRow([
                     $value->numero_registro_convocatoria,
@@ -509,15 +606,15 @@ class ReportMonitoreoAldea20 extends Command
                     $value->fecha_resultado_evaluacion,
                     $value->notificacion_cambio_registro_fase,
                     $value->puntaje_total_eval_emprendi,
-                    $evaluador1_momento3,
-                    $fecha_asignacion_evaluador1_momento3,
-                    $puntaje_evaluador1_momento3,
-                    $comentario_evaluador1_momento3,
-                    $fecha_asignacion_evaluador2_momento3,
-                    $evaluador2_momento3,
-                    $puntaje_evaluador2_momento3,
-                    $comentario_evaluador2_momento3,
-                    $promedio_momento3,
+                    $evaluador1_reto13,
+                    $fecha_asignacion_evaluador1_reto13,
+                    $puntaje_evaluador1_reto13,
+                    $comentario_evaluador1_reto13,
+                    $fecha_asignacion_evaluador2_reto13,
+                    $evaluador2_reto13,
+                    $puntaje_evaluador2_reto13,
+                    $comentario_evaluador2_reto13,
+                    $promedio_reto13,
                     isset($this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre : '',
                     isset($this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero : '',
                     isset($this->getNameAndGenderTeam('SecondIntegrant__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('SecondIntegrant__Name', $value->codigo_usuario_encuesta)->nombre : '',
@@ -526,7 +623,23 @@ class ReportMonitoreoAldea20 extends Command
                     isset($this->getNameAndGenderTeam('ThreeIntegrant__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('ThreeIntegrant__Gender', $value->codigo_usuario_encuesta)->genero : '',
                     isset($this->getNameAndGenderTeam('FourIntegrant__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('FourIntegrant__Name', $value->codigo_usuario_encuesta)->nombre : '',
                     isset($this->getNameAndGenderTeam('FourIntegrant__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('FourIntegrant__Gender', $value->codigo_usuario_encuesta)->genero : '',
-                    $this->getFinalScore($value->crfu_reto2)
+                    $this->getFinalScore($value->crfu_reto13),
+                    $evaluador1_reto2,
+                    $puntaje_evaluador1_reto2,
+                    $comentario_evaluador1_reto2,
+                    $evaluador2_reto2,
+                    $puntaje_evaluador2_reto2,
+                    $comentario_evaluador2_reto2,
+                    $evaluador3_reto2,
+                    $puntaje_evaluador3_reto2,
+                    $comentario_evaluador3_reto2,
+                    $fecha_conversatorio,
+                    $promedio_reto2,
+                    $value->valor_llaves,
+                    isset($categorias_marketplace_reto2[0]) ? $categorias_marketplace_reto2[0] : '',
+                    isset($categorias_marketplace_reto2[1]) ? $categorias_marketplace_reto2[1] : '',
+                    isset($categorias_marketplace_reto2[2]) ? $categorias_marketplace_reto2[2] : '',
+                    $value->puntaje_reto2
                 ]);
             }
 
@@ -695,8 +808,7 @@ class ReportMonitoreoAldea20 extends Command
 
     /**
      * Get equipo emprendedor
-     */
-
+    */
     public function getEquipoEmprendedor__4372($user) {
         $query = RespuestaEncuesta::query();
         $query->select(DB::raw('COALESCE( (
@@ -754,9 +866,9 @@ class ReportMonitoreoAldea20 extends Command
         return $query->first();
     }
 
-    public function getEvaluatorMoment3($codigo_registro_fase_usuario) {
+    public function getEvaluators($codigo_registro_fase_usuario) {
         $query = AsignacionJurado::query();
-        $query->select('evaluador.nombre_usuario as nombre_evaluador_momento3','puntaje_total_eval_emprendi','comentario_resultado_evaluacion', 'fecha_asignacion_jurado');
+        $query->select('evaluador.nombre_usuario as nombre_evaluador_momento3','puntaje_total_eval_emprendi','comentario_resultado_evaluacion', 'fecha_asignacion_jurado', 'fecha_evaluacion_jurado');
         $query->join('core.resultado_evaluacion_emprendimiento as ree', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'ree.codigo_asignacion_jurado');
         $query->join('seguridad.usuario as evaluador', 'asignacion_jurado.codigo_usuario', '=', 'evaluador.codigo_usuario');
         $query->join('core.persona as pevaluador', 'evaluador.codigo_usuario', '=', 'pevaluador.codigo_usuario');
