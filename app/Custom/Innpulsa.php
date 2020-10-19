@@ -1778,16 +1778,16 @@ class Innpulsa
 		$matriz = [];
 		$header = [];
 		$header[] = 'Aplicación';
-		$header[] = 'Email';
+		$header[] = 'Mail_0';
 		$header[] = 'Usuario';
-		$header[] = 'Genero';
-		$header[] = 'Fecha de nacimiento';
-		$header[] = 'Proyecto / Empresa';
-		$header[] = 'Tipo';
-		$header[] = 'CIIU';
+		$header[] = 'Genero_0';
+		$header[] = 'Nacimiento_0';
+		$header[] = 'Razon Social';
+		$header[] = 'Id Empres';
+		$header[] = 'CIIU_0';
 		$header[] = 'Nit';
-		$header[] = 'Fecha postulación';
-		$header[] = 'Fecha registro';
+		$header[] = 'Postula';
+		$header[] = 'Registro';
 
 		// Build headers
 		foreach ($arQuestions as $question) {
