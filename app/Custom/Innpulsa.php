@@ -1796,17 +1796,17 @@ class Innpulsa
 				switch ($question->tipo_pregunta_encuesta) {
 
 					case PreguntaEncuesta::getType('open'):
-						$header[] = strip_tags($question->texto_pregunta_encuesta);
+						$header[] = isset($question->nemotecnico_pregunta_encuesta) ? strip_tags($question->nemotecnico_pregunta_encuesta) : strip_tags($question->texto_pregunta_encuesta);
 						// Tipo ciudad
 						if($question->tipo_campo_pregunta == 5){
-							$header[] = 'Departamento';
+							$header[] = isset($question->nemotecnico_pregunta_encuesta) ? strip_tags($question->nemotecnico_pregunta_encuesta) : 'Departamento';
 						}
 					break;
 
 					case PreguntaEncuesta::getType('single'):
-						$header[] = strip_tags($question->texto_pregunta_encuesta);
+						$header[] = isset($question->nemotecnico_pregunta_encuesta) ? strip_tags($question->nemotecnico_pregunta_encuesta) : strip_tags($question->texto_pregunta_encuesta);
 						if($question->puntaje_pregunta_encuesta) {
-							$header[] = 'Puntaje';
+							$header[] = isset($question->nemotecnico_pregunta_encuesta) ? strip_tags($question->nemotecnico_pregunta_encuesta) : 'Puntaje';
 						}
 
 					break;
@@ -1839,14 +1839,14 @@ class Innpulsa
 						if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
 							foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
 							   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
-									$header[] = strip_tags("{$question->texto_pregunta_encuesta} {$choice->texto_opcion_encuesta} {$choicey->texto_opcion_encuesta}");
+									$header[] = strip_tags(isset($question->nemotecnico_pregunta_encuesta) ? $question->nemotecnico_pregunta_encuesta : $question->texto_pregunta_encuesta."{$choice->texto_opcion_encuesta} {$choicey->texto_opcion_encuesta}");
 								}
 							}
 						}
 					break;
 
 					default:
-						$header[] = strip_tags($question->texto_pregunta_encuesta);
+						$header[] = isset($question->nemotecnico_pregunta_encuesta) ? strip_tags($question->nemotecnico_pregunta_encuesta) : strip_tags($question->texto_pregunta_encuesta);
 					break;
 				}
 			}
