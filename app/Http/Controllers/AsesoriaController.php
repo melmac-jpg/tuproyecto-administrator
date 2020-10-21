@@ -40,7 +40,7 @@ class AsesoriaController extends Controller
 		}
 
 		$mentorThemes = TemaMentoria::getThemesList();
-        $states = Estado::getStates([], [Estado::getState('active'), Estado::getState('rejected'), Estado::getState('pending')], $filter = null);
+        $states = Estado::getStates([], [Estado::getState('active'), Estado::getState('rejected'), Estado::getState('pending'), Estado::getState('inactive'), Estado::getState('closed')], $filter = null);
 		return view('mentor.index', compact('mentorThemes', 'states'));
     }
 
