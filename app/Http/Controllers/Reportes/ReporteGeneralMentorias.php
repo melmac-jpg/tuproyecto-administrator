@@ -56,7 +56,7 @@ class ReporteGeneralMentorias extends Controller
         ])
         ->log('activitylog.reports');
 
-      return redirect()->route('reportes.eventos.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+      return redirect()->route('reportes.mentorias.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
     }
 
     /**

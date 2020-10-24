@@ -148,7 +148,7 @@
     <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tr>
         <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;" valign="top" align="center">
-          <a href="https://disenaelcambio.fundacionterpel.org/convocatoria/disena-el-cambio-2020"><img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/7a2fce57cb43b530fb2392dbcd8ecd8a63d3a775166a39660b1e1e8f778691b4220faec57cdf3424824c11b6454f3b93f5eaa0b1a64eed60540f29a5d6c2b1fb.jpg" alt="" width="600"></a>
+          <a href="https://disenaelcambio.fundacionterpel.org/convocatoria/disena-el-cambio-2020"><img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/cde6a7e283f6338eaebed81f40de96cc528d970fd070679416f07110a0d9a083834471192c920ea6b1b5fc2758cf86877af8f649a185376e2d9cd0d05f914646.jpeg" alt="" width="600"></a>
         </td>
       </tr>
     </table>
