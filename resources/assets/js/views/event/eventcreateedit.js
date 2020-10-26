@@ -43,6 +43,7 @@ app || (app = {});
             'click .btn-add-user-organizer': 'onAddPrincipalOrganizer',
             'click  .btn-clear-user-organizer': 'onClearPrincipalOrganizer',
             'click .btn-certificate' : 'onCertificate',
+            'change .slc-calendar': 'onChangeCalendar',
             'submit #form-guest-event': 'sendUserInvitationAll',
         },
         parameters: {
@@ -353,6 +354,31 @@ app || (app = {});
           this.$searchOrganizerName.val('');
 
           this.gridSearchTableOrganizer.ajax.reload();
+        },
+
+        /**
+         * Change Calendar
+         */
+
+        onChangeCalendar: function(e) {
+            e.preventDefault();
+
+            if($(e.currentTarget).val() != null){
+                $.ajax({
+                    data: { calendar: $(e.currentTarget).val() },
+                    url: window.Misc.urlFull( Route.route('evento.eventtype')),
+                    type: 'get',
+                    success: function (data) {
+                        $('#codigo_tipo_evento_calendario').html('');
+                        $('#codigo_tipo_evento_calendario').append($('<option></option>').text('Seleccione...').val(0));
+                        //recorremos con el metodo each el objeto
+                        $.each(data, function(i) {
+                            //Con los parametros que recibimos en nuestro objeto convocatoria creamos las opciones
+                            $('#codigo_tipo_evento_calendario').append("<option value=\""+data[i].codigo_tipo_evento+"\">"+data[i].nombre_tipo_evento+"<\/option>");
+                        });
+                    }
+                });
+            }
         },
 
 

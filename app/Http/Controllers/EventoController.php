@@ -458,7 +458,15 @@ class EventoController extends Controller
 				Log::error(sprintf('%s:%s', 'EventoController:certificate', $e->getMessage()));
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
     }
-  
+  }
+
+  public function getEventType(Request $request) {
+    $typeEventCalendar = Evento::getTypeEvent($request->calendar);
+    if (!count($typeEventCalendar) > 0) {
+      abort(404);
+    }
+
+    return response()->json($typeEventCalendar);
   }
 
 }
