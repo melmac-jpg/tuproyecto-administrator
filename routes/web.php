@@ -381,8 +381,9 @@ Route::group(['middleware' => 'auth'], function()
 		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function(){
 			Route::get('exportar/{evento}', ['as' => 'exportar', 'uses' => 'EventoController@exportar']);
 		});
-    Route::get('organizadorev', ['as' => 'organizerev', 'uses' => 'OrganizadorEventoController@organizerEvent']);
+    	Route::get('organizadorev', ['as' => 'organizerev', 'uses' => 'OrganizadorEventoController@organizerEvent']);
 		Route::get('search', ['as' => 'search', 'uses' => 'EventoController@search']);
+		Route::get('eventtype', ['as' => 'eventtype', 'uses' => 'EventoController@getEventType']);
 		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('asistencia', 'ControlAsistenciaController', ['only' => ['index', 'store', 'destroy']]);

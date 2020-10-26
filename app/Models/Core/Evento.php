@@ -262,6 +262,19 @@ class Evento extends BaseModel
   }
 
   /**
+   * Get Type events
+   */
+
+	public static function getTypeEvent($calendar) {
+		$query  = TipoEvento::query();
+		$query->select('tipo_evento.codigo_tipo_evento', 'nombre_tipo_evento');
+		$query->join('core.tipo_evento_calendario', 'tipo_evento_calendario.codigo_tipo_evento', '=', 'tipo_evento.codigo_tipo_evento');
+		$query->where('tipo_evento_calendario.codigo_calendario', $calendar);
+
+		return $query->get();
+	}
+
+  /**
    * Sync Algolia index
    */
   public function syncIndex(){

@@ -104,7 +104,7 @@
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Calendario <span class="required">*</span></label>
-											<select type="text" name="codigo_calendario" id="codigo_calendario" class="form-control" required>
+											<select type="text" name="codigo_calendario" id="codigo_calendario" class="form-control slc-calendar" required>
 												<option value="">Seleccione...</option>
 												@foreach ($calendars as $calendar)
 													<option value="{{ $calendar->codigo_calendario }}" @if(isset($event) && $calendar->codigo_calendario == $event->codigo_calendario) selected @endif >{{ $calendar->nombre_calendario }}</option>
