@@ -119,9 +119,10 @@ class DocumentadorController extends Controller
 						$comentay_general->codigo_coment_eval_emprendi = $request->comentario_general_aldea_20;
 						$comentay_general->save();
 					}
+
+					$registerPhase->codigo_coment_def_document = $comentay_general->codigo_coment_def_document;
 				}
 
-				$registerPhase->codigo_coment_def_document = $request->comentario_general_aldea_20 != 0 ? $request->comentario_general_aldea_20 : null;
 				$registerPhase->save();
 
 				$groups = GrupoItemEval::select('nombre_grupo_item_eval', 'codigo_grupo_item_eval')->get();
