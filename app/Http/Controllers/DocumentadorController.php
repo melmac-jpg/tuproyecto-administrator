@@ -112,15 +112,17 @@ class DocumentadorController extends Controller
 					if($comentay_general instanceof ComentDefDocument) {
 						$comentay_general->codigo_coment_eval_emprendi = $request->comentario_general_aldea_20;
 						$comentay_general->save();
+						$codigo_comentario_general = $comentay_general->codigo_coment_def_document;
 					} else {
-						$comentay_general = new ComentDefDocument();
-						$comentay_general->codigo_estado = Estado::getState('active');
-						$comentay_general->codigo_registro_fase_usuario = $request->codigo_registro_fase_usuario;
-						$comentay_general->codigo_coment_eval_emprendi = $request->comentario_general_aldea_20;
-						$comentay_general->save();
+						$new_comentay_general = new ComentDefDocument();
+						$new_comentay_general->codigo_estado = Estado::getState('active');
+						$new_comentay_general->codigo_registro_fase_usuario = $request->codigo_registro_fase_usuario;
+						$new_comentay_general->codigo_coment_eval_emprendi = $request->comentario_general_aldea_20;
+						$new_comentay_general->save();
+						$codigo_comentario_general = $new_comentay_general->codigo_coment_def_document;
 					}
 
-					$registerPhase->codigo_coment_def_document = $comentay_general->codigo_coment_def_document;
+					$registerPhase->codigo_coment_def_document = $codigo_comentario_general;
 				}
 
 				$registerPhase->save();
