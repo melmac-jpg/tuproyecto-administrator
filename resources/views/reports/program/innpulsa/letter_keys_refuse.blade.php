@@ -14,9 +14,15 @@
 	<p class="justify">De antemano queremos agradecerte por permitirnos conocer tu emprendimiento <b>{{ $data->nombre_empresa }}</b>.</p>
 	<p class="justify">Después de pasar por el Reto 1 ¡Conozcámonos! y el Reto 2 ¡Conversa con Expertos!, queremos compartirte algunas recomendaciones de nuestra terna de expertos que permitirán fortalecer tu emprendimiento:</p>
 	<ul>
-		@foreach ($recomendations as $recomendation)
+		{{-- Recomendations --}}
+		{{-- @foreach ($recomendations as $recomendation)
 			<li> {{ $recomendation->comentario_resultado_evaluacion }} </li>
+		@endforeach --}}
+
+		@foreach ($_comments as $comment)
+			<li> {{ $comment->texto_coment_eval_emprendi }} </li>
 		@endforeach
+
 	</ul>
 	<p class="justify">
 		De acuerdo con lo anterior y basados los criterios de evaluación establecidos en los términos de la invitación a participar en el programa ALDEA, queremos informarte que tu emprendimiento obtuvo una calificación inferior a los 70 puntos mínimos requeridos, por lo cual debemos informarte que no has superado el reto 2 ¡Conversa con Experto
