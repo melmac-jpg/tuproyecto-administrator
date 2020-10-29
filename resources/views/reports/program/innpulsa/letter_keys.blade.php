@@ -13,9 +13,15 @@
 	<p class="justify">De antemano queremos agradecerte por permitirnos conocer tu emprendimiento <b>{{ $data->nombre_empresa }}</b>.</p>
 	<p class="justify">Después de pasar por el Reto 1 ¡Conozcámonos! y el Reto 2 ¡Conversa con Expertos!, queremos compartirte algunas recomendaciones de nuestra terna de expertos que permitirán fortalecer tu emprendimiento:</p>
 	<ul>
-		@foreach ($recomendations as $recomendation)
+		{{-- Recomendations --}}
+		{{-- @foreach ($recomendations as $recomendation)
 			<li> {{ $recomendation->comentario_resultado_evaluacion }} </li>
+		@endforeach --}}
+
+		@foreach ($_comments as $comment)
+			<li> {{ $comment->texto_coment_eval_emprendi }} </li>
 		@endforeach
+
 	</ul>
 	<p class="justify">De acuerdo con lo anterior y basados en los criterios de evaluación establecidos en los términos de la invitación a participar en el programa ALDEA, queremos informarte que tu emprendimiento obtuvo una calificación de <b> {{ $score__challenge_Two }} </b> puntos de los 70 mínimos requeridos, por lo cual ahora haces parte del Reto 3 ¡Conéctate con tu Asesor!, con la asignación de una Llave de Acceso por valor de <b> {{ $keys }} </b> para adquirir servicios en una o varias de las siguientes temáticas con las que podrás potenciar el crecimiento de tu emprendimiento:</p>
 	<ul>

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use TuProyecto, App;
 use Custom\Innpulsa;
-use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Fase, App\Models\Core\PuntajeRegistroFase, App\Models\Core\AsignacionJurado, App\Models\Core\CategoriaProducto;
+use App\Models\Core\RegistroFaseUsuario, App\Models\Core\ComentDefDocument, App\Models\Core\Fase, App\Models\Core\PuntajeRegistroFase, App\Models\Core\AsignacionJurado, App\Models\Core\CategoriaProducto;
 use Illuminate\Http\Request;
 
 class CartaLlaveController extends Controller
@@ -72,6 +72,10 @@ class CartaLlaveController extends Controller
         }
 
         $dataDocument = Innpulsa::getDataKeysAccessAprove($codigo_registro_fase_usuario, $register->codigo_registro_convocatoria);
+        $comments = ComentDefDocument::select('texto_coment_eval_emprendi')
+            ->join('core.coment_eval_emprendi', 'coment_eval_emprendi.codigo_coment_eval_emprendi', '=', 'coment_def_document.codigo_coment_eval_emprendi')
+            ->where('codigo_registro_fase_usuario', $codigo_registro_fase_usuario)
+            ->get();
 		$pdf = App::make('dompdf.wrapper');
 
         // Validate Keys
@@ -84,6 +88,7 @@ class CartaLlaveController extends Controller
 
             $data = [];
             $data['recomendations'] = $recomendations;
+            $data['_comments'] = $comments;
             $data['categories'] = $categories;
             $data['data'] = $dataDocument;
             $data['score__challenge_Two'] = $score__Challenge_2->valor_puntaje_registro_fase;
@@ -96,6 +101,7 @@ class CartaLlaveController extends Controller
 
             $data = [];
             $data['recomendations'] = $recomendations;
+            $data['_comments'] = $comments;
             $data['data'] = $dataDocument;
             $data['score__challenge_Two'] = $score__Challenge_2->valor_puntaje_registro_fase;
             $data['keys'] = money_format("%i", $registerPhase__Challenge_2->valor_asignacion_rfu);
