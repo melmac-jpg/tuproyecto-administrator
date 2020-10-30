@@ -286,14 +286,14 @@ class ReportReto3 extends Command
 
                     // One level titles
                     $sheet->appendRow([
-                        'DATOS DE CONTACTO','','','','','','','','','','','','','','','','','','RETO 2','','','','','','VINCULACION','','CARTA DE COMPROMISO','','RETO 3','','','','','','','','','','','','','','','','','','','FACTURACION',                    ]);
+                        'DATOS DE CONTACTO','','','','','','','','','','','','','','','','','','RETO 2','','','','','','VINCULACION','','CARTA DE COMPROMISO','','RETO 3','','','','','','','','','','','','','','','','','','FACTURACION',                    ]);
 
                     $sheet->mergeCells('A1:R1');
                     $sheet->mergeCells('S1:X1');
                     $sheet->mergeCells('Y1:Z1');
                     $sheet->mergeCells('AA1:AB1');
-                    $sheet->mergeCells('AC1:AU1');
-                    $sheet->mergeCells('AV1:AW1');
+                    $sheet->mergeCells('AC1:AT1');
+                    $sheet->mergeCells('AU1:AV1');
 
                     $sheet->cells('A1:R1', function($cells) {
                         $cells->setBackground('#A9F5F2');
@@ -320,7 +320,7 @@ class ReportReto3 extends Command
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AV1:AW1', function($cells) {
+                    $sheet->cells('AV1:AV1', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
@@ -357,7 +357,6 @@ class ReportReto3 extends Command
                         'Fecha de Aceptación Carta de Compromiso',
                         'No Contrato Asesor',
                         'Nombre Asesor',
-                        'No Factura',
                         'NIT Asesor',
                         'Nombre del Servicio',
                         'Categoría de servicio',
@@ -378,12 +377,12 @@ class ReportReto3 extends Command
                         'Calificación Asesor a Empresario'
                     ]);
 
-                    $sheet->cells('A2:AW2', function($cells) {
+                    $sheet->cells('A2:AV2', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','AA','AB','AC','AD','AE','AF','AG','AH','AI','AJ','AK','AL','AM','AN','AO','AP','AQ','AR','AS','AT','AU','AV','AW'], 'rows' => [ [2,4] ] ]);
+                    $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','AA','AB','AC','AD','AE','AF','AG','AH','AI','AJ','AK','AL','AM','AN','AO','AP','AQ','AR','AS','AT','AU','AV'], 'rows' => [ [2,4] ] ]);
 
                     foreach ($data as $value) {
                         $categorias_marketplace = explode(',', $value->categorias_marketplace);
