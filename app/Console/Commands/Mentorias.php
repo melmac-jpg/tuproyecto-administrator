@@ -72,6 +72,7 @@ class Events extends Command
       'evento.fecha_evento', 'evento.lugar_evento');
       $query->orderBy('evento.nombre_evento', 'ASC');
       $dataQuery = $query->get();
+      
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_evento', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('compensar'), $user->codigo_usuario, $filename);
 
