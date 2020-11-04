@@ -373,8 +373,9 @@ app || (app = {});
                         $('#codigo_tipo_evento_calendario').append($('<option></option>').text('Seleccione...').val(0));
                         //recorremos con el metodo each el objeto
                         $.each(data, function(i) {
+                            console.log('data', data[i]);
                             //Con los parametros que recibimos en nuestro objeto convocatoria creamos las opciones
-                            $('#codigo_tipo_evento_calendario').append("<option value=\""+data[i].codigo_tipo_evento+"\">"+data[i].nombre_tipo_evento+"<\/option>");
+                            $('#codigo_tipo_evento_calendario').append("<option value=\""+data[i].codigo_tipo_evento_calendario+"\">"+data[i].nombre_tipo_evento+"<\/option>");
                         });
                     }
                 });

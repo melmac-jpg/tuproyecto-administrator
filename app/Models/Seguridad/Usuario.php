@@ -731,9 +731,9 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['nombre_usuario'])."%'");
 		}
 
-		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
-    $query->orderBy('usuario.nombre_usuario', 'asc');
-    return $query;
+		// $query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
+		$query->orderBy('usuario.nombre_usuario', 'asc');
+		return $query;
 	}
 
 	/**
