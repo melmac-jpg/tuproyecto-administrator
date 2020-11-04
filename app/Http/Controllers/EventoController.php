@@ -160,31 +160,33 @@ class EventoController extends Controller
      */
     public function edit($id)
     {
-		if(!is_numeric($id)){
-			abort(404);
-		}
-		$event = Evento::getEvent($id);
-		if(!$event instanceof Evento){
-			abort(404);
-		}
-		$event = Evento::buidEvent( $event );
-		$stratum = Estrato::stratum([]);
-		$zone = BarrioLocalidad::zone([]);
-		$calendars = Calendario::getCalendars();
-		$workSector = SectorTrabajo::workSector();
-		$socialGroup = GrupoSocial::socialGroup();
-		$housingType = TipoVivienda::housingType();
-		$locations = LocalidadCiudad::locations([]);
-		$levels = NivelEducacion::levelsEducation();
-		$employment = ListaOcupacion::employmentList();
-		$communityGroup = GrupoComunitario::communityGroup();
-		$selfDomination = Autodenominacion::selfDomination();
-		$populationGroup = GrupoPoblacional::populationGroup();
-		$privacyContent = PrivacidadContenido::getContentPrivacy();
-		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
-		$eventCategories = CategoriaContenido::getCategories($event->codigo_evento);
-		$eventStages = EtapaContenido::getStages($event->codigo_evento);
-		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup', 'eventCategories', 'eventStages'));
+      
+      if(!is_numeric($id)){
+        abort(404);
+      }
+      
+      $event = Evento::getEvent($id);
+      if(!$event instanceof Evento){
+        abort(404);
+      }
+      $event = Evento::buidEvent( $event );
+      $stratum = Estrato::stratum([]);
+      $zone = BarrioLocalidad::zone([]);
+      $calendars = Calendario::getCalendars();
+      $workSector = SectorTrabajo::workSector();
+      $socialGroup = GrupoSocial::socialGroup();
+      $housingType = TipoVivienda::housingType();
+      $locations = LocalidadCiudad::locations([]);
+      $levels = NivelEducacion::levelsEducation();
+      $employment = ListaOcupacion::employmentList();
+      $communityGroup = GrupoComunitario::communityGroup();
+      $selfDomination = Autodenominacion::selfDomination();
+      $populationGroup = GrupoPoblacional::populationGroup();
+      $privacyContent = PrivacidadContenido::getContentPrivacy();
+      $eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
+      $eventCategories = CategoriaContenido::getCategories($event->codigo_evento);
+      $eventStages = EtapaContenido::getStages($event->codigo_evento);
+      return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup', 'eventCategories', 'eventStages'));
     }
 
     /*

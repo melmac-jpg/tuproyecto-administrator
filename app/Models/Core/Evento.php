@@ -144,9 +144,9 @@ class Evento extends BaseModel
 		});
 
 		$query->where('evento.codigo_evento', '=', $event_code);
-    if (session('institution')->contenido_usuario) {
-      $query->where('evento.codigo_usuario', '=', Auth::user()->codigo_usuario);
-    }
+		if (session('institution')->contenido_usuario) {
+			$query->where('evento.codigo_usuario', '=', Auth::user()->codigo_usuario);
+		}
 		return $query->first();
 	}
 
