@@ -266,8 +266,8 @@ class Evento extends BaseModel
    */
 
 	public static function getTypeEvent($calendar) {
-		$query  = TipoEvento::query();
-		$query->select('tipo_evento.codigo_tipo_evento', 'nombre_tipo_evento');
+		$query = TipoEvento::query();
+		$query->select('tipo_evento_calendario.codigo_tipo_evento_calendario', 'nombre_tipo_evento');
 		$query->join('core.tipo_evento_calendario', 'tipo_evento_calendario.codigo_tipo_evento', '=', 'tipo_evento.codigo_tipo_evento');
 		$query->where('tipo_evento_calendario.codigo_calendario', $calendar);
 
