@@ -762,6 +762,7 @@
 							<th>Ciudad</th>
 							<th>Registro</th>
 							<th>Fase</th>
+							<th>Estado</th>
 							<th>Puntaje</th>
 							<th>&nbsp;</th>
 							<th>&nbsp;</th>
@@ -1256,6 +1257,10 @@
 		<p>¿Estas seguro de reenviar correo de notificación reto 4?</p>
 	</script>
 
+	<script type="text/template" id="cancel-confirm-tpl">
+		<p>¿ Estas seguro de anular el emprendimiento <b> <%- program %> </b> ?</p>
+	</script>
+
 	{{-- Detail commitment view --}}
 	<script type="text/template" id="program-commitment-tpl">
       	<div class="row">
@@ -1564,6 +1569,22 @@
 						</li>
 					<% } %>
 				@endif
+			</ul>
+		</div>
+	</script>
+
+	<script type="text/template" id="buttons-action-default-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario ) { %>
+					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
+					</li>
+				<% } %>
+				<li><a href="!#" class="cancel" title="Anular" data-program="<%- full.nombre_entidad %>" data-register="<%- full.codigo_registro_fase_usuario %>" target="_blank"><i class="fa fa-ban"></i> Anular </a>
+				</li>
 			</ul>
 		</div>
 	</script>
