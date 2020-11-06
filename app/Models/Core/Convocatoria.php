@@ -76,6 +76,17 @@ class Convocatoria extends Model
 		endswitch;
 	}
 
+	/**
+	 * Orientantion Program
+	 */
+	public static function getOrientation($type){
+		switch ($type):
+			case 'proyect': return 1;
+			case 'person': return 2;
+			default: return 'Not type identified';
+		endswitch;
+	}
+
 	public static function getProgram($program) {
 		switch ($program):
 			case 'invitation_entrepreneurs': return 113;
