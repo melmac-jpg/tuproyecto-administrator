@@ -1415,20 +1415,25 @@
 					<li><a href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.exportar', {'usersurvey': full.codigo_usuario_encuesta})) %>" title="Ver pdf" target="_blank"><i class="fa fa-file-pdf-o"></i> PDF</a>
 					</li>
 				<% } %>
-				
+
 				<% if( full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_2'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3'] ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" target="_blank"><i class="fa fa-file-text"></i> Aplicación</a>
 					</li>
 				<% } %>
-				
+
 				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario && full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3'] ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
 					</li>
 				<% } %>
+
 				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3']){ %>
 					<li><a class="review__response__evaluation" data-user="<%- full.codigo_usuario_encuesta %>" data-register="<%- full.codigo_registro_fase_usuario %>" title="Ver respuestas" target="_blank"><i class="fa fa-check-square"></i> Repuestas</a></li>
 				<% } %>
-				
+
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] && !_.isEmpty(full.puntaje) && full.puntaje > 0) { %>
+					<li><a href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.pdf', { 'register': full.codigo_registro_fase_usuario })) %>" title="PDF Respuesta" target="_blank"><i class="fa fa-file-pdf-o"></i> PDF Repuesta</a></li>
+				<% } %>
+
 				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] ) { %>
 					<li>
 						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>" title="Documentador"><i class="fa fa-pencil-square-o"></i> Documentador</a>
@@ -1451,10 +1456,9 @@
 						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.registro_fase_reto_3})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
 					</li>
 				<% } %>
-				<% console.log(full) %>
+
 				<% if(full.codigo_fase == window._tp.getPhases['empodera2020_two'] && typeof full.codigo_registro_fase_usuario !== 'undefined' && full.codigo_registro_fase_usuario) { %>
 					<li>
-				
 						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
 					</li>
 				<% } %>
