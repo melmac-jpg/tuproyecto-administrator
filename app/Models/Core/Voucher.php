@@ -22,7 +22,8 @@ class Voucher extends Model
 
    	public static function getVoucher($voucher) {
     	switch ($voucher) :
-		    case 'innpulsa': return 'V20180213-1';
+        case 'innpulsa': return 'V20180213-1';
+        case 'aldea': return 'V20200707-1';
 			default: return 'Not voucher identified';
 		  endswitch;
     }

@@ -809,13 +809,25 @@ class FaseUsuarioController extends Controller
 										// Insert Register Phase User
 										$register = new RegistroFaseUsuario;
 										$register->codigo_fase = Fase::getIdPhase('aldea__20_three__challenge');
-										$register->codigo_estado = Estado::getState('active');
+										$register->codigo_estado = Estado::getState('no_linked');
 										$register->codigo_usuario = $registerPhase->codigo_usuario;
 										$register->fecha_registro_fase_usuario = date('Y-m-d');
 										$register->hora_registro_fase_usuario = date('H:i:s');
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 										$register->visualizacion_usuario = false;
 										$register->save();
+
+										$usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+
+										$detalleVoucher = new DetalleVoucher;
+										$detalleVoucher->codigo_estado = Estado::getState('pending');
+										$detalleVoucher->codigo_usuario = $usuario_entidad->owner_id;
+										$detalleVoucher->codigo_voucher = Voucher::getVoucher('aldea');
+										$detalleVoucher->valor_detalle_voucher = $registerPhase->valor_asignacion_rfu;
+										$detalleVoucher->saldo_detalle_voucher = $registerPhase->valor_asignacion_rfu;
+										$detalleVoucher->fecha_detalle_voucher = date('Y-m-d');
+										$detalleVoucher->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+										$detalleVoucher->save();
 
 										// Insert Score
 										$registerScore = new PuntajeRegistroFase();
@@ -1757,6 +1769,18 @@ class FaseUsuarioController extends Controller
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 										$register->visualizacion_usuario = false;
 										$register->save();
+
+										$usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+
+										$detalleVoucher = new DetalleVoucher;
+										$detalleVoucher->codigo_estado = Estado::getState('pending');
+										$detalleVoucher->codigo_usuario = $usuario_entidad->owner_id;
+										$detalleVoucher->codigo_voucher = Voucher::getVoucher('aldea');
+										$detalleVoucher->valor_detalle_voucher = $registerPhase->valor_asignacion_rfu;
+										$detalleVoucher->saldo_detalle_voucher = $registerPhase->valor_asignacion_rfu;
+										$detalleVoucher->fecha_detalle_voucher = date('Y-m-d');
+										$detalleVoucher->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+										$detalleVoucher->save();
 
 										// Insert Score
 										$registerScore = new PuntajeRegistroFase();
