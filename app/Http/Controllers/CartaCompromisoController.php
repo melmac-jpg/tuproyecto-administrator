@@ -204,7 +204,7 @@ class CartaCompromisoController extends Controller
 
                             Innpulsa::notificationLetterEngagement($registerPhase->codigo_registro_fase_usuario, $user);
 
-                            $registerPhase->codigo_estado = Estado::getState('linked');
+                            // $registerPhase->codigo_estado = Estado::getState('linked');
                             $registerPhase->save();
                         break;
                     }

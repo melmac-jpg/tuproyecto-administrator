@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, App, TuProyecto;
 
-use App\Models\Core\Encuesta, App\Models\Core\UsuarioEncuesta, App\Models\Core\ItemOpcionEncuesta, App\Models\Core\TipoCampoPregunta, App\Models\Core\RespuestaEncuesta, App\Models\Seguridad\Usuario, App\Models\Core\Estado, Custom\Innpulsa, App\Models\Core\Ciudad, App\Models\Core\SectorInteres, App\Models\Core\NivelEducacion, App\Models\Core\PreguntaEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\OpcionPreguntaEncuesta;
+use App\Models\Core\Encuesta, App\Models\Core\UsuarioEncuesta, App\Models\Core\AsignacionJurado, App\Models\Core\PuntajeRegistroFase, App\Models\Core\CategoriaProducto, App\Models\Core\RegistroFaseUsuario, App\Models\Core\ItemOpcionEncuesta, App\Models\Core\TipoCampoPregunta, App\Models\Core\RespuestaEncuesta, App\Models\Seguridad\Usuario, App\Models\Core\Estado, Custom\Innpulsa, App\Models\Core\Ciudad, App\Models\Core\SectorInteres, App\Models\Core\NivelEducacion, App\Models\Core\PreguntaEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\OpcionPreguntaEncuesta;
 
 class RespuestaController extends Controller
 {
@@ -389,5 +389,65 @@ class RespuestaController extends Controller
     $pdf->loadHTML(view('reports.forms.default', $data)->render());
 
     return $pdf->stream(sprintf('%s_%s.pdf', 'resultado_postulacion', date('YmdHms')));
+  }
+
+  public function exportarPDF($register) {
+    // Decrypt src-params
+    list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($register);
+    if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
+      return response()->json(['success' => false, 'errors' => 'El código de registro fase no es un número ']);
+    }
+
+    $register = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
+    if(!$register instanceof RegistroFaseUsuario) {
+      abort(404);
+      return response()->json(['success' => false, 'errors' => 'No se encontro el registro fase usuario']);
+    }
+
+    $score = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $register->codigo_registro_fase_usuario)->first();
+    if(!$score instanceof PuntajeRegistroFase) {
+      DB::rollback();
+      return response()->json(['success' => false, 'errors' => 'Aun no se ha evaluado en este momento']);
+    }
+
+    // Get Data User
+    $dataUser = Usuario::getUserByEntity($register->codigo_usuario);
+    if(!$dataUser instanceof Usuario) {
+      return response()->json(['success' => false, 'errors' => 'La entidad no pertenece a un usuario registrado.']);
+    }
+
+    $recomendations = AsignacionJurado::select('resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion')
+      ->join('core.resultado_evaluacion_emprendimiento', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=','asignacion_jurado.codigo_asignacion_jurado')
+      ->where('asignacion_jurado.codigo_registro_fase_usuario', $register->codigo_registro_fase_usuario)->get();
+
+    if($register->valor_asignacion_rfu > 0) {
+      $categories = CategoriaProducto::getCategories($register->codigo_registro_fase_usuario);
+
+      $data = [];
+      $data['title'] = 'Notificación Reto 2 ¡Conversa con Expertos! de ALDEA';
+      $data['entity_name'] = $dataUser->entity_name;
+      $data['recomendations'] = $recomendations;
+      $data['categories'] = $categories;
+      $data['score'] = $score->valor_puntaje_registro_fase;
+      $data['total_keys'] = $register->valor_asignacion_rfu;
+      $data['fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
+
+      $pdf = App::make('dompdf.wrapper');
+      $pdf->loadHTML(view('reports.program.innpulsa.response', $data)->render());
+      return $pdf->stream(sprintf('%s_%s.pdf', 'resultado_reto_2', date('YmdHms')));
+    } else {
+
+      $data = [];
+      $data['title'] = 'Notificación Reto 2 ¡Conversa con Expertos! de ALDEA';
+      $data['entity_name'] = $dataUser->entity_name;
+      $data['recomendations'] = $recomendations;
+      $data['score'] = $score->valor_puntaje_registro_fase;
+      $data['total_keys'] = $register->valor_asignacion_rfu;
+      $data['fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
+
+      $pdf = App::make('dompdf.wrapper');
+      $pdf->loadHTML(view('reports.program.innpulsa.response_refuse', $data)->render());
+      return $pdf->stream(sprintf('%s_%s.pdf', 'resultado_reto_2', date('YmdHms')));
+    }
   }
 }

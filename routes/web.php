@@ -335,6 +335,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function(){
 			Route::get('exportar/{usersurvey}', ['as' => 'exportar', 'uses' => 'RespuestaController@exportar']);
+			Route::get('pdf/{register}', ['as' => 'pdf', 'uses' => 'RespuestaController@exportarPDF']);
       		Route::get('exportarservices/{usersurvey}', ['as' => 'exportSpecializedService', 'uses' => 'RespuestaController@exportSpecializedService']);
 		});
 		Route::group(['prefix' => 'pregunta', 'as' => 'pregunta.'], function(){
