@@ -11,7 +11,7 @@ use Arturgrigio\GoogleCalendar\Event;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use Datatables, Log, DB, Auth, App, AWS, Carbon;
+use Datatables, Log, DB, Queue, Auth, App, AWS, Carbon;
 
 use App\Models\Seguridad\Usuario, App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo, App\Models\Core\NivelEducacion, App\Models\Core\ListaOcupacion, App\Models\Core\LocalidadCiudad, App\Models\Core\BarrioLocalidad, App\Models\Core\Estrato, App\Models\Core\TipoVivienda, App\Models\Core\SectorTrabajo, App\Models\Core\Autodenominacion, App\Models\Core\GrupoPoblacional, App\Models\Core\GrupoComunitario, App\Models\Core\GrupoSocial;
 use SendEmail;
@@ -57,21 +57,22 @@ class EventoController extends Controller
      */
     public function create()
     {
-		$stratum = Estrato::stratum();
-		$zone = BarrioLocalidad::zone([]);
-    $calendars = Calendario::getCalendars();
-		$workSector = SectorTrabajo::workSector();
-		$socialGroup = GrupoSocial::socialGroup();
-		$housingType = TipoVivienda::housingType();
-		$locations = LocalidadCiudad::locations([]);
-		$levels = NivelEducacion::levelsEducation();
-		$employment = ListaOcupacion::employmentList();
-		$communityGroup = GrupoComunitario::communityGroup();
-		$selfDomination = Autodenominacion::selfDomination();
-		$populationGroup = GrupoPoblacional::populationGroup();
-		$privacyContent = PrivacidadContenido::getContentPrivacy();
-		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
-        return view('event.create-edit', compact('privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup'));
+      $stratum = Estrato::stratum();
+      $zone = BarrioLocalidad::zone([]);
+      $calendars = Calendario::getCalendars();
+      $workSector = SectorTrabajo::workSector();
+      $socialGroup = GrupoSocial::socialGroup();
+      $housingType = TipoVivienda::housingType();
+      $locations = LocalidadCiudad::locations([]);
+      $levels = NivelEducacion::levelsEducation();
+      $employment = ListaOcupacion::employmentList();
+      $communityGroup = GrupoComunitario::communityGroup();
+      $selfDomination = Autodenominacion::selfDomination();
+      $populationGroup = GrupoPoblacional::populationGroup();
+      $privacyContent = PrivacidadContenido::getContentPrivacy();
+      $eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
+
+      return view('event.create-edit', compact('privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup'));
     }
 
     /**
@@ -98,7 +99,6 @@ class EventoController extends Controller
               $event->sync_algolia = 1;
               $event->save();
 
-
               $eventInstitucion = new EventoInstitucion;
               $eventInstitucion->codigo_evento = $event->codigo_evento;
               $eventInstitucion->codigo_institucion = session('institution')->codigo_institucion;
@@ -110,6 +110,14 @@ class EventoController extends Controller
                 $event->sync_algolia = 3;
                 $event->save();
                 $event->desyncIndex();
+              }
+
+              if ($event instanceof Evento) {
+                if ($request->has('inpMeet')) {
+                  if ($request->inpMeet == '1') {
+                    Queue::push('App\Models\Core\Evento@createMeet', ['event' => $event->codigo_evento]);
+                  }
+                }
               }
 
               // Commit Transaction
