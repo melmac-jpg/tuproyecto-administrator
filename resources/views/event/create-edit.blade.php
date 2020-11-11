@@ -113,13 +113,13 @@
 										</div>
 									</div>
 									<div class="row">
-                    <div class="col-md-1 col-sm-1 col-xs-12">
-                      <div class="checkbox-inline">
-                        <label class="checkbox-inline">
-                          <input type="checkbox" name="pago_evento" class="flat" {{ isset($event) ? $event->pago_evento ? 'checked' : '' : '' }}> <strong>Evento Pago</strong>
-                        </label>
-                      </div>
-                    </div>
+										<div class="col-md-1 col-sm-1 col-xs-12">
+										<div class="checkbox-inline">
+											<label class="checkbox-inline">
+											<input type="checkbox" name="pago_evento" class="flat" {{ isset($event) ? $event->pago_evento ? 'checked' : '' : '' }}> <strong>Evento Pago</strong>
+											</label>
+										</div>
+										</div>
 										<div class="col-md-3 col-sm-4 col-xs-12">
 											<label>Tipo <span class="required">*</span></label>
 											<select type="text" name="codigo_tipo_evento_calendario" id="codigo_tipo_evento_calendario" class="form-control" required>
@@ -152,14 +152,29 @@
                         </label>
                       </div>
                     </div>
-										<div class="col-md-6 col-xs-6">
-											<label>Descripción <span class="required">*</span></label>
-											<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
-										</div>
+					<div class="col-md-6 col-xs-6">
+						<label>Descripción <span class="required">*</span></label>
+						<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
+					</div>
                     <div class="col-md-4 col-sm-4 col-xs-2">
                       <label>Cantidad de horas</label>
                       <input type="number" name="cantidad_horas" id="cantidad_horas" class="form-control" value="{{ isset($event) ? $event->cantidad_horas : '' }}">
-                    </div>
+					</div>
+					<div class="col-md-4 col-sm-4 col-xs-2">
+						<label>Meet</label>
+						<select name="inpMeet" id="inpMeet" class="form-control">
+							@if (isset($event))
+								@if (isset($event->meet))
+									<option value="1" selected> Si </option>
+									<option value="0"> No </option>
+								@endif
+							@else
+								<option value=""> Seleccione </option>
+								<option value="1"> Si </option>
+								<option value="0"> No </option>
+							@endif
+						</select>
+					  </div>
 									</div>
 									<div class="row">
 										<div class="col-md-12">

@@ -96,6 +96,9 @@ class Kernel extends ConsoleKernel
 
         // Promotions
         Commands\Promotions\ChangeStatePromotions::class,
+
+        // Google Api
+        Commands\GoogleApi\MakeMeetConference::class,
     ];
 
     /**
