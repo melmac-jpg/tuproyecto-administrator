@@ -819,6 +819,7 @@ class FaseUsuarioController extends Controller
 										$register->hora_registro_fase_usuario = date('H:i:s');
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 										$register->visualizacion_usuario = false;
+										$register->valor_asignacion_rfu = $registerPhase->valor_asignacion_rfu;
 										$register->save();
 
 										$usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
@@ -1778,6 +1779,7 @@ class FaseUsuarioController extends Controller
 										$register->hora_registro_fase_usuario = date('H:i:s');
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 										$register->visualizacion_usuario = false;
+										$register->valor_asignacion_rfu = $registerPhase->valor_asignacion_rfu;
 										$register->save();
 
 										$usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);

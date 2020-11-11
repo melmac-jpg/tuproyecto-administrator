@@ -424,7 +424,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
     	$query->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('terms'));
 		$query->whereRaw('aceptacion_terminos.fecha_aceptacion_terminos is not null');
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
-
+		
 		// Filter Order
 		$order = null;
 		$columns = null;
