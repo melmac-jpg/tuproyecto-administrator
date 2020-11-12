@@ -488,6 +488,9 @@ class LoadProducts extends Command
                 $categoria = trim($resul['categoria']);
                 $resumen_producto = trim($resul['resumen_producto']);
                 $unidades_disponibles = trim($resul['unidades_disponibles']);
+                if($unidades_disponibles == ""){
+                    $unidades_disponibles = 100;
+                }
                 
                 $codigo_categoria_producto_institucion = "";
 
