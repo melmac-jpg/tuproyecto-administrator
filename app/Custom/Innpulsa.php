@@ -1782,8 +1782,8 @@ class Innpulsa
 		$header[] = 'Usuario';
 		$header[] = 'Genero_0';
 		$header[] = 'Nacimiento_0';
-		$header[] = 'Razon Social';
-		$header[] = 'Id Empres';
+		$header[] = 'RazonSocial';
+		$header[] = 'IdEmpres';
 		$header[] = 'CIIU_0';
 		$header[] = 'Nit';
 		$header[] = 'Postula';
