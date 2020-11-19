@@ -158,6 +158,7 @@ class ReportMonitoreoAldea20 extends Command
         $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
         $query->orderBy('fecha_registro_convocatoria', 'asc');
         $query->orderBy('hora_registro_convocatoria','asc');
+        $query->limit(10);
         $data = $query->get();
         \Log::info("termino consulta \n");
         // Prepare file
@@ -174,7 +175,7 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->appendRow([
                 'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
                 'Reto 1 y Reto 1.2','','','','','','','','','','','','','','','','','','','','','','',
-                'Reto 1.3','','','','','','','','','','','','','','','','','',
+                'Reto 1.3','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
                 'Reto 2'
             ]);
             $sheet->mergeCells('A1:AM1');
@@ -189,15 +190,15 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setAlignment('center');
             });
 
-            $sheet->mergeCells('BK1:CB1');
-            $sheet->cells('BK1:CB1', function($cells) {
+            $sheet->mergeCells('BK1:CM1');
+            $sheet->cells('BK1:CM1', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->mergeCells('CC1:CR1');
-            $sheet->cells('CC1:CR1', function($cells) {
+            $sheet->mergeCells('CN1:DR1');
+            $sheet->cells('CN1:DR1', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -248,13 +249,13 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBackground('#F5D0A9');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BK2:CB2', function($cells) {
+            $sheet->cells('BK2:CM2', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CC2:CR2', function($cells) {
+            $sheet->cells('CN2:DR2', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -283,13 +284,13 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BK3:CB3', function($cells) {
+            $sheet->cells('BK3:CM3', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CC3:CR3', function($cells) {
+            $sheet->cells('CN3:DR3', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -312,13 +313,13 @@ class ReportMonitoreoAldea20 extends Command
             });
             // Three level titles
             $sheet->appendRow([
-                'Código Secuencial',
-                'Fecha de Postulación/Registro',
+                'Código',
+                'FechaPostulacion',
                 'Tienes empresa legalmente constituida (SI/NO)',
                 'Tipo de Postulación (Persona Natural / Persona Jurídica) Proyecto-Empresa',
-                'Nombre proyecto/Empresa',
-                'Ciudad del emprendimiento',
-                'Departamento del emprendimiento',
+                'RazonSocial',
+                'CiudadEmprendimiento',
+                'DepartamentoEmprendimiento',
                 'Región',
                 'Género',
                 'Nombres',
@@ -348,78 +349,104 @@ class ReportMonitoreoAldea20 extends Command
                 'NIT',
                 'Razón Social',
                 'CIIU',
-                'Actividad Económica',
-                'Sector Económico o Industria',
+                'Actividad',
+                'Sector',
                 'Nivel de estudio del Emprendedor o Empresario',
                 // Reto 1
-                'Empresa constituida ( Puntaje obtenido )',
-                'Personería Jurídica',
-                'Personería Jurídica ( Puntaje obtenido )',
-                'Menos de 7 años',
-                'Menos de 7 años ( Puntaje obtenido )',
-                'Más de $100 millones',
-                'Más de $100 millones ( Puntaje obtenido )',
-                'Proyecciones año 3 $100M + ventas iniciales',
-                'Proyecciones año 3 $100M + ventas iniciales ( Puntaje obtenido )',
-                'Equipo emprendedor',
-                'Equipo emprendedor ( Puntaje obtenido )',
-                'Dedicación 100% líder',
-                'Dedicación 100% líder ( Puntaje obtenido )',
-                'No está buscando trabajo',
-                'No está buscando trabajo ( Puntaje obtenido )',
-                'Total Puntaje Final Momento 1',
+                'EmpresaConstituida',
+                'PersoneriaJuridica',
+                'Score_PersoneriaJuridica',
+                'Menos7años',
+                'Score_Menos7años',
+                'Mas_100M',
+                'Score_Mas_100M',
+                'Proy_3años_100M',
+                'Score_Proy_3años_100M',
+                'EquipoEmprendedor',
+                'Score_EquipoEmprendedor',
+                'Dedicacion100',
+                'Score_Dedicacion100',
+                'NoBuscandoTrabajo',
+                'Score_NoBuscandoTrabajo',
+                'Score_final_1_1',
                 // Reto  1.2
-                'Observaciones Evaluación Reto 1.2',
-                'Resultado Reto 1.2',
-                'Nombre del Evaluador Reto 1.2',
+                'Obs_Eva_1_2',
+                'Score_Resul_1_2',
+                'Nom_Eva_1_2',
                 'Fecha de asignación de la postulación al evaluador',
                 'Fecha Evaluación Reto 1.2',
                 'Fecha de Notificación',
-                'Puntaje final Reto 1.2',
+                'Score_final_1_2',
                 // Reto 1.3
-                'Nombre evaluador 1',
+                'Nom_Eva1_1_3',
                 'Fecha asignacion evaluador 1',
-                'Puntaje evaluador 1',
-                'Comentario evaluador 1',
+                'Calificación Innovación Evaluador 1',
+                'Calificación Validación Evaluador 1',
+                'Calificación Potencial Evaluador 1',
+                'Calificación Equipo Evaluador 1',
+                'Coment_Eva1_1_3',
                 'Fecha asignacion evaluador 2',
-                'Nombre evaluador 2',
-                'Puntaje evaluador 2',
-                'Comentario evaluador 2',
-                'Promedio final',
+                'Nom_Eva2_1_3',
+                'Calificación Innovación Evaluador 2',
+                'Calificación Validación Evaluador 2',
+                'Calificación Potencial Evaluador 2',
+                'Calificación Equipo Evaluador 2',
+                'Coment_Eva2_1_3',
+                'Puntaje componente de innovación reto 1_3',
+                'Puntaje componente de validación reto 1_3',
+                'Puntaje componente de potencial reto 1_3',
+                'Puntaje componente de Equipo  reto 1_3',
+                'Score_final_1_3',
+                'Validación de recursos (Pasa / No pasa)',
                 'Lider 1 - Nombres y apellidos',
                 'Lider 1 - Sexo',
-                'Integrante 2 - Nombres y apellidos',
-                'Integrante 2 - Sexo',
-                'Integrante 3 - Nombres y apellidos',
-                'Integrante 3 - Sexo',
-                'Integrante 4 - Nombres y apellidos',
-                'Integrante 4 - Sexo',
-                'Resultado final reto 1.3',
+                'NomInt_2',
+                'GeneroInt_2',
+                'NomInt_3',
+                'GeneroInt_3',
+                'NomInt_4',
+                'GeneroInt_4',
+                'Score_final_1_3',
                 // Reto 2
-                'Nombre evaluador 1',
-                'Puntaje evaluador 1',
-                'Comentario evaluador 1',
-                'Nombre evaluador 2',
-                'Puntaje evaluador 2',
-                'Comentario evaluador 2',
-                'Nombre evaluador 3',
-                'Puntaje evaluador 3',
-                'Comentario evaluador 3',
+                'Nom_Exp1_2',
+                'Calificación Innovación experto 1',
+                'Calificación Mercado experto 1',
+                'Calificación Alineación experto 1',
+                'Calificación Recomendación experto 1',
+                'Comen_Exp1_2',
+                'Nom_Exp2_2',
+                'Calificación Innovación experto 2',
+                'Calificación Mercado experto 2',
+                'Calificación Alineación experto 2',
+                'Calificación Recomendación experto 2',
+                'Comen_Exp2_2',
+                'Nom_Exp3_2',
+                'Calificación Innovación experto 3',
+                'Calificación Mercado experto 3',
+                'Calificación Alineación experto 3',
+                'Calificación Recomendación experto 3',
+                'Comen_Exp3_2',
+                'Puntaje componente Innovación reto 2',
+                'Puntaje componente Mercado reto 2',
+                'Puntaje componente Equipo reto 2',
+                'Puntaje componente Alineación reto 2',
+                'Puntaje componente Recomendación reto 2',
                 'Fecha de conversatorio',
                 'Resultado',
-                'Llave asignada',
-                'Categoria asignada 1',
-                'Categoria asignada 2',
-                'Categoria asignada 3',
-                'Puntaje Final Reto 2'
+                'Puntaje Final Llave',
+                'Llave_asignada',
+                'CategoriaAsignada1',
+                'CategoriaAsignada2',
+                'CategoriaAsignada3',
+                'Score_final_2'
             ]);
 
             $sheet->setBorder('A4:AM4', 'thin');
             $sheet->setBorder('AV4:BR4', 'thin');
             $sheet->setBorder('I4:V4', 'thin');
             $sheet->setBorder('W4:AH4', 'thin');
-            $sheet->setBorder('BK4:CB4', 'thin');
-            $sheet->setBorder('CC4:CR4', 'thin');
+            $sheet->setBorder('BK4:CM4', 'thin');
+            // $sheet->setBorder('CC4:CR4', 'thin');
 
             $sheet->cells('A4:AM4', function ($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
@@ -441,13 +468,13 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BK4:CB4', function($cells) {
+            $sheet->cells('BK4:CM4', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CC4:CR4', function($cells) {
+            $sheet->cells('CN4:DR4', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -607,13 +634,24 @@ class ReportMonitoreoAldea20 extends Command
                     $value->puntaje_total_eval_emprendi,
                     $evaluador1_reto13,
                     $fecha_asignacion_evaluador1_reto13,
-                    $puntaje_evaluador1_reto13,
+                    'Calificación Innovación Evaluador 1',
+                    'Calificación Validación Evaluador 1',
+                    'Calificación Potencial Evaluador 1',
+                    'Calificación Equipo Evaluador 1',
                     $comentario_evaluador1_reto13,
                     $fecha_asignacion_evaluador2_reto13,
                     $evaluador2_reto13,
-                    $puntaje_evaluador2_reto13,
+                    'Calificación Innovación Evaluador 2',
+                    'Calificación Validación Evaluador 2',
+                    'Calificación Potencial Evaluador 2',
+                    'Calificación Equipo Evaluador 2',
                     $comentario_evaluador2_reto13,
+                    'Puntaje componente de innovación reto 1_3',
+                    'Puntaje componente de validación reto 1_3',
+                    'Puntaje componente de potencial reto 1_3',
+                    'Puntaje componente de Equipo  reto 1_3',
                     $promedio_reto13,
+                    'Validación de recursos (Pasa / No pasa)',
                     isset($this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre : '',
                     isset($this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero : '',
                     isset($this->getNameAndGenderTeam('SecondIntegrant__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('SecondIntegrant__Name', $value->codigo_usuario_encuesta)->nombre : '',
@@ -624,16 +662,31 @@ class ReportMonitoreoAldea20 extends Command
                     isset($this->getNameAndGenderTeam('FourIntegrant__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('FourIntegrant__Gender', $value->codigo_usuario_encuesta)->genero : '',
                     $this->getFinalScore($value->crfu_reto13),
                     $evaluador1_reto2,
-                    $puntaje_evaluador1_reto2,
+                    'Calificación Innovación experto 1',
+                    'Calificación Mercado experto 1',
+                    'Calificación Alineación experto 1',
+                    'Calificación Recomendación experto 1',
                     $comentario_evaluador1_reto2,
                     $evaluador2_reto2,
-                    $puntaje_evaluador2_reto2,
+                    'Calificación Innovación experto 2',
+                    'Calificación Mercado experto 2',
+                    'Calificación Alineación experto 2',
+                    'Calificación Recomendación experto 2',
                     $comentario_evaluador2_reto2,
                     $evaluador3_reto2,
-                    $puntaje_evaluador3_reto2,
+                    'Calificación Innovación experto 3',
+                    'Calificación Mercado experto 3',
+                    'Calificación Alineación experto 3',
+                    'Calificación Recomendación experto 3',
                     $comentario_evaluador3_reto2,
+                    'Puntaje componente Innovación reto 2',
+                    'Puntaje componente Mercado reto 2',
+                    'Puntaje componente Equipo reto 2',
+                    'Puntaje componente Alineación reto 2',
+                    'Puntaje componente Recomendación reto 2',
                     $fecha_conversatorio,
                     $promedio_reto2,
+                    'Puntaje Final Llave',
                     $value->valor_llaves,
                     isset($categorias_marketplace_reto2[0]) ? $categorias_marketplace_reto2[0] : '',
                     isset($categorias_marketplace_reto2[1]) ? $categorias_marketplace_reto2[1] : '',
