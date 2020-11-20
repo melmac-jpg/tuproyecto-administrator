@@ -1,24 +1,21 @@
 <?php
 
-namespace App\Console\Commands\Compensar;
+namespace App\Console\Commands;
 
-use App\Models\Core\ClaseTipoEvento;
-use App\Models\Core\Evento;
-use App\Models\Core\RegistroConvocatoria;
-use App\Models\Core\TipoEvento;
+use App\Models\Core\Asesoria;
 use App\Models\Param\Institucion;
 use App\Models\Seguridad\Usuario;
 use Illuminate\Console\Command;
-use DB, Excel, Storage, SendEmail;
+use Log, DB, Excel, Storage, SendEmail;
 
-class Events extends Command
+class Mentorias extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'admin:mentorias {user}';
+    protected $signature = 'admin:mentorias {user} {institution}';
 
     /**
      * The console command description.
@@ -44,55 +41,70 @@ class Events extends Command
      */
     public function handle()
     {
+      
       // Valid user
       $user = Usuario::find($this->argument('user'));
       if(!$user instanceof Usuario) {
         throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
       }
 
-      $query = Evento::query();
-      $query->select('evento.nombre_evento', 'evento.fecha_evento', 'evento.lugar_evento', 'usuario.nombre_usuario', DB::raw("CONCAT( persona.primer_apellido_persona, ' ', persona.segundo_apellido_persona ) as apellido_usuario"), 'usuario.movil_usuario', 'usuario.correo_electronico',
-      'usuario.identificacion_usuario', 'tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.certificado_evento', 'usuario_evento.fecha_certificado', 'usuario_evento.codigo_usuario_evento as codigo_certificado',
-      DB::raw("COUNT(asistencia_sesion.codigo_sesion_evento::text) as asistencia_usuario"));
-      $query->join('core.evento_institucion', 'evento_institucion.codigo_evento', '=', 'evento.codigo_evento');
-      $query->join('core.tipo_evento_calendario', 'tipo_evento_calendario.codigo_tipo_evento_calendario', '=', 'evento_institucion.codigo_tipo_evento_calendario');
-      $query->leftJoin('core.usuario_evento', 'usuario_evento.codigo_evento', '=', 'evento.codigo_evento');
-      $query->leftJoin('core.usuario_institucion', 'usuario_institucion.codigo_usuario_institucion', '=', 'usuario_evento.codigo_usuario_institucion');
-      $query->leftJoin('core.asistencia_sesion', 'usuario_evento.codigo_usuario_evento', 'asistencia_sesion.codigo_usuario_evento');
-      $query->leftJoin('core.sesion_evento', 'sesion_evento.codigo_sesion_evento', '=', 'asistencia_sesion.codigo_sesion_evento');
-      $query->leftJoin('seguridad.usuario', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario');
-      $query->leftJoin('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
-      $query->leftJoin('core.tipo_identificacion', 'tipo_identificacion.codigo_tipo_identificacion', '=', 'usuario.tipo_identificacion_usuario');
-      $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'usuario.codigo_ciudad');
-      $query->where('evento_institucion.codigo_institucion', '=', Institucion::institution('compensar'));
-      $query->where('tipo_evento_calendario.codigo_clase_tipo_evento', '=', ClaseTipoEvento::getClass('platform'));
-      $query->groupBy('evento.nombre_evento',  'evento.fecha_evento', 'usuario.nombre_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona',
-        'usuario.movil_usuario', 'usuario.correo_electronico',
-      'usuario.identificacion_usuario', 'tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.certificado_evento', 'usuario_evento.fecha_certificado', 'usuario_evento.codigo_usuario_evento',
-      'evento.fecha_evento', 'evento.lugar_evento');
-      $query->orderBy('evento.nombre_evento', 'ASC');
-      $dataQuery = $query->get();
-      $filename = sprintf('%s_%s.xlsx', 'reporte_general_evento', date('YmdHms'));
-      $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('compensar'), $user->codigo_usuario, $filename);
+      $institution = Institucion::find($this->argument('institution'));
+      if(!$institution instanceof Institucion) {
+        throw new \Exception("Error recuperando institucion {$this->argument('institution')}.");
+      }
+
+      $query = Asesoria::query();
+      $query->select(
+          'asesoria.codigo_asesoria',
+          'asesoria.fecha_asesoria',
+          'asesoria.hora_asesoria',
+          DB::raw("CONCAT( mentor.nombre_usuario, ' ', p_mentor.primer_apellido_persona ) as nombre_mentor"),
+          DB::raw("CONCAT( mentorizado.nombre_usuario, ' ', p_mentorizado.primer_apellido_persona ) as nombre_mentorizado"),
+          'at_mentor.fecha_aceptacion_terminos',
+          'usuario_entidad.nombre_usuario as nombre_entidad',
+          'mentor.identificacion_usuario as identificacion_mentor',
+          'mentor.correo_electronico as email_mentor',
+          'mentorizado.identificacion_usuario as identificacion_mentorizado',
+          'mentorizado.correo_electronico as correo_mentorizado',
+          'estado.nombre_estado'
+        );
+      $query->join('aprende.asesoria_institucion as ai', 'asesoria.codigo_asesoria', '=', 'ai.codigo_asesoria');
+      $query->join('core.estado', 'ai.codigo_estado', '=', 'estado.codigo_estado');
+      $query->join('seguridad.usuario as mentor', 'asesoria.seg_codigo_usuario', '=', 'mentor.codigo_usuario');
+      $query->join('core.persona as p_mentor', 'mentor.codigo_usuario', '=', 'p_mentor.codigo_usuario');
+      $query->join('core.usuario_institucion as ui_mentor', 'mentor.codigo_usuario', '=', 'ui_mentor.codigo_usuario');
+      $query->join('seguridad.aceptacion_terminos as at_mentor', 'ui_mentor.codigo_usuario_institucion', '=', 'at_mentor.codigo_usuario_institucion');
+      $query->join('param.version_terminos as vt', 'at_mentor.codigo_version_terminos', '=', 'vt.codigo_version_terminos');
+      $query->join('param.terminos_condiciones as tc', 'vt.codigo_terminos_condiciones', '=', 'tc.codigo_terminos_condiciones');
+      $query->join('seguridad.usuario as mentorizado', 'asesoria.codigo_usuario', '=', 'mentorizado.codigo_usuario');
+      $query->join('core.persona as p_mentorizado', 'mentorizado.codigo_usuario', '=', 'p_mentorizado.codigo_usuario');
+      $query->join('core.entidad', 'asesoria.codigo_entidad', '=', 'entidad.codigo_entidad');
+      $query->join('seguridad.usuario as usuario_entidad', 'entidad.codigo_usuario', '=', 'usuario_entidad.codigo_usuario');
+      $query->where('ai.codigo_institucion', '=', $institution->codigo_institucion);
+      $query->where('tc.tipo_terminos', '=', 4);
+      $query->orderBy('asesoria.fecha_asesoria', 'ASC');
+      $query->orderBy('asesoria.hora_asesoria', 'ASC');
+      $dataQuery = $query->get();     
+      
+      $filename = sprintf('%s_%s.xlsx', 'reporte_general_mentoria', date('YmdHms'));
+      $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
       $file = Excel::create($filename, function($excel) use ($dataQuery) {
         $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
           $sheet->setAllBorders('thin');
           $array = array(
-            'Nombre Evento',
-            'Fecha evento',
-            'Lugar Evento',
-            'Nombres',
-            'Apellidos',
-            'Celular',
-            'Correo Electronico',
-            'Numero de Documento',
-            'Tipo de identificacion',
-            'Ciudad',
-            'Fecha entrega certificado',
-            'Certificado entregado',
-            'Codigo certificado',
-            'Asistencias'
+            'Fecha asignación mentor',
+            'Hora asignación mentor',
+            'Fecha de aceptación terminos mentor',
+            'Nombre proyecto',
+            'Mentor',
+            //'Fecha aceptación solicitud',
+            'Cédula mentor',
+            'Email mentor',
+            'Cédula emprendedor',
+            'Nombre emprendedor',
+            'Correo emprendedor',
+            'Estado proceso'
           );
 
           $sheet->rows(array(
@@ -101,41 +113,42 @@ class Events extends Command
 
           foreach ($dataQuery as $value) {
             $sheet->appendRow([
-              $value->nombre_evento,
-              $value->fecha_evento,
-              $value->lugar_evento,
-              $value->nombre_usuario,
-              $value->apellido_usuario,
-              $value->movil_usuario,
-              $value->correo_electronico,
-              $value->identificacion_usuario,
-              $value->nombre_tipo_identificacion,
-              $value->nombre_ciudad,
-              isset($value->fecha_certificado) ? $value->fecha_certificado : '',
-              isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
-              isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_certificado : '',
-              isset($value->asistencia_usuario) && $value->asistencia_usuario != 0 ? $value->asistencia_usuario : 'Sin asistencia'
+              $value->fecha_asesoria,
+              $value->hora_asesoria,
+              $value->fecha_aceptacion_terminos,
+              $value->nombre_entidad,
+              $value->nombre_mentor,
+              //$value->codigo_asesoria,
+              $value->identificacion_mentor,
+              $value->email_mentor,
+              $value->identificacion_mentorizado,
+              $value->nombre_mentorizado,
+              $value->correo_mentorizado,
+              $value->nombre_estado
             ]);
           }
         });
       })->string('xlsx');
 
+      \Log::info("Termino el excel \n");
+
       // Store file to s3
       Storage::put($filepath, $file, 'public');
       // File valid
       if(!Storage::has($filepath)) {
-        throw new \Exception("Error recuperando xls reporte general eventos ($filepath).");
+        throw new \Exception("Error recuperando xls reporte general de mentorias ($filepath).");
       }
       // Get url
       $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
       // Send mail
       $data = [];
       $data['_template'] = 'emails.report';
-      $data['_subject'] = 'Reporte general eventos';
+      $data['_subject'] = 'Reporte general mentorias';
       $data['_to'] = $user->correo_electronico;
       $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
-      $data['_inst'] = Institucion::institution('compensar');
+      $data['_inst'] = $institution->codigo_institucion;
       $data['_url'] = $fileurl;
       SendEmail::notification($data);
+      \Log::info("Termino el reporte \n");
     }
 }

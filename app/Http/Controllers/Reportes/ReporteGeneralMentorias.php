@@ -37,7 +37,8 @@ class ReporteGeneralMentorias extends Controller
     public function store(Request $request)
     {
       \Artisan::queue('admin:mentorias', [
-        'user' => \Auth::user()->codigo_usuario
+        'user' => \Auth::user()->codigo_usuario,
+        'institution' => session('institution')->codigo_institucion,
       ]);
 
       $user = Usuario::find(\Auth::user()->codigo_usuario);

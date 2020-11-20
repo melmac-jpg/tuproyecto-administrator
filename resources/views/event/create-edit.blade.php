@@ -104,7 +104,7 @@
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Calendario <span class="required">*</span></label>
-											<select type="text" name="codigo_calendario" id="codigo_calendario" class="form-control" required>
+											<select type="text" name="codigo_calendario" id="codigo_calendario" class="form-control slc-calendar" required>
 												<option value="">Seleccione...</option>
 												@foreach ($calendars as $calendar)
 													<option value="{{ $calendar->codigo_calendario }}" @if(isset($event) && $calendar->codigo_calendario == $event->codigo_calendario) selected @endif >{{ $calendar->nombre_calendario }}</option>
@@ -113,13 +113,13 @@
 										</div>
 									</div>
 									<div class="row">
-                    <div class="col-md-1 col-sm-1 col-xs-12">
-                      <div class="checkbox-inline">
-                        <label class="checkbox-inline">
-                          <input type="checkbox" name="pago_evento" class="flat" {{ isset($event) ? $event->pago_evento ? 'checked' : '' : '' }}> <strong>Evento Pago</strong>
-                        </label>
-                      </div>
-                    </div>
+										<div class="col-md-1 col-sm-1 col-xs-12">
+										<div class="checkbox-inline">
+											<label class="checkbox-inline">
+											<input type="checkbox" name="pago_evento" class="flat" {{ isset($event) ? $event->pago_evento ? 'checked' : '' : '' }}> <strong>Evento Pago</strong>
+											</label>
+										</div>
+										</div>
 										<div class="col-md-3 col-sm-4 col-xs-12">
 											<label>Tipo <span class="required">*</span></label>
 											<select type="text" name="codigo_tipo_evento_calendario" id="codigo_tipo_evento_calendario" class="form-control" required>
@@ -152,14 +152,29 @@
                         </label>
                       </div>
                     </div>
-										<div class="col-md-6 col-xs-6">
-											<label>Descripción <span class="required">*</span></label>
-											<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
-										</div>
+					<div class="col-md-6 col-xs-6">
+						<label>Descripción <span class="required">*</span></label>
+						<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
+					</div>
                     <div class="col-md-4 col-sm-4 col-xs-2">
                       <label>Cantidad de horas</label>
                       <input type="number" name="cantidad_horas" id="cantidad_horas" class="form-control" value="{{ isset($event) ? $event->cantidad_horas : '' }}">
-                    </div>
+					</div>
+					<div class="col-md-4 col-sm-4 col-xs-2">
+						<label>Meet</label>
+						<select name="inpMeet" id="inpMeet" class="form-control">
+							@if (isset($event))
+								@if (isset($event->meet))
+									<option value="1" selected> Si </option>
+									<option value="0"> No </option>
+								@endif
+							@else
+								<option value=""> Seleccione </option>
+								<option value="1"> Si </option>
+								<option value="0"> No </option>
+							@endif
+						</select>
+					  </div>
 									</div>
 									<div class="row">
 										<div class="col-md-12">
@@ -716,166 +731,33 @@
 		<div id="participant-list-event">
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-guest-event', 'class' =>'')) !!}
-					<div class="row">
-            <div class="col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
-              <div class="control-group">
-                <div class="controls">
-                  <label>Usuario</label>
-                  <div class="input-prepend input-group">
-                    <span class="add-on input-group-addon tp_input-search_entity_invitation" data-title="Buscador de entidades por invitar" data-field="entidad_filter_data_invitation"><i class="fa fa-search"></i></span>
-                    <input type="text" name="nombre_entidad" id="entidad_filter_data_invitation" class="form-control" data-name="id_entidad_filter_data_invitation"/>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-4 col-sm-4 col-xs-12">
-              <label>Identificacion usuario</label>
-              <input type="text" name="id_entidad_invitation" id="id_entidad_filter_data_invitation" class="form-control" readonly>
-            </div>
-            <div class="col-md-4 col-sm-4 col-xs-12">
-              <label>Programas</label>
-              <select name="codigo_convocatoria" id="codigo_convocatoria" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('convocatoria.index') ) %>" data-placeholder="Selecciona un programa" placeholder="Selecciona un programa" data-param="list" style="width: 100%">
-							</select>
+				<div class="row">
+					<div class="col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
+						<div class="control-group">
+							<div class="controls">
+							<label>Usuario</label>
+							<div class="input-prepend input-group">
+								<span class="add-on input-group-addon tp_input-search_entity_invitation" data-title="Buscador de entidades por invitar" data-field="entidad_filter_data_invitation"><i class="fa fa-search"></i></span>
+								<input type="text" name="nombre_entidad" id="entidad_filter_data_invitation" class="form-control" data-name="id_entidad_filter_data_invitation"/>
+							</div>
+							</div>
 						</div>
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Fecha de nacimiento</label>--}}
-{{--							<input type="text" name="fecha_nacimiento_usuario" id="fecha_nacimiento_usuario" class="form-control dateDefault"  data-inputmask="'mask':'9999-99-99'">--}}
-{{--						</div>--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Nivel de educación</label>--}}
-{{--							<select type="text" name="codigo_nivel_educacion" id="codigo_nivel_educacion" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								@foreach ($levels as $level)--}}
-{{--									<option value="{{ $level->codigo_nivel_educacion }}" >{{ $level->nombre_nivel_educacion }}</option>--}}
-{{--								@endforeach--}}
-{{--							</select>--}}
-{{--						</div>--}}
 					</div>
-{{--					<div class="row">--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Ocupación actual</label>--}}
-{{--							<select type="text" name="codigo_lista_ocupacion" id="codigo_lista_ocupacion" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								@foreach ($employment as $value)--}}
-{{--									<option value="{{ $value->codigo_lista_ocupacion }}">{{ $value->nombre_lista_ocupacion }}</option>--}}
-{{--								@endforeach--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Ciudad</label>--}}
-{{--							<select name="codigo_ciudad_usuario" id="codigo_ciudad_usuario" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..."  placeholder="Seleccione..." style="width: 100%">--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Comuna/Corregimiento</label>--}}
-{{--							<select type="text" name="codigo_localidad_ciudad" id="codigo_localidad_ciudad" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								@foreach ($locations as $location)--}}
-{{--									<option value="{{ $location->id }}">{{ $location->text }}</option>--}}
-{{--								@endforeach--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--          </div>--}}
-{{--					<div class="row">--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Barrio</label>--}}
-{{--							<select name="codigo_barrio_localidad" id="codigo_barrio_localidad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.localidades.barrios.index') }}" data-placeholder="Selecciona un barrio" placeholder="Selecciona un barrio" data-param="list" style="width: 100%">--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Estrato</label>--}}
-{{--							<select type="text" name="codigo_estrato" id="codigo_estrato" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								@foreach ($stratum as $value)--}}
-{{--									<option value="{{ $value->codigo_estrato }}">{{ $value->nombre_estrato }}</option>--}}
-{{--								@endforeach--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Tipo de vivienda</label>--}}
-{{--							<select type="text" name="codigo_tipo_vivienda" id="codigo_tipo_vivienda" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								@foreach ($housingType as $value)--}}
-{{--									<option value="{{ $value->codigo_tipo_vivienda }}">{{ $value->nombre_tipo_vivienda }}</option>--}}
-{{--								@endforeach--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--          </div>--}}
-{{--					<div class="row">--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Cabeza de familia</label>--}}
-{{--							<select type="text" name="jefe_hogar" id="jefe_hogar" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								<option value="true">Sí</option>--}}
-{{--								<option value="false">No</option>--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Sector donde trabaja</label>--}}
-{{--							<select type="text" name="codigo_sector_trabajo" id="codigo_sector_trabajo" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								@foreach ($workSector as $value)--}}
-{{--									<option value="{{ $value->codigo_sector_trabajo }}">{{ $value->nombre_sector_trabajo }}</option>--}}
-{{--								@endforeach--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Tiene empresa o unidad productiva</label>--}}
-{{--							<select type="text" name="enterprise" id="enterprise" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								<option value="true">Sí</option>--}}
-{{--								<option value="false">No</option>--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--          </div>--}}
-{{--					<div class="row">--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Autodenominación</label>--}}
-{{--							<select type="text" name="codigo_autodenominacion" id="codigo_autodenominacion" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								@foreach ($selfDomination as $value)--}}
-{{--									<option value="{{ $value->codigo_autodenominacion }}">{{ $value->nombre_autodenominacion }}</option>--}}
-{{--								@endforeach--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Grupo poblacional</label>--}}
-{{--							<select type="text" name="codigo_grupo_poblacional" id="codigo_grupo_poblacional" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								@foreach ($populationGroup as $value)--}}
-{{--									<option value="{{ $value->codigo_grupo_poblacional }}">{{ $value->nombre_grupo_poblacional }}</option>--}}
-{{--								@endforeach--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Grupo comunitario</label>--}}
-{{--							<select type="text" name="codigo_grupo_comunitario" id="codigo_grupo_comunitario" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								@foreach ($communityGroup as $value)--}}
-{{--									<option value="{{ $value->codigo_grupo_comunitario }}">{{ $value->nombre_grupo_comunitario }}</option>--}}
-{{--								@endforeach--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--          </div>--}}
-{{--					<div class="row">--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Grupo social</label>--}}
-{{--							<select type="text" name="codigo_grupo_social" id="codigo_grupo_social" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								@foreach ($socialGroup as $value)--}}
-{{--									<option value="{{ $value->codigo_grupo_social }}">{{ $value->nombre_grupo_social }}</option>--}}
-{{--								@endforeach--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
-{{--							<label>Discapacidad</label>--}}
-{{--							<select type="text" name="disability" id="disability" class="form-control">--}}
-{{--								<option value="">Seleccione...</option>--}}
-{{--								<option value="true">Sí</option>--}}
-{{--								<option value="false">No</option>--}}
-{{--							</select>--}}
-{{--						</div>--}}
-{{--					</div>--}}
+					<div class="col-md-4 col-sm-4 col-xs-12">
+						<label>Identificacion usuario</label>
+						<input type="text" name="id_entidad_invitation" id="id_entidad_filter_data_invitation" class="form-control" readonly>
+					</div>
+					<div class="col-md-4 col-sm-4 col-xs-12">
+						<label>Programas</label>
+						<select name="codigo_convocatoria" id="codigo_convocatoria" class="form-control select-program choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('convocatoria.index') ) %>" data-placeholder="Selecciona un programa" placeholder="Selecciona un programa" data-param="list" style="width: 100%">
+						</select>
+					</div>
+					<div class="col-md-4 col-sm-4 col-xs-12">
+						<label>Fase</label>
+						<select name="phase" id="phase" class="form-control" style="width: 100%">
+							<option value=""> Selecciona una fase </option>
+						</select>
+					</div>
 					<br>
 					<div class="row">
 						<div class="col-xs-12">
@@ -883,9 +765,10 @@
 								<button type="button" class="btn btn-primary btn-search-user-invitation">Buscar</button>
 								<button type="button" class="btn btn-default btn-clear-user-invitation">Limpiar</button>
 								<button type="submit" class="btn btn-success btn-send-user-invitation-all" data-event="{{ isset($event) && !empty($event) ? $event->codigo_evento : '' }}">Invitar</button>
-              </div>
+							</div>
 						</div>
 					</div>
+				</div>
 			    {!! Form::close() !!}
 		   	</div>
 			<br/>

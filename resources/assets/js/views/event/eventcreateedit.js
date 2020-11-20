@@ -43,7 +43,9 @@ app || (app = {});
             'click .btn-add-user-organizer': 'onAddPrincipalOrganizer',
             'click  .btn-clear-user-organizer': 'onClearPrincipalOrganizer',
             'click .btn-certificate' : 'onCertificate',
+            'change .slc-calendar': 'onChangeCalendar',
             'submit #form-guest-event': 'sendUserInvitationAll',
+            'change .select-program': 'onProgram'
         },
         parameters: {
             haveBenefits: 0
@@ -252,6 +254,7 @@ app || (app = {});
                 this.$searchCommunityGroup = this.$('#codigo_grupo_comunitario');
                 this.$searchSocialGroup = this.$('#codigo_grupo_social');
                 this.$searchDisability = this.$('#disability');
+                this.$phase = this.$('#phase');
                 this.$gridSearchTableGuest = this.$('#guest-event-search-table');
                 this.$gridSearchTableUserResponsable = this.$('#user-responsable-search-table');
                 this.$sendInvitationAll = this.$('.btn-send-user-invitation-all');
@@ -353,6 +356,32 @@ app || (app = {});
           this.$searchOrganizerName.val('');
 
           this.gridSearchTableOrganizer.ajax.reload();
+        },
+
+        /**
+         * Change Calendar
+         */
+
+        onChangeCalendar: function(e) {
+            e.preventDefault();
+
+            if($(e.currentTarget).val() != null){
+                $.ajax({
+                    data: { calendar: $(e.currentTarget).val() },
+                    url: window.Misc.urlFull( Route.route('evento.eventtype')),
+                    type: 'get',
+                    success: function (data) {
+                        $('#codigo_tipo_evento_calendario').html('');
+                        $('#codigo_tipo_evento_calendario').append($('<option></option>').text('Seleccione...').val(0));
+                        //recorremos con el metodo each el objeto
+                        $.each(data, function(i) {
+                            console.log('data', data[i]);
+                            //Con los parametros que recibimos en nuestro objeto convocatoria creamos las opciones
+                            $('#codigo_tipo_evento_calendario').append("<option value=\""+data[i].codigo_tipo_evento_calendario+"\">"+data[i].nombre_tipo_evento+"<\/option>");
+                        });
+                    }
+                });
+            }
         },
 
 
@@ -809,6 +838,7 @@ app || (app = {});
                         data.codigo_grupo_comunitario = _this.$searchCommunityGroup.val();
                         data.codigo_grupo_social = _this.$searchSocialGroup.val();
                         data.disability = _this.$searchDisability.val();
+                        data.phase = _this.$phase.val();
                     }
                 },
                 columns: [
@@ -1212,6 +1242,7 @@ app || (app = {});
             this.$searchProgram.select2('val', '');
             this.$searchEntityInvitation.val('');
             this.$searchIdentificationEntityInvitation.val('');
+            this.$phase.val('');
             // this.$searchBirthdate.val('');
             // this.$searchLevelEducation.val('');
             // this.$searchEmployment.val('');
@@ -1426,6 +1457,27 @@ app || (app = {});
                 }
             });
             this.sendUsersInvitationAll.render();
+        },
+
+        onProgram: function(e) {
+            e.preventDefault();
+
+            if($(e.currentTarget).val() != null){
+                $.ajax({
+                    data:{program: $(e.currentTarget).val() },
+                    url: window.Misc.urlFull( Route.route('convocatoria.fase.index')),
+                    type: 'get',
+                    success: function (data) {
+                        $('#phase').html('');
+                        $('#phase').append($('<option></option>').text('Seleccione una fase').val(0));
+                        //recorremos con el metodo each el objeto
+                        $.each(data, function(i) {
+                            //Con los parametros que recibimos en nuestro objeto convocatoria creamos las opciones
+                            $('#phase').append("<option value=\""+data[i].codigo_fase+"\">"+data[i].nombre_fase+"<\/option>");
+                        });
+                    }
+                });
+            }
         }
     });
 })(jQuery, this, this.document);

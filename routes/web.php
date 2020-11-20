@@ -27,15 +27,15 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix Usuarios
 	*/
 	Route::group(['prefix' => 'usuario' , 'as' => 'usuario.'], function() {
-	Route::get('search', ['as' => 'search', 'uses' => 'UsuarioController@search']);
-    Route::get('searchEntities', ['as' => 'searchEntities', 'uses' => 'UsuarioController@searchEntities']);
-    Route::get('unlinkEntities', ['as' => 'unlinkEntities', 'uses' => 'UsuarioController@unlinkEntities']);
-	Route::get('exportar', ['as' => 'exportar', 'uses' => 'UsuarioController@exportar']);
-    Route::get('detail/{user}', ['as' => 'detail', 'uses' => 'UsuarioController@userDetail']);
-	Route::resource('profesion', 'ProfesionPersonaController', ['except' => ['destroy']]);
-	Route::resource('ocupacion', 'OcupacionPersonaController', ['except' => ['destroy']]);
-	Route::resource('rol', 'RolUsuarioController', ['only' => ['index', 'store', 'destroy']]);
-	Route::resource('equipo', 'GrupoUsuarioController', ['only' => ['index', 'show']]);
+		Route::get('search', ['as' => 'search', 'uses' => 'UsuarioController@search']);
+		Route::get('searchEntities', ['as' => 'searchEntities', 'uses' => 'UsuarioController@searchEntities']);
+		Route::get('unlinkEntities', ['as' => 'unlinkEntities', 'uses' => 'UsuarioController@unlinkEntities']);
+		Route::get('exportar', ['as' => 'exportar', 'uses' => 'UsuarioController@exportar']);
+		Route::get('detail/{user}', ['as' => 'detail', 'uses' => 'UsuarioController@userDetail']);
+		Route::resource('profesion', 'ProfesionPersonaController', ['except' => ['destroy']]);
+		Route::resource('ocupacion', 'OcupacionPersonaController', ['except' => ['destroy']]);
+		Route::resource('rol', 'RolUsuarioController', ['only' => ['index', 'store', 'destroy']]);
+		Route::resource('equipo', 'GrupoUsuarioController', ['only' => ['index', 'show']]);
 		Route::group(['prefix' => 'mentoria' , 'as' => 'mentoria.'], function() {
 		Route::resource('sectoreconomico', 'SectorEconomicoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('especialidades', 'EspecialidadUsuarioController', ['only' => ['index', 'store', 'destroy']]);
@@ -88,6 +88,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'convocatoria', 'as' => 'convocatoria.'], function()
 	{
 		Route::get('search', ['as' => 'search', 'uses' => 'ConvocatoriaController@search']);
+		Route::post('cancel', ['as' => 'cancel', 'uses' => 'ConvocatoriaController@cancelRegister']);
 		Route::group(['prefix' => 'fase', 'as' => 'fase.'], function()
 		{
 			Route::group(['prefix' => 'documentador', 'as' => 'documentador.'], function()
@@ -334,6 +335,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function(){
 			Route::get('exportar/{usersurvey}', ['as' => 'exportar', 'uses' => 'RespuestaController@exportar']);
+			Route::get('pdf/{register}', ['as' => 'pdf', 'uses' => 'RespuestaController@exportarPDF']);
       		Route::get('exportarservices/{usersurvey}', ['as' => 'exportSpecializedService', 'uses' => 'RespuestaController@exportSpecializedService']);
 		});
 		Route::group(['prefix' => 'pregunta', 'as' => 'pregunta.'], function(){
@@ -381,8 +383,9 @@ Route::group(['middleware' => 'auth'], function()
 		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function(){
 			Route::get('exportar/{evento}', ['as' => 'exportar', 'uses' => 'EventoController@exportar']);
 		});
-    Route::get('organizadorev', ['as' => 'organizerev', 'uses' => 'OrganizadorEventoController@organizerEvent']);
+    	Route::get('organizadorev', ['as' => 'organizerev', 'uses' => 'OrganizadorEventoController@organizerEvent']);
 		Route::get('search', ['as' => 'search', 'uses' => 'EventoController@search']);
+		Route::get('eventtype', ['as' => 'eventtype', 'uses' => 'EventoController@getEventType']);
 		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('asistencia', 'ControlAsistenciaController', ['only' => ['index', 'store', 'destroy']]);

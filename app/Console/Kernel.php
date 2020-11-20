@@ -37,6 +37,7 @@ class Kernel extends ConsoleKernel
         Commands\Reports\ReporteUniqueTerpel::class,
         Commands\Reports\Evaluation::class,
         Commands\Compensar\Events::class,
+        Commands\Mentorias::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
@@ -95,6 +96,9 @@ class Kernel extends ConsoleKernel
 
         // Promotions
         Commands\Promotions\ChangeStatePromotions::class,
+
+        // Google Api
+        Commands\GoogleApi\MakeMeetConference::class,
     ];
 
     /**

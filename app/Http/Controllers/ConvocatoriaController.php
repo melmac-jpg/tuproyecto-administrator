@@ -12,9 +12,9 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Lang, App, Log, Auth;
+use DB, Lang, App, Log, Auth, TuProyecto;
 
-use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\CategoriaProceso, App\Models\Core\PrivacidadContenido, App\Models\Core\ConvocatoriaInstitucion, App\Models\Core\Encuesta, App\Models\Core\EvaluacionEmprendimiento, App\Models\Core\LugarAplicacion, App\Models\Core\EncuestaInstitucion, App\Models\Seguridad\Usuario, App\Models\Param\Institucion;
+use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\RegistroFaseUsuario, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\CategoriaProceso, App\Models\Core\PrivacidadContenido, App\Models\Core\ConvocatoriaInstitucion, App\Models\Core\Encuesta, App\Models\Core\EvaluacionEmprendimiento, App\Models\Core\LugarAplicacion, App\Models\Core\EncuestaInstitucion, App\Models\Seguridad\Usuario, App\Models\Param\Institucion;
 
 
 class ConvocatoriaController extends Controller
@@ -434,6 +434,34 @@ class ConvocatoriaController extends Controller
 			return response()->json(Convocatoria::getDataCallsList($request->type));
 		}
 		abort(403);
+	}
+
+	public function cancelRegister(Request $request) {
+		DB::beginTransaction();
+		try {
+			list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->register);
+			if (!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
+				DB::rollback();
+				return response()->json(['success' => false, 'errors' => 'El código de registro fase no es un número ']);
+			}
+
+			$register = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
+			if (!$register instanceof RegistroFaseUsuario) {
+				DB::rollback();
+				return response()->json(['success' => false, 'errors' => 'No se encontro el emprendimiento']);
+			}
+
+			$register->codigo_estado = Estado::getState('removed');
+			$register->save();
+
+			//Commit Transaction
+			DB::commit();
+			return response()->json(['success' => true, 'message' => 'Anulado correctamente', 'register' => $register->codigo_registro_fase_usuario, 'state' => $register->codigo_estado]);
+		} catch (\Throwable $th) {
+			DB::rollback();
+			Log::error(sprintf('%s:%s', 'Error en anulacion', $e->getMessage()));
+			return response()->json(['success' => false, 'errors' => 'Error intentando anular']);
+		}
 	}
 
 }

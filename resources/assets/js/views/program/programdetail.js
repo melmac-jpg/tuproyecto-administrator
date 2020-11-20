@@ -26,12 +26,14 @@ app || (app = {});
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         templateError: _.template( ($('#turn-error-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateButtonsActionDefault: _.template( ($('#buttons-action-default-tpl').html() || '') ),
         templateButtonsActionAldea20: _.template( ($('#buttons-action-aldea20-tpl').html() || '') ),
         templateButtonsActionEmpodera20: _.template( ($('#buttons-action-empodera20-tpl').html() || '') ),
         templateButtonsActionEntidadProvedor: _.template( ($('#buttons-action-entidad-provedor-tpl').html() || '') ),
         templateButtonsActionDinamiza: _.template( ($('#buttons-action-dinamiza-tpl').html() || '') ),
         templateButtonsSpecializedService: _.template( ($('#buttons-action-specialized-service-tpl').html() || '') ),
         templateConfirmForwardFourChallenge: _.template( ($('#forward_email_four_challenge-confirm-tpl').html() || '') ),
+        templateConfirmCancel: _.template( ($('#cancel-confirm-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
@@ -47,7 +49,8 @@ app || (app = {});
             'click .btn-search-aldea_20': 'searchAldea20',
             'click .btn-notify' : 'onNotifyMultiple',
             'click .btn-notify-empodera-2020': 'onNotifyEmpodera2020',
-            'click .review__response__evaluation': 'onReviewReponse'
+            'click .review__response__evaluation': 'onReviewReponse',
+            'click .cancel': 'onCancel'
         },
         parameters: {
             dataFilter: {},
@@ -867,6 +870,7 @@ app || (app = {});
                     { data: 'nombre_ciudad', name: 'nombre_ciudad' },
                     { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
+                    { data: 'estado', name: 'estado' },
                     { data: 'puntaje', name: 'puntaje'}
                 ],
                 order: [
@@ -884,7 +888,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 7,
+                        targets: 8,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -897,22 +901,22 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 8,
+                        targets: 9,
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
                         }
                     },
                     {
-                        targets: 9,
+                        targets: 10,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            return _this.templateButtonsAction( {full: full} );
+                            return _this.templateButtonsActionDefault( {full: full} );
                         }
                     },
                     {
-                        targets: 10,
+                        targets: 11,
                         orderable: false,
                         "visible": true,
                         className: 'select-checkbox',
@@ -1610,6 +1614,70 @@ app || (app = {});
 
                                 // Message
                                 window.Misc.showAlertBox( _this.configAlert );
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+        },
+
+        /**
+         * On Cancel Action
+         */
+
+        onCancel: function(e) {
+            e.preventDefault();
+
+            var _this = this,
+            codigo_registro_fase_usuario = $(e.currentTarget).data('register'),
+            program = $(e.currentTarget).data('program');
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirmCancel({ program: program }) ,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        // Load spinner
+                        _this.loadSpinner();
+
+                        // Cancel register
+                        $.post(document.url + Route.route('convocatoria.cancel', {'register': codigo_registro_fase_usuario}), function (resp) {
+                            if( resp.success !== undefined ) {
+
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '')
+                                        : resp.errors;
+
+                                if( _.isObject(resp.errors) ){
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                // Message
+                                window.Misc.showAlertBox( _this.configAlert );
+
+                                // Reload Table
+                                _this.gridSearchTable.ajax.reload();
                             }
                         });
                     }

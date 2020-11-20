@@ -1782,8 +1782,8 @@ class Innpulsa
 		$header[] = 'Usuario';
 		$header[] = 'Genero_0';
 		$header[] = 'Nacimiento_0';
-		$header[] = 'Razon Social';
-		$header[] = 'Id Empres';
+		$header[] = 'RazonSocial';
+		$header[] = 'IdEmpres';
 		$header[] = 'CIIU_0';
 		$header[] = 'Nit';
 		$header[] = 'Postula';
@@ -1812,7 +1812,6 @@ class Innpulsa
 					break;
 
 					case PreguntaEncuesta::getType('matriz'):
-
 						// Choices closed questions
 						$matriz["{$question->codigo_pregunta_encuesta}_x"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
 							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
@@ -1825,7 +1824,10 @@ class Innpulsa
 							->orderBy('codigo_opcion_encuesta', 'asc')
 							->get();
 
-						$matriz["{$question->codigo_pregunta_encuesta}_y"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+							
+							// dd($question);
+							
+							$matriz["{$question->codigo_pregunta_encuesta}_y"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
 							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
 							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
 							->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
@@ -1839,7 +1841,7 @@ class Innpulsa
 						if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
 							foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
 							   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
-									$header[] = strip_tags(isset($question->nemotecnico_pregunta_encuesta) ? $question->nemotecnico_pregunta_encuesta : $question->texto_pregunta_encuesta."{$choice->texto_opcion_encuesta} {$choicey->texto_opcion_encuesta}");
+									$header[] = strip_tags(isset($question->nemotecnico_pregunta_encuesta) ? $question->nemotecnico_pregunta_encuesta.trim($choice->nemotecnico_opcion_encuesta).trim($choicey->nemotecnico_opcion_encuesta) : $question->texto_pregunta_encuesta."{$choice->texto_opcion_encuesta} {$choicey->texto_opcion_encuesta}");
 								}
 							}
 						}

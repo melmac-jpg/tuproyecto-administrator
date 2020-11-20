@@ -57,7 +57,7 @@ class LoadEntities extends Command
                 $nombre_persona = trim($resul['nombre_usuario']);
                 $primer_apellido_persona = trim($resul['primer_apellido_persona']);
                 $movil_persona = trim($resul['movil_usuario']);
-                $correo_electronico = trim($resul['correo_electronico']);
+                $correo_electronico = strtolower(trim($resul['correo_electronico']));
                 $tipo_identificacion_persona = trim($resul['tipo_identificacion_usuario']);
                 if($tipo_identificacion_persona == 'Cédula'){
                     $tipo_identificacion_persona = 1;

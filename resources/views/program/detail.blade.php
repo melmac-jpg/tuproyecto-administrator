@@ -762,6 +762,7 @@
 							<th>Ciudad</th>
 							<th>Registro</th>
 							<th>Fase</th>
+							<th>Estado</th>
 							<th>Puntaje</th>
 							<th>&nbsp;</th>
 							<th>&nbsp;</th>
@@ -1256,6 +1257,10 @@
 		<p>¿Estas seguro de reenviar correo de notificación reto 4?</p>
 	</script>
 
+	<script type="text/template" id="cancel-confirm-tpl">
+		<p>¿ Estas seguro de anular el emprendimiento <b> <%- program %> </b> ?</p>
+	</script>
+
 	{{-- Detail commitment view --}}
 	<script type="text/template" id="program-commitment-tpl">
       	<div class="row">
@@ -1410,20 +1415,25 @@
 					<li><a href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.exportar', {'usersurvey': full.codigo_usuario_encuesta})) %>" title="Ver pdf" target="_blank"><i class="fa fa-file-pdf-o"></i> PDF</a>
 					</li>
 				<% } %>
-				
+
 				<% if( full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_2'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3'] ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" target="_blank"><i class="fa fa-file-text"></i> Aplicación</a>
 					</li>
 				<% } %>
-				
+
 				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario && full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3'] ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
 					</li>
 				<% } %>
+
 				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3']){ %>
 					<li><a class="review__response__evaluation" data-user="<%- full.codigo_usuario_encuesta %>" data-register="<%- full.codigo_registro_fase_usuario %>" title="Ver respuestas" target="_blank"><i class="fa fa-check-square"></i> Repuestas</a></li>
 				<% } %>
-				
+
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] && !_.isEmpty(full.puntaje) && full.puntaje > 0) { %>
+					<li><a href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.pdf', { 'register': full.codigo_registro_fase_usuario })) %>" title="PDF Respuesta" target="_blank"><i class="fa fa-file-pdf-o"></i> PDF Repuesta</a></li>
+				<% } %>
+
 				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] ) { %>
 					<li>
 						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>" title="Documentador"><i class="fa fa-pencil-square-o"></i> Documentador</a>
@@ -1446,10 +1456,9 @@
 						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.registro_fase_reto_3})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
 					</li>
 				<% } %>
-				<% console.log(full) %>
+
 				<% if(full.codigo_fase == window._tp.getPhases['empodera2020_two'] && typeof full.codigo_registro_fase_usuario !== 'undefined' && full.codigo_registro_fase_usuario) { %>
 					<li>
-				
 						<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
 					</li>
 				<% } %>
@@ -1564,6 +1573,22 @@
 						</li>
 					<% } %>
 				@endif
+			</ul>
+		</div>
+	</script>
+
+	<script type="text/template" id="buttons-action-default-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario ) { %>
+					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
+					</li>
+				<% } %>
+				<li><a href="!#" class="cancel" title="Anular" data-program="<%- full.nombre_entidad %>" data-register="<%- full.codigo_registro_fase_usuario %>" target="_blank"><i class="fa fa-ban"></i> Anular </a>
+				</li>
 			</ul>
 		</div>
 	</script>

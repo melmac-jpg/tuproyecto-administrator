@@ -13,7 +13,7 @@ use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto, AWS;
 
 use Custom\Innpulsa, Custom\Dinamiza, App\Custom\Terpel;
 
-use App\Models\Core\Convocatoria, App\Models\Core\PuntajeRegistroFase, App\Models\Core\CategoriaProducto, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
+use App\Models\Core\Convocatoria, App\Models\Core\PuntajeRegistroFase, App\Models\Core\CategoriaProducto, App\Models\Core\ComentDefDocument, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
 
 class FaseUsuarioController extends Controller
 {
@@ -796,6 +796,10 @@ class FaseUsuarioController extends Controller
 									$recomendations = AsignacionJurado::select('resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion')
 										->join('core.resultado_evaluacion_emprendimiento', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=','asignacion_jurado.codigo_asignacion_jurado')
 										->where('asignacion_jurado.codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->get();
+									$comments = ComentDefDocument::select('texto_coment_eval_emprendi')
+										->join('core.coment_eval_emprendi', 'coment_eval_emprendi.codigo_coment_eval_emprendi', '=', 'coment_def_document.codigo_coment_eval_emprendi')
+										->where('codigo_registro_fase_usuario', $codigo_registro_fase_usuario)
+										->get();
 
 									if($registerPhase->valor_asignacion_rfu > 0) {
 										$categories = CategoriaProducto::getCategories($registerPhase->codigo_registro_fase_usuario);
@@ -809,13 +813,26 @@ class FaseUsuarioController extends Controller
 										// Insert Register Phase User
 										$register = new RegistroFaseUsuario;
 										$register->codigo_fase = Fase::getIdPhase('aldea__20_three__challenge');
-										$register->codigo_estado = Estado::getState('active');
+										$register->codigo_estado = Estado::getState('no_linked');
 										$register->codigo_usuario = $registerPhase->codigo_usuario;
 										$register->fecha_registro_fase_usuario = date('Y-m-d');
 										$register->hora_registro_fase_usuario = date('H:i:s');
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 										$register->visualizacion_usuario = false;
+										$register->valor_asignacion_rfu = $registerPhase->valor_asignacion_rfu;
 										$register->save();
+
+										$usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+
+										$detalleVoucher = new DetalleVoucher;
+										$detalleVoucher->codigo_estado = Estado::getState('pending');
+										$detalleVoucher->codigo_usuario = $usuario_entidad->owner_id;
+										$detalleVoucher->codigo_voucher = Voucher::getVoucher('aldea');
+										$detalleVoucher->valor_detalle_voucher = $registerPhase->valor_asignacion_rfu;
+										$detalleVoucher->saldo_detalle_voucher = $registerPhase->valor_asignacion_rfu;
+										$detalleVoucher->fecha_detalle_voucher = date('Y-m-d');
+										$detalleVoucher->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+										$detalleVoucher->save();
 
 										// Insert Score
 										$registerScore = new PuntajeRegistroFase();
@@ -829,6 +846,7 @@ class FaseUsuarioController extends Controller
 										$dataPDF['categories'] = $categories;
 										$dataPDF['data'] = $dataDocument;
 										$dataPDF['score__challenge_Two'] = $score->valor_puntaje_registro_fase;
+										$dataPDF['_comments'] = $comments;
 										$dataPDF['keys'] = money_format("%i", $registerPhase->valor_asignacion_rfu);
 
 										$pdf->loadHTML(view('reports.program.innpulsa.letter_keys', $dataPDF));
@@ -872,6 +890,7 @@ class FaseUsuarioController extends Controller
 										$dataPDF['recomendations'] = $recomendations;
 										$dataPDF['data'] = $dataDocument;
 										$dataPDF['score__challenge_Two'] = $score->valor_puntaje_registro_fase;
+										$dataPDF['_comments'] = $comments;
 										$dataPDF['keys'] = money_format("%i", $registerPhase->valor_asignacion_rfu);
 
 										$pdf->loadHTML(view('reports.program.innpulsa.letter_keys_refuse', $dataPDF));
@@ -1020,7 +1039,7 @@ class FaseUsuarioController extends Controller
 					DB::rollback();
 					return response()->json(['success' => false, 'errors' => "El código de registro fase ($codigo_registro_fase_usuario) no se encuentra en el sistema."]);
 				}
-			
+
 				$phase = Fase::find($registerPhase->codigo_fase);
 				if(!$phase instanceof Fase) {
 					DB::rollback();
@@ -1732,6 +1751,10 @@ class FaseUsuarioController extends Controller
 									}
 
 									$dataDocument = Innpulsa::getDataKeysAccessAprove($registerPhase->codigo_registro_fase_usuario, $registerPhase->codigo_registro_convocatoria);
+									$comments = ComentDefDocument::select('texto_coment_eval_emprendi')
+										->join('core.coment_eval_emprendi', 'coment_eval_emprendi.codigo_coment_eval_emprendi', '=', 'coment_def_document.codigo_coment_eval_emprendi')
+										->where('codigo_registro_fase_usuario', $codigo_registro_fase_usuario)
+										->get();
 									$pdf = App::make('dompdf.wrapper');
 
 									$recomendations = AsignacionJurado::select('resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion')
@@ -1756,7 +1779,20 @@ class FaseUsuarioController extends Controller
 										$register->hora_registro_fase_usuario = date('H:i:s');
 										$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 										$register->visualizacion_usuario = false;
+										$register->valor_asignacion_rfu = $registerPhase->valor_asignacion_rfu;
 										$register->save();
+
+										$usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+
+										$detalleVoucher = new DetalleVoucher;
+										$detalleVoucher->codigo_estado = Estado::getState('pending');
+										$detalleVoucher->codigo_usuario = $usuario_entidad->owner_id;
+										$detalleVoucher->codigo_voucher = Voucher::getVoucher('aldea');
+										$detalleVoucher->valor_detalle_voucher = $registerPhase->valor_asignacion_rfu;
+										$detalleVoucher->saldo_detalle_voucher = $registerPhase->valor_asignacion_rfu;
+										$detalleVoucher->fecha_detalle_voucher = date('Y-m-d');
+										$detalleVoucher->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+										$detalleVoucher->save();
 
 										// Insert Score
 										$registerScore = new PuntajeRegistroFase();
@@ -1770,6 +1806,7 @@ class FaseUsuarioController extends Controller
 										$dataPDF['categories'] = $categories;
 										$dataPDF['data'] = $dataDocument;
 										$dataPDF['score__challenge_Two'] = $score->valor_puntaje_registro_fase;
+										$dataPDF['_comments'] = $comments;
 										$dataPDF['keys'] = money_format("%i", $registerPhase->valor_asignacion_rfu);
 
 										$pdf->loadHTML(view('reports.program.innpulsa.letter_keys', $dataPDF));
@@ -1813,6 +1850,7 @@ class FaseUsuarioController extends Controller
 										$dataPDF['recomendations'] = $recomendations;
 										$dataPDF['data'] = $dataDocument;
 										$dataPDF['score__challenge_Two'] = $score->valor_puntaje_registro_fase;
+										$dataPDF['_comments'] = $comments;
 										$dataPDF['keys'] = money_format("%i", $registerPhase->valor_asignacion_rfu);
 
 										$pdf->loadHTML(view('reports.program.innpulsa.letter_keys_refuse', $dataPDF));
