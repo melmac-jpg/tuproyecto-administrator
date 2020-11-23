@@ -143,7 +143,7 @@ class EventoController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, $id)
-    {
+    {        
         if(!is_numeric($id)){
 		    	abort(404);
 		    }
@@ -168,7 +168,7 @@ class EventoController extends Controller
      */
     public function edit($id)
     {
-      
+  
       if(!is_numeric($id)){
         abort(404);
       }
