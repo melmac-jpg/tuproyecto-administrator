@@ -65,7 +65,8 @@ class Cursos extends Command
                 DB::raw('initcap(usuario.nombre_usuario) as nombre_persona'),
                 DB::raw('initcap(persona.primer_apellido_persona) as primer_apellido'),
                 DB::raw('initcap(persona.segundo_apellido_persona) as segundo_apellido'),
-                DB::raw('initcap(ciudad.nombre_ciudad) as nombre_ciudad')
+                DB::raw('initcap(ciudad.nombre_ciudad) as nombre_ciudad'),
+                DB::raw('COALESCE(inscripcion_curso.porcentaje_progreso, 0) AS porcentaje_progreso')
                 );
             $query->join('seguridad.usuario as creador','creador.codigo_usuario','=','curso.codigo_usuario');
             $query->join('aprende.curso_institucion as curso_institucion', function($join) use($institucion){
@@ -102,6 +103,7 @@ class Cursos extends Command
             $header[] = 'Ciudad';
             $header[] = 'Fecha Inscripcion';
             $header[] = 'Hora Inscripcion';
+            $header[] = 'Porcentaje completado';
 
             //Prepare data
             $data = collect([]);
@@ -120,6 +122,7 @@ class Cursos extends Command
                 $record[] = $register->nombre_ciudad;
                 $record[] = $register->fecha_inscripcion;
                 $record[] = $register->hora_inscripcion;
+                $record[] = $register->porcentaje_progreso;
 
                 $data[] = $record;
             }
