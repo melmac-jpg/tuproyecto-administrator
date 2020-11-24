@@ -307,7 +307,7 @@ Route::group(['middleware' => 'auth'], function()
 			Route::resource('usuarios', 'Reportes\Dinamiza\ReporteUsuarioController', ['only' => ['index', 'store']]);
 			Route::resource('programas', 'Reportes\Dinamiza\ReporteProgramaController', ['only' => ['index', 'store']]);
 		});
-  });
+	});
 
 
 	/*
