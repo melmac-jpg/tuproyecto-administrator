@@ -164,7 +164,7 @@ class ReportMonitoreoAldea20 extends Command
         \Log::info("termino consulta \n");
         // Prepare file
         $filename = sprintf('%s_%s.xlsx', 'reporte_unico_aldea_20', date('YmdHms'));
-        $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
+        $filepath = sprintf('reports/%s/%s/%s', 51, $user->codigo_usuario, $filename);
         \Log::info("empezo excel \n");
         $file = Excel::create($filename, function($excel) use($data) {
             // Set sheet alignement
@@ -749,7 +749,7 @@ class ReportMonitoreoAldea20 extends Command
         $data['_subject'] = 'Reporte único';
         $data['_to'] = $user->correo_electronico;
         $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
-        $data['_inst'] = Institucion::institution('innpulsa');
+        $data['_inst'] = 51;
         $data['_url'] = $fileurl;
         SendEmail::notification($data);
         \Log::info("envio correo \n");
