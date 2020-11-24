@@ -167,6 +167,10 @@
 								@if (isset($event->meet))
 									<option value="1" selected> Si </option>
 									<option value="0"> No </option>
+								@else
+									<option value=""> Seleccione </option>
+									<option value="1"> Si </option>
+									<option value="0"> No </option>
 								@endif
 							@else
 								<option value=""> Seleccione </option>
