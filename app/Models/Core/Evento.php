@@ -332,7 +332,7 @@ class Evento extends BaseModel
   }
 
 	public function createMeet($job, $data) {
-		$userData = Usuario::find(\Auth::user()->codigo_usuario);
+		$userData = Usuario::find($data['user']);
 		if (!$userData instanceof Usuario) {
 			abort(404);
 		}
