@@ -59,8 +59,8 @@ class ReportVotes extends Command
             }
 
             $query = RegistroConvocatoria::query();
-            $query->select('usuario.cargo_entidad', 'contador_like', 'numero_registro_convocatoria', 
-                DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 
+            $query->select('usuario.cargo_entidad', 'entidad.contador_like', 'numero_registro_convocatoria', 'usuario_institucion.contador_votos',
+                DB::raw('initcap(nombre_ciudad) as nombre_ciudad'),
                 DB::raw('initcap(distrito_ciudad) nombre_departamento'),
                 DB::raw("initcap(usuario.nombre_usuario) as nombre_usuario"),
                 DB::raw("initcap( (COALESCE(leader.nombre_usuario, '') || ' ' || COALESCE(pleader.primer_apellido_persona, '') || ' ' || COALESCE(pleader.segundo_apellido_persona, '')) ) as nombre_lider")
@@ -69,7 +69,12 @@ class ReportVotes extends Command
             // Project
             $query->leftjoin('seguridad.usuario', 'registro_convocatoria.codigo_usuario', '=', 'usuario.codigo_usuario');
             $query->leftjoin('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
-            
+
+            $query->join('core.usuario_institucion', function($join) use($institution){
+                $join->on('entidad.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
+                    ->where('usuario_institucion.codigo_institucion', '=', $institution->codigo_institucion);
+            });
+
             // Leader
             $query->leftjoin('seguridad.usuario as leader', 'entidad.seg_codigo_usuario', '=', 'leader.codigo_usuario');
             $query->leftjoin('core.persona as pleader', 'leader.codigo_usuario', '=', 'pleader.codigo_usuario');
@@ -91,7 +96,8 @@ class ReportVotes extends Command
 			$header[] = 'Departamento';
 			$header[] = 'Municipio';
 			$header[] = 'Institución educativa';
-			$header[] = 'Número de votos';
+            $header[] = 'Número de like';
+            $header[] = 'Número de votos';
 
 			$datos = collect([]);
 			foreach($data as $value){
@@ -103,7 +109,8 @@ class ReportVotes extends Command
 				$record[] = $value->nombre_departamento;
 				$record[] = $value->nombre_ciudad;
 				$record[] = $value->cargo_entidad;
-				$record[] = $value->contador_like;
+                $record[] = $value->contador_like;
+                $record[] = $value->contador_votos;
 
 				$datos[] = $record;
 			}
