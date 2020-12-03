@@ -95,20 +95,26 @@
 			</button>
 			<ul class="dropdown-menu dropdown-menu-right" role="menu">
 				<%  if(full.codigo_estado == window._tp.getState['inactive']) { %>
-					<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- full.id %>" data-name="<%- full.text %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
+					<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
 					</li>
 				<% }
 
 				if(full.codigo_estado == window._tp.getState['active']) { %>
-					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.id %>" data-name="<%- full.text %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
+					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
 					</li>
 				<% } %>
 				<li>
 					<a href="<%= window.Misc.urlFull(Route.route('entidad.edit', {entidad: full.nickname_usuario}) ) %>" title="Editar entidad"><i class="fa fa-pencil"></i> Editar
 					</a>
+					</a>
 				</li>
 			</ul>
 		</div>
+	</script>
+
+	{{-- confirms messages templates --}}
+	<script type="text/template" id="confirm-project-tpl">
+		<div>¿Estás seguro de <strong><%- action %></strong> la entidad <strong><%- project_name %></strong>?</div>
 	</script>
 
 	{{-- Template section option channel users --}}

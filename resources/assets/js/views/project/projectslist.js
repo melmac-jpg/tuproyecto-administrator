@@ -102,6 +102,7 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
+                            // console.log('Full', full)
                             return _this.templateButtonsAction( {full: full} )
                         }
                     }
@@ -142,7 +143,8 @@ app || (app = {});
                 action = $(e.currentTarget).attr('data-action'),
                 project_name = $(e.currentTarget).attr('data-name'),
                 data = {
-                    'codigo_usuario': $(e.currentTarget).data('codigo_usuario'),
+                    'codigo_usuario': $(e.currentTarget).attr('data-id'),
+                    'state': $(e.currentTarget).attr('data-state') == window._tp.getState['active'] ? window._tp.getState['inactive'] : window._tp.getState['active'],
                     'change_state': true
                 };
 

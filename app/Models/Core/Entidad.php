@@ -71,7 +71,7 @@ class Entidad extends Model
 	public static function entities(array $filters = [])
 	{
 		$query = Usuario::query();
-		$query->select('usuario.codigo_usuario', 'usuario.nickname_usuario',
+		$query->select('usuario.codigo_usuario', 'usuario.nickname_usuario', 'usuario.codigo_estado',
 			DB::raw("initcap(CASE WHEN usuario.tipo_usuario = ".Usuario::typeUser('person')." THEN ( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) ELSE usuario.nombre_usuario END) AS nombre_usuario"), 'founder.codigo_usuario as codigo_founder', 'founder.nickname_usuario as nickname_founder', 'founder.imagen_usuario as imagen_founder',
 			DB::raw('initcap(etapa_proyecto.nombre_etapa_proyecto) as nombre_etapa_proyecto'),
 			DB::raw('initcap(categoria_proyecto.nombre_categoria_proyecto) as nombre_categoria_proyecto'),
@@ -116,7 +116,7 @@ class Entidad extends Model
 			$query->where("founder.correo_electronico", '=', $filters['correo_electronico_emprendedor']);
 		}
 
-		$query->where('usuario.codigo_estado', '=', Estado::getState('active'));
+		$query->whereIn('usuario.codigo_estado', [Estado::getState('active'), Estado::getState('inactive')]);
 
 		$query->distinct();
 		$query->orderBy('nombre_usuario', 'asc');
@@ -125,13 +125,13 @@ class Entidad extends Model
 	}
 
 	public static function getEntitiesForProgram() {
-    $query = Convocatoria::query();
-    $query->select('usuario.codigo_usuario as id',  DB::raw('initcap(usuario.nombre_usuario) as text'));
-    $query->join('core.convocatoria_institucion', 'convocatoria_institucion.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
-    $query->join('seguridad.usuario', 'convocatoria.seg_codigo_usuario', '=', 'usuario.codigo_usuario');
-    $query->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
-    return $query->distinct()->get();
-  }
+		$query = Convocatoria::query();
+		$query->select('usuario.codigo_usuario as id',  DB::raw('initcap(usuario.nombre_usuario) as text'));
+		$query->join('core.convocatoria_institucion', 'convocatoria_institucion.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+		$query->join('seguridad.usuario', 'convocatoria.seg_codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		return $query->distinct()->get();
+	}
 
 	public static function getEntities(array $filters = [])
 	{
