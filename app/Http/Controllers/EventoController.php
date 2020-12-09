@@ -412,12 +412,48 @@ class EventoController extends Controller
 
     DB::beginTransaction();
     try {
+
+      $data['usuario_evento'] = $request->codigo_usuario_evento;
+      $data['title'] = "Certificado";
+      $data['correo_electronico'] = "diego.gomez@tuproyecto.com";
+
+      // Build PDF
+      $pdf = App::make('dompdf.wrapper');
+      $pdf->loadHTML(view('reports.event.compensar.certificado', $data));
+
+      $s3 = AWS::createClient('s3');
+
+      $bucket = 'static.tuproyecto.com';
+
+      $filename = sprintf('%s_%s_%s_%s.pdf', 'certificado_evento', $request->codigo_evento, $request->codigo_usuario, session('institution')->codigo_institucion);
+      $key = sprintf('%s/%s/%s', 'documents', 'certificados', $filename);
+
+      $result = $s3->putObject([
+      'Bucket' =>  $bucket,
+      'Key'    =>  $key,
+      'Body'   =>  $pdf->output(),
+      'ACL'    => 'public-read'
+      ]);
+
+      // Sending Email
+      $data = [];
+      $data['_template'] = 'emails.event.certificate';
+      $data['_subject'] = 'Certificación';
+      // Data Template
+      $data['comment'] = "Esto es una prueba del certificado";
+      $data['_to'] = "diego.gomez@tuproyecto.com";
+      $data['_to_name'] = "Nombre de prueba";
+      $data['_inst'] = session('institution')->codigo_institucion;
+      $data['_attach'] = [$result['ObjectURL'] => 'Certificacion.pdf'];
+      SendEmail::notification($data);
+
+      /*
       $data = Evento::getDatesCertificate($request->all());
       $data['usuario_evento'] = $request->codigo_usuario_evento;
   
       $pdf = App::make('dompdf.wrapper');
       $pdf->loadHTML(view('reports.event.compensar.certificado', $data));
-      //$pdf->setEncryption($data['identificacion_usuario']);
+      $pdf->setEncryption($data['identificacion_usuario']);
   
       $user_event = UsuarioEvento::find($request->codigo_usuario_evento);
       $user_event->certificado_evento = true;
@@ -476,6 +512,7 @@ class EventoController extends Controller
 
       // Commit Transaction
       DB::commit();
+      */
       return response()->json(['success' => true, 'message' => "Se ha enviado el certificado correctamente", 'codigo_usuario_evento' => $request->codigo_usuario_evento]);
     } catch(\Exception $e) {
         DB::rollback();
