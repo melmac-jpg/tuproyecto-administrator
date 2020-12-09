@@ -34,14 +34,16 @@ class EntidadController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-			if($request->has('data') && !empty($request->data)){
-				return Entidad::getEntities( $request->all() );
-			}
 
-			if($request->has('entity') && !empty($request->entity)){
-				return Entidad::getEntityUrl($request->entity);
-			}
-			return Entidad::entities( $request->all() );
+          if($request->has('data') && !empty($request->data)){
+            return Entidad::getEntities( $request->all() );
+          }
+
+          if($request->has('entity') && !empty($request->entity)){
+            return Entidad::getEntityUrl($request->entity);
+          }
+
+			    return Entidad::entities( $request->all() );
         }
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 		return view('project.index', compact('states'));
@@ -70,24 +72,40 @@ class EntidadController extends Controller
 	public function store(Request $request)
 	{
 		if ($request->ajax()) {
-			$data = $request->all();
-			$entity = new Entidad;
+      $data = $request->all();
+      $entity = new Entidad;
+
+      if (isset($data['change_state'])) {
+        DB::beginTransaction();
+        try {
+          Usuario::where('codigo_usuario', $data['codigo_usuario'])
+            ->update([ 'codigo_estado' => $data['state'] ]);
+
+          $user = Usuario::find($data['codigo_usuario']);
+
+					DB::commit();
+          return response()->json(['success' => true, 'message' => 'El estado cambio correctamente', 'codigo_estado' => $user->codigo_estado, 'entidad' => $user->nombre_usuario]);
+        } catch (\Exception $e) {
+          DB::rollback();
+					Log::error(sprintf('%s:%s', 'Entidad:store rollback change state fail', $e->getMessage()));
+					return Response::json(array('success' => false, 'errors' => Lang::get('app.exception')));
+        }
+      }
 
 			if ($entity->isValid($data)) {
         DB::beginTransaction();
 				try {
 					//User
 					$user = new Usuario;
-                    $user->fill($data);
+          $user->fill($data);
 					$user->codigo_estado = Estado::getState('active');
 					$user->tipo_usuario = Usuario::typeUser('entity');
 					$username = TuProyecto::unwantedCharacters($data['nombre_usuario']);
 					// Validate unique nickname
 					$usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
 					$user->nickname_usuario = $usernickname;
+          $user->save();
 
-
-					$user->save();
 					//user Institution
 					$userInstitution = new UsuarioInstitucion;
 					$userInstitution->codigo_usuario = $user->codigo_usuario;
@@ -99,7 +117,7 @@ class EntidadController extends Controller
 					$userInstitution->save();
 
 					// Entity
-                    $entity->fill($data);
+          $entity->fill($data);
 					$entity->codigo_usuario = $user->codigo_usuario;
 					$entity->seg_codigo_usuario = Auth::user()->codigo_usuario;
 					$entity->save();
@@ -137,7 +155,7 @@ class EntidadController extends Controller
 
 					// Commit Transaction
 					DB::commit();
-                    return response()->json(['success' => true, 'message' => 'La entidad ha sido creada correctamente!!', 'url_entidad'=> $user->nickname_usuario  , 'redirect' => true]);
+          return response()->json(['success' => true, 'message' => 'La entidad ha sido creada correctamente!!', 'url_entidad'=> $user->nickname_usuario  , 'redirect' => true]);
 
 				}catch(\Exception $e){
 					DB::rollback();
