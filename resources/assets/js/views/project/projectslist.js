@@ -144,7 +144,7 @@ app || (app = {});
                 project_name = $(e.currentTarget).attr('data-name'),
                 data = {
                     'codigo_usuario': $(e.currentTarget).attr('data-id'),
-                    'state': $(e.currentTarget).attr('data-state') == window._tp.getState['active'] ? window._tp.getState['inactive'] : window._tp.getState['active'],
+                    'state': $(e.currentTarget).attr('data-state') == window._tp.getState['active'] ? window._tp.getState['removed'] : window._tp.getState['active'],
                     'change_state': true
                 };
 
