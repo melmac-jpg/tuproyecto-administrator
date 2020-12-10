@@ -1824,9 +1824,6 @@ class Innpulsa
 							->orderBy('codigo_opcion_encuesta', 'asc')
 							->get();
 
-							
-							// dd($question);
-							
 							$matriz["{$question->codigo_pregunta_encuesta}_y"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
 							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
 							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')

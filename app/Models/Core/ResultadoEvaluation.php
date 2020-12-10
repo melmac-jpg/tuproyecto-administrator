@@ -139,7 +139,7 @@ class ResultadoEvaluation extends Model
 		$query = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
 
 		$object = new \stdClass();
-		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 3';
+		$object->texto_pregunta_encuesta = 'Puntaje obtenido reto 1.3';
 		$object->respuesta = $query instanceof PuntajeRegistroFase ? round($query->valor_puntaje_registro_fase, 2) : null;
 		$object->puntaje = Innpulsa::getScoreDocumenter__Moment_Three_aldea20($object->respuesta);
 
@@ -150,7 +150,7 @@ class ResultadoEvaluation extends Model
 		$query = PuntajeRegistroFase::where('codigo_registro_fase_usuario', $user)->first();
 
 		$object = new \stdClass();
-		$object->texto_pregunta_encuesta = 'Puntaje obtenido momento 4';
+		$object->texto_pregunta_encuesta = 'Puntaje obtenido reto 2';
 		$object->respuesta = $query instanceof PuntajeRegistroFase ? $query->valor_puntaje_registro_fase : null;
 		$object->puntaje = $object->puntaje = Innpulsa::getScoreDocumenter__Moment_Four_aldea20($object->respuesta);
 
