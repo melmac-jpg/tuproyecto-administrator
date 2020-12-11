@@ -7,7 +7,7 @@ use App\Models\Core\PreguntaEncuesta, App\Models\Core\RespuestaEncuesta;
 use App\Models\Core\TipoCampoPregunta;
 use Illuminate\Console\Command;
 use Custom\Innpulsa;
-use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Fase, App\Models\Core\PuntajeRegistroFase, App\Models\Core\AsignacionJurado, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
+use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\ResultadoEvaluation, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Fase, App\Models\Core\PuntajeRegistroFase, App\Models\Core\AsignacionJurado, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
 use DB, Log, Excel, Storage, SendEmail, DateTime;
 
 class ReportMonitoreoAldea20 extends Command
@@ -51,7 +51,7 @@ class ReportMonitoreoAldea20 extends Command
         }
         \Log::info("empezo consulta \n");
         $query = RegistroConvocatoria::query();
-        $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto13.codigo_registro_fase_usuario as crfu_reto13', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as valor_llaves', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12', 'rfu_reto12.codigo_registro_fase_usuario as crfu_reto12',
+        $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto13.codigo_registro_fase_usuario as crfu_reto13', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.codigo_usuario as cu_reto2', 'rfu_reto2.codigo_registro_convocatoria as crc_reto2', 'rfu_reto2.valor_asignacion_rfu as valor_llaves', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12', 'rfu_reto12.codigo_registro_fase_usuario as crfu_reto12',
             DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto13.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto13.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.apellidos_representante_legal', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto13.codigo_registro_fase_usuario as register_phase_13', 'sector_interes.nombre_sector_interes', 'sector_interes.codigo_sector_interes', 'sector_economico.nombre_sector_economico', 'registro_convocatoria.codigo_usuario_encuesta', 'puntaje_registro_fase.valor_puntaje_registro_fase as puntaje_reto2',
             DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
             DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
@@ -155,7 +155,7 @@ class ReportMonitoreoAldea20 extends Command
         $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->leftJoin('core.puntaje_registro_fase', 'puntaje_registro_fase.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->where('registro_convocatoria.codigo_convocatoria', '=', 504);
-        // $query->where('registro_convocatoria.numero_registro_convocatoria', '=', 7020);
+        // $query->where('registro_convocatoria.numero_registro_convocatoria', '=', 6874);
         $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
         $query->orderBy('fecha_registro_convocatoria', 'asc');
         $query->orderBy('hora_registro_convocatoria','asc');
@@ -198,8 +198,8 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setAlignment('center');
             });
 
-            $sheet->mergeCells('CM1:DQ1');
-            $sheet->cells('CM1:DQ1', function($cells) {
+            $sheet->mergeCells('CM1:DT1');
+            $sheet->cells('CM1:DT1', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -256,7 +256,7 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CM2:DQ2', function($cells) {
+            $sheet->cells('CM2:DT2', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -291,7 +291,7 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CM3:DQ3', function($cells) {
+            $sheet->cells('CM3:DT3', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -398,9 +398,9 @@ class ReportMonitoreoAldea20 extends Command
                 'Score_Comp_Pot_1_3',
                 'Score_Comp_Equi_1_3',
                 'Score_final_1_3',
-                'Validación de recursos (Pasa / No pasa)',
-                'Lider 1 - Nombres y apellidos',
-                'Lider 1 - Sexo',
+                'Val_recursos_1_3',
+                'NomLider',
+                'GENEROLider',
                 'NomInt_2',
                 'GeneroInt_2',
                 'NomInt_3',
@@ -411,18 +411,21 @@ class ReportMonitoreoAldea20 extends Command
                 'Nom_Exp1_2',
                 'Score_Inn_Exp1_2',
                 'Score_Mer_Exp1_2',
+                'Score_Equi_Exp1_2',
                 'Score_Ali_Exp1_2',
                 'Score_Reco_Exp1_2',
                 'Comen_Exp1_2',
                 'Nom_Exp2_2',
                 'Score_Inn_Exp2_2',
                 'Score_Mer_Exp2_2',
+                'Score_Equi_Exp2_2',
                 'Score_Ali_Exp2_2',
                 'Score_Reco_Exp2_2',
                 'Comen_Exp2_2',
                 'Nom_Exp3_2',
                 'Score_Inn_Exp3_2',
                 'Score_Mer_Exp3_2',
+                'Score_Equi_Exp3_2',
                 'Score_Ali_Exp3_2',
                 'Score_Reco_Exp3_2',
                 'Comen_Exp3_2',
@@ -433,7 +436,7 @@ class ReportMonitoreoAldea20 extends Command
                 'Score_Comp_reco_2',
                 'Fecha de conversatorio',
                 'Resultado',
-                'Puntaje Final Llave',
+                'Score_final_llave',
                 'Llave_asignada',
                 'CategoriaAsignada1',
                 'CategoriaAsignada2',
@@ -474,7 +477,7 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CM4:DQ4', function($cells) {
+            $sheet->cells('CM4:DT4', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -524,6 +527,11 @@ class ReportMonitoreoAldea20 extends Command
                 // Equipo
                 $equipo_challenge_13 = $this->getEquipo__Challenge_1_3($value->crfu_reto13, $value->codigo_usuario_encuesta);
 
+
+                // Total Challenge 13
+                $total_challenge_13 = ( $innovation_challenge_13->total + $traccion_challenge_13->total + $escalabilidad_challenge_13->total + $equipo_challenge_13->total );
+                $total_challenge_13_res = $total_challenge_13 * 10;
+
                 // Evaluadores reto 2
                 $promedio_reto2 = 0;
                 $puntaje_evaluador1_reto2 = 0;
@@ -546,11 +554,14 @@ class ReportMonitoreoAldea20 extends Command
                 // Innovacion
 
                 $innovacion_challenge_2 = $this->getInnovation__Challenge_2($value->crfu_reto2, $value->codigo_usuario_encuesta);
-                // dd( ? 'Son tres' : 'No lo son');
 
                 // Mercado
 
                 $mercado_challenge_2 = $this->getMercado__Challenge_2($value->crfu_reto2, $value->codigo_usuario_encuesta);
+
+                // Equipo
+
+                $equipo_challenge_2 = $this->getEquipo__Challenge_2($value->crfu_reto2, $value->codigo_usuario_encuesta);
 
                 // Alineacion
 
@@ -605,6 +616,11 @@ class ReportMonitoreoAldea20 extends Command
 
                 $promedio_reto13 = ($puntaje_evaluador1_reto13+$puntaje_evaluador2_reto13)/2;
                 $promedio_reto2 = ($puntaje_evaluador1_reto2+$puntaje_evaluador2_reto2+$puntaje_evaluador3_reto2)/3;
+
+                $promedio_documentador = isset($value->crfu_reto2) ?
+                    $this->getTotal($value->crfu_reto2, $value->cu_reto2, $value->crc_reto2)->puntaje
+                    :
+                    null;
 
                 $sheet->appendRow([
                     $value->numero_registro_convocatoria,
@@ -687,7 +703,7 @@ class ReportMonitoreoAldea20 extends Command
                     $traccion_challenge_13->total,
                     $escalabilidad_challenge_13->total,
                     $equipo_challenge_13->total,
-                    $promedio_reto13,
+                    $total_challenge_13_res,
                     $this->getFinalScore($value->crfu_reto13),
                     isset($this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre : '',
                     isset($this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero : '',
@@ -700,18 +716,21 @@ class ReportMonitoreoAldea20 extends Command
                     $evaluador1_reto2,
                     count($innovacion_challenge_2->evaluators) == 3 ? $innovacion_challenge_2->evaluators[0]->total_scoring : '',
                     count($mercado_challenge_2->evaluators) == 3 ? $mercado_challenge_2->evaluators[0]->total_scoring : '',
+                    count($equipo_challenge_2->evaluators) == 3 ? $equipo_challenge_2->evaluators[0]->total_scoring : '',
                     count($alineacion_challenge_2->evaluators) == 3 ? $alineacion_challenge_2->evaluators[0]->total_scoring : '',
                     count($recomendacion_challenge_2->evaluators) == 3 ? $recomendacion_challenge_2->evaluators[0]->total_scoring : '',
                     $comentario_evaluador1_reto2,
                     $evaluador2_reto2,
                     count($innovacion_challenge_2->evaluators) == 3 ? $innovacion_challenge_2->evaluators[1]->total_scoring : '',
                     count($mercado_challenge_2->evaluators) == 3 ?  $mercado_challenge_2->evaluators[1]->total_scoring : '',
+                    count($equipo_challenge_2->evaluators) == 3 ? $equipo_challenge_2->evaluators[1]->total_scoring : '',
                     count($alineacion_challenge_2->evaluators) == 3 ? $alineacion_challenge_2->evaluators[1]->total_scoring : '',
                     count($recomendacion_challenge_2->evaluators) == 3 ?  $recomendacion_challenge_2->evaluators[1]->total_scoring : '',
                     $comentario_evaluador2_reto2,
                     $evaluador3_reto2,
                     count($innovacion_challenge_2->evaluators) == 3 ?  $innovacion_challenge_2->evaluators[2]->total_scoring : '',
                     count($mercado_challenge_2->evaluators) == 3 ? $mercado_challenge_2->evaluators[2]->total_scoring : '',
+                    count($equipo_challenge_2->evaluators) == 3 ? $equipo_challenge_2->evaluators[2]->total_scoring : '',
                     count($alineacion_challenge_2->evaluators) == 3 ?  $alineacion_challenge_2->evaluators[2]->total_scoring : '',
                     count($recomendacion_challenge_2->evaluators) == 3 ? $recomendacion_challenge_2->evaluators[2]->total_scoring : '',
                     $comentario_evaluador3_reto2,
@@ -722,7 +741,7 @@ class ReportMonitoreoAldea20 extends Command
                     isset($total_challenge_2) ? $total_challenge_2->recomendations : '',
                     $fecha_conversatorio,
                     isset($total_challenge_2) ? $total_challenge_2->total : '',
-                    'Puntaje Final Llave',
+                    $promedio_documentador,
                     $value->valor_llaves,
                     isset($categorias_marketplace_reto2[0]) ? $categorias_marketplace_reto2[0] : '',
                     isset($categorias_marketplace_reto2[1]) ? $categorias_marketplace_reto2[1] : '',
@@ -1176,6 +1195,15 @@ class ReportMonitoreoAldea20 extends Command
         return $object;
     }
 
+    public function getEquipo__Challenge_2($register, $userSurvey) {
+        $object = new \stdClass();
+
+        $evaluators_equipo = Innpulsa::Calificacion__Aldea20__second_moment__equipo($register);
+
+        $object->evaluators = $evaluators_equipo;
+        return $object;
+    }
+
     public function getAlineacion__Challenge_2($register, $userSurvey) {
         $object = new \stdClass();
 
@@ -1193,6 +1221,19 @@ class ReportMonitoreoAldea20 extends Command
         $object->evaluators = $evaluators_recomendacion;
         return $object;
     }
+
+    public function getTotal($program, $user, $register) {
+		$total = 0;
+		$total += ResultadoEvaluation::getCityOfEntrepreneurship($user)->puntaje;
+		$total += ResultadoEvaluation::getTotalScoreMomentThree($register)->puntaje;
+		$total += ResultadoEvaluation::getTotalScoreMomentFour($program)->puntaje;
+		$total += ResultadoEvaluation::getUserEntity($user)->puntaje;
+
+		$object = new \stdClass();
+		$object->puntaje = round($total, 2);
+
+		return $object;
+	}
 
     public function getRegisterPhase($registro)
 	{
