@@ -81,6 +81,10 @@ class EntidadController extends Controller
           Usuario::where('codigo_usuario', $data['codigo_usuario'])
             ->update([ 'codigo_estado' => $data['state'] ]);
 
+          UsuarioInstitucion::where('codigo_usuario', $data['codigo_usuario'])
+            ->where('codigo_institucion', session('institution')->codigo_institucion)
+            ->update([ 'codigo_estado' => $data['state'] ]);
+
           $user = Usuario::find($data['codigo_usuario']);
 
 					DB::commit();
