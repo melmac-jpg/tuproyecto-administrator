@@ -416,7 +416,7 @@ class EventoController extends Controller
       $data['usuario_evento'] = $request->codigo_usuario_evento;
 
       $pdf = App::make('dompdf.wrapper');
-      $pdf->loadHTML(view('reports.event.compensar.certificado', $data));
+      $pdf->loadHTML(view('reports.event.compensar.certificado', $data))->setPaper('a4', 'landscape');
       $pdf->setEncryption($data['identificacion_usuario']);
 
       $user_event = UsuarioEvento::find($request->codigo_usuario_evento);
