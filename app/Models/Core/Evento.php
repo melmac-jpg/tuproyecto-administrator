@@ -61,7 +61,7 @@ class Evento extends BaseModel
 	public static function getDatesCertificate($data) {
 		$event = Evento::find($data['codigo_evento']);
 		if (!$event instanceof Evento) {
-			abort(403);
+		abort(403);
 		}
 
 		$query = Usuario::query();
@@ -90,7 +90,7 @@ class Evento extends BaseModel
 		$data_certificate['nombre_mes'] = $monthName[1];
 
 		return $data_certificate;
-	}
+  }
 
 	public static function getEvents(array $filters = [])
 	{
