@@ -46,7 +46,7 @@ class sendInvitation extends Command
             
             $data['_template'] = 'emails.mailing.mail';
             $data['_inst_name'] = 'Fundación Terpel - Diseña el cambio';
-            $data['_subject'] = 'Reactivación de votación';
+            $data['_subject'] = 'Proyecto finalistas convocatoria diseña el cambio 2020';
                     
             $contador_enviados = 0;
             $enviar = 0;

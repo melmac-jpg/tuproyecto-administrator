@@ -156,31 +156,7 @@
     <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tr>
         <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;background-color:#10104d;" valign="top" align="center">
-          <img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/74e435902ccf5ab614bf99dde3729f0adff864b12d33c9c7bfd45a01b3404f1cf00fbc168f1ecbf71111f2c7a9ba3ae430fc5edd3ac9f48392bea335aa9f024a.png" alt="" width="600">
-        </td>
-      </tr>
-    </table>
-  
-    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
-      <tr>
-        <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;" valign="top" align="center">
-          <img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;transform:translateY(-20px);max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/a28d1812f256c1bd843e180f9763f04ca1547229ad3fa2da71e262839ec204e5984ad7695e748db16039e596056648038d9aa3ebce90d00079f221e634eedc14.jpg" alt="" width="600">
-        </td>
-      </tr>
-    </table>
-  
-    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
-      <tr>
-        <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;" valign="top" align="center">
-          <img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/d6f1e2551cc26fd2b2248a781d3a96888825b658328277cbbdeef9f53fd540bb063561b3da1739f473ec3185bf5e65ed24b6453cad2d95cf952ae968a1a7fd28.jpg" alt="" width="600">
-        </td>
-      </tr>
-    </table>
-  
-    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
-      <tr>
-        <td style="font-size:6px;line-height:10px;padding:0px 62px 0px 0px;" valign="top" align="right">
-          <img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;transform:translateX(-5px);max-width:105% !important;width:105%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/7cd9c39800d337fe3e471ea4bcfb8b131699d33c93b3b260c26fceb6f927b4a1fc5a92cf737d63e3e4aa77cd0c3f29443a3538852b6e7ca5aa82164ed70a14a2.png" alt="" width="630">
+          <a href="https://disenaelcambiofundacionterpel.org/"><img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/c744244ae6c40f76045b27499417c42e59402e1fe9c3744465ff3eb31e8f33fe0873fa3ad4cf8a28c9ae66b0691769f60668a21ff57503bcff6f4b8760c7ce4d.jpg" alt="" width="600"></a>
         </td>
       </tr>
     </table>
