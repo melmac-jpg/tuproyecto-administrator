@@ -59,38 +59,38 @@ class Evento extends BaseModel
 	}
 
 	public static function getDatesCertificate($data) {
-    $event = Evento::find($data['codigo_evento']);
-    if (!$event instanceof Evento) {
-      abort(403);
-    }
+		$event = Evento::find($data['codigo_evento']);
+		if (!$event instanceof Evento) {
+			abort(403);
+		}
 
-    $query = Usuario::query();
-    $query->select('usuario.nombre_usuario',  'usuario.identificacion_usuario', 'usuario.correo_electronico', 'persona.primer_apellido_persona', 'segundo_apellido_persona');
-    $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
-    $query->leftJoin('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
-    $query->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
-    $query->where('usuario.codigo_usuario', '=', $data['codigo_usuario']);
-    $user = $query->first();
+		$query = Usuario::query();
+		$query->select('usuario.nombre_usuario',  'usuario.identificacion_usuario', 'usuario.correo_electronico', 'persona.primer_apellido_persona', 'segundo_apellido_persona');
+		$query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->leftJoin('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		$query->where('usuario.codigo_usuario', '=', $data['codigo_usuario']);
+		$user = $query->first();
 
-    $data_certificate = [];
+		$data_certificate = [];
 
-    $month = TuProyecto::dateFormat(date("Ymd"), "month");
-    $monthName = explode(" ", $month);
+		$month = TuProyecto::dateFormat(date("Ymd"), "month");
+		$monthName = explode(" ", $month);
 
 
-    $data_certificate['title'] = 'LA AGENCIA DE EMPLEO Y EMPRENDIMIENTO DE COMPENSAR';
-    $data_certificate['nombre_usuario_completo'] = $user->nombre_usuario.' '.$user->primer_apellido_persona.' '.$user->segundo_apellido_persona;
-    $data_certificate['nombre_usuario'] = $user->nombre_usuario.' '.$user->primer_apellido_persona;
-    $data_certificate['identificacion_usuario'] = $user->identificacion_usuario;
-    $data_certificate['correo_electronico'] = $user->correo_electronico;
-    $data_certificate['nombre_evento'] = $event->nombre_evento;
-    $data_certificate['fecha_evento'] = $event->fecha_evento;
-    $data_certificate['resumen_evento'] = $event->resumen_evento;
-    $data_certificate['cantidad_horas'] = $event->cantidad_horas;
-    $data_certificate['nombre_mes'] = $monthName[1];
+		$data_certificate['title'] = 'LA AGENCIA DE EMPLEO Y EMPRENDIMIENTO DE COMPENSAR';
+		$data_certificate['nombre_usuario_completo'] = $user->nombre_usuario.' '.$user->primer_apellido_persona.' '.$user->segundo_apellido_persona;
+		$data_certificate['nombre_usuario'] = $user->nombre_usuario.' '.$user->primer_apellido_persona;
+		$data_certificate['identificacion_usuario'] = $user->identificacion_usuario;
+		$data_certificate['correo_electronico'] = $user->correo_electronico;
+		$data_certificate['nombre_evento'] = $event->nombre_evento;
+		$data_certificate['fecha_evento'] = $event->fecha_evento;
+		$data_certificate['resumen_evento'] = $event->resumen_evento;
+		$data_certificate['cantidad_horas'] = $event->cantidad_horas;
+		$data_certificate['nombre_mes'] = $monthName[1];
 
-    return $data_certificate;
-  }
+		return $data_certificate;
+	}
 
 	public static function getEvents(array $filters = [])
 	{

@@ -429,10 +429,10 @@ class EventoController extends Controller
       $key = sprintf('%s/%s/%s', 'documents', 'certificados', $filename);
 
       $result = $s3->putObject([
-      'Bucket' =>  $bucket,
-      'Key'    =>  $key,
-      'Body'   =>  $pdf->output(),
-      'ACL'    => 'public-read'
+        'Bucket' =>  $bucket,
+        'Key'    =>  $key,
+        'Body'   =>  $pdf->output(),
+        'ACL'    => 'public-read'
       ]);
 
       // Sending Email
