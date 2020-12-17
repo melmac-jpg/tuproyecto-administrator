@@ -1426,7 +1426,7 @@
 					</li>
 				<% } %>
 
-				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3']){ %>
+				<% if(full.codigo_fase == window._tp.getPhases['aldea__20__challenge_1_3'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_2'] || full.codigo_fase == window._tp.getPhases['aldea__20__challenge_3']){ %>
 					<li><a class="review__response__evaluation" data-user="<%- full.codigo_usuario_encuesta %>" data-register="<%- full.codigo_registro_fase_usuario %>" title="Ver respuestas" target="_blank"><i class="fa fa-check-square"></i> Repuestas</a></li>
 				<% } %>
 
