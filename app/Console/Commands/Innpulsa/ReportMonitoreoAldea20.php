@@ -826,7 +826,7 @@ class ReportMonitoreoAldea20 extends Command
             $response__Data = new DateTime($data->texto_respuesta_encuesta);
             $actual__Date = new DateTime($data->fecha_respuesta_encuesta);
             $diff__years = $actual__Date->diff($response__Data);
-            if ($diff__years->y >= 1 && $diff__years->y <= 7) {
+            if ($diff__years->y <= 7) {
                 $response = 10;
             }
         }

@@ -3741,10 +3741,10 @@ class Innpulsa
 		switch($title) {
 			case 'laboral':
 				$query->select('pregunta_encuesta.texto_pregunta_encuesta', 'opcion_encuesta.texto_opcion_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta',
-					DB::raw(DB::raw('( CASE WHEN respuesta_encuesta.texto_respuesta_encuesta::INTEGER > 7
+					DB::raw(DB::raw('( CASE WHEN respuesta_encuesta.texto_respuesta_encuesta::INTEGER >= 7
 					THEN 1.00
 					ELSE
-						( CASE WHEN respuesta_encuesta.texto_respuesta_encuesta::INTEGER > 3 AND respuesta_encuesta.texto_respuesta_encuesta::INTEGER < 6
+						( CASE WHEN respuesta_encuesta.texto_respuesta_encuesta::INTEGER >= 3 AND respuesta_encuesta.texto_respuesta_encuesta::INTEGER <= 6
 						THEN 0.50
 						ELSE 0.0
 						END)
@@ -3798,7 +3798,7 @@ class Innpulsa
 			$response['texto_opcion_encuesta'] = $item->texto_opcion_encuesta;
 			$response['texto_respuesta_encuesta'] = (int)$item->texto_respuesta_encuesta;
 
-			if ($item->texto_respuesta_encuesta > 3) {
+			if ($item->texto_respuesta_encuesta >= 3) {
 				$data = '1.00';
 				$response['sector_scoring'] = $data;
 

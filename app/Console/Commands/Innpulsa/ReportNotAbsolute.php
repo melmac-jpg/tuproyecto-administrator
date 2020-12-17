@@ -79,7 +79,7 @@ class ReportNotAbsolute extends Command
 				// 		$today = new DateTime($registerPhase->fecha_registro_convocatoria);
 				// 		$date_response_correct = new DateTime($respuesta_fecha_correcta->texto_respuesta_encuesta);
 				// 		$diff__years_correct = $today->diff($date_response_correct);
-				// 		if ($diff__years_correct->y >= 1 && $diff__years_correct->y <= 7) {
+				// 		if ($diff__years_correct->y <= 7) {
 				// 			// se deben dar los puntos
 				// 			if($respuesta_fecha_incorrecta instanceof RespuestaEncuesta){	
 				// 				$date_response_incorrect = new DateTime($respuesta_fecha_incorrecta->texto_respuesta_encuesta);
