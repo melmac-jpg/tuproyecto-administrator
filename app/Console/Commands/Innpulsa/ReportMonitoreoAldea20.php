@@ -672,7 +672,7 @@ class ReportMonitoreoAldea20 extends Command
                     $this->getMasDe100__4336($value->codigo_usuario_encuesta) instanceof RespuestaEncuesta ? 10 : 0,
                     money_format("%i", $value->mas_de_100),
                     $this->getProyecionMas__4342($value->codigo_usuario_encuesta),
-                    $this->getSoldLastYear($value->codigo_usuario_encuesta),
+                    money_format("%i", $this->getSoldLastYear($value->codigo_usuario_encuesta)),
                     $value->equipo_emprendedor,
                     isset($this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response) ? $this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response : 0,
                     $value->dedicacion,
