@@ -3900,21 +3900,90 @@ class Innpulsa
 	}
 
 	public static function getRolesAldea20__three__moment__equipo($register) {
-		$query = RespuestaEncuesta::query();
-		$query->select(DB::raw('COUNT(respuesta_encuesta.texto_respuesta_encuesta::INTEGER) as cantidad'));
-		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
-		$query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
-		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $register);
-		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
-		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
-		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7263);
-		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7269,7270, 7271, 7272]);
-		$query->whereIn(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), [108, 112, 116, 113]);
-		$data = $query->first();
+		$cantidad_gerenciales = 0;
+        $cantidad_comerciales = 0;
+        $cantidad_creativas = 0;
+        $cantidad_tecnicas = 0;
+        $total_obligatorias = 0;
+        $total_opcionales = 0;
 
-		if ($data->cantidad == 3) {
+        $gerenciales = RespuestaEncuesta::query();
+		$gerenciales->select(DB::raw('COUNT(respuesta_encuesta.texto_respuesta_encuesta::INTEGER) as cantidad'));
+		$gerenciales->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+		$gerenciales->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
+		$gerenciales->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $register);
+		$gerenciales->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+		$gerenciales->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
+		$gerenciales->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7263);
+		$gerenciales->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7269,7270,7271, 7272]);
+		$gerenciales->whereIn(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), ['108']);
+        $i1 = $gerenciales->first(); 
+
+        if($i1->cantidad > 0 && $i1->cantidad != ""){
+            $cantidad_gerenciales = 1;
+		}
+        
+        $comerciales = RespuestaEncuesta::query();
+		$comerciales->select(DB::raw('COUNT(respuesta_encuesta.texto_respuesta_encuesta::INTEGER) as cantidad'));
+		$comerciales->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+		$comerciales->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
+		$comerciales->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $register);
+		$comerciales->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+		$comerciales->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
+		$comerciales->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7263);
+		$comerciales->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7269,7270,7271, 7272]);
+		$comerciales->whereIn(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), ['112']);
+        $i2 = $comerciales->first(); 
+
+        if($i2->cantidad > 0 && $i2->cantidad != ""){
+            $cantidad_comerciales = 1;
+        }
+        
+        $total_obligatorias = $cantidad_gerenciales + $cantidad_comerciales;
+        
+        $creativas = RespuestaEncuesta::query();
+		$creativas->select(DB::raw('COUNT(respuesta_encuesta.texto_respuesta_encuesta::INTEGER) as cantidad'));
+		$creativas->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+		$creativas->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
+		$creativas->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $register);
+		$creativas->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+		$creativas->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
+		$creativas->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7263);
+		$creativas->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7269,7270,7271, 7272]);
+		$creativas->whereIn(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), ['116']);
+        $i3 = $creativas->first();
+
+        if($i3->cantidad > 0 && $i3->cantidad != ""){
+            $cantidad_creativas = 1;
+		}
+        
+        $tecnicas = RespuestaEncuesta::query();
+		$tecnicas->select(DB::raw('COUNT(respuesta_encuesta.texto_respuesta_encuesta::INTEGER) as cantidad'));
+		$tecnicas->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+		$tecnicas->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
+		$tecnicas->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $register);
+		$tecnicas->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+		$tecnicas->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
+		$tecnicas->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7263);
+		$tecnicas->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7269,7270,7271, 7272]);
+		$tecnicas->whereIn(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), ['113']);
+        $i4 = $tecnicas->first();
+        
+        if($i4->cantidad > 0 && $i4->cantidad != ""){
+            $cantidad_tecnicas = 1;
+        }
+
+        if($cantidad_creativas > 0){
+            $total_opcionales = 1;
+        }else if($cantidad_tecnicas > 0){
+            $total_opcionales = 1;
+        }
+        
+        $total_perfiles = $total_obligatorias + $total_opcionales;
+
+		if ($total_perfiles == 3) {
 			$score = '2.00';
-		} else if ($data->cantidad == 2) {
+		} else if ($total_perfiles == 2) {
 			$score = '1.00';
 		} else {
 			$score = '0.0';
@@ -3933,10 +4002,34 @@ class Innpulsa
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
 		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7252);
 		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7269, 7270, 7271, 7272]);
-		$query->where(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), '=', '86');
+		$query->where(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), '=', '85');
 		$data = $query->first();
+		$hombre = 0;
+		if($data->gender != 0 && $data->gender != ""){
+			$hombre = 1;
+		}
 
-		if ($data->gender >= 1 && $data->gender <= 2) {
+		$query = "";
+
+		$query = RespuestaEncuesta::query();
+		$query->select(DB::raw('COUNT(respuesta_encuesta.texto_respuesta_encuesta::INTEGER) as gender'));
+		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+		$query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
+		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $register);
+		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
+		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7252);
+		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7269, 7270, 7271, 7272]);
+		$query->where(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::varchar(255)'), '=', '86');
+		$data1 = $query->first();
+		$mujer = 0;
+		if($data1->gender != 0 && $data1->gender != ""){
+			$mujer = 1;
+		}
+
+		$total = $mujer + $hombre;
+
+		if ($total == 2) {
 			$data = '1.00';
 		} else {
 			$data = '0.0';

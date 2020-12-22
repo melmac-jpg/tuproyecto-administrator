@@ -59,6 +59,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ValidateResources::class,
         Commands\Innpulsa\ChangeNumberApplication::class,
         Commands\Innpulsa\UpdateScoringAldea20::class,
+        Commands\Innpulsa\validateFunctionAldea20::class,
 
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
