@@ -175,7 +175,7 @@ class ReportMonitoreoAldea20 extends Command
             // One level titles
             $sheet->appendRow([
                 'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
-                'Reto 1 y Reto 1.2','','','','','','','','','','','','','','','','','','','','','','',
+                'Reto 1 y Reto 1.2','','','','','','','','','','','','','','','','','','','','','','','',
                 'Reto 1.3','','','','','','','','','','','','','','','','','','','','','','','','','','','',
                 'Reto 2'
             ]);
@@ -315,9 +315,9 @@ class ReportMonitoreoAldea20 extends Command
             // Three level titles
             $sheet->appendRow([
                 'Aplicacion',
-                'FechaPostulacion',
-                'Tienes empresa legalmente constituida (SI/NO)',
-                'Tipo de Postulacion (Persona Natural / Persona Juridica) Proyecto-Empresa',
+                'postula',
+                'EMP',
+                'idempres',
                 'RazonSocial',
                 'CiudadEmprendimiento',
                 'DepartamentoEmprendimiento',
@@ -582,11 +582,12 @@ class ReportMonitoreoAldea20 extends Command
                     $comentario_evaluador1_reto13 = $evaluadores_reto13[0]->comentario_resultado_evaluacion;
                     $puntaje_evaluador1_reto13 = $evaluadores_reto13[0]->puntaje_total_eval_emprendi;
                     $fecha_asignacion_evaluador1_reto13 = $evaluadores_reto13[0]->fecha_asignacion_jurado;
-                } else if(count($evaluadores_reto13) > 1){
-                    $evaluador2_reto13 = $evaluadores_reto13[1]->nombre_evaluador_momento3;
-                    $comentario_evaluador2_reto13 = $evaluadores_reto13[1]->comentario_resultado_evaluacion;
-                    $puntaje_evaluador2_reto13 = $evaluadores_reto13[1]->puntaje_total_eval_emprendi;
-                    $fecha_asignacion_evaluador2_reto13 = $evaluadores_reto13[1]->fecha_asignacion_jurado;
+                    if(count($evaluadores_reto13) > 1){
+                        $evaluador2_reto13 = $evaluadores_reto13[1]->nombre_evaluador_momento3;
+                        $comentario_evaluador2_reto13 = $evaluadores_reto13[1]->comentario_resultado_evaluacion;
+                        $puntaje_evaluador2_reto13 = $evaluadores_reto13[1]->puntaje_total_eval_emprendi;
+                        $fecha_asignacion_evaluador2_reto13 = $evaluadores_reto13[1]->fecha_asignacion_jurado;
+                    }
                 }
 
                 if(count($evaluadrores_reto2) == 1){
