@@ -20,7 +20,7 @@ class ComentarioDiscusionController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,marketplace/transacciones/acuerdo');
+        $this->middleware('ability:admin|super-admin|gestor-de-mentorias,view,marketplace/transacciones/acuerdo');
         $this->middleware('ability:admin|super-admin,create,marketplace/transacciones/acuerdo', ['only' => ['create', 'store']]);
         $this->middleware('ability:admin|super-admin,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
         $this->middleware('ability:admin|super-admin,remove,marketplace/transacciones/acuerdo', ['only' => ['destroy']]);
@@ -35,7 +35,6 @@ class ComentarioDiscusionController extends Controller
     {
         if($request->ajax()){
             if(Input::has('codigo_discucion')) {
-
                 list($codigo_discucion) = TuProyecto::decryptSrcParams($request->input('codigo_discucion'));
                 if(!$codigo_discucion || !is_numeric($codigo_discucion)) {
                     App::abort(403);

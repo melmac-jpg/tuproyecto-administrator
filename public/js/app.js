@@ -18534,7 +18534,6 @@ app || (app = {});
         * Show comment field
         */
         onShowField: function (e) {
-
             e.preventDefault();
 
             this.showField();
