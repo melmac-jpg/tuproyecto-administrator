@@ -46,7 +46,7 @@ class sendInvitation extends Command
             
             $data['_template'] = 'emails.mailing.mail';
             $data['_inst_name'] = 'Fundación Terpel - Diseña el cambio';
-            $data['_subject'] = 'Proyecto finalistas convocatoria diseña el cambio 2020';
+            $data['_subject'] = 'Agradecimiento y ganador 2020';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -75,7 +75,7 @@ class sendInvitation extends Command
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: suspencion votaciones ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: final ".$contador_enviados." -> ".$data['_to']);  
                 // }                
             }
             \Log::info("Se termino el proceso de envio");
@@ -92,7 +92,7 @@ class sendInvitation extends Command
         $codigo_institucion = 37;
         $terminos = 5; //39 Aldea, 25, coomeva, 76 Dinamiza, 30 Emprendepais, 5 Terpel
         $ciudades = ["Bogotá D.C.","CUNDINAMARCA","Cundinamarca","Norte de Santander","SANTANDER","Santander","Antioquia","Valle del Cauca", "Valle del cauca","Tolima"];
-        $usuario = 'diego.gomez@tuproyecto.com';
+        $usuario = ['administracion@tuproyecto.com','marybell.gutierrez@terpel.com','silvia.madrinan@terpel.com','diego.gomez@tuproyecto.com'];
         $codigo_encuesta = 75; // 99, 75
 
         // $query = Usuario::query();
@@ -106,7 +106,7 @@ class sendInvitation extends Command
         // // $query->whereNotIn('ciudad.distrito_ciudad',$ciudades);
         // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', $terminos);            
         // $query -> whereNotNull('usuario.correo_electronico');
-        // $query -> where('usuario.correo_electronico', '=', $usuario);
+        // $query -> whereIn('usuario.correo_electronico', $usuario);
         // $query -> orderby('usuario.codigo_usuario', 'asc');
 
         $query = RegistroConvocatoria::query();
