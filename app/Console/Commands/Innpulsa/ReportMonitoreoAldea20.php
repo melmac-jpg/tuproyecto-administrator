@@ -68,7 +68,7 @@ class ReportMonitoreoAldea20 extends Command
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4263 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4282 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as personeria_juridica"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4269 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
-            DB::raw("(SELECT nivel_educacion.nombre_nivel_educacion FROM core.respuesta_encuesta as pgencu LEFT JOIN core.nivel_educacion ON nivel_educacion.codigo_nivel_educacion = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1224 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta ) as nivel_estudio_usuario"),
+            DB::raw("(SELECT nivel_educacion.nombre_nivel_educacion FROM core.respuesta_encuesta as pgencu LEFT JOIN core.nivel_educacion ON nivel_educacion.codigo_nivel_educacion = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 4271 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta ) as nivel_estudio_usuario"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4272 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4284 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as menos_anos"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4372 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as equipo_emprendedor"),
@@ -175,7 +175,7 @@ class ReportMonitoreoAldea20 extends Command
             // One level titles
             $sheet->appendRow([
                 'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
-                'Reto 1 y Reto 1.2','','','','','','','','','','','','','','','','','','','','','','','',
+                'Reto 1 y Reto 1.2','','','','','','','','','','','','','','','','','','','','','','',
                 'Reto 1.3','','','','','','','','','','','','','','','','','','','','','','','','','','','',
                 'Reto 2'
             ]);
@@ -184,22 +184,22 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBackground('#A9F5F2');
                 $cells->setAlignment('center');
             });
-            $sheet->mergeCells('AN1:BK1');
-            $sheet->cells('AN1:BK1', function($cells) {
+            $sheet->mergeCells('AN1:BJ1');
+            $sheet->cells('AN1:BJ1', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->mergeCells('BL1:CM1');
-            $sheet->cells('BL1:CM1', function($cells) {
+            $sheet->mergeCells('BK1:CL1');
+            $sheet->cells('BK1:CL1', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->mergeCells('CN1:DU1');
-            $sheet->cells('CN1:DU1', function($cells) {
+            $sheet->mergeCells('CM1:DT1');
+            $sheet->cells('CM1:DT1', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -241,22 +241,22 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->cells('AI2:AO2', function($cells) {
                 $cells->setBorder('none', 'none', 'none', 'thin');
             });
-            $sheet->cells('AN2:BK2', function($cells) {
+            $sheet->cells('AN2:BJ2', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('AN2:BK2', function($cells) {
+            $sheet->cells('AN2:BJ2', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BL2:CM2', function($cells) {
+            $sheet->cells('BK2:CL2', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CN2:DU2', function($cells) {
+            $sheet->cells('CM2:DT2', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -285,13 +285,13 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BL3:CM3', function($cells) {
+            $sheet->cells('BK3:CL3', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CN3:DU3', function($cells) {
+            $sheet->cells('CM3:DT3', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -302,7 +302,7 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('AN3:BK3', function($cells) {
+            $sheet->cells('AN3:BJ3', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -359,11 +359,10 @@ class ReportMonitoreoAldea20 extends Command
                 'Score_PersoneriaJuridica',
                 'Menos7años',
                 'Score_Menos7años',
-                'Mas_100M',
-                'Score_Mas_100M',
-                'Proy_3años_100M',
+                'Ventas_2019',
+                'Ventas_2020',
+                'Ventas_2023',
                 'Score_Proy_3años_100M',
-                'Ventas año anterior',
                 'EquipoEmprendedor',
                 'Score_EquipoEmprendedor',
                 'Dedicacion100',
@@ -449,14 +448,14 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->setBorder('AV4:BR4', 'thin');
             $sheet->setBorder('I4:V4', 'thin');
             $sheet->setBorder('W4:AH4', 'thin');
-            $sheet->setBorder('BL4:CN4', 'thin');
+            $sheet->setBorder('BK4:CM4', 'thin');
             // $sheet->setBorder('CC4:CR4', 'thin');
 
             $sheet->cells('A4:AM4', function ($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
             });
-            $sheet->cells('AN4:BK4', function($cells) {
+            $sheet->cells('AN4:BJ4', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -472,13 +471,13 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BL4:CM4', function($cells) {
+            $sheet->cells('BK4:CL4', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CN4:DU4', function($cells) {
+            $sheet->cells('CM4:DT4', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -669,11 +668,10 @@ class ReportMonitoreoAldea20 extends Command
                     isset($this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response) ? $this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response : 0,
                     $value->menos_anos,
                     $this->getDifferenceYears($value->codigo_usuario_encuesta),
+                    money_format("%i", $this->getSoldLastYear($value->codigo_usuario_encuesta)),
                     $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual) : money_format("%i", $value->total_ano_anterior),
-                    $this->getMasDe100__4336($value->codigo_usuario_encuesta) instanceof RespuestaEncuesta ? 10 : 0,
                     money_format("%i", $value->mas_de_100),
                     $this->getProyecionMas__4342($value->codigo_usuario_encuesta),
-                    money_format("%i", $this->getSoldLastYear($value->codigo_usuario_encuesta)),
                     $value->equipo_emprendedor,
                     isset($this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response) ? $this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response : 0,
                     $value->dedicacion,

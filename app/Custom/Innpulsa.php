@@ -1777,12 +1777,13 @@ class Innpulsa
 		// Prepare header
 		$matriz = [];
 		$header = [];
-		$header[] = 'Llave';
+		$header[] = 'Aplicación';
 		$header[] = 'Mail_0';
 		$header[] = 'Usuario';
 		$header[] = 'Genero_0';
 		$header[] = 'Nacimiento_0';
 		$header[] = 'RazonSocial';
+		$header[] = 'Sector';
 		$header[] = 'IdEmpres';
 		$header[] = 'CIIU_0';
 		$header[] = 'Nit';
@@ -1934,6 +1935,7 @@ class Innpulsa
 			$record[] =  isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
 			$record[] = $usuario->fecha_nacimiento_usuario;
 			$record[] = $usuario->nombre_proyecto;
+			$record[] = $usuario->nombre_sector_interes;
 			$record[] = $usuario->nombre_clase_emprendimiento;
 			$record[] = isset($usuario->nombre_sector_interes) ? $usuario->codigo_sector_interes.' - '.$usuario->nombre_sector_interes : '';
 			$record[] = $usuario->nit;
