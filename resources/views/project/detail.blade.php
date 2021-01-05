@@ -34,7 +34,10 @@
 								                    </div>
 							                    </div>
 												<div class="col-md-8 col-sm-6 col-xs-12">
-						                        	<h3><strong>{{ $entityBuild->nombre_usuario }}</strong></h3>
+													<h3><strong>{{ $entityBuild->nombre_usuario }}</strong></h3>
+													<span><i class="fa fa-address-card" aria-hidden="true"></i> <strong>{{ $entityBuild->cedula_founder }}</strong></span><br>
+													<span><i class="fa fa-envelope" aria-hidden="true"></i> <strong>{{ $entityBuild->correo_founder }}</strong></span><br>
+													<span><i class="fa fa-phone" aria-hidden="true"></i> <strong>{{ $entityBuild->movil_founder }}</strong></span>
 												</div>
 											</div>
 											<br>
