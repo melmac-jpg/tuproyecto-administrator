@@ -184,22 +184,22 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBackground('#A9F5F2');
                 $cells->setAlignment('center');
             });
-            $sheet->mergeCells('AN1:BJ1');
-            $sheet->cells('AN1:BJ1', function($cells) {
+            $sheet->mergeCells('AN1:BK1');
+            $sheet->cells('AN1:BK1', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->mergeCells('BK1:CL1');
-            $sheet->cells('BK1:CL1', function($cells) {
+            $sheet->mergeCells('BL1:CM1');
+            $sheet->cells('BL1:CM1', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->mergeCells('CM1:DT1');
-            $sheet->cells('CM1:DT1', function($cells) {
+            $sheet->mergeCells('CN1:ED1');
+            $sheet->cells('CN1:ED1', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -241,22 +241,22 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->cells('AI2:AO2', function($cells) {
                 $cells->setBorder('none', 'none', 'none', 'thin');
             });
-            $sheet->cells('AN2:BJ2', function($cells) {
+            $sheet->cells('AN2:BK2', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('AN2:BJ2', function($cells) {
+            $sheet->cells('AN2:BK2', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BK2:CL2', function($cells) {
+            $sheet->cells('BL2:CM2', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CM2:DT2', function($cells) {
+            $sheet->cells('CN2:ED2', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -285,13 +285,13 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BK3:CL3', function($cells) {
+            $sheet->cells('BL3:CM3', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CM3:DT3', function($cells) {
+            $sheet->cells('CN3:ED3', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -302,7 +302,7 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('AN3:BJ3', function($cells) {
+            $sheet->cells('AN3:BK3', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -363,6 +363,7 @@ class ReportMonitoreoAldea20 extends Command
                 'Ventas_2020',
                 'Ventas_2023',
                 'Score_Proy_3años_100M',
+                'Score_Mas_100',
                 'EquipoEmprendedor',
                 'Score_EquipoEmprendedor',
                 'Dedicacion100',
@@ -411,21 +412,30 @@ class ReportMonitoreoAldea20 extends Command
                 'Nom_Exp1_2',
                 'Score_Inn_Exp1_2',
                 'Score_Mer_Exp1_2',
+                'Score_Mer_Pot_Exp1_2',
+                'Score_Mer_Barr_Exp1_2',
                 'Score_Equi_Exp1_2',
+                'Score_Equi_Cap_Exp1_2',
                 'Score_Ali_Exp1_2',
                 'Score_Reco_Exp1_2',
                 'Comen_Exp1_2',
                 'Nom_Exp2_2',
                 'Score_Inn_Exp2_2',
                 'Score_Mer_Exp2_2',
+                'Score_Mer_Pot_Exp2_2',
+                'Score_Mer_Barr_Exp2_2',
                 'Score_Equi_Exp2_2',
+                'Score_Equi_Cap_Exp2_2',
                 'Score_Ali_Exp2_2',
                 'Score_Reco_Exp2_2',
                 'Comen_Exp2_2',
                 'Nom_Exp3_2',
                 'Score_Inn_Exp3_2',
                 'Score_Mer_Exp3_2',
+                'Score_Mer_Pot_Exp3_2',
+                'Score_Mer_Barr_Exp3_2',
                 'Score_Equi_Exp3_2',
+                'Score_Equi_Cap_Exp3_2',
                 'Score_Ali_Exp3_2',
                 'Score_Reco_Exp3_2',
                 'Comen_Exp3_2',
@@ -448,14 +458,14 @@ class ReportMonitoreoAldea20 extends Command
             $sheet->setBorder('AV4:BR4', 'thin');
             $sheet->setBorder('I4:V4', 'thin');
             $sheet->setBorder('W4:AH4', 'thin');
-            $sheet->setBorder('BK4:CM4', 'thin');
+            $sheet->setBorder('BL4:CN4', 'thin');
             // $sheet->setBorder('CC4:CR4', 'thin');
 
             $sheet->cells('A4:AM4', function ($cells) {
                 $cells->setBorder('none', 'thin', 'thin', 'none');
                 $cells->setBackground('#A9F5F2');
             });
-            $sheet->cells('AN4:BJ4', function($cells) {
+            $sheet->cells('AN4:BK4', function($cells) {
                 $cells->setBackground('#F5D0A9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -471,13 +481,13 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BK4:CL4', function($cells) {
+            $sheet->cells('BL4:CM4', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CM4:DT4', function($cells) {
+            $sheet->cells('CN4:ED4', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -558,10 +568,13 @@ class ReportMonitoreoAldea20 extends Command
                 // Mercado
 
                 $mercado_challenge_2 = $this->getMercado__Challenge_2($value->crfu_reto2, $value->codigo_usuario_encuesta);
+                $mercado_pot_challenge_2 = $this->getMercado_Pot__Challenge_2($value->crfu_reto2, $value->codigo_usuario_encuesta);
+                $mercado_bar_challenge_2 = $this->getMercado_Bar__Challenge_2($value->crfu_reto2, $value->codigo_usuario_encuesta);
 
                 // Equipo
 
                 $equipo_challenge_2 = $this->getEquipo__Challenge_2($value->crfu_reto2, $value->codigo_usuario_encuesta);
+                $equipo_cap_challenge_2 = $this->getEquipo__cap__Challenge_2($value->crfu_reto2, $value->codigo_usuario_encuesta);
 
                 // Alineacion
 
@@ -672,6 +685,7 @@ class ReportMonitoreoAldea20 extends Command
                     $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual) : money_format("%i", $value->total_ano_anterior),
                     money_format("%i", $value->mas_de_100),
                     $this->getProyecionMas__4342($value->codigo_usuario_encuesta),
+                    $this->getMasDe100__4336($value->codigo_usuario_encuesta) instanceof RespuestaEncuesta ? 10 : 0,
                     $value->equipo_emprendedor,
                     isset($this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response) ? $this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response : 0,
                     $value->dedicacion,
@@ -717,21 +731,30 @@ class ReportMonitoreoAldea20 extends Command
                     $evaluador1_reto2,
                     count($innovacion_challenge_2->evaluators) == 3 ? $innovacion_challenge_2->evaluators[0]->total_scoring : '',
                     count($mercado_challenge_2->evaluators) == 3 ? $mercado_challenge_2->evaluators[0]->total_scoring : '',
+                    count($mercado_pot_challenge_2->evaluators) == 3 ? $mercado_pot_challenge_2->evaluators[0]->total_scoring : '',
+                    count($mercado_bar_challenge_2->evaluators) == 3 ? $mercado_bar_challenge_2->evaluators[0]->total_scoring : '',
                     count($equipo_challenge_2->evaluators) == 3 ? $equipo_challenge_2->evaluators[0]->total_scoring : '',
+                    count($equipo_cap_challenge_2->evaluators) == 3 ? $equipo_cap_challenge_2->evaluators[0]->total_scoring : '',
                     count($alineacion_challenge_2->evaluators) == 3 ? $alineacion_challenge_2->evaluators[0]->total_scoring : '',
                     count($recomendacion_challenge_2->evaluators) == 3 ? $recomendacion_challenge_2->evaluators[0]->total_scoring : '',
                     $comentario_evaluador1_reto2,
                     $evaluador2_reto2,
                     count($innovacion_challenge_2->evaluators) == 3 ? $innovacion_challenge_2->evaluators[1]->total_scoring : '',
                     count($mercado_challenge_2->evaluators) == 3 ?  $mercado_challenge_2->evaluators[1]->total_scoring : '',
+                    count($mercado_pot_challenge_2->evaluators) == 3 ? $mercado_pot_challenge_2->evaluators[1]->total_scoring : '',
+                    count($mercado_bar_challenge_2->evaluators) == 3 ? $mercado_bar_challenge_2->evaluators[1]->total_scoring : '',
                     count($equipo_challenge_2->evaluators) == 3 ? $equipo_challenge_2->evaluators[1]->total_scoring : '',
+                    count($equipo_cap_challenge_2->evaluators) == 3 ? $equipo_cap_challenge_2->evaluators[1]->total_scoring : '',
                     count($alineacion_challenge_2->evaluators) == 3 ? $alineacion_challenge_2->evaluators[1]->total_scoring : '',
                     count($recomendacion_challenge_2->evaluators) == 3 ?  $recomendacion_challenge_2->evaluators[1]->total_scoring : '',
                     $comentario_evaluador2_reto2,
                     $evaluador3_reto2,
                     count($innovacion_challenge_2->evaluators) == 3 ?  $innovacion_challenge_2->evaluators[2]->total_scoring : '',
                     count($mercado_challenge_2->evaluators) == 3 ? $mercado_challenge_2->evaluators[2]->total_scoring : '',
+                    count($mercado_pot_challenge_2->evaluators) == 3 ? $mercado_pot_challenge_2->evaluators[2]->total_scoring : '',
+                    count($mercado_bar_challenge_2->evaluators) == 3 ? $mercado_bar_challenge_2->evaluators[2]->total_scoring : '',
                     count($equipo_challenge_2->evaluators) == 3 ? $equipo_challenge_2->evaluators[2]->total_scoring : '',
+                    count($equipo_cap_challenge_2->evaluators) == 3 ? $equipo_cap_challenge_2->evaluators[2]->total_scoring : '',
                     count($alineacion_challenge_2->evaluators) == 3 ?  $alineacion_challenge_2->evaluators[2]->total_scoring : '',
                     count($recomendacion_challenge_2->evaluators) == 3 ? $recomendacion_challenge_2->evaluators[2]->total_scoring : '',
                     $comentario_evaluador3_reto2,
@@ -1196,10 +1219,37 @@ class ReportMonitoreoAldea20 extends Command
         return $object;
     }
 
+    public function getMercado_Pot__Challenge_2($register, $userSurvey) {
+        $object = new \stdClass();
+
+        $evaluators_mercado = Innpulsa::Calificacion__Aldea20__second_moment__mercado__pot($register);
+
+        $object->evaluators = $evaluators_mercado;
+        return $object;
+    }
+
+    public function getMercado_Bar__Challenge_2($register, $userSurvey) {
+        $object = new \stdClass();
+
+        $evaluators_mercado = Innpulsa::Calificacion__Aldea20__second_moment__mercado__bar($register);
+
+        $object->evaluators = $evaluators_mercado;
+        return $object;
+    }
+
     public function getEquipo__Challenge_2($register, $userSurvey) {
         $object = new \stdClass();
 
         $evaluators_equipo = Innpulsa::Calificacion__Aldea20__second_moment__equipo($register);
+
+        $object->evaluators = $evaluators_equipo;
+        return $object;
+    }
+
+    public function getEquipo__cap__Challenge_2($register, $userSurvey) {
+        $object = new \stdClass();
+
+        $evaluators_equipo = Innpulsa::Calificacion__Aldea20__second_moment__equipo_cap($register);
 
         $object->evaluators = $evaluators_equipo;
         return $object;
