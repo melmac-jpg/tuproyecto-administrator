@@ -349,7 +349,7 @@ class ReportMonitoreoAldea20 extends Command
                 'Nombres',
                 'NIT',
                 'Razon Social',
-                'CIIU',
+                'CIIU_0',
                 'Actividad',
                 'Sector',
                 'Nivel de estudio del Emprendedor o Empresario',
