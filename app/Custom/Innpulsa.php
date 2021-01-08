@@ -1777,7 +1777,7 @@ class Innpulsa
 		// Prepare header
 		$matriz = [];
 		$header = [];
-		$header[] = 'Aplicación';
+		$header[] = 'Aplicacion';
 		$header[] = 'Mail_0';
 		$header[] = 'Usuario';
 		$header[] = 'Genero_0';
