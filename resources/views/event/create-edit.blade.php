@@ -178,7 +178,11 @@
 								<option value="0"> No </option>
 							@endif
 						</select>
-					  </div>
+					</div>
+					<div class="col-md-4 col-sm-4 col-xs-2">
+						<label> Url del Evento </label>
+						<input type="text" class="form-control" name="" id="" value="{{ session('institution')->url_institucion.'/calendario/evento/'.$event->url_evento }}" readonly>
+					</div>
 									</div>
 									<div class="row">
 										<div class="col-md-12">

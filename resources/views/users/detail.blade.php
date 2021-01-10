@@ -2,7 +2,6 @@
 
 @section('users.content')
 
-
 	{{-- Detail program view --}}
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
@@ -50,6 +49,9 @@
 						</li>
 						<li>
 							<i class="fa fa-mobile user-profile-icon"></i> {{ $user->movil_usuario }}
+            </li>
+            <li>
+							<i class="fa fa-check"></i> Ultima conexion: {{ Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $user->ultimo_ingreso_usuario)->format('l jS \\of F Y h:i:s A') }}
 						</li>
 					</ul>
 				</div>
