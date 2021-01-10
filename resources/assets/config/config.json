@@ -5,13 +5,13 @@
     "host": "https://coposoftware.com",
     "db": {
         "name": "tuproyecto",
-        "host": "172.31.44.90",
+        "host": "52.41.194.126",
         "username": "tuproyecto",
         "password": "mongoTupr0y3ct0"
     },
     "redis": {
         "port": 6379,
-        "host": "172.31.44.90"
+        "host": "52.41.194.126"
     },
     "session": {
         "secret": "TuProyecto",
