@@ -267,7 +267,8 @@
 				'reg_entidades_provedores': 351,
 				'empodera__2020': 471,
 				'aldea__20': 504,
-				'terpel__20': 436
+				'terpel__20': 436,
+				'courses_propace': 579
 		    },
 
 		    getStateAgreement: {

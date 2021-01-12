@@ -376,6 +376,73 @@
       	</div>
 	</script>
 
+{{-- Grid Program Courses Propace view --}}
+<script type="text/template" id="program-course-propace-tpl">
+	@if (session('message'))
+		<div class="alert alert-info">
+			{{ session('message') }}
+		</div>
+	@endif
+	<div id="program-user-list">
+		  <div class="well">
+			{!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
+				<div class="row">
+					<div class="col-md-1 col-sm-12 col-xs-12 form-group">
+						<label>Aplicación</label>
+						<input type="number" name="number_register" id="number_register" min="1" class="form-control">
+					 </div>
+					<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+						<label>Email</label>
+						<input type="text" id="email" name="email" class="form-control">
+					</div>
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Ciudad</label>
+						<select name="city" id="city" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+						</select>
+					</div>
+					<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						<label>Fase</label>
+						<select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+							<option value="1">General</option>
+							<% _.each(phases, function (option) { %>
+								<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
+							<% }); %>
+						</select>
+					</div>
+				</div>
+				<input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
+				<div class="col-md-7 col-md-offset-5">
+						  <button type="button" class="btn btn-primary btn-search"> Buscar</button>
+						<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+					@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
+						<button type="button" class="btn btn-success data-export"> Exportar</button>
+					   @endif
+				</div>
+			{!! Form::close() !!}
+		   </div>
+		<br/>
+		<!-- start user club -->
+		<div class="table-responsive">
+			<table id="program-user-search-table" class="table table-striped table-bordered" data-page-length="15">
+				<thead>
+					<tr>
+						<th>Aplicación</th>
+						<th>Usuario</th>
+						<th>Correo</th>
+						<th>Ciudad</th>
+						<th>Registro</th>
+						<th>Fase</th>
+						<th>Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					<!-- Render view  -->
+				</tbody>
+			</table>
+		</div>
+	  </div>
+</script>
+
   {{-- Grid Program Mentores - Provedores view --}}
   <script type="text/template" id="program-mentores-provedores-user-tpl">
     @if (session('message'))

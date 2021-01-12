@@ -13,7 +13,7 @@ use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto, AWS;
 
 use Custom\Innpulsa, Custom\Dinamiza, App\Custom\Terpel;
 
-use App\Models\Core\Convocatoria, App\Models\Core\PuntajeRegistroFase, App\Models\Core\CategoriaProducto, App\Models\Core\ComentDefDocument, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
+use App\Models\Core\Convocatoria, App\Models\Core\TipoRecursoFase, App\Models\Core\RespuestaEncuesta, App\Models\Core\UsuarioInstitucion, App\Models\Core\Pago, App\Models\Core\PuntajeRegistroFase, App\Models\Core\CategoriaProducto, App\Models\Core\ComentDefDocument, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
 
 class FaseUsuarioController extends Controller
 {
@@ -48,6 +48,9 @@ class FaseUsuarioController extends Controller
 						switch ($program->codigo_convocatoria){
 							case Convocatoria::getProgram('reg_mentores_provedores'):
 								$respuesta = RegistroFaseUsuario::getProgramUserAndRol($program, $request->all());
+							break;
+							case Convocatoria::getProgram('propace__course'):
+								$respuesta = RegistroFaseUsuario::getProgramPropaceCourses($program, $request->all());
 							break;
 							default :
 								$respuesta = RegistroFaseUsuario::getProgramUser($program, $request->all());
@@ -1929,6 +1932,64 @@ class FaseUsuarioController extends Controller
 
 					case Institucion::institution('dinamiza'):
 						Dinamiza::registerToPhase($phase, $dataUser, $registerPhase);
+					break;
+
+					case Institucion::institution('propace'):
+						switch ($phase->codigo_fase) {
+							case Fase::getIdPhase('propace_course_register'):
+								if($request->turn || $request->data['turn']){
+									$courses = RespuestaEncuesta::select('puntaje_respuesta_encuesta')
+										->where('codigo_usuario_encuesta', $registerPhase->codigo_usuario_encuesta)
+										->where('codigo_estado', Estado::getState('active'))->get();
+
+									$userInstitution = UsuarioInstitucion::select('codigo_usuario_institucion')
+										->where('codigo_usuario', $dataUser->codigo_usuario)->first();
+
+									foreach($courses as $item) {
+
+										$existPayment = Pago::select('codigo_pago')
+											->where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
+											->where('codigo_recurso', (int)$item->puntaje_respuesta_encuesta)
+											->where('codigo_estado', Estado::getState('active'))->first();
+
+										if (!$existPayment instanceof Pago) {
+											$payment = new Pago();
+											$payment->codigo_institucion = $dataUser->codigo_institucion;
+											$payment->codigo_estado = Estado::getState('active');
+											$payment->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+											$payment->fecha_pago = date('Y-m-d');
+											$payment->tipo_recurso = TipoRecursoFase::getTypeResource('course');
+											$payment->codigo_recurso = $item->puntaje_respuesta_encuesta;
+											$payment->save();
+										}
+									}
+
+									$registerPhase->codigo_estado = Estado::getState('finalized');
+									$registerPhase->visualizacion_usuario = true;
+									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+									$registerPhase->notificacion_registro_fase_usuario = true;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+									//Insert Register Phase User
+									$register = new RegistroFaseUsuario;
+									$register->codigo_fase = Fase::getIdPhase('propace_course_second');
+									$register->codigo_usuario = $registerPhase->codigo_usuario;
+									$register->fecha_registro_fase_usuario = date('Y-m-d');
+									$register->hora_registro_fase_usuario = date('H:i:s');
+									$register->codigo_estado = Estado::getState('active');
+									$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+									$register->visualizacion_usuario = false;
+									$register->save();
+
+								} else {
+									$registerPhase->visualizacion_usuario = false;
+									$registerPhase->notificacion_registro_fase_usuario = false;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+								}
+
+								$registerPhase->save();
+							break;
+						}
 					break;
 
 					case Institucion::institution('bolivar') :

@@ -20,4 +20,13 @@ class TipoRecursoFase extends Model
     $query->select('*');
     return $query->get();
   }
+
+  public static function getTypeResource($type) {
+    switch($type) {
+      case 'course': return 1;
+      case 'event': return 2;
+      case 'program': return 3;
+      case 'article': return 4;
+    }
+  }
 }
