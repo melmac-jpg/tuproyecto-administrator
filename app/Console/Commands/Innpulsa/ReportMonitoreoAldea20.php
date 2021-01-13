@@ -155,7 +155,7 @@ class ReportMonitoreoAldea20 extends Command
         $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->leftJoin('core.puntaje_registro_fase', 'puntaje_registro_fase.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->where('registro_convocatoria.codigo_convocatoria', '=', 504);
-        // $query->where('registro_convocatoria.numero_registro_convocatoria', '=', 6874);
+        $query->where('registro_convocatoria.numero_registro_convocatoria', '=', 6874);
         $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
         $query->orderBy('fecha_registro_convocatoria', 'asc');
         $query->orderBy('hora_registro_convocatoria','asc');
@@ -352,7 +352,7 @@ class ReportMonitoreoAldea20 extends Command
                 'CIIU_0',
                 'Actividad',
                 'Sector',
-                'Nivel de estudio del Emprendedor o Empresario',
+                'EstudioLider',
                 // Reto 1
                 'EmpresaConstituida',
                 'PersoneriaJuridica',
@@ -494,6 +494,7 @@ class ReportMonitoreoAldea20 extends Command
             });
 
             foreach ($data as $value) {
+                dd($value->codigo_usuario_encuesta);
                 $categorias_marketplace = [];
                 $categorias_marketplace_reto2 = []; // explode(',', $value->categorias_marketplace)
                 if (isset($value->register_phase_13)) {
