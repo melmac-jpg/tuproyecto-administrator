@@ -45,6 +45,7 @@
                         <table id="event-list-search-table" class="table table-striped table-bordered" data-page-length="15">
                             <thead>
                             <tr class="headings">
+								<th class="column-title">Codigo evento</th>
                                 <th class="column-title">Nombre</th>
 								<th class="column-title">Fecha evento</th>
                                 <th class="column-title text-center">Acción</th>
@@ -85,6 +86,10 @@
 				</li>
 				<li>
 					<a href="<%- window.Misc.urlFull(Route.route('evento.edit', {evento: full.codigo_evento}) ) %>" title="Editar rol"><i class="fa fa-pencil"></i> Editar
+					</a>
+				</li>
+				<li>
+					<a href="!#" id="clone-event"  data-event="<%- full.codigo_evento %>" title="Duplicar evento"><i class="fa fa-clipboard"></i> Duplicar
 					</a>
 				</li>
 			</ul>

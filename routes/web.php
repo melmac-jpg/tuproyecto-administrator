@@ -391,6 +391,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('asistencia', 'ControlAsistenciaController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('beneficio', 'ListaBeneficioEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::post('certificado', ['as' => 'certificado', 'uses' => 'EventoController@certificado']);
+		Route::post('duplicar', ['as' => 'duplicar', 'uses' => 'EventoController@duplicar']);
 		Route::group(['prefix' => 'usuario', 'as' => 'usuario.'], function()
 		{
 			Route::resource('invitacion', 'InvitacionEventoController', ['only' => ['index', 'store']]);
