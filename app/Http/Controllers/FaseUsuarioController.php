@@ -1954,7 +1954,7 @@ class FaseUsuarioController extends Controller
 
 										if (!$existPayment instanceof Pago) {
 											$payment = new Pago();
-											$payment->codigo_institucion = $dataUser->codigo_institucion;
+											$payment->codigo_institucion = session('institution')->codigo_institucion;
 											$payment->codigo_estado = Estado::getState('active');
 											$payment->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
 											$payment->fecha_pago = date('Y-m-d');

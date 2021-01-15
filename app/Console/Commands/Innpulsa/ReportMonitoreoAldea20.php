@@ -352,7 +352,7 @@ class ReportMonitoreoAldea20 extends Command
                 'CIIU_0',
                 'Actividad',
                 'Sector',
-                'Nivel de estudio del Emprendedor o Empresario',
+                'EstudioLider',
                 // Reto 1
                 'EmpresaConstituida',
                 'PersoneriaJuridica',
@@ -691,7 +691,7 @@ class ReportMonitoreoAldea20 extends Command
                     $value->dedicacion,
                     $this->getDedicacion__4373($value->codigo_usuario_encuesta),
                     $this->getQuestion7323($value->codigo_usuario_encuesta),
-                    isset($this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->response) ? $this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->response : 0,
+                    $this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->value > 0 ? $this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->value : 0,
                     $value->puntaje_total_encuesta,
                     $value->comentario_resultado_evaluacion,
                     isset($this->getResultEvaluationChallenge__1_2($value->crfu_reto12)->componente) ? $this->getResultEvaluationChallenge__1_2($value->crfu_reto12)->componente : '',
@@ -848,7 +848,7 @@ class ReportMonitoreoAldea20 extends Command
         $response = 0;
         if($data instanceof RespuestaEncuesta) {
             $response__Data = new DateTime($data->texto_respuesta_encuesta);
-            $actual__Date = new DateTime($data->fecha_respuesta_encuesta);
+            $actual__Date = new DateTime();
             $diff__years = $actual__Date->diff($response__Data);
             if ($diff__years->y <= 7) {
                 $response = 10;
@@ -984,14 +984,10 @@ class ReportMonitoreoAldea20 extends Command
 
     public function getBuscandoTrabajo__4392($user) {
         $query = RespuestaEncuesta::query();
-        $query->select(DB::raw('COALESCE( (
-            CASE WHEN respuesta_encuesta.codigo_pregunta_encuesta = 4392 AND respuesta_encuesta.codigo_opcion_encuesta != 7323
-            THEN 10
-            ELSE 0
-            END
-        ), 0) as response'));
+        $query->select(DB::raw('COUNT(respuesta_encuesta.codigo_respuesta_encuesta) as value'));
         $query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'respuesta_encuesta.codigo_pregunta_encuesta');
         $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4392);
+		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '!=', 7323);
         $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
 
         return $query->first();
