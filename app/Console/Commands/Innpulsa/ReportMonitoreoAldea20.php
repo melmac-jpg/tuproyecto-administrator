@@ -691,7 +691,7 @@ class ReportMonitoreoAldea20 extends Command
                     $value->dedicacion,
                     $this->getDedicacion__4373($value->codigo_usuario_encuesta),
                     $this->getQuestion7323($value->codigo_usuario_encuesta),
-                    $this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->value > 0 ? $this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->value : 0,
+                    $this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->value > 0 ? 10 : 0,
                     $value->puntaje_total_encuesta,
                     $value->comentario_resultado_evaluacion,
                     isset($this->getResultEvaluationChallenge__1_2($value->crfu_reto12)->componente) ? $this->getResultEvaluationChallenge__1_2($value->crfu_reto12)->componente : '',

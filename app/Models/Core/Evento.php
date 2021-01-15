@@ -117,7 +117,7 @@ class Evento extends BaseModel
 		}
 
 		if (session('institution')->contenido_usuario) {
-		$query->where('evento.codigo_usuario', '=', Auth::user()->codigo_usuario);
+			$query->where('evento.codigo_usuario', '=', Auth::user()->codigo_usuario);
 		}
 
 		$query->orderBy('evento.codigo_evento','desc');
