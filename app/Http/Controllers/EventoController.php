@@ -484,6 +484,43 @@ class EventoController extends Controller
     }
   }
 
+  public function duplicar(Request $request) {
+    DB::beginTransaction();
+    try {
+      $event = Evento::select('*', 'evento.imagen_evento as image_event')
+        ->join('core.evento_institucion', 'evento.codigo_evento', '=', 'evento_institucion.codigo_evento')
+        ->where('evento.codigo_evento', $request->evento)->first();
+
+      if (!$event instanceof Evento) {
+        abort(404);
+      }
+
+      $newEvent = new Evento();
+      $newEvent->fill($event->attributesToArray());
+      $newEvent->codigo_usuario = $event->codigo_usuario;
+      $newEvent->codigo_estado = $event->codigo_estado;
+      $newEvent->url_evento = slugtp($event->nombre_evento, $event->getTable(), 'url_evento');
+      $newEvent->cantidad_horas = $event->cantidad_horas;
+      $newEvent->imagen_evento = $event->image_event;
+      $newEvent->save();
+
+      $eventInstitution = new EventoInstitucion();
+      $eventInstitution->codigo_evento = $newEvent->codigo_evento;
+      $eventInstitution->codigo_tipo_evento_calendario = $event->codigo_tipo_evento_calendario;
+      $eventInstitution->codigo_institucion = $event->codigo_institucion;
+      $eventInstitution->codigo_estado = $event->codigo_estado;
+      $eventInstitution->save();
+
+      // Commit Transaction
+      DB::commit();
+      return response()->json(['success' => true, 'message' => "Se ha duplicado el evento correctamente", 'codigo_evento' => $newEvent->codigo_evento ]);
+    } catch (\Exception $e) {
+      DB::rollback();
+      Log::error(sprintf('%s:%s', 'EventoController:duplicar', $e->getMessage()));
+      return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+    }
+  }
+
   public function getEventType(Request $request) {
     $typeEventCalendar = Evento::getTypeEvent($request->calendar);
     if (!count($typeEventCalendar) > 0) {
