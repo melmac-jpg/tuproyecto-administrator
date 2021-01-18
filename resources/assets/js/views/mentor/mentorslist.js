@@ -49,6 +49,7 @@ app || (app = {});
             this.$advisoryListSearchTable   = this.$('#advisory-list-search-table');
             this.$searchNombre              = this.$('#nombre_usuario');
             this.$searchNickname            = this.$('#nickname_usuario');
+            this.$searchIdentification      = this.$('#cedula_usuario');
             this.$searchEmail               = this.$('#correo_electronico');
             this.$searchCity                = this.$('#codigo_ciudad');
             this.$searchState               = this.$('#codigo_estado');
@@ -76,6 +77,7 @@ app || (app = {});
                     data: function( data ) {
                         data.nombre_usuario     = _this.$searchNombre.val();
                         data.nickname_usuario   = _this.$searchNickname.val();
+                        data.cedula_usuario     = _this.$searchIdentification.val();
                         data.correo_electronico = _this.$searchEmail.val();
                         data.nombre_ciudad      = _this.$searchCity.val();
                         data.codigo_estado      = _this.$searchState.val();

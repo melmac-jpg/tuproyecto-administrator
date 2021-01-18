@@ -12185,10 +12185,11 @@ app || (app = {});
             this.$modalComponent.find('.content-modal').html( this.template({ }) );
 
             // References
-            this.$searchNombre      = this.$('#nombre_usuario_datatable');
-            this.$searchNickname    = this.$('#nickname_usuario_datatable');
-            this.$searchEmail       = this.$('#correo_electronico_datatable');
-            this.$searchCity        = this.$('#codigo_ciudad_datatable');
+            this.$searchNombre              = this.$('#nombre_usuario_datatable');
+            this.$searchNickname            = this.$('#nickname_usuario_datatable');
+            this.$searchIdentification      = this.$('#cedula_usuario_datatable');
+            this.$searchEmail               = this.$('#correo_electronico_datatable');
+            this.$searchCity                = this.$('#codigo_ciudad_datatable');
 
             this.$userListSearchTable = this.$('#user-list-search-table');
 			this.$inputContent = this.$("#"+$(e.currentTarget).attr("data-field"));
@@ -12205,11 +12206,12 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('usuario.search') ),
                     data: function( data ) {
-                        data.nombre_usuario     = _this.$searchNombre.val();
-                        data.nickname_usuario   = _this.$searchNickname.val();
-                        data.correo_electronico = _this.$searchEmail.val();
-                        data.nombre_ciudad      = _this.$searchCity.val();
-                        data.role = _this.role;
+                        data.nombre_usuario             = _this.$searchNombre.val();
+                        data.nickname_usuario           = _this.$searchNickname.val();
+                        data.identificacion_usuario     = _this.$searchIdentification.val();
+                        data.correo_electronico         = _this.$searchEmail.val();
+                        data.nombre_ciudad              = _this.$searchCity.val();
+                        data.role                       = _this.role;
                     }
                 },
                 columns: [
@@ -12334,6 +12336,7 @@ app || (app = {});
             this.$searchNombre.val('');
             this.$searchEmail.val('');
             this.$searchNickname.val('');
+            this.$searchIdentification.val('');
             this.$searchCity.select2('val', '');
 
             this.userListSearchTable.ajax.reload();
@@ -32956,6 +32959,7 @@ app || (app = {});
             this.$advisoryListSearchTable   = this.$('#advisory-list-search-table');
             this.$searchNombre              = this.$('#nombre_usuario');
             this.$searchNickname            = this.$('#nickname_usuario');
+            this.$searchIdentification      = this.$('#cedula_usuario');
             this.$searchEmail               = this.$('#correo_electronico');
             this.$searchCity                = this.$('#codigo_ciudad');
             this.$searchState               = this.$('#codigo_estado');
@@ -32983,6 +32987,7 @@ app || (app = {});
                     data: function( data ) {
                         data.nombre_usuario     = _this.$searchNombre.val();
                         data.nickname_usuario   = _this.$searchNickname.val();
+                        data.cedula_usuario     = _this.$searchIdentification.val();
                         data.correo_electronico = _this.$searchEmail.val();
                         data.nombre_ciudad      = _this.$searchCity.val();
                         data.codigo_estado      = _this.$searchState.val();
@@ -46718,6 +46723,7 @@ app || (app = {});
          * List Projects
          */
         getProjectMain : function() {
+
             if ( this.projectsView instanceof Backbone.View ){
                 this.projectsView.stopListening();
                 this.projectsView.undelegateEvents();
