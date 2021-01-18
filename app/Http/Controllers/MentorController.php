@@ -29,12 +29,12 @@ class MentorController extends Controller
      */
     public function index(Request $request)
     {
-		if($request->ajax()){
-			return Datatables::of( Usuario::getMentors( $request->all() ))->make(true);
-		}
+      if($request->ajax()){
+        return Datatables::of( Usuario::getMentors( $request->all() ))->make(true);
+      }
 
-		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive'), Estado::getState('review')], $filter = null);
-        return view('mentor.advisory.index', compact('states'));
+		  $states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive'), Estado::getState('review')], $filter = null);
+      return view('mentor.advisory.index', compact('states'));
     }
 
     /**

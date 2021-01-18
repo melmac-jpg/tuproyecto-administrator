@@ -400,6 +400,10 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->whereRaw("usuario.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'");
 		}
 
+		if( isset($filters['identificacion_usuario']) && !empty($filters['identificacion_usuario']) ) {
+			$query->where("usuario.identificacion_usuario", '=', $filters['identificacion_usuario']);
+		}
+
 		if (isset($filters['identificacion_usuario']) && !empty($filters['identificacion_usuario'])) {
       		$query->where("usuario.identificacion_usuario", "=", $filters['identificacion_usuario']);
     }
@@ -489,7 +493,11 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
         if( isset($filters['nickname_usuario']) && !empty($filters['nickname_usuario']) ) {
             $query->whereRaw("usuario.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'");
-        }
+		}
+
+		if ( isset($filters['cedula_usuario']) && !empty($filters['cedula_usuario']) ) {
+			$query->where("usuario.identificacion_usuario", '=', $filters['cedula_usuario']);
+		}
 
         if (isset($filters['identificacion_usuario']) && !empty($filters['identificacion_usuario'])) {
             $query->where("usuario.identificacion_usuario", "=", $filters['identificacion_usuario']);

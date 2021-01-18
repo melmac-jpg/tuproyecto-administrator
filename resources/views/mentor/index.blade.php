@@ -122,6 +122,10 @@
 				<input type="text" name="nickname_usuario_datatable" id="nickname_usuario_datatable" class="form-control">
 			</div>
 			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Identificación usuario</label>
+				<input type="number" name="cedula_usuario_datatable" id="cedula_usuario_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
 				<label>Ciudad</label>
 				<select name="codigo_ciudad_datatable" id="codigo_ciudad_datatable" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad"  style="width: 100%">
 				</select>

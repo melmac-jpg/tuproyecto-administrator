@@ -28,6 +28,10 @@
 								<input type="text" name="nickname_usuario" id="nickname_usuario" class="form-control">
 							</div>
 							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
+								<label>Numero de identificación</label>
+								<input type="number" name="cedula_usuario" id="cedula_usuario" class="form-control">
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
 								<label>Municipio</label>
 								<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
 								</select>
