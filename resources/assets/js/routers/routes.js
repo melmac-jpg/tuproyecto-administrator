@@ -1569,6 +1569,7 @@ app || (app = {});
          * List Projects
          */
         getProjectMain : function() {
+
             if ( this.projectsView instanceof Backbone.View ){
                 this.projectsView.stopListening();
                 this.projectsView.undelegateEvents();
