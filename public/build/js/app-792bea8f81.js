@@ -19633,6 +19633,7 @@ app || (app = {});
             'keyup #email': 'onKeyUpEmail',
             'keyup #identificacion_evaluador': 'onKeyUpIdentification',
             'focusout #identificacion_evaluador': 'onValidateIdentification',
+            'change #tipo_evaluacion': 'onValidateTypeConference'
         },
         parameters: {
             dataFilter: {},
@@ -19692,6 +19693,7 @@ app || (app = {});
 
             this.$("#error-email").css('display', 'none');
             this.$("#error-identification").css('display', 'none');
+            this.$("#error-type-conference").css('display', 'none');
 
             // Initialize attributes
             this.$wrapperJury = this.$('#wrapper-assignment-jury');
@@ -19995,6 +19997,18 @@ app || (app = {});
                         callback.call(null, respReturn, configAlert, resp);
                     }
                 });
+            }
+        },
+
+        onValidateTypeConference: function(e) {
+            e.preventDefault();
+
+            var value = $(e.currentTarget).val();
+            console.log(value);
+            if (value === '0') {
+                $('#lugar_evaluacion_jurado').prop('disabled', false);
+            } else {
+                $('#lugar_evaluacion_jurado').prop('disabled', true);
             }
         },
 

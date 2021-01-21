@@ -270,6 +270,10 @@ class AsignacionJurado extends Model
       return $query->first();
     }
 
+    public function buildConversatoryMeet() {
+        
+    }
+
     /**
     * Build Assignment.
     */
