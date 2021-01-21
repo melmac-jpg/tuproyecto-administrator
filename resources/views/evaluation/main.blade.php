@@ -272,10 +272,18 @@
                                       <label>Correo <span class="required">*</span></label>
                                       <input type="email" required="required" class="form-control" placeholder="Email" id="email" name="email">
                                       <span id='error-email' class="alert alert-danger"></span>
-												            </div>
+									</div>
+									<div class="col-md-4 col-sm-12 col-xs-12 item form-group">
+										<label>Tipo evaluacion <span class="required">*</span></label>
+										<select id="tipo_evaluacion" name="tipo_evaluacion" class="form-control" required="required">
+										  <option value="" selected>Elige el tipo</option>
+										  <option value="0">Presencial</option>
+										  <option value="1">Virtual</option>
+										</select>
+									</div>
                                     <div class="col-md-4 col-sm-12 col-xs-12 item form-group">
                                         <label>Lugar evaluación (Campo opcional)</label>
-                                        <input type="text"  name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control">
+                                        <input type="text"  name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control" disabled>
                                     </div>
                                     <div class="col-md-4 col-sm-12 col-xs-12 form-group">
                                           <label>Fecha evaluación</label>
