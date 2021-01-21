@@ -270,8 +270,18 @@ class AsignacionJurado extends Model
       return $query->first();
     }
 
-    public function buildConversatoryMeet() {
-        
+    public function buildConversatoryMeet($job, $data) {
+        $dataUser = Usuario::getUserByEntity($data['user']);
+        if (!$dataUser instanceof Usuario) {
+            abort(404);
+        }
+
+        $url = \Artisan::call('googleapi:makeasignationmeetconference', [
+			'user' => $dataUser,
+            'judge' => $data['judge'],
+            'register' => $data['register'],
+			'institution' => session('institution')->codigo_institucion,
+        ]);
     }
 
     /**

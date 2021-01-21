@@ -8,7 +8,7 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use TuProyecto;
-use DB, Lang, App, Log, Auth, SendEmail;
+use DB, Lang, App, Log, Auth, Queue, SendEmail;
 
 use App\Models\Core\AsignacionJurado, App\Models\Core\Estado, App\Models\Core\RegistroFaseUsuario;
 use App\Models\Seguridad\Usuario, Custom\Innpulsa;
@@ -165,11 +165,14 @@ class AsignacionController extends Controller
                                     $data['_place'] = $assignmentJury->lugar_evaluacion_jurado;
                                     $data['_modality'] = $assignmentJury->asignacion_jurado_virtual ? 'Virtual' : 'Presencial';
                                     $data['_inst'] = session('institution')->codigo_institucion;
+                                    $data['_meet'] = null;
 
-                                    // if ($data['_modality'] === 'Virtual') {
-                                    //     $url = AsignacionJurado::buildConversatoryMeet();
-                                    //     $data['meet'] = '';
-                                    // }
+                                    if ($assignmentJury->asignacion_jurado_virtual) {
+                                        Queue::push('App\Models\Core\AsignacionJurado@buildConversatoryMeet', ['user' => $registroFase->codigo_usuario, 'register' => $registroFase->codigo_registro_fase_usuario, 'judge' => $assignmentJury]);
+                                        $url = AsignacionJurado::select('url_meet_asignacion_jurado')
+                                            ->where('codigo_registro_fase_usuario', $registroFase->codigo_registro_fase_usuario)->first();
+                                        $data['_meet'] = $url->url_meet_asignacion_jurado;
+                                    }
 
                                     foreach ($nameEvaluators as $evaluator) {
                                         $data['_to_name'] = ucwords(strtolower($evaluator->user_name));

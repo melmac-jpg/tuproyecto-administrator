@@ -34,6 +34,7 @@
                     <th>Hora</th>
                     <th>Lugar</th>
                     <th>Modalidad</th>
+                    @if ($_meet) <th> Meet </th> @endif
                     <th>Emprendimiento</th>
                 </tr>
             </thead>
@@ -43,6 +44,9 @@
                     <td>{{ $_hour }}</td>
                     <td>{{ $_place }}</td>
                     <td>{{ $_modality }}</td>
+                    @if ($_meet)
+                        <th> <a href="{{ $_meet }}"> {{ $_meet }} </a> </th>
+                    @endif
                     <td>{{ $_register }}</td>
                 </tr>
             </tbody>
