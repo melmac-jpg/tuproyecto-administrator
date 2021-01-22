@@ -1198,11 +1198,15 @@
 											</tr>
 										<% }) %>
 										<tr>
-											<td class="text-left">General</td>
+											<td class="text-left">Comentario general</td>
 											<td class="text-left">
-												<% if(!comentario_cerrado){ %>
-													<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario"><%-observaciones_registro_fase_usuario%></textarea>
-												<% } else { %>
+												<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario"><%-observaciones_registro_fase_usuario%></textarea>
+											</td>
+										</tr>
+										<% if(comentario_cerrado){ %>
+											<tr>
+												<td class="text-left">Principal</td>
+												<td class="text-left">
 													<select class="form-control" name="comentario_general_aldea_20" id="comentario-general-aldea-20">
 														<option  value="0"> Selecciona... </option>
 														<% if(typeof comentarios_evaluacion == 'undefined') { %>
@@ -1213,9 +1217,24 @@
 															<% }) %>
 														<% } %>
 													</select>
-												<% } %>
-											</td>
-										</tr>
+												</td>
+											</tr>
+											<tr>
+												<td class="text-left">Secundario</td>
+												<td class="text-left">
+													<select class="form-control" name="comentario_secundario_aldea_20" id="comentario-secundario-aldea-20">
+														<option  value="0"> Selecciona... </option>
+														<% if(typeof comentarios_evaluacion == 'undefined') { %>
+															<option  value="0"> No se encontraron comentarios </option>
+														<% } else { %>
+															<% _.each(comentarios_evaluacion, function(comentario){ %>
+																<option value="<%- comentario.codigo_coment_eval_emprendi %>" <%- typeof comentario_secundario != 'undefined' ? comentario_secundario == comentario.codigo_coment_eval_emprendi ? 'selected' : '' : '' %>> <%- comentario.name_coment_eval_emprendi %> </option>
+															<% }) %>
+														<% } %>
+													</select>
+												</td>
+											</tr>
+										<% } %>
 										</tbody>
 				                    </table>
 	                  			</div>

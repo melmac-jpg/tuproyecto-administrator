@@ -106,9 +106,11 @@ class DocumentadorController extends Controller
 				}
 
 				$registerPhase->observaciones_registro_fase_usuario = $request->observaciones_registro_fase_usuario;
-
-				$comentay_general = ComentDefDocument::where('codigo_registro_fase_usuario', $request->codigo_registro_fase_usuario)->first();
 				if($request->comentario_general_aldea_20 != 0) {
+					$comentay_general = ComentDefDocument::where('codigo_registro_fase_usuario', $request->codigo_registro_fase_usuario)
+					->where('tipo_coment_def_doc', ComentDefDocument::getTypeComment('general'))
+					->first();
+
 					if($comentay_general instanceof ComentDefDocument) {
 						$comentay_general->codigo_coment_eval_emprendi = $request->comentario_general_aldea_20;
 						$comentay_general->save();
@@ -118,11 +120,32 @@ class DocumentadorController extends Controller
 						$new_comentay_general->codigo_estado = Estado::getState('active');
 						$new_comentay_general->codigo_registro_fase_usuario = $request->codigo_registro_fase_usuario;
 						$new_comentay_general->codigo_coment_eval_emprendi = $request->comentario_general_aldea_20;
+						$new_comentay_general->tipo_coment_def_doc = ComentDefDocument::getTypeComment('general');
 						$new_comentay_general->save();
 						$codigo_comentario_general = $new_comentay_general->codigo_coment_def_document;
 					}
 
 					$registerPhase->codigo_coment_def_document = $codigo_comentario_general;
+				}
+
+				if ($request->comentario_secundario_aldea_20 != 0) {
+					$comentay_secondary = ComentDefDocument::where('codigo_registro_fase_usuario', $request->codigo_registro_fase_usuario)
+					->where('tipo_coment_def_doc', ComentDefDocument::getTypeComment('secondary'))
+					->first();
+
+					if($comentay_secondary instanceof ComentDefDocument) {
+						$comentay_secondary->codigo_coment_eval_emprendi = $request->comentario_secundario_aldea_20;
+						$comentay_secondary->save();
+						$codigo_comentario_secundario = $comentay_secondary->codigo_coment_def_document;
+					} else {
+						$new_comentay_secondary = new ComentDefDocument();
+						$new_comentay_secondary->codigo_estado = Estado::getState('active');
+						$new_comentay_secondary->codigo_registro_fase_usuario = $request->codigo_registro_fase_usuario;
+						$new_comentay_secondary->codigo_coment_eval_emprendi = $request->comentario_secundario_aldea_20;
+						$new_comentay_secondary->tipo_coment_def_doc = ComentDefDocument::getTypeComment('secondary');
+						$new_comentay_secondary->save();
+						$codigo_comentario_secundario = $new_comentay_secondary->codigo_coment_def_document;
+					}
 				}
 
 				$registerPhase->save();
