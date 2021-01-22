@@ -180,9 +180,16 @@ class ResultadoEvaluation extends Model
 				$object->comentarios_evaluacion = $comment_evaluation;
 			}
 
-			$comment_general = ComentDefDocument::where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
+			$comment_general = ComentDefDocument::where('tipo_coment_def_doc', ComentDefDocument::getTypeComment('general'))
+				->where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
 			if($comment_general instanceof ComentDefDocument) {
 				$object->comentario_general = $comment_general->codigo_coment_eval_emprendi;
+			}
+
+			$comment_secondary = ComentDefDocument::where('tipo_coment_def_doc', ComentDefDocument::getTypeComment('secondary'))
+				->where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
+			if($comment_secondary instanceof ComentDefDocument) {
+				$object->comentario_secundario = $comment_secondary->codigo_coment_eval_emprendi;
 			}
 
 		}

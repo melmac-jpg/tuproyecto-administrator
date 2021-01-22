@@ -12,5 +12,16 @@ class ComentDefDocument extends Model
 
 	public $incrementing = false;
 
-	public $timestamps = false;
+    public $timestamps = false;
+
+    public static function getTypeComment($type){
+        switch ($type) {
+            case 'general':
+                return 1;
+            break;
+            case 'secondary':
+                return 2;
+            break;
+        }
+    }
 }

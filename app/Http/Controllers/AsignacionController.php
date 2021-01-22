@@ -8,7 +8,7 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use TuProyecto;
-use DB, Lang, App, Log, Auth, SendEmail;
+use DB, Lang, App, Log, Auth, Queue, SendEmail;
 
 use App\Models\Core\AsignacionJurado, App\Models\Core\Estado, App\Models\Core\RegistroFaseUsuario;
 use App\Models\Seguridad\Usuario, Custom\Innpulsa;
@@ -90,7 +90,8 @@ class AsignacionController extends Controller
             }
 
             // Valid fase
-            $registroFase = RegistroFaseUsuario::join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase')->find($codigo_registro_fase_usuario);
+            $registroFase = RegistroFaseUsuario::join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria')
+                ->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase')->find($codigo_registro_fase_usuario);
             if(!$registroFase instanceof RegistroFaseUsuario) {
             	return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
@@ -114,6 +115,7 @@ class AsignacionController extends Controller
                     $assignmentJury = new AsignacionJurado;
                     $assignmentJury->codigo_usuario =  $user->codigo_usuario;
                     $assignmentJury->codigo_registro_fase_usuario = $registroFase->codigo_registro_fase_usuario;
+                    $assignmentJury->asignacion_jurado_virtual = $request->tipo_evaluacion === '0' ? false : true;
                 }
 
                 if($request->has('codigo_especialidad') && !empty($request->codigo_especialidad)) {
@@ -140,20 +142,44 @@ class AsignacionController extends Controller
                     case Innpulsa::$program_aldea20:
                         switch ($registroFase->codigo_fase) {
                             case Innpulsa::$stage_challenge4_aldea_2020:
-                                $finalCount = AsignacionJurado::where('codigo_registro_fase_usuario', '=', $registroFase->codigo_registro_fase_usuario)->where('codigo_estado', '!=', Estado::getState('removed'))->count();
-                                if($finalCount == $registroFase->numero_maximo_evaluadores) {
-                                    $dataUser = Usuario::getUserByEntity($registroFase->codigo_usuario);
+                                    $nameEvaluators = AsignacionJurado::select('usuario.correo_electronico', 'usuario.nombre_usuario', 'lugar_evaluacion_jurado', 'codigo_registro_fase_usuario')
+                                    ->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'asignacion_jurado.codigo_usuario')
+                                    ->where('asignacion_jurado.codigo_registro_fase_usuario', '=', $registroFase->codigo_registro_fase_usuario)
+                                    ->where('asignacion_jurado.codigo_estado', '!=', Estado::getState('removed'))
+                                    ->get();
+
+                                    $finalCount = AsignacionJurado::where('codigo_registro_fase_usuario', '=', $registroFase->codigo_registro_fase_usuario)
+                                    ->where('codigo_estado', '!=', Estado::getState('removed'))
+                                    ->count();
+
+                                    if($finalCount == $registroFase->numero_maximo_evaluadores) {
+
                                     $date = TuProyecto::dateFormat($assignmentJury->fecha_evaluacion_jurado, 'complete');
 
                                     $data = [];
                                     $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
-                                    $data['_subject'] = 'Conversatorio Momento 4';
-                                    $data['_to'] = $dataUser->correo_electronico;
-                                    $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
-                                    $data['_entity_name'] = $dataUser->entity_name;
+                                    $data['_subject'] = 'Conversatorio Reto 2';
                                     $data['_date'] = $date;
+                                    $data['_hour'] = $assignmentJury->hora_asignacion_jurado;
+                                    $data['_register'] = $registroFase->numero_registro_convocatoria;
+                                    $data['_place'] = $assignmentJury->lugar_evaluacion_jurado;
+                                    $data['_modality'] = $assignmentJury->asignacion_jurado_virtual ? 'Virtual' : 'Presencial';
                                     $data['_inst'] = session('institution')->codigo_institucion;
-                                    SendEmail::notification($data);
+                                    $data['_meet'] = null;
+
+                                    if ($assignmentJury->asignacion_jurado_virtual) {
+                                        Queue::push('App\Models\Core\AsignacionJurado@buildConversatoryMeet', ['user' => $registroFase->codigo_usuario, 'register' => $registroFase->codigo_registro_fase_usuario, 'judge' => $assignmentJury]);
+                                        $url = AsignacionJurado::select('url_meet_asignacion_jurado')
+                                            ->where('codigo_registro_fase_usuario', $registroFase->codigo_registro_fase_usuario)->first();
+                                        $data['_meet'] = $url->url_meet_asignacion_jurado;
+                                    }
+
+                                    foreach ($nameEvaluators as $evaluator) {
+                                        $data['_to_name'] = ucwords(strtolower($evaluator->user_name));
+                                        $data['_to'] = $evaluator->correo_electronico;
+
+                                        SendEmail::notification($data);
+                                    }
                                 }
                             break;
                         }
