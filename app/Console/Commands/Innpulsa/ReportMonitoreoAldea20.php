@@ -690,7 +690,7 @@ class ReportMonitoreoAldea20 extends Command
                     isset($this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response) ? $this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response : 0,
                     $value->dedicacion,
                     $this->getDedicacion__4373($value->codigo_usuario_encuesta),
-                    $this->getQuestion7323($value->codigo_usuario_encuesta),
+                    isset($this->getQuestion7323($value->codigo_usuario_encuesta)->texto_opcion_encuesta) ? $this->getQuestion7323($value->codigo_usuario_encuesta)->texto_opcion_encuesta : 0,
                     $this->getBuscandoTrabajo__4392($value->codigo_usuario_encuesta)->value > 0 ? 10 : 0,
                     $value->puntaje_total_encuesta,
                     $value->comentario_resultado_evaluacion,
