@@ -71,7 +71,7 @@ class CompareScore extends Command
                         $fecha_registro_convocatoria = $RegistroConvocatoria->fecha_registro_convocatoria;
                         $puntaje_usuario_encuesta = self::scoringAldea20($usuario_encuesta, $fecha_registro_convocatoria);
 
-                        if($score_final_1_1 >= 70 && $score_final_1_1 <= 80){
+                        // if($score_final_1_1 >= 70 && $score_final_1_1 <= 80){
                             $score_empresa_constituida = 0;
                             $score_persona_juridica = 0;
                             $score_inicio_ventas = 0;
@@ -90,11 +90,16 @@ class CompareScore extends Command
                             $dedicacion_lider = RespuestaEncuesta::select('texto_respuesta_encuesta')->where('codigo_usuario_encuesta',$codigo_usuario_encuesta)->where('codigo_pregunta_encuesta',4373)->where('codigo_opcion_encuesta',7262)->where('cor_codigo_opcion_encuesta',7269)->first();
                             $busqueda_trabajo = RespuestaEncuesta::select('codigo_opcion_encuesta')->where('codigo_usuario_encuesta',$codigo_usuario_encuesta)->where('codigo_pregunta_encuesta',4392)->get();
 
-                            if($empresa_constituida->codigo_opcion_encuesta == 7015){
-                                $score_empresa_constituida = 10;
+                            if($empresa_constituida instanceof RespuestaEncuesta){
+                                if($empresa_constituida->codigo_opcion_encuesta == 7015){
+                                    $score_empresa_constituida = 10;
+                                }
                             }
-                            if($persona_juridica->codigo_opcion_encuesta == 7045){
-                                $score_persona_juridica = 10;
+                            
+                            if($persona_juridica instanceof RespuestaEncuesta){
+                                if($persona_juridica->codigo_opcion_encuesta == 7045){
+                                    $score_persona_juridica = 10;
+                                }
                             }
 
                             $fecha_registro = new DateTime($fecha_registro_convocatoria);
@@ -140,11 +145,13 @@ class CompareScore extends Command
                                 }
                             }
 
-                            \Log::info("Respuestas ".$empresa_constituida->codigo_opcion_encuesta." -> ".$persona_juridica->codigo_opcion_encuesta." -> ".$diff->y." -> ".$inicio_ventas->texto_respuesta_encuesta." -> ".$ventas_2019->texto_respuesta_encuesta." -> ".$ventas_2020->texto_respuesta_encuesta." -> ".$proyeccion_2023->texto_respuesta_encuesta." -> ".$equipo_emprendedor->texto_respuesta_encuesta." -> ".$dedicacion_lider->texto_respuesta_encuesta." -> ".$busqueda_de_trabajo."\n");
+                            // \Log::info("Respuestas ".$empresa_constituida->codigo_opcion_encuesta." -> ".$persona_juridica->codigo_opcion_encuesta." -> ".$diff->y." -> ".$inicio_ventas->texto_respuesta_encuesta." -> ".$ventas_2019->texto_respuesta_encuesta." -> ".$ventas_2020->texto_respuesta_encuesta." -> ".$proyeccion_2023->texto_respuesta_encuesta." -> ".$equipo_emprendedor->texto_respuesta_encuesta." -> ".$dedicacion_lider->texto_respuesta_encuesta." -> ".$busqueda_de_trabajo."\n");
                             $total_calculado = $score_empresa_constituida + $score_persona_juridica + $score_inicio_ventas + $score_ventas_2020 + $score_proyeccion_2023 + $score_equipo_emprendedor + $score_dedicacion_lider + $score_busqueda_trabajo;
                             \Log::info($score_empresa_constituida." + ".$score_persona_juridica." + ".$score_inicio_ventas." + ".$score_ventas_2020." + ".$score_proyeccion_2023." + ".$score_equipo_emprendedor." + ".$score_dedicacion_lider." + ".$score_busqueda_trabajo."\n");
                             \Log::info("Aplicación: ".$numero_registro_convocatoria." Reporte: ".$score_final_1_1." Suma: ".$suma_total." Calculo: ".$total_calculado." Diferencia: ".$diferencia." Funcion ".$puntaje_usuario_encuesta."\n");
-                        }                        
+                            $usuario_encuesta->puntaje_total_encuesta = $total_calculado;
+                            $usuario_encuesta->save();
+                        // }                        
                     }                    
                 }
                 
