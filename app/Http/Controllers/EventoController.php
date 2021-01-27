@@ -171,7 +171,7 @@ class EventoController extends Controller
       if(!is_numeric($id)){
         abort(404);
       }
-      
+
       $event = Evento::getEvent($id);
       if(!$event instanceof Evento){
         abort(404);
@@ -285,6 +285,16 @@ class EventoController extends Controller
               Evento::where('codigo_evento', $request->codigo_evento)
               ->update([
                 'url_meet_evento' => null
+              ]);
+            }
+          }
+
+          if ($request->has('numero_factura') && $request->has('precio_factura')) {
+            if (!empty($request->numero_factura) !== '' && !empty($request->precio_factura) !== '' ) {
+              Evento::where('codigo_evento', $request->codigo_evento)
+              ->update([
+                'factura_evento' => trim($request->numero_factura),
+                'costo_factura_evento' => trim($request->precio_factura)
               ]);
             }
           }

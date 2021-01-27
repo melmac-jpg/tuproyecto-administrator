@@ -184,6 +184,16 @@
 							<label> Url del Evento </label>
 							<input type="text" class="form-control" name="" id="" value="{{ session('institution')->url_institucion.'/calendario/evento/'.$event->url_evento }}" readonly>
 						</div>
+						@if (session('institution')->eventos_facturables)
+							<div class="col-md-4 col-sm-4 col-xs-2">
+								<label for="numero_factura"> Numero de Factura </label>
+								<input type="text" name="numero_factura" id="numero_factura" class="form-control" value="{{ $event->factura }}">
+							</div>
+							<div class="col-md-4 col-sm-4 col-xs-2">
+								<label for=""> Precio de Factura </label>
+								<input type="number" name="precio_factura" id="precio_factura" class="form-control" value="{{ $event->costo_factura }}">
+							</div>
+						@endif
 					@endif
 									</div>
 									<div class="row">
