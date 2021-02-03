@@ -158,10 +158,10 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::get('emprendimiento', ['as' => 'emprendimiento', 'uses' => 'EvaluacionEmprendimientoController@evaluations']);
 		Route::get('exportar', ['as' => 'exportar', 'uses' => 'EvaluacionEmprendimientoController@exportar']);
-    Route::get('exportarevaluacion/{purchase}', ['as' => 'exportarevaluacion', 'uses' => 'EvaluacionEmprendimientoController@exportarEvaluacion']);
+    	Route::get('exportarevaluacion/{purchase}', ['as' => 'exportarevaluacion', 'uses' => 'EvaluacionEmprendimientoController@exportarEvaluacion']);
 		Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index', 'show']]);
-    Route::get('evaluacionescomentarios', ['as' => 'evaluacionescomentarios', 'uses' => 'EvaluacionComentarioController@evaluations']);
-    Route::resource('comentario', 'EvaluacionComentarioController', ['except' => ['delete']]);
+		Route::get('evaluacionescomentarios', ['as' => 'evaluacionescomentarios', 'uses' => 'EvaluacionComentarioController@evaluations']);
+		Route::resource('comentario', 'EvaluacionComentarioController', ['except' => ['delete']]);
 
   });
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
