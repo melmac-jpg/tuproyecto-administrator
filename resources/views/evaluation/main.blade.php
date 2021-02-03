@@ -293,7 +293,7 @@
 									<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 										<label>Hora evaluación</label>
 										<div class='input-group date datetimepicker'>
-											<input type='text' class="form-control" name="hora_inicio_evento" id="hora_inicio_evento" value="{{ (isset($event)) ? $event->hora_inicio_evento : '' }}"/>
+											<input type='text' class="form-control" name="hora_evaluacion" id="hora_evaluacion" required/>
 											<span class="input-group-addon">
 												<i class="glyphicon glyphicon-time"></i>
 											</span>

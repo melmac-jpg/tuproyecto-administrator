@@ -134,6 +134,10 @@ app || (app = {});
                 window.initComponent.multiselectTrigger();
             }
 
+            if( typeof(window.initComponent.datetimepickerTrigger) == 'function'){
+                window.initComponent.datetimepickerTrigger();
+            }
+
             // input mask
             this.$(":input").inputmask();
         },

@@ -160,7 +160,7 @@ class AsignacionController extends Controller
                                     $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
                                     $data['_subject'] = 'Conversatorio Reto 2';
                                     $data['_date'] = $date;
-                                    $data['_hour'] = $assignmentJury->hora_asignacion_jurado;
+                                    $data['_hour'] = $request->hora_evaluacion;
                                     $data['_register'] = $registroFase->numero_registro_convocatoria;
                                     $data['_place'] = $assignmentJury->lugar_evaluacion_jurado;
                                     $data['_modality'] = $assignmentJury->asignacion_jurado_virtual ? 'Virtual' : 'Presencial';
