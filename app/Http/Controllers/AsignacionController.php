@@ -103,7 +103,10 @@ class AsignacionController extends Controller
 
             DB::beginTransaction();
             try {
-                $assignmentJury = AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)->where('codigo_registro_fase_usuario', '=', $registroFase->codigo_registro_fase_usuario)->first();
+                $assignmentJury = AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)
+                    ->where('codigo_registro_fase_usuario', '=', $registroFase->codigo_registro_fase_usuario)
+                    ->whereIn('codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')])
+                    ->first();
 
                 if( ($assignmentJury instanceof AsignacionJurado) && in_array($assignmentJury->codigo_estado, [Estado::getState('active'), Estado::getState('evaluated')]) ) {
                     DB::rollback();
@@ -115,7 +118,7 @@ class AsignacionController extends Controller
                     $assignmentJury = new AsignacionJurado;
                     $assignmentJury->codigo_usuario =  $user->codigo_usuario;
                     $assignmentJury->codigo_registro_fase_usuario = $registroFase->codigo_registro_fase_usuario;
-                    $assignmentJury->asignacion_jurado_virtual = $request->tipo_evaluacion === '0' ? false : true;
+                    $assignmentJury->asignacion_jurado_virtual = $request->tipo_evaluacion === "0" ? false : true;
                 }
 
                 if($request->has('codigo_especialidad') && !empty($request->codigo_especialidad)) {
@@ -131,7 +134,8 @@ class AsignacionController extends Controller
                 $assignmentJury->codigo_estado = Estado::getState('active');
                 $assignmentJury->fecha_asignacion_jurado = date('Y-m-d');
                 $assignmentJury->hora_asignacion_jurado = date('H:i:s');
-              	$assignmentJury->save();
+                $assignmentJury->hora_desarrollo_asignacion = $request->hora_evaluacion;
+                $assignmentJury->save();
 
                 // Prepare response
                 $response = AsignacionJurado::buildAssignment(AsignacionJurado::getDataJury($assignmentJury));
