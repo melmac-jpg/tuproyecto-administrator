@@ -27,30 +27,17 @@
         A continuación, encuentras el lugar, fecha, hora y emprendimientos a evaluar:
     </p>
     <div>
-        <table class="table table-striped table-bordered">
-            <thead>
-                <tr>
-                    <th>Fecha</th>
-                    <th>Hora</th>
-                    <th>Lugar</th>
-                    <th>Modalidad</th>
-                    @if ($_meet) <th> Meet </th> @endif
-                    <th>Emprendimiento</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>{{ $_date }}</td>
-                    <td>{{ $_hour }}</td>
-                    <td>{{ $_place }}</td>
-                    <td>{{ $_modality }}</td>
-                    @if ($_meet)
-                        <th> <a href="{{ $_meet }}"> {{ $_meet }} </a> </th>
-                    @endif
-                    <td>{{ $_register }}</td>
-                </tr>
-            </tbody>
-        </table>
+        <ul>
+            <li> <b> Fecha: </b> </li> <span> {{ $_date }} </span>
+            <li> <b> Hora:  </b> </li> <span> {{ $_hour }} </span>
+            <li> <b> Lugar: </b> </li> <span> {{ $_place != '' ? $_place : 'Virtual'  }} </span>
+            <li> <b> Modalidad: </b> </li> <span> {{ $_modality }} </span>
+            <li> <b> Emprendimiento </b> </li> <span> {{ $_register }} </span>
+        </ul>
+
+        @if ($_meet)
+            @include('emails.calltoaction', ['label' => 'Ingresar', 'action' => "$_meet", 'color' => $_inst_color])
+        @endif
     </div><br>
     <p>Saludos cordiales,</p>
     Equipo ALDEA<br>
