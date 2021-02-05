@@ -15,7 +15,7 @@ class MakeAsignationMeetConference extends Command
      *
      * @var string
      */
-    protected $signature = 'googleapi:makeasignationmeetconference {user}{register}{judge}{institution}';
+    protected $signature = 'googleapi:makeasignationmeetconference {user}{register}{judge}{data}{evaluators}{institution}';
 
     /**
      * The console command description.
@@ -45,6 +45,8 @@ class MakeAsignationMeetConference extends Command
             $user = $this->argument('user');
             $judge = $this->argument('judge');
             $register = $this->argument('register');
+            $data = $this->argument('data');
+            $evaluators = $this->argument('evaluators');
             $institutionID = $this->argument('institution');
 
             $client = Google::getClient();
@@ -135,6 +137,15 @@ class MakeAsignationMeetConference extends Command
 
             AsignacionJurado::where('codigo_registro_fase_usuario', $register)
                 ->update(['url_meet_asignacion_jurado' => $url_conference]);
+
+            $data['_meet'] = $url_conference;
+
+            foreach ($evaluators as $evaluator) {
+                $data['_to_name'] = ucwords(strtolower($evaluator['nombre_usuario']));
+                $data['_to'] = $evaluator['correo_electronico'];
+
+                SendEmail::notification($data);
+            }
         } catch (\Exception $e) {
             Log::error(sprintf('%s:%s', 'App\Console\Commands\GoogleApi\MakeAsignationMeetConference', $e->getMessage()));
         }

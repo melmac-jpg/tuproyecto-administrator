@@ -158,33 +158,47 @@ class AsignacionController extends Controller
 
                                     if($finalCount == $registroFase->numero_maximo_evaluadores) {
 
-                                    $date = TuProyecto::dateFormat($assignmentJury->fecha_evaluacion_jurado, 'complete');
+                                        $date = TuProyecto::dateFormat($assignmentJury->fecha_evaluacion_jurado, 'complete');
+                                        if (!$assignmentJury->asignacion_jurado_virtual) {
+                                            $data = [];
+                                            $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
+                                            $data['_subject'] = 'Conversatorio Reto 2';
+                                            $data['_date'] = $date;
+                                            $data['_hour'] = $request->hora_evaluacion;
+                                            $data['_register'] = $registroFase->numero_registro_convocatoria;
+                                            $data['_place'] = $assignmentJury->lugar_evaluacion_jurado;
+                                            $data['_modality'] = 'Presencial';
+                                            $data['_inst'] = session('institution')->codigo_institucion;
+                                            $data['_meet'] = null;
 
-                                    $data = [];
-                                    $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
-                                    $data['_subject'] = 'Conversatorio Reto 2';
-                                    $data['_date'] = $date;
-                                    $data['_hour'] = $request->hora_evaluacion;
-                                    $data['_register'] = $registroFase->numero_registro_convocatoria;
-                                    $data['_place'] = $assignmentJury->lugar_evaluacion_jurado;
-                                    $data['_modality'] = $assignmentJury->asignacion_jurado_virtual ? 'Virtual' : 'Presencial';
-                                    $data['_inst'] = session('institution')->codigo_institucion;
-                                    $data['_meet'] = null;
+                                            foreach ($nameEvaluators as $evaluator) {
+                                                $data['_to_name'] = ucwords(strtolower($evaluator->user_name));
+                                                $data['_to'] = $evaluator->correo_electronico;
 
-                                    if ($assignmentJury->asignacion_jurado_virtual) {
-                                        Queue::push('App\Models\Core\AsignacionJurado@buildConversatoryMeet', ['user' => $registroFase->codigo_usuario, 'register' => $registroFase->codigo_registro_fase_usuario, 'judge' => $assignmentJury]);
-                                        $url = AsignacionJurado::select('url_meet_asignacion_jurado')
-                                            ->where('codigo_registro_fase_usuario', $registroFase->codigo_registro_fase_usuario)->first();
-                                        $data['_meet'] = $url->url_meet_asignacion_jurado;
+                                                SendEmail::notification($data);
+                                            }
+                                        } else {
+                                            $data = [];
+                                            $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
+                                            $data['_subject'] = 'Conversatorio Reto 2';
+                                            $data['_date'] = $date;
+                                            $data['_hour'] = $request->hora_evaluacion;
+                                            $data['_register'] = $registroFase->numero_registro_convocatoria;
+                                            $data['_place'] = $assignmentJury->lugar_evaluacion_jurado;
+                                            $data['_modality'] = 'Virtual';
+                                            $data['_inst'] = session('institution')->codigo_institucion;
+                                            $data['_meet'] = null;
+
+                                            Queue::push('App\Models\Core\AsignacionJurado@buildConversatoryMeet',
+                                            [
+                                                'user' => $registroFase->codigo_usuario,
+                                                'register' => $registroFase->codigo_registro_fase_usuario,
+                                                'judge' => $assignmentJury,
+                                                'data' => $data,
+                                                'evaluators' => $nameEvaluators
+                                            ]);
+                                        }
                                     }
-
-                                    foreach ($nameEvaluators as $evaluator) {
-                                        $data['_to_name'] = ucwords(strtolower($evaluator->user_name));
-                                        $data['_to'] = $evaluator->correo_electronico;
-
-                                        SendEmail::notification($data);
-                                    }
-                                }
                             break;
                         }
                     break;

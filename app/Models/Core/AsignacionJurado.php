@@ -280,6 +280,8 @@ class AsignacionJurado extends Model
 			'user' => $dataUser,
             'judge' => $data['judge'],
             'register' => $data['register'],
+            'data' => $data['data'],
+            'evaluators' => $data['evaluators'],
 			'institution' => session('institution')->codigo_institucion,
         ]);
     }
