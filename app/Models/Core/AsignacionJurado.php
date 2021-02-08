@@ -284,6 +284,9 @@ class AsignacionJurado extends Model
             'evaluators' => $data['evaluators'],
 			'institution' => session('institution')->codigo_institucion,
         ]);
+
+        // Delete Job
+	    $job->delete();
     }
 
     /**
