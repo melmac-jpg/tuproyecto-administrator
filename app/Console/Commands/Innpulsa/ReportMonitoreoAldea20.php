@@ -191,15 +191,15 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setAlignment('center');
             });
 
-            $sheet->mergeCells('BL1:CM1');
-            $sheet->cells('BL1:CM1', function($cells) {
+            $sheet->mergeCells('BL1:CN1');
+            $sheet->cells('BL1:CN1', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->mergeCells('CN1:ED1');
-            $sheet->cells('CN1:ED1', function($cells) {
+            $sheet->mergeCells('CO1:EE1');
+            $sheet->cells('CO1:EE1', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -250,13 +250,13 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBackground('#F5D0A9');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BL2:CM2', function($cells) {
+            $sheet->cells('BL2:CN2', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CN2:ED2', function($cells) {
+            $sheet->cells('CO2:EE2', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'none', 'thin');
                 $cells->setAlignment('center');
@@ -285,13 +285,13 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BL3:CM3', function($cells) {
+            $sheet->cells('BL3:CN3', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CN3:ED3', function($cells) {
+            $sheet->cells('CO3:EE3', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -399,6 +399,7 @@ class ReportMonitoreoAldea20 extends Command
                 'Score_Comp_Pot_1_3',
                 'Score_Comp_Equi_1_3',
                 'Score_final_1_3',
+                'Total Documentador 1_3',
                 'Val_recursos_1_3',
                 'NomLider',
                 'GENEROLider',
@@ -481,13 +482,13 @@ class ReportMonitoreoAldea20 extends Command
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
-            $sheet->cells('BL4:CM4', function($cells) {
+            $sheet->cells('BL4:CN4', function($cells) {
                 $cells->setBackground('#F5BCA9');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
             });
 
-            $sheet->cells('CN4:ED4', function($cells) {
+            $sheet->cells('CO4:EE4', function($cells) {
                 $cells->setBackground('#90C978');
                 $cells->setBorder('none', 'thin', 'thin', 'thin');
                 $cells->setAlignment('center');
@@ -719,6 +720,7 @@ class ReportMonitoreoAldea20 extends Command
                     $escalabilidad_challenge_13->total,
                     $equipo_challenge_13->total,
                     $total_challenge_13_res,
+                    isset($value->crfu_reto13) ? $this->getTotalDocumenter13($value->crfu_reto13) : '',
                     $this->getFinalScore($value->crfu_reto13),
                     isset($this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre) ? $this->getNameAndGenderTeam('Leader__Name', $value->codigo_usuario_encuesta)->nombre : '',
                     isset($this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero) ? $this->getNameAndGenderTeam('Leader__Gender', $value->codigo_usuario_encuesta)->genero : '',
@@ -764,7 +766,7 @@ class ReportMonitoreoAldea20 extends Command
                     isset($total_challenge_2) ? $total_challenge_2->objetives : '',
                     isset($total_challenge_2) ? $total_challenge_2->recomendations : '',
                     $fecha_conversatorio,
-                    isset($total_challenge_2) ? $total_challenge_2->total : '',
+                    isset($total_challenge_2) ? round($total_challenge_2->total, 2) : '',
                     $promedio_documentador,
                     $value->valor_llaves,
                     isset($categorias_marketplace_reto2[0]) ? $categorias_marketplace_reto2[0] : '',
@@ -1323,5 +1325,16 @@ class ReportMonitoreoAldea20 extends Command
         } else {
             return null;
         }
+    }
+
+    public function getTotalDocumenter13($value){
+        $register = RegistroFaseUsuario::find($value);
+
+        if (!$register instanceof RegistroFaseUsuario) {
+            return null;
+        }
+
+        $total =  ResultadoEvaluation::buildResultEvaluationProgram($register);
+        return $total->response[4]->puntaje;
     }
 }
