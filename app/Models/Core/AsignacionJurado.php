@@ -276,7 +276,7 @@ class AsignacionJurado extends Model
             abort(404);
         }
 
-        $url = \Artisan::call('googleapi:makeasignationmeetconference', [
+        \Artisan::call('googleapi:makeasignationmeetconference', [
 			'user' => $dataUser,
             'judge' => $data['judge'],
             'register' => $data['register'],
