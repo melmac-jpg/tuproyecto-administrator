@@ -141,7 +141,6 @@ class AsignacionController extends Controller
                 $response = AsignacionJurado::buildAssignment(AsignacionJurado::getDataJury($assignmentJury));
                 $response->success = true;
                 $response->message = 'Asignación realizada con éxito.';
-
                 switch ($registroFase->codigo_convocatoria) {
                     case Innpulsa::$program_aldea20:
                         switch ($registroFase->codigo_fase) {
@@ -156,10 +155,9 @@ class AsignacionController extends Controller
                                     ->where('codigo_estado', '!=', Estado::getState('removed'))
                                     ->count();
 
-                                    if($finalCount == $registroFase->numero_maximo_evaluadores) {
-
+                                    if($finalCount === $registroFase->numero_maximo_evaluadores) {
                                         $date = TuProyecto::dateFormat($assignmentJury->fecha_evaluacion_jurado, 'complete');
-                                        if (!$assignmentJury->asignacion_jurado_virtual) {
+                                        if ($request->tipo_evaluacion === "0") {
                                             $data = [];
                                             $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
                                             $data['_subject'] = 'Conversatorio Reto 2';
