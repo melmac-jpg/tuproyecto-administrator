@@ -93,6 +93,12 @@
             "key": "/usr/local/apache/ssl/comunidadpropace/comunidadpropace.key",
             "cert": "/usr/local/apache/ssl/comunidadpropace/STAR_comunidadpropace_com.crt",
             "ca": "/usr/local/apache/ssl/comunidadpropace/STAR_comunidadpropace_com.ca-bundle"
+        },
+        {
+            "domain": "campus.tureto.co",
+            "key": "/usr/local/apache/ssl/tureto/tureto.key",
+            "cert": "/usr/local/apache/ssl/tureto/STAR_tureto_co.crt",
+            "ca": "/usr/local/apache/ssl/tureto/STAR_tureto_co.ca-bundle"
         }
     ]
 }
