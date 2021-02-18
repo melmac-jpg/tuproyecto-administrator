@@ -91,7 +91,7 @@ class AcuerdoCompra extends Model
 		$query->leftJoin('core.persona as pbuyer', 'buyer.codigo_usuario', '=', 'pbuyer.codigo_usuario');
 		$query->leftJoin('core.tipo_identificacion as tpbuyer', 'buyer.tipo_identificacion_usuario', '=', 'tpbuyer.codigo_tipo_identificacion');
 
-		$query->join('seguridad.usuario as seller', 'compra.seg_codigo_usuario', '=', 'seller.codigo_usuario');
+		$query->join('seguridad.usuario as seller', 'acuerdo_compra.seg_codigo_usuario', '=', 'seller.codigo_usuario');
 		$query->leftJoin('core.entidad as eseller', 'seller.codigo_usuario', '=', 'eseller.seg_codigo_usuario');
 		$query->leftJoin('core.persona as pseller', 'seller.codigo_usuario', '=', 'pseller.codigo_usuario');
 		$query->leftJoin('core.ciudad as cseller', 'pseller.codigo_ciudad', '=', 'cseller.codigo_ciudad');
