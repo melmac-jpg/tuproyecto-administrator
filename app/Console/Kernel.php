@@ -103,6 +103,7 @@ class Kernel extends ConsoleKernel
         // Google Api
         Commands\GoogleApi\MakeMeetConference::class,
         Commands\GoogleApi\MakeAsignationMeetConference::class,
+        Commands\GoogleApi\TestMakeMeetConference::class
     ];
 
     /**
