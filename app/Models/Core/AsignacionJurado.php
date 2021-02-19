@@ -270,23 +270,21 @@ class AsignacionJurado extends Model
       return $query->first();
     }
 
-    public function buildConversatoryMeet($job, $data) {
-        $dataUser = Usuario::getUserByEntity($data['user']);
+    public static function buildConversatoryMeet($register, $assignmentJury, $nameEvaluators, $hour, $date) {
+        $dataUser = Usuario::getUserByEntity($register->codigo_usuario);
         if (!$dataUser instanceof Usuario) {
             abort(404);
         }
 
         \Artisan::call('googleapi:makeasignationmeetconference', [
 			'user' => $dataUser,
-            'judge' => $data['judge'],
-            'register' => $data['register'],
-            'data' => $data['data'],
-            'evaluators' => $data['evaluators'],
+            'judge' => $assignmentJury,
+            'register' => $register,
+            'evaluators' => $nameEvaluators,
+            'hour' => $hour,
+            'date' => $date,
 			'institution' => session('institution')->codigo_institucion,
         ]);
-
-        // Delete Job
-	    $job->delete();
     }
 
     /**

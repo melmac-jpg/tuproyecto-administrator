@@ -176,25 +176,28 @@ class AsignacionController extends Controller
                                                 SendEmail::notification($data);
                                             }
                                         } else {
-                                            $data = [];
-                                            $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
-                                            $data['_subject'] = 'Conversatorio Reto 2';
-                                            $data['_date'] = $date;
-                                            $data['_hour'] = $request->hora_evaluacion;
-                                            $data['_register'] = $registroFase->numero_registro_convocatoria;
-                                            $data['_place'] = $assignmentJury->lugar_evaluacion_jurado;
-                                            $data['_modality'] = 'Virtual';
-                                            $data['_inst'] = session('institution')->codigo_institucion;
-                                            $data['_meet'] = null;
+                                            // $data = [];
+                                            // $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
+                                            // $data['_subject'] = 'Conversatorio Reto 2';
+                                            // $data['_date'] = $date;
+                                            // $data['_hour'] = $request->hora_evaluacion;
+                                            // $data['_register'] = $registroFase->numero_registro_convocatoria;
+                                            // $data['_place'] = $assignmentJury->lugar_evaluacion_jurado;
+                                            // $data['_modality'] = 'Virtual';
+                                            // $data['_inst'] = session('institution')->codigo_institucion;
+                                            // $data['_meet'] = null;
 
-                                            Queue::push('App\Models\Core\AsignacionJurado@buildConversatoryMeet',
-                                            [
-                                                'user' => $registroFase->codigo_usuario,
-                                                'register' => $registroFase->codigo_registro_fase_usuario,
-                                                'judge' => $assignmentJury,
-                                                'data' => $data,
-                                                'evaluators' => $nameEvaluators
-                                            ]);
+                                            $hour = $request->hora_evaluacion;
+                                            AsignacionJurado::buildConversatoryMeet($registroFase, $assignmentJury, $nameEvaluators, $hour, $date);
+
+                                            // Queue::push('App\Models\Core\AsignacionJurado@buildConversatoryMeet',
+                                            // [
+                                            //     'user' => $registroFase->codigo_usuario,
+                                            //     'register' => $registroFase->codigo_registro_fase_usuario,
+                                            //     'judge' => $assignmentJury,
+                                            //     'data' => $data,
+                                            //     'evaluators' => $nameEvaluators
+                                            // ]);
                                         }
                                     }
                             break;
