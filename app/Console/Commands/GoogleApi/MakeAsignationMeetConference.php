@@ -49,6 +49,8 @@ class MakeAsignationMeetConference extends Command
             $evaluators = $this->argument('evaluators');
             $institutionID = $this->argument('institution');
 
+            Log::info('Entry to Command');
+
             $client = Google::getClient();
 			$client->setSubject('comunicaciones@tuproyecto.com');
             $service =  Google::make('Calendar');
