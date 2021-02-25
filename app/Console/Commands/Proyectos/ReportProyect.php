@@ -50,9 +50,9 @@ class ReportProyect extends Command
 
             $query = Usuario::query();
             $query->select('usuario.codigo_usuario', 'usuario.nickname_usuario', 'usuario.codigo_estado', 'founder.identificacion_usuario',
-                'founder.movil_usuario', 'founder.correo_electronico', 'entidad.fecha_inicio_operacion', 'entidad.descripcion_entidad',
+                'founder.movil_usuario', 'founder.correo_electronico', 'founder.fecha_nacimiento_usuario', 'entidad.descripcion_entidad',
                 'entidad.imagen_mini_entidad', 'entidad.video_entidad', 'entidad.facebook_entidad', 'entidad.twitter_entidad',
-                'entidad.linkedin_entidad', 'entidad.instagram_entidad',
+                'entidad.linkedin_entidad', 'entidad.instagram_entidad', 'privacidad_contenido.nombre_privacidad_contenido',
                 DB::raw("initcap(CASE WHEN usuario.tipo_usuario = ".Usuario::typeUser('person')." THEN ( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) ELSE usuario.nombre_usuario END) AS emprendimiento"),
                 DB::raw("COALESCE(initcap(founder.nombre_usuario), '') as nombre_usuario"),
                 DB::raw("COALESCE(initcap(personaf.primer_apellido_persona), '') as primer_apellido"),
@@ -83,6 +83,7 @@ class ReportProyect extends Command
             $query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
             $query->leftjoin('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
             $query->leftjoin('core.etapa_proyecto', 'dato_entidad.codigo_etapa_proyecto', '=', 'etapa_proyecto.codigo_etapa_proyecto');
+            $query->leftjoin('core.privacidad_contenido', 'privacidad_contenido.codigo_privacidad_contenido', '=', 'dato_entidad.codigo_privacidad_contenido');
 
             $query->whereIn('usuario.codigo_estado', [Estado::getState('active'), Estado::getState('inactive')]);
 
@@ -126,8 +127,8 @@ class ReportProyect extends Command
                 $record[] = $register->emprendimiento;
                 $record[] = $register->nombre_etapa_proyecto;
                 $record[] = $register->nombre_categoria_proyecto;
-                $record[] = $register->fecha_inicio_operacion;
-                $record[] = '';
+                $record[] = $register->fecha_nacimiento_usuario;
+                $record[] = $register->nombre_privacidad_contenido;
                 $record[] = $register->descripcion_entidad;
                 $record[] = $register->ciudad_founder;
                 $record[] = $register->imagen_mini_entidad;
