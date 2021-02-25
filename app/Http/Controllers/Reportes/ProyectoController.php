@@ -43,8 +43,9 @@ class ProyectoController extends Controller
 		}
 
         \Artisan::queue('report:proyect', [
-            'user' => \Auth::user()->codigo_usuario
-            ]);
+            'user' => \Auth::user()->codigo_usuario,
+            'institution' => session('institution')->codigo_institucion
+        ]);
 
         activity()
             ->performedOn($user)
@@ -57,7 +58,7 @@ class ProyectoController extends Controller
             ])
         ->log('activitylog.reports');
 
-        return redirect()->route('reportes.proyecto.proyecto')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+        return redirect()->route('reportes.proyectos.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
     }
 
     /**

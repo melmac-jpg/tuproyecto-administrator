@@ -34,7 +34,6 @@ class EntidadController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-
           if($request->has('data') && !empty($request->data)){
             return Entidad::getEntities( $request->all() );
           }
