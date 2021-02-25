@@ -49,6 +49,7 @@ class MakeAsignationMeetConference extends Command
             $date = $this->argument('date');
             $evaluators = $this->argument('evaluators');
             $institutionID = $this->argument('institution');
+            $objectUrl = 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/asignaciones/Guia+Evaluadores-ALDEA-Conversa+con+expertos.pdf';
 
             Log::info('Entry to Command');
 
@@ -151,6 +152,7 @@ class MakeAsignationMeetConference extends Command
             $data['_place'] = 'Virtual';
             $data['_modality'] = 'Virtual';
             $data['_inst'] = $institutionID;
+            $data['_attach'] = [$objectUrl => 'Guia Evaluadores.pdf'];
 
             foreach ($evaluators as $evaluator) {
                 $data['_to_name'] = ucwords(strtolower($evaluator['nombre_usuario']));

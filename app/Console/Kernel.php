@@ -23,7 +23,7 @@ class Kernel extends ConsoleKernel
         Commands\LoadExcel::class,
         Commands\LoadInstitution::class,
         Commands\LoadUserRol::class,
-        Commands\LoadEntities::class,        
+        Commands\LoadEntities::class,
 
         // Reports
         Commands\Reports\Users::class,
@@ -38,6 +38,7 @@ class Kernel extends ConsoleKernel
         Commands\Reports\Evaluation::class,
         Commands\Compensar\Events::class,
         Commands\Mentorias::class,
+        Commands\Proyectos\ReportProyect::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
