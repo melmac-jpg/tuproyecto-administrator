@@ -59,7 +59,7 @@ class ReportProyect extends Command
                 DB::raw("COALESCE(initcap(personaf.segundo_apellido_persona), '') as segundo_apellido"),
                 DB::raw('initcap(etapa_proyecto.nombre_etapa_proyecto) as nombre_etapa_proyecto'),
                 DB::raw('initcap(categoria_proyecto.nombre_categoria_proyecto) as nombre_categoria_proyecto'),
-                DB::raw("trim(initcap(ciudadf.nombre_ciudad)) as ciudad_founder"),
+                DB::raw("trim(initcap(ciudadf.nombre_ciudad)) as ciudad_founder")
                 // DB::raw("COALESCE(initcap(ciudadf.distrito_ciudad), '') as distrito_ciudad_founder"), 'paisf.nombre_pais as pais_founder',
                 // DB::raw("initcap(CASE WHEN founder.tipo_usuario = ".Usuario::typeUser('person')." THEN (trim(founder.nombre_usuario) || ' ' || trim(personaf.primer_apellido_persona) || ' ' || trim(personaf.segundo_apellido_persona)) ELSE founder.nombre_usuario END) as nombre_founder")
             );
