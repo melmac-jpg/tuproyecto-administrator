@@ -49,7 +49,7 @@ class MakeAsignationMeetConference extends Command
             $date = $this->argument('date');
             $evaluators = $this->argument('evaluators');
             $institutionID = $this->argument('institution');
-            $objectUrl = 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/asignaciones/Guia+Evaluadores-ALDEA-Conversa+con+expertos.pdf';
+            $objectUrl = 'http://static.tuproyecto.com/documents/asignaciones/Guia+Evaluadores-ALDEA-Conversa+con+expertos.pdf';
 
             Log::info('Entry to Command');
 
