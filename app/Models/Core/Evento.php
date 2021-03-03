@@ -333,7 +333,7 @@ class Evento extends BaseModel
       ->log('activitylog.event.desync');
   }
 
-	public function createMeet($job, $data) {
+	public static function createMeet($data) {
 		$userData = Usuario::find($data['user']);
 		if (!$userData instanceof Usuario) {
 			abort(404);
@@ -349,9 +349,6 @@ class Evento extends BaseModel
 			'event' => $eventData,
 			'institution' => session('institution')->codigo_institucion,
 		]);
-
-		// Delete Job
-	    $job->delete();
 	}
 
 	public function institutions ()
