@@ -157,7 +157,8 @@ class AsignacionController extends Controller
 
                                     if($finalCount === $registroFase->numero_maximo_evaluadores) {
                                         $date = TuProyecto::dateFormat($assignmentJury->fecha_evaluacion_jurado, 'complete');
-                                        $objectUrl = 'http://static.tuproyecto.com/documents/asignaciones/Guia+Evaluadores-ALDEA-Conversa+con+expertos.pdf';
+                                        /* $objectUrl = 'http://static.tuproyecto.com/documents/asignaciones/Guia+Evaluadores-ALDEA-Conversa+con+expertos.pdf' */;
+                                        $objectUrl = 'http://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/asignaciones/blank.pdf';
                                         if ($request->tipo_evaluacion === "0") {
                                             $data = [];
                                             $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
