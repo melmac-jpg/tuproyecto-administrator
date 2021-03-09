@@ -58,7 +58,7 @@ app || (app = {});
             e.stopPropagation();
 
             var _this = this,
-                collection = this.model.collection;
+                id = $(e.currentTarget).data('id');
 
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
@@ -68,20 +68,37 @@ app || (app = {});
                         nombre_mentor: $(e.currentTarget).attr('data-name')
                     }),
                     titleConfirm: "Eliminar usuario",
-                    callBack: function (respState, resp, dataFilter) {
+                    onConfirm: function () {
+                        this.model.destroy({
+                            processData: true,
+                            wait: true,
+                            data: id,
+                            success: function(model, resp) {
+                                window.Misc.showAlertBox({
+                                    text: resp.message !== undefined ? resp.message : '...',
+                                    type: 'success'
+                                });
+    
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el.parents(),
+                                    'direct': false
+                                });
+                            }
+                        });
 
-                        if( respState ) {
-                            window.Misc.showAlertBox({
-                                text: resp.message !== undefined ? resp.message : '...',
-                                type: 'success'
-                            });
+                        // if( respState ) {
+                        //     window.Misc.showAlertBox({
+                        //         text: resp.message !== undefined ? resp.message : '...',
+                        //         type: 'success'
+                        //     });
 
-                            window.Misc.removeSpinner({
-                                'wrap': _this.$el.parents(),
-                                'direct': false
-                            });
-                            collection.remove(_this.model);
-                        }
+                        //     window.Misc.removeSpinner({
+                        //         'wrap': _this.$el.parents(),
+                        //         'direct': false
+                        //     });
+
+                        //     collection.remove(_this.model);
+                        // }
                     }
                 }
             });
