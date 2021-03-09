@@ -24,6 +24,7 @@ class Kernel extends ConsoleKernel
         Commands\LoadInstitution::class,
         Commands\LoadUserRol::class,
         Commands\LoadEntities::class,
+        Commands\LoadCiiu::class,
 
         // Reports
         Commands\Reports\Users::class,
