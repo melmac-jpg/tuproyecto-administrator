@@ -170,7 +170,7 @@ class AsignacionController extends Controller
                                             $data['_modality'] = 'Presencial';
                                             $data['_inst'] = session('institution')->codigo_institucion;
                                             $data['_meet'] = null;
-                                            $data['_attach'] = [$objectUrl => 'Guia Evaluadores.pdf'];
+                                            $data['_url_action'] = $objectUrl;
 
                                             foreach ($nameEvaluators as $evaluator) {
                                                 $data['_to_name'] = ucwords(strtolower($evaluator->user_name));

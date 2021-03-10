@@ -35,6 +35,16 @@
             <li> <b> Emprendimiento </b> </li> <span> {{ $_register }} </span>
         </ul>
 
+        <p style="text-align: justify">
+            No olvides ver las instrucciones para que tu procedimiento sea correcto
+        </p>
+
+        @include('emails.calltoaction', ['label' => (isset($label_action) ? $label_action : 'Descarga tus instrucciones '), 'action' => "$_url_action", 'color' => $_inst_color])
+
+        <p style="text-align: justify">
+            Ingresa en tu conferencia aquí
+        </p>
+
         @if ($_meet)
             @include('emails.calltoaction', ['label' => 'Ingresar', 'action' => "$_meet", 'color' => $_inst_color])
         @endif

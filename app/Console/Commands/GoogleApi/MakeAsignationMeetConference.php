@@ -153,7 +153,7 @@ class MakeAsignationMeetConference extends Command
             $data['_place'] = 'Virtual';
             $data['_modality'] = 'Virtual';
             $data['_inst'] = $institutionID;
-            $data['_attach'] = [$objectUrl => 'Guia Evaluadores.pdf'];
+            $data['_url_action'] = $objectUrl;
 
             foreach ($evaluators as $evaluator) {
                 $data['_to_name'] = ucwords(strtolower($evaluator['nombre_usuario']));
