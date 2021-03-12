@@ -41,11 +41,11 @@
 
         @include('emails.calltoaction', ['label' => (isset($label_action) ? $label_action : 'Descarga tus instrucciones '), 'action' => "$_url_action", 'color' => $_inst_color])
 
-        <p style="text-align: justify">
-            Ingresa en tu conferencia aquí
-        </p>
-
         @if ($_meet)
+            <p style="text-align: justify">
+                Ingresa en tu conferencia aquí
+            </p>
+
             @include('emails.calltoaction', ['label' => 'Ingresar', 'action' => "$_meet", 'color' => $_inst_color])
         @endif
     </div><br>
