@@ -51,7 +51,7 @@ class ReportMonitoreoAldea20 extends Command
         }
         \Log::info("empezo consulta \n");
         $query = RegistroConvocatoria::query();
-        $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto13.codigo_registro_fase_usuario as crfu_reto13', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.codigo_usuario as cu_reto2', 'rfu_reto2.codigo_registro_convocatoria as crc_reto2', 'rfu_reto2.valor_asignacion_rfu as valor_llaves', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12', 'rfu_reto12.codigo_registro_fase_usuario as crfu_reto12',
+        $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto13.codigo_registro_fase_usuario as crfu_reto13', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.codigo_usuario as cu_reto2', 'rfu_reto2.codigo_registro_convocatoria as crc_reto2', 'rfu_reto2.valor_asignacion_rfu as valor_llaves', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12', 'rfu_reto12.codigo_registro_fase_usuario as crfu_reto12', 'entidad.descripcion_entidad',
             DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto13.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto13.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.apellidos_representante_legal', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra', 'estado.nombre_estado', 'rfu_reto13.codigo_registro_fase_usuario as register_phase_13', 'sector_interes.nombre_sector_interes', 'sector_interes.codigo_sector_interes', 'sector_economico.nombre_sector_economico', 'registro_convocatoria.codigo_usuario_encuesta', 'puntaje_registro_fase.valor_puntaje_registro_fase as puntaje_reto2',
             DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
             DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
@@ -159,7 +159,7 @@ class ReportMonitoreoAldea20 extends Command
         $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
         $query->orderBy('fecha_registro_convocatoria', 'asc');
         $query->orderBy('hora_registro_convocatoria','asc');
-        $query->limit(10);
+        // $query->limit(10);
         $data = $query->get();
         \Log::info("termino consulta \n");
         // Prepare file
@@ -644,7 +644,7 @@ class ReportMonitoreoAldea20 extends Command
                     $value->empresa_constituida,
                     $value->nombre_clase_emprendimiento,
                     $value->nombre_proyecto,
-                    '',
+                    $value->descripcion_entidad,
                     $value->ciudad_pregunta,
                     $value->distrito_pregunta,
                     $value->region_pregunta,
