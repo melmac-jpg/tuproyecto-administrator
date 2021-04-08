@@ -911,7 +911,7 @@ class ReportMonitoreoAldea20 extends Command
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4336);
 		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7146, 7147]);
 		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
-		$query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT BETWEEN 401000000 AND 2000000000');
+		$query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT >= 100000000');
 
 		return $query->first();
     }

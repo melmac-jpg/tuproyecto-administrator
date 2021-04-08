@@ -1989,6 +1989,62 @@ class FaseUsuarioController extends Controller
 
 								$registerPhase->save();
 							break;
+
+							case Fase::getIdPhase('propace_course_two_register'):
+								if($request->turn || $request->data['turn']){
+									$courses = RespuestaEncuesta::select('puntaje_respuesta_encuesta')
+										->where('codigo_usuario_encuesta', $registerPhase->codigo_usuario_encuesta)
+										->where('codigo_estado', Estado::getState('active'))->get();
+
+									// dd($registerPhase->codigo_usuario_encuesta);
+
+									$userInstitution = UsuarioInstitucion::select('codigo_usuario_institucion')
+										->where('codigo_usuario', $dataUser->codigo_usuario)->first();
+
+									foreach($courses as $item) {
+
+										$existPayment = Pago::select('codigo_pago')
+											->where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
+											->where('codigo_recurso', (int)$item->puntaje_respuesta_encuesta)
+											->where('codigo_estado', Estado::getState('active'))->first();
+
+										if (!$existPayment instanceof Pago) {
+											$payment = new Pago();
+											$payment->codigo_institucion = session('institution')->codigo_institucion;
+											$payment->codigo_estado = Estado::getState('active');
+											$payment->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+											$payment->fecha_pago = date('Y-m-d');
+											$payment->tipo_recurso = TipoRecursoFase::getTypeResource('course');
+											$payment->codigo_recurso = $item->puntaje_respuesta_encuesta;
+											$payment->save();
+										}
+									}
+
+									$registerPhase->codigo_estado = Estado::getState('finalized');
+									$registerPhase->visualizacion_usuario = true;
+									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+									$registerPhase->notificacion_registro_fase_usuario = true;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+									//Insert Register Phase User
+									$register = new RegistroFaseUsuario;
+									$register->codigo_fase = Fase::getIdPhase('propace_course_second');
+									$register->codigo_usuario = $registerPhase->codigo_usuario;
+									$register->fecha_registro_fase_usuario = date('Y-m-d');
+									$register->hora_registro_fase_usuario = date('H:i:s');
+									$register->codigo_estado = Estado::getState('active');
+									$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+									$register->visualizacion_usuario = false;
+									$register->save();
+
+								} else {
+									$registerPhase->visualizacion_usuario = false;
+									$registerPhase->notificacion_registro_fase_usuario = false;
+									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+								}
+
+								$registerPhase->save();
+							break;
 						}
 					break;
 

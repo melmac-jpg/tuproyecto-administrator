@@ -81,6 +81,8 @@ class Fase extends BaseModel
 			case 'terpel__20_three': return 273;
 			case 'propace_course_register': return 299;
 			case 'propace_course_second': return 300;
+			case 'propace_course_two_register': return 307;
+			case 'propace_course_two_payment': return 308;
 		default: return 'Not phase identified';
 		endswitch;
     }
