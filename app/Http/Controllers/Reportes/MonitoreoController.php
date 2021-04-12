@@ -64,22 +64,20 @@ class MonitoreoController extends Controller
 				return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
 			break;
 			case Convocatoria::getProgram('aldea__20'):
-				\Artisan::call('test:report');
+				\Artisan::call('innpulsa:monitoreo20', [
+					'user' => \Auth::user()->codigo_usuario
+				]);
 
-				// \Artisan::queue('innpulsa:monitoreo20', [
-				// 	'user' => \Auth::user()->codigo_usuario
-				// ]);
-
-				// activity()
-				// 	->performedOn($user)
-				// 	->withProperties([
-				// 		'attributes' => [
-				// 			'user' => $user->nombre_usuario,
-				// 			'user_id' => $user->codigo_usuario,
-				// 			'report' => 'único Aldea 20'
-				// 		]
-				// 	])
-				// ->log('activitylog.reports');
+				activity()
+					->performedOn($user)
+					->withProperties([
+						'attributes' => [
+							'user' => $user->nombre_usuario,
+							'user_id' => $user->codigo_usuario,
+							'report' => 'único Aldea 20'
+						]
+					])
+				->log('activitylog.reports');
 
 				return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
 			break;
