@@ -40,6 +40,7 @@ class Kernel extends ConsoleKernel
         Commands\Compensar\Events::class,
         Commands\Mentorias::class,
         Commands\Proyectos\ReportProyect::class,
+        Commands\Innpulsa\TestCommand::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
