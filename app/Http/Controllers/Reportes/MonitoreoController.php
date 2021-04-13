@@ -66,7 +66,7 @@ class MonitoreoController extends Controller
 			case Convocatoria::getProgram('aldea__20'):
 				\Artisan::queue('innpulsa:monitoreo20', [
 					'user' => \Auth::user()->codigo_usuario
-					]);
+				]);
 
 				activity()
 					->performedOn($user)

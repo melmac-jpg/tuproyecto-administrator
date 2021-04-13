@@ -644,7 +644,7 @@ class ReportMonitoreoAldea20 extends Command
                     $value->empresa_constituida,
                     $value->nombre_clase_emprendimiento,
                     $value->nombre_proyecto,
-                    $value->descripcion_entidad,
+                    strip_tags($value->descripcion_entidad),
                     $value->ciudad_pregunta,
                     $value->distrito_pregunta,
                     $value->region_pregunta,
