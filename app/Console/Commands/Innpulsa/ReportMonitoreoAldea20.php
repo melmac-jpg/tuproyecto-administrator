@@ -1175,14 +1175,15 @@ class ReportMonitoreoAldea20 extends Command
 
     public function getEquipo__Challenge_1_3($register, $userSurvey) {
         $object = new \stdClass();
-
-        $experiencia_laboral_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($userSurvey, 'laboral');
+        // \Log::info("esta es la primera posible error $userSurvey \n");
+        $experiencia_laboral_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($userSurvey, 'laboral');        
         $experiencia_sector_equipo = Innpulsa::getSectorExprerienceAldea20__three__moment__equipo($userSurvey);
         $experiencia_emprendedora_equipo = Innpulsa::getEmprendorExprerienceAldea20__three__moment__equipo($userSurvey);
         $roles_equipo = Innpulsa::getRolesAldea20__three__moment__equipo($userSurvey);
         $genero_equipo = Innpulsa::getGenderAldea20__three__moment__equipo($userSurvey);
         $riesgo_equipo = Innpulsa::getRiesgoAldea20__three__moment__equipo($userSurvey);
-        $decisiones_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($userSurvey, 'decisiones');
+        // \Log::info("esta es el segundo posible error $userSurvey \n");
+        $decisiones_equipo = Innpulsa::getResponseEvaluationAldea20__three__moment__equipo($userSurvey, 'decisiones');        
         $evaluators_team = Innpulsa::Calificacion__Aldea20__three_moment__equipo($register);
         $total_equipo = ( ( isset($experiencia_laboral_equipo->laboral_score) ? $experiencia_laboral_equipo->laboral_score : 0 ) + ( isset($experiencia_sector_equipo['sector_scoring']) ? $experiencia_sector_equipo['sector_scoring'] : 0 ) + ( isset($experiencia_emprendedora_equipo['emprendor_scoring']) ? $experiencia_emprendedora_equipo['emprendor_scoring'] : 0 ) + ( isset($roles_equipo) ? $roles_equipo : 0 ) + ( isset($genero_equipo) ? $genero_equipo : 0 ) + ( isset($riesgo_equipo->riesgo_score) ? $riesgo_equipo->riesgo_score : 0 ) + ( isset($decisiones_equipo->decisiones_score) ?  $decisiones_equipo->decisiones_score : 0 ) );
 
