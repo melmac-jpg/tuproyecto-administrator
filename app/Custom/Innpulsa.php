@@ -3877,6 +3877,7 @@ class Innpulsa
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4373);
 		$query->where('respuesta_encuesta.codigo_opcion_encuesta', '=', 7267);
+		$query->whereNotNull('pregunta_encuesta.texto_pregunta_encuesta');
 		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7269, 7270, 7271, 7272]);
 		$data = $query->get();
 		$response= [];
