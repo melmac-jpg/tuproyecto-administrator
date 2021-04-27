@@ -206,7 +206,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 				DB::raw("initcap( (usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) ) as user_fullname"),
 				'usuario.codigo_usuario', 'usuario.codigo_usuario', 'usuario.correo_electronico', 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
 				'usuario.nickname_usuario', 'persona.genero_persona', DB::raw('(CASE WHEN mentor.role_id IS NOT NULL THEN true ELSE false END) AS mentor'),
-				'usuario.fecha_nacimiento_usuario', 'usuario.imagen_usuario', 'usuario.profesion_usuario', 'usuario.identificacion_usuario'
+				'usuario.fecha_nacimiento_usuario', 'usuario.imagen_usuario', 'usuario.profesion_usuario', 'usuario.identificacion_usuario', 'usuario_institucion.ultimo_ingreso_usuario'
 			)
 			->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
       // User institution
@@ -400,6 +400,10 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->whereRaw("usuario.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'");
 		}
 
+		if( isset($filters['identificacion_usuario']) && !empty($filters['identificacion_usuario']) ) {
+			$query->where("usuario.identificacion_usuario", '=', $filters['identificacion_usuario']);
+		}
+
 		if (isset($filters['identificacion_usuario']) && !empty($filters['identificacion_usuario'])) {
       		$query->where("usuario.identificacion_usuario", "=", $filters['identificacion_usuario']);
     }
@@ -489,7 +493,11 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
         if( isset($filters['nickname_usuario']) && !empty($filters['nickname_usuario']) ) {
             $query->whereRaw("usuario.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'");
-        }
+		}
+
+		if ( isset($filters['cedula_usuario']) && !empty($filters['cedula_usuario']) ) {
+			$query->where("usuario.identificacion_usuario", '=', $filters['cedula_usuario']);
+		}
 
         if (isset($filters['identificacion_usuario']) && !empty($filters['identificacion_usuario'])) {
             $query->where("usuario.identificacion_usuario", "=", $filters['identificacion_usuario']);

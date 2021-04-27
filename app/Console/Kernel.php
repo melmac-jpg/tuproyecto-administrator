@@ -60,6 +60,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ChangeNumberApplication::class,
         Commands\Innpulsa\UpdateScoringAldea20::class,
         Commands\Innpulsa\validateFunctionAldea20::class,
+        Commands\Innpulsa\CompareScore::class,        
 
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
@@ -100,6 +101,7 @@ class Kernel extends ConsoleKernel
 
         // Google Api
         Commands\GoogleApi\MakeMeetConference::class,
+        Commands\GoogleApi\MakeAsignationMeetConference::class,
     ];
 
     /**

@@ -156,7 +156,7 @@
     <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tr>
         <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;background-color:#10104d;" valign="top" align="center">
-          <a href="https://disenaelcambiofundacionterpel.org/"><img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/c744244ae6c40f76045b27499417c42e59402e1fe9c3744465ff3eb31e8f33fe0873fa3ad4cf8a28c9ae66b0691769f60668a21ff57503bcff6f4b8760c7ce4d.jpg" alt="" width="600"></a>
+          <img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/6b30a1faf50eb2020fdc38c74e6cf69c05902b3f3965e6892afd9549ee0301f0be6e53bf9741d5b871e78556bdabbb0afc8e28941f2c073dbf390a83b62c1643.jpg" alt="" width="600">
         </td>
       </tr>
     </table>

@@ -76,9 +76,9 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'mentoria', 'as' => 'mentoria.'], function()
 	{
 		Route::resource('mentores', 'MentorController', ['only' => ['index', 'update', 'show']]);
-    Route::resource('mentorprofile', 'ProfileMentorController', ['only' => ['index', 'update', 'show']]);
+    	Route::resource('mentorprofile', 'ProfileMentorController', ['only' => ['index', 'update', 'show']]);
 		Route::resource('discusion', 'DiscusionMentoriaController', ['only' => ['index']]);
-    Route::get('enviarterminosmentor/{usuario}', ['as' => 'terminos.enviar', 'uses' => 'ProfileMentorController@sendMentorTerms']);
+    	Route::get('enviarterminosmentor/{usuario}', ['as' => 'terminos.enviar', 'uses' => 'ProfileMentorController@sendMentorTerms']);
 	});
 	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'store', 'show', 'destroy']]);
 
@@ -145,7 +145,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'entidad', 'as' => 'entidad.'], function()
 	{
 		Route::get('search', ['as' => 'search', 'uses' => 'EntidadController@search']);
-    Route::get('searchDataTable', ['as' => 'searchDatatable', 'uses' => 'EntidadController@searchDataTable']);
+    	Route::get('searchDataTable', ['as' => 'searchDatatable', 'uses' => 'EntidadController@searchDataTable']);
 		Route::resource('etapa', 'EtapaProyectoController', ['except' => ['destroy']]);
 		Route::resource('industria', 'CategoriaProyectoController', ['except' => ['destroy']]);
 	});
@@ -158,10 +158,10 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::get('emprendimiento', ['as' => 'emprendimiento', 'uses' => 'EvaluacionEmprendimientoController@evaluations']);
 		Route::get('exportar', ['as' => 'exportar', 'uses' => 'EvaluacionEmprendimientoController@exportar']);
-    Route::get('exportarevaluacion/{purchase}', ['as' => 'exportarevaluacion', 'uses' => 'EvaluacionEmprendimientoController@exportarEvaluacion']);
+    	Route::get('exportarevaluacion/{purchase}', ['as' => 'exportarevaluacion', 'uses' => 'EvaluacionEmprendimientoController@exportarEvaluacion']);
 		Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index', 'show']]);
-    Route::get('evaluacionescomentarios', ['as' => 'evaluacionescomentarios', 'uses' => 'EvaluacionComentarioController@evaluations']);
-    Route::resource('comentario', 'EvaluacionComentarioController', ['except' => ['delete']]);
+		Route::get('evaluacionescomentarios', ['as' => 'evaluacionescomentarios', 'uses' => 'EvaluacionComentarioController@evaluations']);
+		Route::resource('comentario', 'EvaluacionComentarioController', ['except' => ['delete']]);
 
   });
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
@@ -391,6 +391,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('asistencia', 'ControlAsistenciaController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('beneficio', 'ListaBeneficioEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::post('certificado', ['as' => 'certificado', 'uses' => 'EventoController@certificado']);
+		Route::post('duplicar', ['as' => 'duplicar', 'uses' => 'EventoController@duplicar']);
 		Route::group(['prefix' => 'usuario', 'as' => 'usuario.'], function()
 		{
 			Route::resource('invitacion', 'InvitacionEventoController', ['only' => ['index', 'store']]);

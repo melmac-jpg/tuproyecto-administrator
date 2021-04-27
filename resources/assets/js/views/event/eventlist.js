@@ -19,7 +19,8 @@ app || (app = {});
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click .success': 'onModalConfirm',
-            'click .danger': 'onModalConfirm'
+            'click .danger': 'onModalConfirm',
+            'click #clone-event': 'cloneEvent'
         },
         parameters: {
             dataFilter: {}
@@ -29,7 +30,7 @@ app || (app = {});
          * Constructor Method
          */
         initialize : function(opts) {
-            //
+            _.bindAll(this, 'render', 'cloneEvent');
         },
 
         /*
@@ -71,6 +72,7 @@ app || (app = {});
                     },
                 },
                 columns: [
+                    { data: 'codigo_evento',    name: 'codigo_evento'  },
                     { data: 'nombre_evento',    name: 'nombre_evento'  },
                     { data: 'fecha_evento',    name: 'fecha_evento'  }
                 ],
@@ -79,13 +81,13 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
-                        targets: 0,
+                        targets: 1,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlFull(Route.route('evento.edit', {evento: full.codigo_evento}) ) + '" title="Ver evento" style="color:#3FC1A5">'+full.nombre_evento+'</a>';
                         }
                     },
                     {
-                        targets: 2,
+                        targets: 3,
                         width: '10%',
                         orderable: false,
                         className: 'text-center',
@@ -124,6 +126,64 @@ app || (app = {});
             this.$searchNombre.val('');
 
             this.eventListSearchTable.ajax.reload();
+        },
+
+        // Clone Event
+
+        cloneEvent: function(e) {
+            e.preventDefault();
+
+            var _this = this, attributes = { evento:  $(e.currentTarget).attr('data-event') };
+
+            window.Misc.setSpinner( this.$eventListSearchTable );
+
+            $.ajax({
+                method: 'POST',
+                url: window.Misc.urlFull( Route.route( 'evento.duplicar') ),
+                data: attributes
+            }).done(function(resp) {
+                var _this = this;
+
+                window.Misc.removeSpinner({
+                    'wrap': _this.$eventListSearchTable,
+                    'direct': false
+                });
+
+                var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+                if( _.isObject( resp.errors ) ) {
+
+                    var listError = '<ul>';
+    
+                    $.each(resp.errors, function(field, item) {
+                            listError += '<li>'+ item[0] +'</li>';
+                    });
+                    listError += '</ul>';
+    
+                    text = listError;
+                }
+
+                //complete proccess
+                if( resp.success !== undefined ) {
+                    if( resp.success ){
+                        _this.eventListSearchTable.ajax.reload();
+                        window.Misc.showAlertBox({
+                            text: resp.message,
+                            type: 'success',
+                            closeTime: 5000
+                        });
+                    }else {
+                        window.Misc.showAlertBox({
+                            text: resp.error,
+                            type: 'alert',
+                            closeTime: 5000
+                        });
+                    }
+                }
+            }.bind(this));
         },
 
         // Modal confirm

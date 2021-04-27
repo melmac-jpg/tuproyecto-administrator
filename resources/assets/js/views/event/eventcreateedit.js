@@ -132,20 +132,20 @@ app || (app = {});
         */
         ready: function () {
             // reload plugins
-            if( typeof window.initComponent.select2Trigger == 'function' ){
-                window.initComponent.select2Trigger();
-            }
+            // if( typeof window.initComponent.select2Trigger == 'function' ){
+            //     window.initComponent.select2Trigger();
+            // }
 
-            if( typeof(window.initComponent.autosizeTrigger) == 'function')
-                window.initComponent.autosizeTrigger();
+            // if( typeof(window.initComponent.autosizeTrigger) == 'function')
+            //     window.initComponent.autosizeTrigger();
 
-            if( typeof window.initComponent.icheckTrigger == 'function' ){
-                window.initComponent.icheckTrigger();
-            }
+            // if( typeof window.initComponent.icheckTrigger == 'function' ){
+            //     window.initComponent.icheckTrigger();
+            // }
 
-            if(typeof window.initComponent.multiselectTrigger == 'function' ){
-                window.initComponent.multiselectTrigger();
-            }
+            // if(typeof window.initComponent.multiselectTrigger == 'function' ){
+            //     window.initComponent.multiselectTrigger();
+            // }
 
             // input mask
             this.$(":input").inputmask();

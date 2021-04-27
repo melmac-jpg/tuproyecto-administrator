@@ -5,13 +5,13 @@
     "host": "https://coposoftware.com",
     "db": {
         "name": "tuproyecto",
-        "host": "172.31.44.90",
+        "host": "52.41.194.126",
         "username": "tuproyecto",
         "password": "mongoTupr0y3ct0"
     },
     "redis": {
         "port": 6379,
-        "host": "172.31.44.90"
+        "host": "52.41.194.126"
     },
     "session": {
         "secret": "TuProyecto",
@@ -93,6 +93,12 @@
             "key": "/usr/local/apache/ssl/comunidadpropace/comunidadpropace.key",
             "cert": "/usr/local/apache/ssl/comunidadpropace/STAR_comunidadpropace_com.crt",
             "ca": "/usr/local/apache/ssl/comunidadpropace/STAR_comunidadpropace_com.ca-bundle"
+        },
+        {
+            "domain": "campus.tureto.co",
+            "key": "/usr/local/apache/ssl/tureto/tureto.key",
+            "cert": "/usr/local/apache/ssl/tureto/STAR_tureto_co.crt",
+            "ca": "/usr/local/apache/ssl/tureto/STAR_tureto_co.ca-bundle"
         }
     ]
 }
