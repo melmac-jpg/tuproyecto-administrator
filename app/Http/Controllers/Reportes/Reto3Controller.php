@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use App\Events\Notification;
 
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Core\Convocatoria;
 
 class Reto3Controller extends Controller
 {
@@ -51,15 +51,53 @@ class Reto3Controller extends Controller
         //     // 'module' => $model->id_recurso,
         //     // 'resource' => $model->codigo_recurso_modulo
         // ]));
+        $user = Usuario::find(\Auth::user()->codigo_usuario);
+        if(!$user instanceof Usuario) {
+            throw new \Exception("Error recuperando reporte reto 3 ".\Auth::user()->codigo_usuario);
+        }
+        
+        switch ($request->codigo_convocatoria) {
+			case Convocatoria::getProgram('invitation_entrepreneurs'):
+                \Artisan::queue('innpulsa:reto3', [
+                    'user' => \Auth::user()->codigo_usuario
+                ]);
+
+                activity()
+                    ->performedOn($user)
+                    ->withProperties([
+                        'attributes' => [
+                            'user' => $user->nombre_usuario,
+                            'user_id' => $user->codigo_usuario,
+                            'report' => 'reto 3'
+                        ]
+                    ])
+                ->log('activitylog.reports');
+
+                return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+            break;
+            case Convocatoria::getProgram('aldea__20'):
+                \Artisan::queue('innpulsaAldea20:reto3', [
+                    'user' => \Auth::user()->codigo_usuario
+                ]);
+
+                activity()
+                    ->performedOn($user)
+                    ->withProperties([
+                        'attributes' => [
+                            'user' => $user->nombre_usuario,
+                            'user_id' => $user->codigo_usuario,
+                            'report' => 'reto 3 Aldea 20'
+                        ]
+                    ])
+                ->log('activitylog.reports');
+
+                return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+            break;
+        }
 
         \Artisan::queue('innpulsa:reto3', [
             'user' => \Auth::user()->codigo_usuario
         ]);
-
-        $user = Usuario::find(\Auth::user()->codigo_usuario);
-		if(!$user instanceof Usuario) {
-			throw new \Exception("Error recuperando reporte reto 3 ".\Auth::user()->codigo_usuario);
-		}
 
 		activity()
 			->performedOn($user)
