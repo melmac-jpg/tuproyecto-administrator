@@ -159,7 +159,7 @@ class ReportMonitoreoAldea20 extends Command
         $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
         $query->orderBy('fecha_registro_convocatoria', 'asc');
         $query->orderBy('hora_registro_convocatoria','asc');
-        $query->limit(10);
+        // $query->limit(10);
         $data = $query->get();
         \Log::info("termino consulta \n");
         // Prepare file
