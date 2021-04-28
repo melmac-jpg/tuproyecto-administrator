@@ -268,6 +268,6 @@ class AsesoriaController extends Controller
 				] ])
 			->log('activitylog.mentoring.deleted');
 
-		return response()->json(['success' => true, 'message' => 'Se ha removido correctamente el mentor correctamente!!']);
+		return response()->json(['success' => true, 'message' => 'Se ha removido correctamente el mentor !!']);
     }
 }

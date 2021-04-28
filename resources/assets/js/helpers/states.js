@@ -268,7 +268,8 @@
 				'empodera__2020': 471,
 				'aldea__20': 504,
 				'terpel__20': 436,
-				'courses_propace': 579
+				'courses_propace': 579,
+				'courses_propace_two': 595
 		    },
 
 		    getStateAgreement: {

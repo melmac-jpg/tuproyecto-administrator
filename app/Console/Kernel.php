@@ -23,7 +23,8 @@ class Kernel extends ConsoleKernel
         Commands\LoadExcel::class,
         Commands\LoadInstitution::class,
         Commands\LoadUserRol::class,
-        Commands\LoadEntities::class,        
+        Commands\LoadEntities::class,
+        Commands\LoadCiiu::class,
 
         // Reports
         Commands\Reports\Users::class,
@@ -38,6 +39,8 @@ class Kernel extends ConsoleKernel
         Commands\Reports\Evaluation::class,
         Commands\Compensar\Events::class,
         Commands\Mentorias::class,
+        Commands\Proyectos\ReportProyect::class,
+        Commands\Innpulsa\TestCommand::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
@@ -46,6 +49,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportNotAbsolute::class,
         Commands\Innpulsa\ReportNotAbsoluteEmpodera::class,
         Commands\Innpulsa\ReportReto3::class,
+        Commands\Innpulsa\ReportReto3Aldea20::class,
         Commands\Innpulsa\ReportReto4::class,
         Commands\Innpulsa\ReportMonitoreo::class,
         Commands\Innpulsa\ReportMonitoreoAldea20::class,
@@ -60,8 +64,9 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ChangeNumberApplication::class,
         Commands\Innpulsa\UpdateScoringAldea20::class,
         Commands\Innpulsa\validateFunctionAldea20::class,
-        Commands\Innpulsa\CompareScore::class,        
-
+        Commands\Innpulsa\CompareScore::class,
+        Commands\Innpulsa\MigratePurchaseAgreement::class,
+        
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
 
@@ -79,6 +84,7 @@ class Kernel extends ConsoleKernel
         Commands\Compensar\Users::class,
         Commands\Compensar\LoadUsers::class,
         Commands\Compensar\LoadProducts::class,
+        Commands\Hogares\LoadProducts::class,
 
         // Bolivar
         Commands\Bolivar\ReportUsersProgram::class,
@@ -102,6 +108,7 @@ class Kernel extends ConsoleKernel
         // Google Api
         Commands\GoogleApi\MakeMeetConference::class,
         Commands\GoogleApi\MakeAsignationMeetConference::class,
+        Commands\GoogleApi\TestMakeMeetConference::class
     ];
 
     /**

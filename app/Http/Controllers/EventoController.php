@@ -115,7 +115,8 @@ class EventoController extends Controller
               if ($event instanceof Evento) {
                 if ($request->has('inpMeet')) {
                   if ($request->inpMeet == '1') {
-                    Queue::push('App\Models\Core\Evento@createMeet', ['event' => $event->codigo_evento, 'user' => Auth::user()->codigo_usuario]);
+                    Evento::createMeet(['event' => $event->codigo_evento, 'user' => Auth::user()->codigo_usuario]);
+                    // Queue::push('App\Models\Core\Evento@createMeet', ['event' => $event->codigo_evento, 'user' => Auth::user()->codigo_usuario]);
                   }
                 }
               }
@@ -279,7 +280,8 @@ class EventoController extends Controller
             if (!empty($request->inpMeet) && $request->inpMeet == '1') {
               $event = Evento::find($request->codigo_evento);
               if (!isset($event->url_meet_evento)) {
-                Queue::push('App\Models\Core\Evento@createMeet', ['event' => $event->codigo_evento, 'user' => Auth::user()->codigo_usuario]);
+                Evento::createMeet(['event' => $event->codigo_evento, 'user' => Auth::user()->codigo_usuario]);
+                // Queue::push('App\Models\Core\Evento@createMeet', ['event' => $event->codigo_evento, 'user' => Auth::user()->codigo_usuario]);
               }
             } else {
               Evento::where('codigo_evento', $request->codigo_evento)

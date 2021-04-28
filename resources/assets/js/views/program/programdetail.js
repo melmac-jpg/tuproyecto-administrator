@@ -146,6 +146,8 @@ app || (app = {});
                         this.renderProgramMentoresProvedores();
                         break;
 
+                    // Program Courses
+
                     case window._tp.getProgram['courses_propace']:
                         this.$('#grid-container').html( this.templateCoursesPropace( this.model.toJSON()) );
                         this.$searchordenEmail = this.$('#email');
@@ -153,7 +155,16 @@ app || (app = {});
                         this.$searchordenNumber = this.$('#number_register');
                         this.$searchordenCity = this.$('#city');
                         this.renderProgramCoursePropace();
-                        break;
+                    break;
+
+                    case window._tp.getProgram['courses_propace_two']:
+                        this.$('#grid-container').html( this.templateCoursesPropace( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderProgramCoursePropace();
+                    break;
 
                     default:
                         this.$('#grid-container').html( this.templateProgramUser( this.model.toJSON()) );

@@ -292,6 +292,7 @@ class CompraController extends Controller
 
 		$query = Compra::query();
 		$query->select('compra.codigo_compra','nombre_producto','acuerdo_compra.codigo_estado as state_agreement','estado.nombre_estado as state_purchase',
+			'buyer.movil_usuario as movil_comprador', 'buyer.correo_electronico as correo_comprador', 'seller.movil_usuario as movil_vendedor', 'seller.correo_electronico as correo_vendedor',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"),
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra','nombre_categoria_producto',
 			DB::raw('(CASE WHEN acuerdo_compra.codigo_acuerdo_compra IS NOT NULL THEN true ELSE false END) as acuerdo_compra')
@@ -361,7 +362,11 @@ class CompraController extends Controller
 		$header = [];
 		$header[] = 'Número';
 		$header[] = 'Comprador';
+		$header[] = 'Celular comprador';
+		$header[] = 'Correo comprador';
 		$header[] = 'Vendedor';
+		$header[] = 'Celular vendedor';
+		$header[] = 'Correo vendedor';
 		$header[] = 'Producto';
 		$header[] = 'Categoria';
 		$header[] = 'Estado compra';
@@ -373,7 +378,11 @@ class CompraController extends Controller
 			unset($record);
 			$record[] = $transaction->codigo_compra;
 			$record[] = $transaction->nombre_comprador;
+			$record[] = $transaction->movil_comprador;
+			$record[] = $transaction->correo_comprador;
 			$record[] = $transaction->nombre_vendedor;
+			$record[] = $transaction->movil_vendedor;
+			$record[] = $transaction->correo_vendedor;
 			$record[] = $transaction->nombre_producto;
 			$record[] = $transaction->nombre_categoria_producto;
 			$record[] = $transaction->state_purchase;

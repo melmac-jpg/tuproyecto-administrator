@@ -15,7 +15,7 @@ class MakeAsignationMeetConference extends Command
      *
      * @var string
      */
-    protected $signature = 'googleapi:makeasignationmeetconference {user}{register}{judge}{data}{evaluators}{institution}';
+    protected $signature = 'googleapi:makeasignationmeetconference {user}{judge}{register}{evaluators}{hour}{date}{institution}';
 
     /**
      * The console command description.
@@ -45,9 +45,13 @@ class MakeAsignationMeetConference extends Command
             $user = $this->argument('user');
             $judge = $this->argument('judge');
             $register = $this->argument('register');
-            $data = $this->argument('data');
+            $hour = $this->argument('hour');
+            $date = $this->argument('date');
             $evaluators = $this->argument('evaluators');
             $institutionID = $this->argument('institution');
+            $objectUrl = 'http://static.tuproyecto.com/documents/asignaciones/Guia+Evaluadores-ALDEA-Conversa+con+expertos.pdf';
+
+            Log::info('Entry to Command');
 
             $client = Google::getClient();
 			$client->setSubject('comunicaciones@tuproyecto.com');
@@ -135,10 +139,20 @@ class MakeAsignationMeetConference extends Command
 			$url_conference = $event->hangoutLink;
             Log::info(sprintf('Conference created: %s', $url_conference));
 
-            AsignacionJurado::where('codigo_registro_fase_usuario', $register)
+            AsignacionJurado::where('codigo_registro_fase_usuario', $register['codigo_registro_fase_usuario'])
                 ->update(['url_meet_asignacion_jurado' => $url_conference]);
 
+            $data = [];
             $data['_meet'] = $url_conference;
+            $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
+            $data['_subject'] = 'Conversatorio Reto 2';
+            $data['_date'] = $date;
+            $data['_hour'] = $hour;
+            $data['_register'] = $register['numero_registro_convocatoria'];
+            $data['_place'] = 'Virtual';
+            $data['_modality'] = 'Virtual';
+            $data['_inst'] = $institutionID;
+            $data['_url_action'] = $objectUrl;
 
             foreach ($evaluators as $evaluator) {
                 $data['_to_name'] = ucwords(strtolower($evaluator['nombre_usuario']));

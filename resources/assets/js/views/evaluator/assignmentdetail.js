@@ -72,9 +72,9 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-
             var attributes = this.model.toJSON();
             attributes.dataFilter = this.parameters['dataFilter'];
+            console.log('Attributes', attributes);
             this.$el.html( this.template(attributes) );
 
             this.$("#error-email").css('display', 'none');
