@@ -80,6 +80,8 @@ class Institucion extends Model
 			$institution = self::institution('sacudete');
 		}elseif (strpos(Request::getHost(), 'comunidademprendepais') !== false) {
 			$institution = self::institution('bolivar');
+		}elseif (strpos(Request::getHost(), 'lms') !== false) {
+			$institution = self::institution('muy');
 		}elseif (strpos(Request::getHost(), 'copo') !== false) {
 			$institution = self::institution('copo');
 		}elseif (strpos(Request::getHost(), 'bolivar') !== false) {
@@ -100,8 +102,6 @@ class Institucion extends Model
 			$institution = self::institution('tureto');
 		}elseif (strpos(Request::getHost(), 'hogarescomunidad') !== false) {
 			$institution = self::institution('hogarescomunidad');
-		}elseif (strpos(Request::getHost(), 'lms') !== false) {
-			$institution = self::institution('muy');
 		}
 
 		$institution = self::findOrFail($institution);
