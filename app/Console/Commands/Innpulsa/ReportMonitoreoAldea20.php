@@ -360,7 +360,7 @@ class ReportMonitoreoAldea20 extends Command
                 'Score_PersoneriaJuridica',
                 'Menos7años',
                 'Score_Menos7años',
-                'VENTAS_2019',
+                'VENTAS_AÑO_ANT',
                 'VENTAS_AÑO_ACT',
                 'VENTAS_AÑO_ACT_PROY',
                 'Score_Proy_3años_100M',
