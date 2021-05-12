@@ -155,11 +155,11 @@ class ReportMonitoreoAldea20 extends Command
         $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->leftJoin('core.puntaje_registro_fase', 'puntaje_registro_fase.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->where('registro_convocatoria.codigo_convocatoria', '=', 504);
+        // $query->whereIn('registro_convocatoria.numero_registro_convocatoria', [7854,7765,7813]);
         $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
-        $query->where('registro_convocatoria.numero_registro_convocatoria', '=', 7854);
         $query->orderBy('fecha_registro_convocatoria', 'asc');
         $query->orderBy('hora_registro_convocatoria','asc');
-        $query->limit(10);
+        // $query->limit(10);
         $data = $query->get();
         \Log::info("termino consulta \n");
         // Prepare file
@@ -360,7 +360,7 @@ class ReportMonitoreoAldea20 extends Command
                 'Score_PersoneriaJuridica',
                 'Menos7años',
                 'Score_Menos7años',
-                'VENTAS_2019',
+                'VENTAS_AÑO_ANT',
                 'VENTAS_AÑO_ACT',
                 'VENTAS_AÑO_ACT_PROY',
                 'Score_Proy_3años_100M',
@@ -685,10 +685,11 @@ class ReportMonitoreoAldea20 extends Command
                     $value->menos_anos,
                     $this->getDifferenceYears($value->codigo_usuario_encuesta),
                     money_format("%i", $this->getSoldLastYear($value->codigo_usuario_encuesta)),
-                    $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual) : money_format("%i", $value->total_ano_anterior),
+                    // $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual)." - 4" : money_format("%i", $value->total_ano_anterior)." - 4",
+                    $value->total_ano_anterior,
                     money_format("%i", $value->mas_de_100),
-                    $this->getProyecionMas__4342($value->codigo_usuario_encuesta),
-                    $this->getMasDe100__4336($value->codigo_usuario_encuesta) instanceof RespuestaEncuesta ? 10 : 0,
+                    $this->getProyecionMas__4342($value->codigo_usuario_encuesta), //score proyeccion 3 años
+                    $this->getMasDe100__4336($value->codigo_usuario_encuesta) instanceof RespuestaEncuesta ? 10 : 0, //Score mas de 100 millones
                     $value->equipo_emprendedor,
                     isset($this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response) ? $this->getEquipoEmprendedor__4372($value->codigo_usuario_encuesta)->response : 0,
                     $value->dedicacion,
@@ -852,13 +853,16 @@ class ReportMonitoreoAldea20 extends Command
         $response = 0;
         if($data instanceof RespuestaEncuesta) {
             $response__Data = new DateTime($data->texto_respuesta_encuesta);
-            $actual__Date = new DateTime();
+            $actual__Date = new DateTime($data->fecha_respuesta_encuesta);
             $diff__years = $actual__Date->diff($response__Data);
-            if ($diff__years->y <= 7) {
+            if ($diff__years->y < 7) {
                 $response = 10;
+            } else if($diff__years->y = 7){
+                if($diff__years->m == 0){
+                    $response = 10;
+                }
             }
         }
-
         return $response;
     }
 
@@ -911,8 +915,10 @@ class ReportMonitoreoAldea20 extends Command
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4336);
 		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7146, 7147]);
 		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
-		$query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT BETWEEN 300000000 AND 2000000000');
-
+        if($user > 36596)
+		    $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT BETWEEN 300000000 AND 2000000000');
+        else
+            $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT > 100000000');
 		return $query->first();
     }
 
