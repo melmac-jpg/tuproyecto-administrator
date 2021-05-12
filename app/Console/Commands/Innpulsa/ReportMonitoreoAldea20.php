@@ -858,7 +858,7 @@ class ReportMonitoreoAldea20 extends Command
             if ($diff__years->y < 7) {
                 $response = 10;
             } else if($diff__years->y = 7){
-                if($diff__years->m == 0){
+                if($diff__years->m < 1){
                     $response = 10;
                 }
             }
