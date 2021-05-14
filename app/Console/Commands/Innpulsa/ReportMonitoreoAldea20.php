@@ -155,7 +155,7 @@ class ReportMonitoreoAldea20 extends Command
         $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->leftJoin('core.puntaje_registro_fase', 'puntaje_registro_fase.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->where('registro_convocatoria.codigo_convocatoria', '=', 504);
-        // $query->whereIn('registro_convocatoria.numero_registro_convocatoria', [7854,7765,7813]);
+        // $query->whereIn('registro_convocatoria.numero_registro_convocatoria', [7806]);
         $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
         $query->orderBy('fecha_registro_convocatoria', 'asc');
         $query->orderBy('hora_registro_convocatoria','asc');
@@ -915,7 +915,7 @@ class ReportMonitoreoAldea20 extends Command
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4336);
 		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7146, 7147]);
 		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
-        if($user > 36596)
+        if($user > 36618)
 		    $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT BETWEEN 300000000 AND 2000000000');
         else
             $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT > 100000000');
