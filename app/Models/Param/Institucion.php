@@ -47,13 +47,14 @@ class Institucion extends Model
 			case 'tureto': return 77;
 			case 'hogarescomunidad': return 58;
 			case 'muy': return 47;
+			case 'ninojesus': return 59;
 			default: return 'Not institution identified';
 		endswitch;
     }
 
     public static function getInstitution()
     {
-   		$institution = self::institution('bwee');
+   		$institution = self::institution('innpulsa');
 		if (strpos(Request::getHost(), 'terpel') !== false) {
 			$institution = self::institution('terpel');
   		}elseif (strpos(Request::getHost(), 'colabora') !== false) {
@@ -102,6 +103,8 @@ class Institucion extends Model
 			$institution = self::institution('tureto');
 		}elseif (strpos(Request::getHost(), 'hogarescomunidad') !== false) {
 			$institution = self::institution('hogarescomunidad');
+		}elseif (strpos(Request::getHost(), 'ninojesus') !== false) {
+			$institution = self::institution('ninojesus');
 		}
 
 		$institution = self::findOrFail($institution);

@@ -19,7 +19,9 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\EntregableServicio,
     App\Models\Core\GrupoUsuario,
     App\Models\Core\Estado,
-    App\Models\Core\CategoriaProyecto;
+    App\Models\Core\CategoriaProyecto,
+    App\Models\Core\Adjunto,
+    App\Models\Core\AdjuntoProducto;
 
 class LoadProducts extends Command
 {
@@ -59,7 +61,18 @@ class LoadProducts extends Command
             $results = $reader->get()->toArray();
             foreach($results as $resul){
                 
-                $codigo_institucion = 58;                                                
+                $codigo_institucion = 58;
+
+                // $imagenes = trim($resul['imagen']);
+                // $array_imagenes = explode(",", $imagenes);
+                
+                // for($i = 0; $i < count($array_imagenes); $i++){
+                //     if($array_imagenes[$i] != ""){
+                //         \Log::info("La imagen ".$array_imagenes[$i]." \n");
+                //     }                        
+                // }
+
+                // dd("Holaaa");
                 
                 $nit = trim($resul['nit']);
                 $proponente = trim($resul['proponente']);
@@ -508,7 +521,9 @@ class LoadProducts extends Command
                 }
                 
                 $precio = trim($resul['precio']);
-                $imagen = trim($resul['imagen']);              
+                $imagenes = trim($resul['imagen']);
+                $array_imagenes = explode(",", $imagenes);
+                $imagen = trim($array_imagenes[0]);
                                            
                 $texto_actividades = trim($resul['descripcion_producto']);                
                 
@@ -544,8 +559,34 @@ class LoadProducts extends Command
                     if($imagen!="")
                         $nproducto->imagen_producto = $imagen;
                     $nproducto->save();
-
+                    
                     $codigo_producto = $nproducto->codigo_producto;
+
+                    \Log::info("La imagen ".$imagen." producto $codigo_producto \n");
+
+                    for($i = 1; $i < count($array_imagenes); $i++){
+                        if($array_imagenes[$i] != ""){
+                            $adjunto = new Adjunto;
+                            $adjunto->codigo_tipo_adjunto = 6;
+                            $adjunto->direccion_adjunto = $array_imagenes[$i];
+                            $adjunto->nombre_adjunto = "Imagen producto";
+                            $adjunto->codigo_privacidad_contenido = 2;
+                            $adjunto->fecha_adjunto = date('Y-m-d');
+                            $adjunto->save();
+
+                            $codigo_adjunto = $adjunto->codigo_adjunto;
+
+                            $adjunto_producto = new AdjuntoProducto;
+                            $adjunto_producto->codigo_producto = $codigo_producto;
+                            $adjunto_producto->codigo_adjunto = $codigo_adjunto;
+                            $adjunto_producto->codigo_estado = 8;
+                            $adjunto_producto->save();
+
+                            \Log::info("La imagen ".$array_imagenes[$i]." \n");
+                        }                        
+                    }
+
+                    
                     $contador_productos++;
                     \Log::info($contador_productos." Creo el producto: ".$nombre_servicio."\n");
                     array_push($history, "Creo el producto: ".$nombre_servicio."\n");
@@ -572,12 +613,32 @@ class LoadProducts extends Command
                     $producto->acuerdo_producto = false;
                     $producto->descripcion_producto = $texto_actividades;
                     $producto->cantidad_producto = $unidades_disponibles;
-                    if($imagen!=""){
-                        \Log::info($imagen."\n");
-                        $producto->imagen_producto = $imagen;
-                    }                        
-
+                    $producto->imagen_producto = $imagen;
                     $producto->save();
+
+                    \Log::info("La imagen ".$imagen." producto $codigo_producto \n");
+
+                    for($i = 1; $i < count($array_imagenes); $i++){
+                        if($array_imagenes[$i] != ""){
+                            $adjunto = new Adjunto;
+                            $adjunto->codigo_tipo_adjunto = 6;
+                            $adjunto->direccion_adjunto = $array_imagenes[$i];
+                            $adjunto->nombre_adjunto = "Imagen producto";
+                            $adjunto->codigo_privacidad_contenido = 2;
+                            $adjunto->fecha_adjunto = date('Y-m-d');
+                            $adjunto->save();
+
+                            $codigo_adjunto = $adjunto->codigo_adjunto;
+
+                            $adjunto_producto = new AdjuntoProducto;
+                            $adjunto_producto->codigo_producto = $codigo_producto;
+                            $adjunto_producto->codigo_adjunto = $codigo_adjunto;
+                            $adjunto_producto->codigo_estado = 8;
+                            $adjunto_producto->save();
+
+                            \Log::info("La imagen ".$array_imagenes[$i]." \n");
+                        }                        
+                    }
                     \Log::info("Ya existe producto: ".$nombre_servicio."\n");
                     array_push($history, "Ya existe producto: ".$nombre_servicio."\n");
                 }
@@ -587,9 +648,9 @@ class LoadProducts extends Command
             // Send notification
             $data = [];
             $data['_inst'] = 58;
-            $data['_to'] = 'emprendimiento@compensar.com';
+            $data['_to'] = 'diego.gomez@tuproyecto.com';
             $data['to_copy'] = 'administracion@tuproyecto.com';
-            $data['_to_name'] = 'Emprendimiento Compensar';
+            $data['_to_name'] = 'Hogares Compensar';
             $data['_subject'] = "Carga de proveedores";
             $data['_template'] = 'emails.user.notificationdata';
             $data['_history'] = $history;

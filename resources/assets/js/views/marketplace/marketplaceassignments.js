@@ -59,8 +59,8 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
                     data: function( data ) {
-                        data.program = window._tp.getProgram['invitation_entrepreneurs'];
-                        data.phase = [ window._tp.getPhases['three_challenge'], window._tp.getPhases['four_challenge'] ].join(',');
+                        data.program = window._tp.getProgram['aldea__20'];
+                        data.phase = [ window._tp.getPhases['aldea__20__challenge_3'], window._tp.getPhases['four_challenge'] ].join(',');
                         data.number_register = _this.$formFilter.find('#number_register').val();
                         data.emprendimiento = _this.$formFilter.find('#emprendimiento').val();
                         data.asignacion = _this.$formFilter.find('#asignacion').val();
