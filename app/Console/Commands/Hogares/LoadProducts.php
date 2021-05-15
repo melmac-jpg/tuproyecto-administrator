@@ -541,7 +541,8 @@ class LoadProducts extends Command
                     $nproducto->acuerdo_producto = false;
                     $nproducto->descripcion_producto = $texto_actividades;                    
                     $nproducto->cantidad_producto = $unidades_disponibles;
-                    $nproducto->imagen_producto = $imagen;
+                    if($imagen!="")
+                        $nproducto->imagen_producto = $imagen;
                     $nproducto->save();
 
                     $codigo_producto = $nproducto->codigo_producto;
@@ -571,7 +572,11 @@ class LoadProducts extends Command
                     $producto->acuerdo_producto = false;
                     $producto->descripcion_producto = $texto_actividades;
                     $producto->cantidad_producto = $unidades_disponibles;
-                    
+                    if($imagen!=""){
+                        \Log::info($imagen."\n");
+                        $producto->imagen_producto = $imagen;
+                    }                        
+
                     $producto->save();
                     \Log::info("Ya existe producto: ".$nombre_servicio."\n");
                     array_push($history, "Ya existe producto: ".$nombre_servicio."\n");
