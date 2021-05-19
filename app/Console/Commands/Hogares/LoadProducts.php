@@ -556,7 +556,8 @@ class LoadProducts extends Command
                     $nproducto->acuerdo_producto = false;
                     $nproducto->descripcion_producto = $texto_actividades;                    
                     $nproducto->cantidad_producto = $unidades_disponibles;
-                    $nproducto->imagen_producto = $imagen;
+                    if($imagen!="")
+                        $nproducto->imagen_producto = $imagen;
                     $nproducto->save();
                     
                     $codigo_producto = $nproducto->codigo_producto;
