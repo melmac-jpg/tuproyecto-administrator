@@ -866,7 +866,7 @@ class FaseUsuarioController extends Controller
 											'Key'    =>  $key,
 											'Body'   =>  $pdf->output(),
 											'ACL'    => 'public-read'
-										]);
+										]);																
 
 										$data = [];
 										$data['_template'] = 'emails.program.innpulsa.challenge__two';
@@ -881,6 +881,8 @@ class FaseUsuarioController extends Controller
 										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
 										$data['_inst'] = session('institution')->codigo_institucion;
 										$data['_attach'] = [$result['ObjectURL'] => 'Carta de Llaves de Acceso.pdf'];
+
+										$data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
 										SendEmail::notification($data);
 									} else {
 										$registerPhase->codigo_estado = Estado::getState('rejected');
@@ -1841,6 +1843,8 @@ class FaseUsuarioController extends Controller
 										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
 										$data['_inst'] = session('institution')->codigo_institucion;
 										$data['_attach'] = [$result['ObjectURL'] => 'Carta de Llaves de Acceso.pdf'];
+										
+										$data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
 										SendEmail::notification($data);
 									} else {
 										$registerPhase->codigo_estado = Estado::getState('rejected');
