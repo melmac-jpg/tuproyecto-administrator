@@ -12,7 +12,8 @@ App\Models\Seguridad\RolUsuario,
 App\Models\Core\UsuarioInstitucion,
 App\Models\Core\Persona,
 App\Models\Param\Institucion,
-App\Models\Core\Estado;
+App\Models\Core\Estado,
+App\Models\Core\Pago;
 
 class LoadUsers extends Command
 {
@@ -51,6 +52,10 @@ class LoadUsers extends Command
         Excel::load('users_propace.xlsx', function($reader) use($history) {
             $results = $reader->get()->toArray();
             foreach($results as $resul){
+
+                $cursos = trim($resul['curso']);
+                $array_cursos = explode(",", $cursos);
+                
                 $mail_rep_legal = strtolower(trim($resul['correo_electronico']));
                 $tipo_identificacion = trim($resul['tipo_identificacion']);
                 $codigo_tipo_identificacion = "";
@@ -208,6 +213,21 @@ class LoadUsers extends Command
                                     $userRolAsociado->save();
                                 }
 
+                                for($i = 1; $i < count($array_cursos); $i++){
+                                    if($array_cursos[$i] != ""){
+                                        $pago = new Pago;
+                                        $pago->codigo_estado = 8;
+                                        $pago->codigo_institucion = 75;
+                                        $pago->codigo_usuario_institucion = $codigo_usuario_institucion;
+                                        $pago->fecha_pago = date('Y-m-d');
+                                        $pago->tipo_recurso = 1;
+                                        $pago->codigo_recurso = trim($array_cursos[$i]);
+                                        $pago->save();
+  
+                                        \Log::info("El curso ".trim($array_cursos[$i])." \n");
+                                    }                        
+                                }
+
                                 // Send notification
                                 $data = [];
                                 $data['_inst'] = 75;
@@ -273,6 +293,21 @@ class LoadUsers extends Command
                                         $userRolAsociado->save();
                                     }
 
+                                    for($i = 1; $i < count($array_cursos); $i++){
+                                        if($array_cursos[$i] != ""){
+                                            $pago = new Pago;
+                                            $pago->codigo_estado = 8;
+                                            $pago->codigo_institucion = 75;
+                                            $pago->codigo_usuario_institucion = $codigo_usuario_institucion;
+                                            $pago->fecha_pago = date('Y-m-d');
+                                            $pago->tipo_recurso = 1;
+                                            $pago->codigo_recurso = trim($array_cursos[$i]);
+                                            $pago->save();
+      
+                                            \Log::info("El curso ".trim($array_cursos[$i])." \n");
+                                        }                        
+                                    }
+
                                     // Send notification
                                     $data = [];
                                     $data['_inst'] = 75;
@@ -307,7 +342,7 @@ class LoadUsers extends Command
             // Send notification
             $data = [];
             $data['_inst'] = 75;
-            $data['_to'] = 'diego.gomez@tuproyecto.com';
+            $data['_to'] = 'administracion@propace.org';
             $data['to_copy'] = 'administracion@tuproyecto.com';
             $data['_to_name'] = 'Plataforma propace';
             $data['_subject'] = "Carga de datos";

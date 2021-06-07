@@ -35,6 +35,7 @@
         Asimismo, nos estaremos comunicando contigo para que hagas parte de las actividades que se adelantarán desde la comunidad de emprendedores ALDEA.
     </p>
     <br>
+    @include('emails.calltoaction', ['label' => 'Carga aquí los documentos', 'action' => "$_inst_url$url_action", 'color' => $_inst_color])
     <p>
         Gracias por hacer parte de ALDEA. ¡Emprendedores de Alto Impacto!
     </p>
