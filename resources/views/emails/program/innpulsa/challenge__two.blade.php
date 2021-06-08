@@ -26,25 +26,19 @@
         @endforeach
     </ul>
     <p>
-        Ten en cuenta que el acceso a los servicios antes mencionados se encuentra sujeto a que cumplas con los requisitos de vinculación de clientes/ contrapartes, establecidos por Fiducoldex como vocero de la Unidad de Gestión de Crecimiento Empresarial – iNNpulsa Colombia, así como la suscripción  de la carta de compromiso a favor de la Unidad, la celebración del acuerdo de negociación con el asesor de servicios que selecciones y su aprobación por parte de la Unidad de Gestión de Crecimiento Empresarial.
+        Es importante tener en cuenta que el acceso a los servicios antes mencionados se encuentra sujeto a que cumplas con los requisitos de vinculación de clientes/contrapartes, establecidos por Fiducoldex S.A como vocero de iNNpulsa Colombia, así como la suscripción de la carta de compromiso a favor de iNNpulsa Colombia, la celebración del acuerdo de negociación con el asesor de servicios que selecciones y su aprobación por parte de la Unidad de Gestión de Crecimiento Empresarial.
     </p>
     <p>
-        En este sentido te estaremos contactando próximamente para informarte sobre los servicios ofrecidos por los diferentes asesores habilitados previamente por iNNpulsa Colombia en las temáticas priorizadas, así como el proceso, requisitos y documentos requeridos para acceder a los mismos.
+        A continuación, encontraras el link donde podrás realizar el cargue de la documentación requerida.
     </p>
-    <p>
-        Asimismo, nos estaremos comunicando contigo para que hagas parte de las actividades que se adelantarán desde la comunidad de emprendedores ALDEA.
-    </p>
-    <br>
     @include('emails.calltoaction', ['label' => 'Carga aquí los documentos', 'action' => "$_inst_url$url_action", 'color' => $_inst_color])
     <p>
         Gracias por hacer parte de ALDEA. ¡Emprendedores de Alto Impacto!
     </p>
     <p class="justify">Cordial saludo,</p>
+    <b>Equipo ALDEA</b>
     <br>
-    <img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/firma.jpg">
+    Vicepresidenta de Emprendimiento y Aceleración iNNpulsa Colombia
     <br>
-    <b>AMÉRICA MARÍA CASTIBLANCO</b>
-    <br>
-    Vicepresidenta de Emprendimiento y Aceleración iNNpulsa Colombia<br>
     <p>iNNpulsa Colombia</p>
 @stop

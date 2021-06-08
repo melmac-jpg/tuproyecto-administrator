@@ -22,10 +22,9 @@
   </ul>
   <p class="justify">Gracias por mostrar interés en ser parte de EMPODERA. ¡Eres el motor de nuestra organización!</p>
   <p>Cordialmente,</p>
-  <br>
-  <img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/firma.jpg">
-  <br>
-  <b>AMÉRICA MARÍA CASTIBLANCO</b>
+  <b>Equipo ALDEA</b>
   <br>
   Vicepresidenta de Emprendimiento y Aceleración iNNpulsa Colombia
+  <br>
+  <p>iNNpulsa Colombia</p>
 @stop
