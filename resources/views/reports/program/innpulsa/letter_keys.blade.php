@@ -1,5 +1,4 @@
 @extends('reports.layout', ['type' => 'PDF', 'title' => isset($title) ? $title: ''])
-
 @section('content')
 	<p> Bogotá, D.C, {{ TuProyecto::dateFormat(date('Y-m-d'), 'daymonthnameyear') }} </p>
 	<p>{{ $data->genero == 'Hombre' ? 'Señor' : 'Señora' }}</p>
@@ -31,14 +30,14 @@
 			@endif
 		@endforeach
 	</ul>
-	<p class="justify">Ten en cuenta que el acceso a los servicios antes mencionados se encuentra sujeto a que cumplas con los requisitos de vinculación de clientes/ contrapartes, establecidos por Fiducoldex como vocero de la Unidad de Gestión de Crecimiento Empresarial – iNNpulsa Colombia, así como la suscripción  de la carta de compromiso a favor de la Unidad, la celebración del acuerdo de negociación con el asesor de servicios que selecciones y su aprobación por parte de la Unidad de Gestión de Crecimiento Empresarial.</p>
+	<p class="justify">Ten en cuenta que el acceso a los servicios antes mencionados se encuentra sujeto a que cumplas con los requisitos de vinculación de clientes/ contrapartes, establecidos por Fiducoldex como vocero de la Unidad de Gestión de Crecimiento Empresarial – iNNpulsa Colombia, así como la suscripción  de la carta de compromiso a favor de la Unidad, una vez culminado este proceso, deberás ingresar al marketplace y realizar la celebración del acuerdo de negociación con el asesor de servicios, realizado lo anterior será aprobado por parte de iNNpulsa.</p>
 	<p class="justify">En este sentido te estaremos contactando próximamente para informarte sobre los servicios ofrecidos por los diferentes asesores habilitados previamente por iNNpulsa Colombia en las temáticas priorizadas, así como el proceso, requisitos y documentos requeridos para acceder a los mismos.</p>
 	<p class="justify">Asimismo, nos estaremos comunicando contigo para que hagas parte de las actividades que se adelantarán desde la comunidad de emprendedores ALDEA.</p>
 	<p>Gracias por hacer parte de ALDEA. ¡Emprendedores de Alto Impacto!</p>
 	<p class="justify">Cordial saludo,</p>
 	<b>Equipo ALDEA</b>
 	<br>
-	Vicepresidenta de Emprendimiento y Aceleración iNNpulsa Colombia
+	Vicepresidencia de Aceleración y Emprendimiento
 	<br>
 	<label>iNNpulsa Colombia</label>
 @stop
