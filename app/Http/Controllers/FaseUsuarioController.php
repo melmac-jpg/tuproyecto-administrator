@@ -2003,7 +2003,7 @@ class FaseUsuarioController extends Controller
 									$defaultCourses = [306, 266, 264, 319, 307, 263, 265, 403];
 
 									$userInstitution = UsuarioInstitucion::select('codigo_usuario_institucion')
-										->where('codigo_usuario', $dataUser->codigo_usuario)->first();
+										->where('codigo_usuario', $dataUser->codigo_usuario)->where('codigo_institucion', session('institution')->codigo_institucion)->first();
 
 									foreach($courses as $item) {
 
@@ -2026,20 +2026,23 @@ class FaseUsuarioController extends Controller
 												}
 											}
 										} else {
-											$existPayment = Pago::select('codigo_pago')
-												->where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
-												->where('codigo_recurso', (int)$item->puntaje_respuesta_encuesta)
-												->where('codigo_estado', Estado::getState('active'))->first();
+											if($item->puntaje_respuesta_encuesta !=""){
+												$existPayment = Pago::select('codigo_pago')
+													->where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
+													->where('codigo_recurso', (int)$item->puntaje_respuesta_encuesta)
+													->where('codigo_estado', Estado::getState('active'))->first();
 
-											if (!$existPayment instanceof Pago) {
-												$payment = new Pago();
-												$payment->codigo_institucion = session('institution')->codigo_institucion;
-												$payment->codigo_estado = Estado::getState('active');
-												$payment->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
-												$payment->fecha_pago = date('Y-m-d');
-												$payment->tipo_recurso = TipoRecursoFase::getTypeResource('course');
-												$payment->codigo_recurso = $item->puntaje_respuesta_encuesta;
-												$payment->save();
+												if (!$existPayment instanceof Pago) {
+													
+														$payment = new Pago();
+														$payment->codigo_institucion = session('institution')->codigo_institucion;
+														$payment->codigo_estado = Estado::getState('active');
+														$payment->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+														$payment->fecha_pago = date('Y-m-d');
+														$payment->tipo_recurso = TipoRecursoFase::getTypeResource('course');
+														$payment->codigo_recurso = $item->puntaje_respuesta_encuesta;
+														$payment->save();
+												}
 											}
 										}
 									}
