@@ -24,7 +24,7 @@
   <p>Cordialmente,</p>
   <b>Equipo ALDEA</b>
   <br>
-  Vicepresidenta de Emprendimiento y Aceleración iNNpulsa Colombia
+  Vicepresidencia de Aceleración y Emprendimiento
   <br>
   <p>iNNpulsa Colombia</p>
 @stop
