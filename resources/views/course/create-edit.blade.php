@@ -364,8 +364,8 @@
 		</section>
 		<label>Orden</label>
 		<section id="order-course-theme">
-			<select name="slc_order_course" id="slc_order_course" class="form-control">
-				<option value="0" selected><%- orden_tema == null ? 'Selecciona...' : orden_tema  %> </option>
+			<select name="slc_order_course" id="slc_order_course" class="form-control" required="true">
+				<option value="<%- orden_tema == null ? '' : orden_tema  %>" selected><%- orden_tema == null ? 'Selecciona...' : orden_tema  %> </option>
 				<% for(var i = 1; i <= totalTheme; i++ ) { %>
 					<% if(orden_tema != i){ %>
 						<option value="<%- i %>"><%- i %></option>
@@ -473,7 +473,7 @@
 		<label>Tipo adjunto <span class="required">*</span></label>
 		<select type="text" name="codigo_tipo_adjunto" id="codigo_tipo_adjunto" class="form-control type-attachment" required>
 			<option value="">Seleccione...</option>
-			
+
 			@foreach ($attachmentTypes as $attachmentType)
 				<option value="{{ $attachmentType->codigo_tipo_adjunto }}" <%- !_.isUndefined(codigo_tipo_adjunto) && (codigo_tipo_adjunto == {{ $attachmentType->codigo_tipo_adjunto }} ) ? 'selected' : '' %>  >{{ $attachmentType->nombre_tipo_adjunto }}</option>
 			@endforeach
@@ -518,7 +518,7 @@
 		<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" value="<%- !_.isUndefined(titulo_contenido_curso) ? titulo_contenido_curso : '' %>" required>
 		<%typeof(codigo_encuesta_institucion) !== 'undefined' ? console.log('codigoei',codigo_encuesta_institucion) : ''%>
 		<select name="codigo_encuesta" id="codigo_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('formulario.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- typeof(codigo_encuesta) !== 'undefined' ? codigo_encuesta : '' %>" style="width: 100%" value="<%- typeof(codigo_encuesta) !== 'undefined' ? codigo_encuesta : '' %>" data-param="" required>
-		</select> 
+		</select>
 	</script>
 
 
