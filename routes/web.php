@@ -303,6 +303,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('eventos', 'Reportes\Compensar\ReporteGeneralEventos', ['only' => ['index', 'store']]);
 		Route::resource('evaluationgeneral', 'Reportes\Innpulsa\EvaluacionGeneralController', ['only' => ['index', 'store']]);
 		Route::resource('mentorias', 'Reportes\ReporteGeneralMentorias', ['only' => ['index', 'store']]);
+		Route::resource('sesiones', 'Reportes\ReporteGeneralSesiones', ['only' => ['index', 'store']]);
 		Route::resource('proyectos', 'Reportes\ProyectoController', ['only' => ['index', 'store']]);
 		Route::group(['prefix' => 'dinamiza', 'as' => 'dinamiza.'], function(){
 			Route::resource('usuarios', 'Reportes\Dinamiza\ReporteUsuarioController', ['only' => ['index', 'store']]);

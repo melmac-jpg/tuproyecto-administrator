@@ -41,7 +41,7 @@ class Mentorias extends Command
      */
     public function handle()
     {
-      
+
       // Valid user
       $user = Usuario::find($this->argument('user'));
       if(!$user instanceof Usuario) {
@@ -84,8 +84,8 @@ class Mentorias extends Command
       $query->where('tc.tipo_terminos', '=', 4);
       $query->orderBy('asesoria.fecha_asesoria', 'ASC');
       $query->orderBy('asesoria.hora_asesoria', 'ASC');
-      $dataQuery = $query->get();     
-      
+      $dataQuery = $query->get();
+
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_mentoria', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
