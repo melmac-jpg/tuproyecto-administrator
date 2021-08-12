@@ -41,6 +41,7 @@ class Kernel extends ConsoleKernel
         Commands\Mentorias::class,
         Commands\Proyectos\ReportProyect::class,
         Commands\Innpulsa\TestCommand::class,
+        Commands\Sesiones::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
@@ -66,7 +67,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\validateFunctionAldea20::class,
         Commands\Innpulsa\CompareScore::class,
         Commands\Innpulsa\MigratePurchaseAgreement::class,
-        
+
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
 
