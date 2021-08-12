@@ -50,7 +50,7 @@ class ReporteGeneralSesiones extends Controller
       ])
       ->log('activitylog.reports');
 
-    return redirect()->route('reportes.mentorias.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+    return redirect()->route('reportes.sesiones.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
   }
 
 

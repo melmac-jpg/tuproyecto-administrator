@@ -61,6 +61,7 @@ class Sesiones extends Command
           'usuario.correo_electronico as correo_electronico',
           'usuario.movil_usuario as movil_usuario',
           'usuario.nombre_usuario as nombre_proyecto',
+          // 'ep.nombre_etapa_proyecto as etapa_proyecto',
           'usuario.biografia_usuario as descripcion_proyecto',
           'evento.fecha_evento as fecha_sesion',
           'evento.hora_inicio_evento as hora_inicio',
@@ -68,29 +69,35 @@ class Sesiones extends Command
           'om.descripcion_objetivo_mentoria as tema_sesion',
           DB::raw("CONCAT( ts.nombre_tag_sesion_mentoria, ': ', ts.valor_tag_sesion_mentoria ) as informacion_emprendimiento"),
           'mentoria.objetivo_mentor as observaciones',
-          'mentoria.fecha_finalizo_mentoria as aceptacion_sesion'
+          'mentoria.fecha_finalizo_mentoria as aceptacion_sesion',
 
       );
-      $query->join('aprende.asesoria_institucion as ai', 'mentoria.codigo_asesoria', '=', 'ai.codigo_asesoria');
+      $query->join('aprende.asesoria_institucion as ai', 'mentoria.codigo_mentoria', '=', 'ai.codigo_asesoria');
 
       $query->join( 'seguridad.usuario as usuario', 'mentoria.codigo_usuario', '=', 'usuario.codigo_usuario' );
       $query->join( 'core.persona as p_usuario', 'usuario.codigo_usuario', '=', 'p_usuario.codigo_usuario' );
 
-      //datos
+      //datos nombre etapa proyecto
       // $query->join( 'core.usuario_institucion as ui', 'mentoria.codigo_usuario', '=', 'ui.codigo_usuario' );
-      // $query->join( 'core.dato_entidad as de', 'de.codigo_usuario_institucion', '=', 'ui.codigo_usuario_institucion' );
-      // $query->join( 'core.etapa_proyecto as ep', 'ep.codigo_etapa_proyecto', '=', 'de.codigo_etapa_proyecto' );
+      // $query->rightJoin( 'core.dato_entidad as de', 'ui.codigo_usuario_institucion', '=', 'de.codigo_usuario_institucion' );
+      // $query->rightJoin( 'core.etapa_proyecto as ep', 'ep.codigo_etapa_proyecto', '=', 'de.codigo_etapa_proyecto' );
 
       $query->join( 'core.evento as evento', 'evento.codigo_evento', '=', 'mentoria.codigo_evento' );
       $query->join( 'aprende.objetivo_mentoria as om', 'om.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
       $query->join( 'aprende.tag_sesion_mentoria as ts', 'ts.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
 
-      $query->where('ai.codigo_institucion', '=', $institution->codigo_institucion);
+      // $query->where('ai.codigo_institucion', '=', $institution->codigo_institucion);
       $query->orderBy('aprende.mentoria.fecha_mentoria', 'ASC');
+
+      // $query->addSelect('ep.nombre_etapa_proyecto as etapa_proyecto')
+      //       ->join( 'core.usuario_institucion as ui', 'mentoria.codigo_usuario', '=', 'ui.codigo_usuario' )
+      //       ->rightJoin( 'core.dato_entidad as de', 'ui.codigo_usuario_institucion', '=', 'de.codigo_usuario_institucion' )
+      //       ->rightJoin( 'core.etapa_proyecto as ep', 'ep.codigo_etapa_proyecto', '=', 'de.codigo_etapa_proyecto' );
 
       $dataQuery = $query->get();
 
-        // dd($dataQuery);
+      // dd($dataQuery[0]);
+
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_sesiones', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
