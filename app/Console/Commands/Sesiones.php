@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\Core\Asesoria;
+use App\Models\Aprende\Mentoria;
+use App\Models\Param\Institucion;
+use App\Models\Seguridad\Usuario;
+use Illuminate\Console\Command;
+use Log, DB, Excel, Storage, SendEmail;
+
+class Sesiones extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'admin:sesiones {user} {institution}';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Make report of general of Sessions';
+
+    /**
+     * Create a new command instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return mixed
+     */
+    public function handle()
+    {
+
+      // Valid user
+      $user = Usuario::find($this->argument('user'));
+      if(!$user instanceof Usuario) {
+        throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
+      }
+
+      $institution = Institucion::find($this->argument('institution'));
+      if(!$institution instanceof Institucion) {
+        throw new \Exception("Error recuperando institucion {$this->argument('institution')}.");
+      }
+// dd($user->codigo_usuario);
+      $query = Mentoria::query();
+      $query->select(
+          DB::raw("CONCAT( usuario.nombre_usuario, ' ', p_usuario.primer_apellido_persona ) as nombre_emprendedor"),
+          'usuario.identificacion_usuario as cedula',
+          'usuario.correo_electronico as correo_electronico',
+          'usuario.movil_usuario as movil_usuario',
+          'usuario.nombre_usuario as nombre_proyecto',
+          // 'ep.nombre_etapa_proyecto as etapa_proyecto',
+          'usuario.biografia_usuario as descripcion_proyecto',
+          'evento.fecha_evento as fecha_sesion',
+          'evento.hora_inicio_evento as hora_inicio',
+          'evento.hora_fin_evento as hora_fin',
+          'om.descripcion_objetivo_mentoria as tema_sesion',
+          DB::raw("CONCAT( ts.nombre_tag_sesion_mentoria, ': ', ts.valor_tag_sesion_mentoria ) as informacion_emprendimiento"),
+          'mentoria.objetivo_mentor as observaciones',
+          'mentoria.fecha_finalizo_mentoria as aceptacion_sesion',
+
+      );
+      $query->join('aprende.asesoria_institucion as ai', 'mentoria.codigo_mentoria', '=', 'ai.codigo_asesoria');
+
+      $query->join( 'seguridad.usuario as usuario', 'mentoria.codigo_usuario', '=', 'usuario.codigo_usuario' );
+      $query->join( 'core.persona as p_usuario', 'usuario.codigo_usuario', '=', 'p_usuario.codigo_usuario' );
+
+      //datos nombre etapa proyecto
+      // $query->join( 'core.usuario_institucion as ui', 'mentoria.codigo_usuario', '=', 'ui.codigo_usuario' );
+      // $query->rightJoin( 'core.dato_entidad as de', 'ui.codigo_usuario_institucion', '=', 'de.codigo_usuario_institucion' );
+      // $query->rightJoin( 'core.etapa_proyecto as ep', 'ep.codigo_etapa_proyecto', '=', 'de.codigo_etapa_proyecto' );
+
+      $query->join( 'core.evento as evento', 'evento.codigo_evento', '=', 'mentoria.codigo_evento' );
+      $query->join( 'aprende.objetivo_mentoria as om', 'om.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
+      $query->join( 'aprende.tag_sesion_mentoria as ts', 'ts.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
+
+      // $query->where('ai.codigo_institucion', '=', $institution->codigo_institucion);
+      $query->orderBy('aprende.mentoria.fecha_mentoria', 'ASC');
+
+      // $query->addSelect('ep.nombre_etapa_proyecto as etapa_proyecto')
+      //       ->join( 'core.usuario_institucion as ui', 'mentoria.codigo_usuario', '=', 'ui.codigo_usuario' )
+      //       ->rightJoin( 'core.dato_entidad as de', 'ui.codigo_usuario_institucion', '=', 'de.codigo_usuario_institucion' )
+      //       ->rightJoin( 'core.etapa_proyecto as ep', 'ep.codigo_etapa_proyecto', '=', 'de.codigo_etapa_proyecto' );
+
+      $dataQuery = $query->get();
+
+      // dd($dataQuery[0]);
+
+      $filename = sprintf('%s_%s.xlsx', 'reporte_general_sesiones', date('YmdHms'));
+      $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
+
+      $file = Excel::create($filename, function($excel) use ($dataQuery) {
+        $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
+          $sheet->setAllBorders('thin');
+          $array = array(
+            'Nombre del emprendedor',
+            'Cédula',
+            'Correo',
+            'Teléfono',
+            'Nombre del proyecto',
+            // 'Etapa del proyecto',
+            'Descripción del proyecto',
+            'Fecha de la sesión',
+            'Hora de inicio de la sesión',
+            'Hora fin de la sesión',
+            'Tema de la sesión',
+            'Información del emprendimiento',
+            'Observaciones',
+            'Aceptación de la sesión',
+          );
+
+          $sheet->rows(array(
+            $array,
+          ));
+
+          foreach ($dataQuery as $value) {
+
+            if ( $value->aceptacion_sesion ) {
+              $value->aceptacion_sesion = 'Si';
+            }else{
+              $value->aceptacion_sesion ='No';
+            }
+
+            $sheet->appendRow([
+              $value->nombre_emprendedor,
+              $value->cedula,
+              $value->correo_electronico,
+              $value->movil_usuario,
+              $value->nombre_proyecto,
+              // $value->etapa_proyecto,
+              $value->descripcion_proyecto,
+              $value->fecha_sesion,
+              $value->hora_inicio,
+              $value->hora_fin,
+              $value->tema_sesion,
+              $value->informacion_emprendimiento,
+              $value->observaciones,
+              $value->aceptacion_sesion,
+            ]);
+          }
+        });
+      })->string('xlsx');
+
+      \Log::info("Termino el excel \n");
+
+      // Store file to s3
+      Storage::put($filepath, $file, 'public');
+      // File valid
+      if(!Storage::has($filepath)) {
+        throw new \Exception("Error recuperando xls reporte general de mentorias ($filepath).");
+      }
+      // Get url
+      $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+      // Send mail
+      $data = [];
+      $data['_template'] = 'emails.report';
+      $data['_subject'] = 'Reporte general sesiones';
+      $data['_to'] = $user->correo_electronico;
+      $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+      $data['_inst'] = $institution->codigo_institucion;
+      $data['_url'] = $fileurl;
+      SendEmail::notification($data);
+      \Log::info("Termino el reporte \n");
+    }
+}
