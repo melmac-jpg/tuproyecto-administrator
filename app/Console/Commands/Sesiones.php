@@ -69,8 +69,7 @@ class Sesiones extends Command
           'om.descripcion_objetivo_mentoria as tema_sesion',
           DB::raw("CONCAT( ts.nombre_tag_sesion_mentoria, ': ', ts.valor_tag_sesion_mentoria ) as informacion_emprendimiento"),
           'mentoria.objetivo_mentor as observaciones',
-          'mentoria.fecha_finalizo_mentoria as aceptacion_sesion',
-
+          'mentoria.fecha_finalizo_mentoria as aceptacion_sesion'
       );
       $query->join('aprende.asesoria_institucion as ai', 'mentoria.codigo_mentoria', '=', 'ai.codigo_asesoria');
 
