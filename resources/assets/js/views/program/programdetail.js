@@ -678,7 +678,20 @@ app || (app = {});
                     {
                         targets: 0,
                         width: '10%'
-                    }
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            console.log('Full Data', full);
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
                 ]
             });
         },
@@ -1343,7 +1356,7 @@ app || (app = {});
         /**
          * confirm turn
          */
-        onConfirm: function (e) {
+        onConfirm: function (e) { console.log('estoy aqui');
             e.preventDefault();
             this.participantProgramModel = new app.ParticipantProgramModel();
             this.listenToOnce( this.participantProgramModel, 'request', this.loadSpinner );
@@ -1410,6 +1423,7 @@ app || (app = {});
 
                                             default:
                                                 _this.gridSearchTable.ajax.reload( null, false );
+                                                console.log('recarga tabla')
                                                 break;
                                         }
 

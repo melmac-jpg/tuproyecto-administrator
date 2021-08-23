@@ -108,7 +108,7 @@ class FaseUsuarioController extends Controller
 	 * Funcion encargada de la notificacion multiple de usuarios que pasen a la Fase 2
 	 */
 	public function store(Request $request)
-	{
+	{ dd('en controlador store');
 		if($request->ajax()) {
 			$request->all();
 			$dataReq = $request->data;
@@ -504,7 +504,7 @@ class FaseUsuarioController extends Controller
 								if (!$scoringSurvey instanceof UsuarioEncuesta && !$scoringEvaluation instanceof ResultadoEvaluation) {
 									abort(404);
 								}
-								
+
 								$totalScoring = $scoringEvaluation->puntaje_total_eval_emprendi;
 
 								if ($totalScoring >= $phase->rango_inferior_evaluacion) {
@@ -866,7 +866,7 @@ class FaseUsuarioController extends Controller
 											'Key'    =>  $key,
 											'Body'   =>  $pdf->output(),
 											'ACL'    => 'public-read'
-										]);																
+										]);
 
 										$data = [];
 										$data['_template'] = 'emails.program.innpulsa.challenge__two';
@@ -969,6 +969,7 @@ class FaseUsuarioController extends Controller
 								}
 							break;
 						}
+
 					$registerPhase->save();
 					break;
           	}
@@ -984,7 +985,7 @@ class FaseUsuarioController extends Controller
 		}
 	}
 
-	public function EnvioDeCorreos($dataUser) {
+	public function EnvioDeCorreos($dataUser) {dd('en EnvioDeCorreos');
 		$data = [];
 		$data['_template'] = 'emails.program.notification';
 		$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
@@ -1843,7 +1844,7 @@ class FaseUsuarioController extends Controller
 										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
 										$data['_inst'] = session('institution')->codigo_institucion;
 										$data['_attach'] = [$result['ObjectURL'] => 'Carta de Llaves de Acceso.pdf'];
-										
+
 										$data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
 										SendEmail::notification($data);
 									} else {
@@ -2033,7 +2034,7 @@ class FaseUsuarioController extends Controller
 													->where('codigo_estado', Estado::getState('active'))->first();
 
 												if (!$existPayment instanceof Pago) {
-													
+
 														$payment = new Pago();
 														$payment->codigo_institucion = session('institution')->codigo_institucion;
 														$payment->codigo_estado = Estado::getState('active');
@@ -2072,6 +2073,22 @@ class FaseUsuarioController extends Controller
 
 								$registerPhase->save();
 							break;
+
+              case (328): // envio de correo
+                        // Sending Email
+										$data = [];
+										$data['_template'] = 'emails.program.propace.notification_propace';
+										$data['_subject'] = 'Programa de formación a cuidadores';
+										// Data Template
+										$data['comment'] = Lang::get('program.mail.body.propaceCambioFase');
+										$data['_to'] = $dataUser->correo_electronico;
+										$data['_to_name'] = ucwords(strtolower($dataUser->nombre_usuario));
+										$data['_inst'] = session('institution')->codigo_institucion;
+										$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+										// $data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
+										SendEmail::notification($data);
+              break;
+
 						}
 					break;
 
@@ -2206,7 +2223,7 @@ class FaseUsuarioController extends Controller
 	 * @return \Illuminate\Http\Response
 	 */
 	public function notification(Request $request, $id)
-	{
+	{ dd('en notificacion');
 		if ($request->ajax()) {
 
 			// Decrypt src-params

@@ -18,11 +18,13 @@ return [
    <span>Para volver a aplicar a esta convocatoria:</span>',
    'mail.body.empodera2020reg' => '<span>Recibe un afectuoso saludo de iNNpulsa Colombia, la agencia del Gobierno Nacional que trabaja para forjar los emprendimientos del futuro, emprendimientos preparados para asumir el reto de crecer colaborando y conectándose.</span>
    <br><br>
-   <span>De antemano queremos agradecerte por permitirnos conocer tu emprendimiento</span>   
+   <span>De antemano queremos agradecerte por permitirnos conocer tu emprendimiento</span>
    <br><br>
    <span>El resultado de la postulación lo podras encontrar en el documento adjunto a este correo.</span>
    <br><br>
    <span>Gracias por mostrar interés en ser parte de EMPODERA. ¡Recuerda que eres el motor de nuestra organización!</span>',
+   'mail.body.propaceCambioFase' => '<span>Buenas tardes a continuación puede ingresar a desarrollar el programa.</span>
+   <br><br>',
    'mail.body.empodera2020' => '<span>Estimado emprendedor</span>
    <br><br>
    <span>Te agradecemos por el interés en participar en este proceso de aceleración empresarial. De acuerdo con los datos suministrados en tu postulación, nos permitimos informar que para esta ocasión tu emprendimiento no ha sido seleccionado para participar en iNNpulsa Empodera, dado que no cumple con alguno(s) criterios de la convocatoria:</span>
@@ -32,7 +34,7 @@ return [
       <li>Tener menos de 7 años de operación comercial, es decir, de haber iniciado ventas.</li>
       <li>Tener un equipo directivo heterogéneo de por lo menos 2 personas.</li>
       <li>Tener tracción comercial (ventas) al momento de la postulación.</li>
-      <li>El líder del emprendimiento debe tener dedicación completa al emprendimiento.</li>      
+      <li>El líder del emprendimiento debe tener dedicación completa al emprendimiento.</li>
    </ol>
    <br>
    <span>Invitamos a estar atento a las próximas convocatorias de Empodera, así como de toda la <a href="http://www.innpulsacolombia.com/convocatorias" target="_blank">oferta</a> de iNNpulsa y del ecosistema de emprendimiento de Colombia, de tal manera que pueda identificar el programa que más aporte al crecimiento de su emprendimiento.</span>
@@ -44,11 +46,11 @@ return [
 	'mail.body.agreement.confirm' => '<h3 style="text-align: center">HOLA</h3>
 		<p>Este acuerdo de negociación ha sido aceptado por :institution, ya puedes iniciar las actividades correspondientes a este servicio.</p>',
    'mail.body.agreement.enlarge.purchaser.confirm' => '<h3 style="text-align: center">Estimad(o/a) :purchaser_rep_leg </h3>
-    <p>Te informamos que Aldea de iNNpulsa Colombia ha aceptado la ampliación en la ejecución y finalización del servicio :product suscrito entre 
+    <p>Te informamos que Aldea de iNNpulsa Colombia ha aceptado la ampliación en la ejecución y finalización del servicio :product suscrito entre
      :purchaser_rep_leg y :seller_rep_leg teniendo como nueva fecha máxima de ejecución de :date_final_agreement conforme a las siguientes observaciones:
      </p>
      <p>
-      <strong> :commentary_final </strong> 
+      <strong> :commentary_final </strong>
      </p>',
   'mail.body.agreement.enlarge.purchaser.seller.confirm' => '<h3 style="text-align: center">Estimad(o/a) :seller_rep_leg </h3>
     <p>Te informamos que Aldea de iNNpulsa Colombia ha aceptado la ampliación en la ejecución y finalización del servicio :product suscrito entre
@@ -58,7 +60,7 @@ return [
       <strong> :commentary_final </strong>
      </p>',
   'mail.body.agreement.liquidate.reintegrate.confirm' => '<h3 style="text-align: center">Estimad(o/a) :purchaser_rep_leg </h3>
-     <p>Te informamos que Aldea de iNNpulsa Colombia ha realizado la liquidación del servicio :product  suscrito entre 
+     <p>Te informamos que Aldea de iNNpulsa Colombia ha realizado la liquidación del servicio :product  suscrito entre
      :purchaser_rep_leg y :seller_rep_leg, conforme los siguientes elementos presentados durante la prestación del servicio:
      </p>
      <p>
@@ -70,7 +72,7 @@ return [
      </p>
    ',
   'mail.body.agreement.liquidate.bolsa.confirm' => '<h3 style="text-align: center">Estimad(o/a) :purchaser_rep_leg </h3>
-     <p>Te informamos que Aldea de iNNpulsa Colombia ha realizado la liquidación del servicio :product  suscrito entre 
+     <p>Te informamos que Aldea de iNNpulsa Colombia ha realizado la liquidación del servicio :product  suscrito entre
      :purchaser_rep_leg y :seller_rep_leg, conforme los siguientes elementos presentados durante la prestación del servicio:
      </p>
      <p>
@@ -81,7 +83,7 @@ return [
      </p>
    ',
   'mail.body.agreement.liquidate.seller.confirm' => '<h3 style="text-align: center">Estimad(o/a) :seller_rep_leg </h3>
-     <p>Te informamos que Aldea de iNNpulsa Colombia ha realizado la liquidación del servicio :product  suscrito entre 
+     <p>Te informamos que Aldea de iNNpulsa Colombia ha realizado la liquidación del servicio :product  suscrito entre
      :purchaser_rep_leg y :seller_rep_leg, conforme los siguientes elementos presentados durante la prestación del servicio:
      </p>
      <p>
