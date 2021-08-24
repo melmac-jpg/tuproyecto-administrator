@@ -684,7 +684,7 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log('Full Data', full);
+                            // console.log('Full Data renderProgramUser: ', full);
                             if( full.visualizacion_usuario ) {
                                 return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
                             }else {
@@ -1356,7 +1356,7 @@ app || (app = {});
         /**
          * confirm turn
          */
-        onConfirm: function (e) { console.log('estoy aqui');
+        onConfirm: function (e) {
             e.preventDefault();
             this.participantProgramModel = new app.ParticipantProgramModel();
             this.listenToOnce( this.participantProgramModel, 'request', this.loadSpinner );
@@ -1365,7 +1365,9 @@ app || (app = {});
                 data = {
                     turn: $(e.currentTarget).data('turn'),
                     codigo_registro_fase_usuario: $(e.currentTarget).data('register'),
-                    codigo_usuario: this.model.get('codigo_usuario')
+                    codigo_usuario: this.model.get('codigo_usuario'),
+                    // visualizacion_usuario: true
+
                 };
 
             if( this.acceptConfirm instanceof Backbone.View ) {
@@ -1380,7 +1382,6 @@ app || (app = {});
                     onConfirm: function () {
                         _this.participantProgramModel.save( data, {patch: true, wait:true,
                             success: function (model, resp) {
-
                                 // complete proccess
                                 window.Misc.removeSpinner({
                                     'wrap': _this.$el,
@@ -1423,7 +1424,7 @@ app || (app = {});
 
                                             default:
                                                 _this.gridSearchTable.ajax.reload( null, false );
-                                                console.log('recarga tabla')
+                                                // console.log('recarga tabla')
                                                 break;
                                         }
 

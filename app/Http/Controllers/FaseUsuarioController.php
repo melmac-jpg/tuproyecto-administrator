@@ -108,7 +108,7 @@ class FaseUsuarioController extends Controller
 	 * Funcion encargada de la notificacion multiple de usuarios que pasen a la Fase 2
 	 */
 	public function store(Request $request)
-	{ dd('en controlador store');
+	{
 		if($request->ajax()) {
 			$request->all();
 			$dataReq = $request->data;
@@ -985,7 +985,7 @@ class FaseUsuarioController extends Controller
 		}
 	}
 
-	public function EnvioDeCorreos($dataUser) {dd('en EnvioDeCorreos');
+	public function EnvioDeCorreos($dataUser) {
 		$data = [];
 		$data['_template'] = 'emails.program.notification';
 		$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
@@ -2223,7 +2223,7 @@ class FaseUsuarioController extends Controller
 	 * @return \Illuminate\Http\Response
 	 */
 	public function notification(Request $request, $id)
-	{ dd('en notificacion');
+	{
 		if ($request->ajax()) {
 
 			// Decrypt src-params
