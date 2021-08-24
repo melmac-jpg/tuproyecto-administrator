@@ -56,7 +56,7 @@ app || (app = {});
 				'click .confirm-action': 'onConfirm'
 			});
 
-            
+
 
             // Change modal title and content
             this.$el.find('.content-modal').html( this.model instanceof Backbone.Model && typeof this.parameters.template == 'function' ?
@@ -73,12 +73,12 @@ app || (app = {});
         * Project Close Confirm
         */
         onConfirm: function (e) {
-
+// console.log('en confirm')
             e.preventDefault();
             var _this = this,
                 type = this.parameters.type;
 
-            this.$el.modal('hide');
+                this.$el.modal('hide');
 
             if( typeof this.parameters.onConfirm == 'function' ) {
                 this.parameters.onConfirm.call(this, this.parameters.dataFilter );
@@ -125,7 +125,6 @@ app || (app = {});
                     });
                 } else {
                     var attributes = this.model.toJSON();
-                    
                     this.model.save( { action: body_message }, { wait: true, success: function(model, resp) {
                             resp || (resp = {});
 
@@ -159,7 +158,7 @@ app || (app = {});
                                 window.Misc.showAlertBox( _this.configAlert );
                                 if( typeof _this.parameters.callBack == 'function' ) _this.parameters.callBack.call(_this, false, resp, _this.parameters.dataFilter);
                             }
-                        } 
+                        }
                     });
                 }
             }
