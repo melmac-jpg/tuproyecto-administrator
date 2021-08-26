@@ -83,6 +83,9 @@ class Fase extends BaseModel
 			case 'propace_course_second': return 300;
 			case 'propace_course_two_register': return 307;
 			case 'propace_course_two_payment': return 308;
+			case 'propace_test_zarit': return 328;
+			case 'propace_formacion': return 329;
+			case 'propace_test_zarit_cierre': return 330;
 		default: return 'Not phase identified';
 		endswitch;
     }

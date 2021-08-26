@@ -73,7 +73,7 @@ app || (app = {});
         * Project Close Confirm
         */
         onConfirm: function (e) {
-// console.log('en confirm')
+console.log('en confirmWindow')
             e.preventDefault();
             var _this = this,
                 type = this.parameters.type;
@@ -82,7 +82,9 @@ app || (app = {});
 
             if( typeof this.parameters.onConfirm == 'function' ) {
                 this.parameters.onConfirm.call(this, this.parameters.dataFilter );
+    console.log('this.parameters.onConfirm: ', this.parameters.onConfirm)
             }else {
+                console.log('no parameters');
                 if (type === 'delete') {
                     this.model.destroy({
                         processData: true,
@@ -124,6 +126,7 @@ app || (app = {});
                         }
                     });
                 } else {
+                    console.log('guardando')
                     var attributes = this.model.toJSON();
                     this.model.save( { action: body_message }, { wait: true, success: function(model, resp) {
                             resp || (resp = {});
