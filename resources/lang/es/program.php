@@ -25,6 +25,8 @@ return [
    <span>Gracias por mostrar interés en ser parte de EMPODERA. ¡Recuerda que eres el motor de nuestra organización!</span>',
    'mail.body.propaceCambioFase' => '<span>Buenas tardes a continuación puede ingresar a desarrollar el programa.</span>
    <br><br>',
+   'mail.body.propaceTestZaritCierre' => '<span>Bienvienido a la 3 fase, por favor continua con el proceso ingresando al siguiente enlace y completando el test respectivo.</span>
+   <br><br>',
    'mail.body.empodera2020' => '<span>Estimado emprendedor</span>
    <br><br>
    <span>Te agradecemos por el interés en participar en este proceso de aceleración empresarial. De acuerdo con los datos suministrados en tu postulación, nos permitimos informar que para esta ocasión tu emprendimiento no ha sido seleccionado para participar en iNNpulsa Empodera, dado que no cumple con alguno(s) criterios de la convocatoria:</span>
