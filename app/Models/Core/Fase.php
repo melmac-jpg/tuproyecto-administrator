@@ -86,6 +86,7 @@ class Fase extends BaseModel
 			case 'propace_test_zarit': return 328;
 			case 'propace_formacion': return 329;
 			case 'propace_test_zarit_cierre': return 330;
+			case 'propace_certificacion': return 331;
 		default: return 'Not phase identified';
 		endswitch;
     }
