@@ -76,10 +76,10 @@ class Kernel extends ConsoleKernel
         Commands\Dinamiza\Program::class,
 
         // Algolia
-        //Commands\Algolia\AlgoliaSync::class,
-        //Commands\Algolia\AlgoliaSyncItem::class,
-        //Commands\Algolia\AlgoliaDesync::class,
-        //Commands\Algolia\AlgoliaDesyncItem::class,
+        Commands\Algolia\AlgoliaSync::class,
+        Commands\Algolia\AlgoliaSyncItem::class,
+        Commands\Algolia\AlgoliaDesync::class,
+        Commands\Algolia\AlgoliaDesyncItem::class,
 
         // Compensar
         Commands\Compensar\Users::class,
