@@ -66,31 +66,31 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
         if(is_numeric($id)) {
             switch ($type) {
                 case 'article':
-                    $this->indexBlog($id);
+                    //$this->indexBlog($id);
                     break;
         
                 case 'forum':
-                    $this->indexForum($id);
+                    //$this->indexForum($id);
                     break;
                 
                 case 'course':
-                    $this->indexCourse($id);
+                    //$this->indexCourse($id);
                     break;
                 
                 case 'product':
-                    $this->indexProduct($id);
+                    //$this->indexProduct($id);
                     break;
         
                 case 'event':
-                    $this->indexEvent($id);
+                    //$this->indexEvent($id);
                     break;    
         
                 case 'mentor':
-                    $this->indexMentor($id);
+                    //$this->indexMentor($id);
                     break;
         
                 case 'program':
-                    $this->indexProgram($id);
+                    //$this->indexProgram($id);
                     break;                  
             }
 
