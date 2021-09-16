@@ -2125,7 +2125,7 @@ class FaseUsuarioController extends Controller
 									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 								}
 
-                $registerPhase->save();
+                $registerPhase->update();
 
                 break;
               case Fase::getIdPhase('propace_formacion'):
@@ -2168,7 +2168,7 @@ class FaseUsuarioController extends Controller
 									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 								}
 
-                $registerPhase->save();
+                $registerPhase->update();
 
                 break;
               // case Fase::getIdPhase('quitar de aqui    '):
