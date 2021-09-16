@@ -5,6 +5,6 @@
 		<span> {!! $comment !!} </span>
 	</p>
 
-  @include('emails.calltoaction', ['label' => 'Descarga tu certificado', 'action' => '', 'color' => $_inst_color])
+  @include('emails.calltoaction', ['label' => 'Descarga tu certificado', 'action' => $_attach, 'color' => $_inst_color])
 
 @stop

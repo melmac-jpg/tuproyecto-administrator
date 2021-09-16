@@ -2166,49 +2166,49 @@ class FaseUsuarioController extends Controller
                 $registerPhase->save();
 
                 break;
-              case Fase::getIdPhase('quitar de aqui    '):
-                if($request->turn || $request->data['turn']){
+              // case Fase::getIdPhase('quitar de aqui    '):
+              //   if($request->turn || $request->data['turn']){
 
-                  $registerPhase->codigo_estado = Estado::getState('finalized');
-									$registerPhase->visualizacion_usuario = true;
-									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
-									$registerPhase->notificacion_registro_fase_usuario = true;
-									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+              //     $registerPhase->codigo_estado = Estado::getState('finalized');
+							// 		$registerPhase->visualizacion_usuario = true;
+							// 		$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+							// 		$registerPhase->notificacion_registro_fase_usuario = true;
+							// 		$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 
-									// Insert Register Phase User
-									$register = new RegistroFaseUsuario;
-									$register->codigo_fase = Fase::getIdPhase('propace_certificacion');
-									$register->codigo_usuario = $registerPhase->codigo_usuario;
-									$register->fecha_registro_fase_usuario = date('Y-m-d');
-									$register->hora_registro_fase_usuario = date('H:i:s');
-									$register->codigo_estado = Estado::getState('active');
-									$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-									$register->visualizacion_usuario = false;
-									$register->save();
+							// 		// Insert Register Phase User
+							// 		$register = new RegistroFaseUsuario;
+							// 		$register->codigo_fase = Fase::getIdPhase('propace_certificacion');
+							// 		$register->codigo_usuario = $registerPhase->codigo_usuario;
+							// 		$register->fecha_registro_fase_usuario = date('Y-m-d');
+							// 		$register->hora_registro_fase_usuario = date('H:i:s');
+							// 		$register->codigo_estado = Estado::getState('active');
+							// 		$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+							// 		$register->visualizacion_usuario = false;
+							// 		$register->save();
 
-                // Sending Email
-                $data = [];
-                $data['_template'] = 'emails.program.propace.notificacion_certificado';
-                $data['_subject'] = 'Programa de formación a cuidadores';
-                // Data Template
-                $data['comment'] = Lang::get('program.mail.body.propaceCertificado');
-                $data['_to'] = $dataUser->correo_electronico;
-                $data['_to_name'] = ucwords(strtolower($dataUser->nombre_usuario));
-                $data['_inst'] = session('institution')->codigo_institucion;
-                $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
-                // $data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
-                SendEmail::notification($data);
+              //   // Sending Email
+              //   $data = [];
+              //   $data['_template'] = 'emails.program.propace.notificacion_certificado';
+              //   $data['_subject'] = 'Programa de formación a cuidadores';
+              //   // Data Template
+              //   $data['comment'] = Lang::get('program.mail.body.propaceCertificado');
+              //   $data['_to'] = $dataUser->correo_electronico;
+              //   $data['_to_name'] = ucwords(strtolower($dataUser->nombre_usuario));
+              //   $data['_inst'] = session('institution')->codigo_institucion;
+              //   $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+              //   // $data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
+              //   SendEmail::notification($data);
 
 
-                }else {
-									$registerPhase->visualizacion_usuario = false;
-									$registerPhase->notificacion_registro_fase_usuario = false;
-									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
-								}
+              //   }else {
+							// 		$registerPhase->visualizacion_usuario = false;
+							// 		$registerPhase->notificacion_registro_fase_usuario = false;
+							// 		$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+							// 	}
 
-                $registerPhase->save();
+              //   $registerPhase->save();
 
-                break;
+              //   break;
 
 						}
 					break;

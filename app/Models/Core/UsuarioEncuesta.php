@@ -61,4 +61,5 @@ class UsuarioEncuesta extends Model
 			->make(true);
 
     }
+
 }

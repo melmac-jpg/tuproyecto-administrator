@@ -29,6 +29,9 @@ return [
    <br><br>',
    'mail.body.propaceCertificado' => '<span>Felicidades, ha completado el programa de formación a cuidadores, ha continuación podrá descargar su certificado:</span>
    <br><br>',
+   'mail.body.certificateTitle' => '<h1 style="color: #292E65">ASOCIACIÓN COLOMBIANA PRO NIÑO CON <br> PARÁLISIS CEREBRAL</h1>',
+   'mail.body.certificateTo' => '<p style="font-size: 15px; color: #434343">Certifica que: </p>',
+   'mail.body.certificateSubject' => '<p style="font-size: 15px; color: #434343"> Participó en el Programa de formación a cuidadores, <br> modalidad virtual. </p>',
    'mail.body.empodera2020' => '<span>Estimado emprendedor</span>
    <br><br>
    <span>Te agradecemos por el interés en participar en este proceso de aceleración empresarial. De acuerdo con los datos suministrados en tu postulación, nos permitimos informar que para esta ocasión tu emprendimiento no ha sido seleccionado para participar en iNNpulsa Empodera, dado que no cumple con alguno(s) criterios de la convocatoria:</span>

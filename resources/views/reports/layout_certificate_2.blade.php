@@ -9,10 +9,6 @@
 				font-size: 9;
 				font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
 				font-weight: normal;
-				/* background-image: url('http://static.tuproyecto.com/images/institutions/propace/certificados/borde-certificado.png'); */
-				/* background-repeat: no-repeat;
-				background-size: contain;
-				background-position-x: center; */
 			}
 
 			@page {
@@ -230,11 +226,6 @@
 
 
 			}
-			/* .img-box {
-				max-width: 80px;
-
-
-			} */
 
 			.img-left {
 				height: 40px;

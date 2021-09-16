@@ -96,6 +96,7 @@ class Kernel extends ConsoleKernel
         // Propace
         Commands\Propace\LoadUsers::class,
         Commands\Propace\UpdateScoreEvaluation::class,
+        Commands\Propace\EmailCertificate ::class,
 
         // Bwee
         Commands\Bewee\LoadUsers::class,
@@ -152,5 +153,11 @@ class Kernel extends ConsoleKernel
         $schedule->command('promotions:state')->dailyAt('01:00')
             ->appendOutputTo($filePathPromotion)
             ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+
+          //Propace
+        // $schedule->command('propace:emailcerfiticate')->everyMinute();
+        $schedule->command('propace:emailcerfiticate')->twiceDaily( 12, 16 );
+
+
     }
 }
