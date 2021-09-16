@@ -2149,17 +2149,17 @@ class FaseUsuarioController extends Controller
 									// $register->save();
 
                 // Sending Email
-                $data = [];
-                $data['_template'] = 'emails.program.propace.notificacion_test_zarit';
-                $data['_subject'] = 'Programa de formación a cuidadores';
-                // Data Template
-                $data['comment'] = Lang::get('program.mail.body.propaceTestZaritCierre');
-                $data['_to'] = $dataUser->correo_electronico;
-                $data['_to_name'] = ucwords(strtolower($dataUser->nombre_usuario));
-                $data['_inst'] = session('institution')->codigo_institucion;
-                $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
-                // $data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
-                SendEmail::notification($data);
+                // $data = [];
+                // $data['_template'] = 'emails.program.propace.notificacion_test_zarit';
+                // $data['_subject'] = 'Programa de formación a cuidadores';
+                // // Data Template
+                // $data['comment'] = Lang::get('program.mail.body.propaceTestZaritCierre');
+                // $data['_to'] = $dataUser->correo_electronico;
+                // $data['_to_name'] = ucwords(strtolower($dataUser->nombre_usuario));
+                // $data['_inst'] = session('institution')->codigo_institucion;
+                // $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+                // // $data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
+                // SendEmail::notification($data);
 
 
                 }else {
