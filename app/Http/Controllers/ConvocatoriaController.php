@@ -118,7 +118,7 @@ class ConvocatoriaController extends Controller
 						$program->fecha_cierre_convocatoria = date('Y-m-d');
 						}
 					}
-		  
+
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
           			$program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : null;
@@ -141,10 +141,10 @@ class ConvocatoriaController extends Controller
 						]);
 
 					if($program->codigo_privacidad_contenido != PrivacidadContenido::getPrivacy('public')){
-						$program->sync_algolia = 3;	
+						$program->sync_algolia = 3;
 						$program->save();
 						$program->desyncIndex();
-					}	
+					}
 
 					// Commit Transaction
 					DB::commit();
@@ -358,9 +358,9 @@ class ConvocatoriaController extends Controller
 							}
 							}
 						$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
-						
+
 						if($program->codigo_privacidad_contenido != PrivacidadContenido::getPrivacy('public')){
-							$program->sync_algolia = 3;	
+							$program->sync_algolia = 3;
 							$program->save();
 							$program->desyncIndex();
 						}
@@ -393,13 +393,13 @@ class ConvocatoriaController extends Controller
 						'codigo_estado' => $codigo_estado,
 						'codigo_cat_proceso_insti' => $codigo_cat_proceso_insti ? $codigo_cat_proceso_insti : null
 					]);
-				
+
 					if($codigo_estado == Estado::getState('inactive')){
-						$program->sync_algolia = 3;	
+						$program->sync_algolia = 3;
 						$program->save();
 						$program->desyncIndex();
 					}elseif($codigo_estado == Estado::getState('active')){
-						$program->sync_algolia = 1;	
+						$program->sync_algolia = 1;
 						$program->save();
 					}
 

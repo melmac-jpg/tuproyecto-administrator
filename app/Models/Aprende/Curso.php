@@ -4,10 +4,12 @@ namespace App\Models\Aprende;
 
 use Illuminate\Database\Eloquent\Model;
 
+
 use DB, Auth, Validator, AWS, TuProyecto, Datatables;
 
 use App\Models\Core\Estado,  App\Models\Core\Formulario, App\Models\Core\PrivacidadContenido, App\Models\Core\TipoAdjunto, App\Models\Seguridad\Modulo, App\Models\Core\Adjunto, App\Models\Aprende\AdjuntoCurso, App\Models\Aprende\CursoInstitucion;
-
+use App\Models\Param\Institucion;
+use App\Models\Bita\RegistroSesion;
 class Curso extends Model
 {
 	/**
@@ -323,6 +325,78 @@ class Curso extends Model
 			return $response;
 		}
 	}
+
+	/*  Function to Show get certificate */
+
+	public static function getTotalCertificate() {
+		switch (RegistroSesion::getInstitution()) {
+			case Institucion::getInstitution('propace'):
+				$query = Curso::query();
+				$query->select();
+				$query->join('aprende.curso_institucion', function($join){
+					$join->on('curso_institucion.codigo_curso', '=', 'curso.codigo_curso')
+						->where('curso_institucion.codigo_institucion', '=', RegistroSesion::getInstitution())
+						->where('curso_institucion.codigo_estado', '=', Estado::getState('active'));
+				});
+				$query->where('curso.codigo_estado', '=', Estado::getState('active'));
+				$query->where('curso.tipo_curso', '=', Curso::typeCourse('course'));
+				$countCourses = $query->count();
+
+				$queryCompleted = Curso::query();
+				$queryCompleted->select();
+				$queryCompleted->join('aprende.curso_institucion', function($join){
+					$join->on('curso_institucion.codigo_curso', '=', 'curso.codigo_curso')
+						->where('curso_institucion.codigo_estado', Estado::getState('active'))
+						->where('curso_institucion.codigo_institucion', '=', RegistroSesion::getInstitution());
+				});
+				$queryCompleted->join('aprende.inscripcion_curso', 'inscripcion_curso.codigo_curso', '=', 'curso.codigo_curso');
+				$queryCompleted->where('inscripcion_curso.codigo_usuario', '=', Auth::user()->codigo_usuario);
+				$queryCompleted->where('curso.tipo_curso', '=', Curso::typeCourse('course'));
+				$queryCompleted->where('inscripcion_curso.porcentaje_progreso', '=', '100');
+				$countCoursesCompleted = $queryCompleted->count();
+
+				$dateInscriptionCourses = $queryCompleted->get();
+				$dateInscription = [];
+
+				foreach ($dateInscriptionCourses as $key => $value) {
+					array_push($dateInscription, $value['fecha_inscripcion_curso']);
+				}
+				// $date = date_create(max($dateInscription));
+				// $date = $date->format('Y-m');
+
+				//se usa array $meses ya que no toma configuraciòn de idioma
+				$meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+				if ( !empty($dateInscription) ) {
+
+					$newDate = date("Y-m", strtotime( max($dateInscription) ) );
+					$date = strftime(" de %Y", strtotime($newDate));
+					$date = $meses[ date('n', strtotime(max($dateInscription)) )-1] . $date ;
+
+				}else {
+					$date = '';
+				}
+
+
+				// $newDate = date("Y-m", strtotime(max($dateInscription)));
+				// $date = strftime("%B de %Y", strtotime($newDate));
+
+				if ($countCourses === $countCoursesCompleted) {
+					return ['date' => $date, 'certificate' => true ];
+				} else {
+					return false;
+				}
+
+			break;
+			default:
+				return false;
+			break;
+		}
+	}
+
+
+
+
 
 	/**
 	 * Get the institutions course for the blog post.
