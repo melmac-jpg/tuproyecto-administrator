@@ -84,9 +84,9 @@ class EmailCertificate extends Command
 
            if ( $testCompleto and $curseCompleted[$key]->envio_certificado == 0 ) {
 
-              $urlCertificado = $this->certificateTotal( $value, $curseCompleted[ $key ]->fecha_inscripcion_curso);
+              $urlCertificado = $this->certificateTotal( $value );
 
-              InscripcionCurso::where( 'codigo_inscripcion_curso', $curseCompleted[$key]->codigo_inscripcion_curso)
+              InscripcionCurso::where( 'codigo_inscripcion_curso', $value->codigo_inscripcion_curso)
                               ->update(['fecha_envio_certificado' => date('Y-m-d')]);
 
               // Sending Email
@@ -96,7 +96,7 @@ class EmailCertificate extends Command
               // Data Template
               $data['comment'] = Lang::get('program.mail.body.propaceCertificado');
               $data['_to'] = $value->correo_electronico;
-              $data['_to_name'] = ucwords(strtolower($value->nombre_usuario));
+              $data['_to_name'] = ucwords( strtolower( $value->nombre_usuario ) );
               $data['_inst'] = 75;
               $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto', $value->nickname_usuario,'convocatorias');
               $data['_attach'] = $urlCertificado;
@@ -143,10 +143,10 @@ class EmailCertificate extends Command
 
       	/* Certificate Total| */
 
-      public static function certificateTotal( $user, $curseCompleted ) {
+      public static function certificateTotal( $user ) {
         // $dataCourse = Curso::getTotalCertificate();
 
-				$dateInscription = $curseCompleted;
+				$dateInscription = $user->fecha_inscripcion_curso;
 
 				// foreach ($curseCompleted as $key => $value) {
 				// 	array_push($dateInscription, $value['fecha_inscripcion_curso']);

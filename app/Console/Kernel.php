@@ -155,8 +155,8 @@ class Kernel extends ConsoleKernel
             ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
           //Propace
-        // $schedule->command('propace:emailcerfiticate')->everyMinute();
-        $schedule->command('propace:emailcerfiticate')->twiceDaily( 12, 16 );
+        $schedule->command('propace:emailcerfiticate')->everyMinute();
+        // $schedule->command('propace:emailcerfiticate')->twiceDaily( 12, 16 );
 
 
     }
