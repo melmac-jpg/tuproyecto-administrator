@@ -48,18 +48,23 @@ class EmailCertificate extends Command
 
       //total usuario q' completaron cursos
 			$curseCompleted = InscripcionCurso::select(
-              DB::raw('count(u.correo_electronico)'),
-              'u.correo_electronico', 'u.codigo_usuario',
-              'u.nombre_usuario', 'u.primer_apellido_usuario_v1',
-              'u.nickname_usuario',
-              'fecha_inscripcion_curso')
-					 ->join( 'aprende.curso_institucion as ci', 'inscripcion_curso.codigo_curso', '=', 'ci.codigo_curso' )
-					 ->join( 'seguridad.usuario as u', 'inscripcion_curso.codigo_usuario', '=', 'u.codigo_usuario' )
-					 ->where( 'ci.codigo_institucion', 75 )
-					 ->where( 'ci.codigo_estado', 8 )
-					 ->where( 'inscripcion_curso.porcentaje_progreso', 100 )
-					 ->groupBy('u.correo_electronico', 'u.codigo_usuario', 'u.nombre_usuario', 'u.primer_apellido_usuario_v1', 'u.nickname_usuario', 'fecha_inscripcion_curso')
-					 ->get();
+				DB::raw('count(u.correo_electronico)'),
+				'u.correo_electronico', 'u.codigo_usuario',
+				'u.nombre_usuario','u.nickname_usuario',
+				DB::raw('max(inscripcion_curso.fecha_inscripcion_curso) AS fecha_inscripcion_curso'),
+				DB::raw('max(inscripcion_curso.codigo_inscripcion_curso) AS codigo_inscripcion_curso'),
+				DB::raw('count(inscripcion_curso.fecha_envio_certificado) AS envio_certificado'),
+				'pe.primer_apellido_persona'
+				)
+					   ->join( 'aprende.curso_institucion as ci', 'inscripcion_curso.codigo_curso', '=', 'ci.codigo_curso' )
+					   ->join( 'seguridad.usuario as u', 'inscripcion_curso.codigo_usuario', '=', 'u.codigo_usuario' )
+					   ->join( 'core.persona as pe', 'inscripcion_curso.codigo_usuario', '=', 'pe.codigo_usuario' )
+					   ->where( 'ci.codigo_institucion', 75 )
+					   ->where( 'ci.codigo_estado', 8 )
+					   ->where( 'inscripcion_curso.porcentaje_progreso', 100 )
+					   ->groupBy('u.correo_electronico', 'u.codigo_usuario', 'u.nombre_usuario',
+					   			 'u.nickname_usuario', 'pe.primer_apellido_persona')
+					   ->get();
 
       //total cursos por institucion propace
 			$totalCurseInstitution = Curso::query();
@@ -77,9 +82,12 @@ class EmailCertificate extends Command
            $testCompleto = $this->getCompleteTest( $value->codigo_usuario );
           //  Log::error(sprintf('%s:%s', 'test comleto', $testCompleto));
 
-           if ( $testCompleto ) {
+           if ( $testCompleto and $curseCompleted[$key]->envio_certificado == 0 ) {
 
               $urlCertificado = $this->certificateTotal( $value, $curseCompleted[ $key ]->fecha_inscripcion_curso);
+
+              InscripcionCurso::where( 'codigo_inscripcion_curso', $curseCompleted[$key]->codigo_inscripcion_curso)
+                              ->update(['fecha_envio_certificado' => date('Y-m-d')]);
 
               // Sending Email
               $data = [];
@@ -95,8 +103,8 @@ class EmailCertificate extends Command
               SendEmail::notification($data);
 
            }else {
-             $message = 'Usuario no ha completado test zarit 2';
-             Log::error(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
+             $message = 'Usuario ' . $value->codigo_usuario  .  ' no ha completado test zarit 2 o ya se envió certificado';
+             Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
 
            }
 
@@ -104,8 +112,8 @@ class EmailCertificate extends Command
 
 
         }else {
-          $message = 'Usuario no ha completado los cursos';
-          Log::error(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
+          $message = 'Usuario ' . $value->codigo_usuario  . ' no ha completado los cursos';
+          Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
         }
       }
 
@@ -159,7 +167,7 @@ class EmailCertificate extends Command
 
         $data = [];
         $data['title'] = "Certificado";
-        $data['userName'] = $user->nombre_usuario . ' ' . $user->primer_apellido_usuario_v1;
+        $data['userName'] = $user->nombre_usuario . ' ' . $user->primer_apellido_persona;
         $data['course'] = 'Programa de formación a cuidadores';
         $data['date'] = $date;
         $pdf = App::make('dompdf.wrapper');
