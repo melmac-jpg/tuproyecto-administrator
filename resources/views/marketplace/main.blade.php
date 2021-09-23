@@ -218,6 +218,7 @@
 	                            <table id="transactions-search-table" class="table table-striped table-bordered" data-page-length="15">
 	                                <thead>
 		                                <tr>
+				                            <th>Fecha de compra</th>
 				                            <th>Transacción</th>
 				                            <th>Comprador</th>
 				                            <th>Vendedor</th>
