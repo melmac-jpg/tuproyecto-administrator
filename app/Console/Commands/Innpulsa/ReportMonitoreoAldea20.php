@@ -155,7 +155,7 @@ class ReportMonitoreoAldea20 extends Command
         $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->leftJoin('core.puntaje_registro_fase', 'puntaje_registro_fase.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->where('registro_convocatoria.codigo_convocatoria', '=', 504);
-        //$query->whereIn('registro_convocatoria.numero_registro_convocatoria', [7924]);
+        // $query->whereIn('registro_convocatoria.numero_registro_convocatoria', [8211,8193]);
         $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
         $query->orderBy('fecha_registro_convocatoria', 'asc');
         $query->orderBy('hora_registro_convocatoria','asc');
@@ -679,11 +679,11 @@ class ReportMonitoreoAldea20 extends Command
                     $value->nombre_sector_economico,
                     $value->nombre_categoria_proyecto,
                     $value->nivel_estudio_usuario,
-                    isset($this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response) ? $this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response : 0,
+                    isset($this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response) ? $this->getEmpresaConstituida__4263($value->codigo_usuario_encuesta)->response : 0, //scoreEmpresaConstituida
                     $value->personeria_juridica,
-                    isset($this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response) ? $this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response : 0,
+                    isset($this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response) ? $this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response : 0, //ScorePersoneriaJuridica
                     $value->menos_anos,
-                    $this->getDifferenceYears($value->codigo_usuario_encuesta),
+                    $this->getDifferenceYears($value->codigo_usuario_encuesta), //ScoreAñosVentas
                     money_format("%i", $this->getSoldLastYear($value->codigo_usuario_encuesta)),
                     // $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual)." - 4" : money_format("%i", $value->total_ano_anterior)." - 4",
                     $value->total_ano_anterior,
@@ -849,19 +849,25 @@ class ReportMonitoreoAldea20 extends Command
         $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4284);
         $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
         $data = $query->first();
-
+        \Log::info("envio correo \n");
         $response = 0;
         if($data instanceof RespuestaEncuesta) {
             $response__Data = new DateTime($data->texto_respuesta_encuesta);
+            \Log::info("Respuesta usuario $data->texto_respuesta_encuesta\n");
             $actual__Date = new DateTime($data->fecha_respuesta_encuesta);
+            \Log::info("Fecha aplicación $data->fecha_respuesta_encuesta\n");
             $diff__years = $actual__Date->diff($response__Data);
+            \Log::info("Diferencia $diff__years->y\n");
             if ($diff__years->y < 7) {
                 $response = 10;
-            } else if($diff__years->y = 7){
+            } else if($diff__years->y == 7){
                 if($diff__years->m < 1){
                     $response = 10;
                 }
+            } else if($diff__years->y > 7){
+                $response = 0;
             }
+            \Log::info("Score $response\n");
         }
         return $response;
     }

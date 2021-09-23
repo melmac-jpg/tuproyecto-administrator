@@ -58,13 +58,13 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
         Log::warning('Algolia Desync is off!');
       }
   
-      $this->indexBlog();
-      $this->indexForum();
-      $this->indexCourse();
-      $this->indexProduct();
-      $this->indexEvent();
-      $this->indexMentor();
-      $this->indexProgram();
+      // $this->indexBlog();
+      // $this->indexForum();
+      // $this->indexCourse();
+      // $this->indexProduct();
+      // $this->indexEvent();
+      // $this->indexMentor();
+      // $this->indexProgram();
   
       $this->info('Algolia Desync completed!');
   
