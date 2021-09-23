@@ -511,13 +511,13 @@ class LoadProducts extends Command
                 // (322,323,324, 325, 326, 327, 328, 329, 330, 16, 19)
 
                 if($categoria == "EQUIPOS DE GYM"){
-                    $codigo_categoria_producto_institucion = 1;
+                    $codigo_categoria_producto_institucion = 396;
                 }else if($categoria == "JUGUETES"){
-                    $codigo_categoria_producto_institucion = 2;
+                    $codigo_categoria_producto_institucion = 397;
                 }else if($categoria == "ARTESANÍAS"){
-                    $codigo_categoria_producto_institucion = 3;
+                    $codigo_categoria_producto_institucion = 403;
                 }else{
-                    $codigo_categoria_producto_institucion = 2;
+                    $codigo_categoria_producto_institucion = 397;
                 }
                 
                 $precio = trim($resul['precio']);
