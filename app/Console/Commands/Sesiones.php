@@ -53,13 +53,13 @@ class Sesiones extends Command
       if(!$institution instanceof Institucion) {
         throw new \Exception("Error recuperando institucion {$this->argument('institution')}.");
       }
-// dd($user->codigo_usuario);
+      // dd($user->codigo_usuario);
       $query = Mentoria::query();
       $query->select(
           DB::raw("CONCAT( mentor.nombre_usuario, ' ', p_mentor.primer_apellido_persona ) as nombre_mentor"),
           DB::raw("CONCAT( usuario.nombre_usuario, ' ', p_usuario.primer_apellido_persona ) as nombre_emprendedor"),
           'usuario.identificacion_usuario as cedula',
-          'usuario.correo_electronico as correo_electronico',
+          'usuario.correo_electronico',
           'usuario.movil_usuario as movil_usuario',
           'proyecto.nombre_usuario as nombre_proyecto',
           // 'ep.nombre_etapa_proyecto as etapa_proyecto',
@@ -121,7 +121,7 @@ class Sesiones extends Command
             'Correo',
             'Teléfono',
             'Nombre del proyecto',
-            // 'Etapa del proyecto',
+            'Etapa del proyecto',
             'Descripción del proyecto',
             'Fecha de la sesión',
             'Hora de inicio de la sesión',
@@ -152,7 +152,7 @@ class Sesiones extends Command
               $value->correo_electronico,
               $value->movil_usuario,
               $value->nombre_proyecto,
-              // $value->etapa_proyecto,
+              $value->nombre_etapa_proyecto,
               $value->descripcion_proyecto,
               $value->fecha_sesion,
               $value->hora_inicio,

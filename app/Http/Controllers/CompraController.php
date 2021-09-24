@@ -144,7 +144,7 @@ class CompraController extends Controller
 			}
 
 			DB::beginTransaction();
-			try {				
+			try {
 				if($request->refused_deliverables){
 					$purchase->codigo_estado = Estado::getState('confirmed');
 
@@ -191,18 +191,18 @@ class CompraController extends Controller
 					$queryUserAssigned->where('acuerdo_compra.codigo_compra', '=', $purchase->codigo_compra);
 					$queryUserAssigned->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
 					$dataUserAssigned = $queryUserAssigned->first();
-					
+
 					if ($dataUserAssigned instanceof AcuerdoCompra) {
 						$purchaseAgreement->fecha_aprobacion_entregables = date('Y-m-d');
 						$purchase->codigo_estado = Estado::getState('finalized');
 						$purchaseAgreement->codigo_estado = Estado::getState('finalized');
 
 						$purchaseAgreement->save();
-						$encryptPurchase = TuProyecto::encryptSrcParams([$id]);						
-						
+						$encryptPurchase = TuProyecto::encryptSrcParams([$id]);
+
 						$data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
-						
-						$fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);						
+
+						$fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);
 
 						$pdf = App::make('dompdf.wrapper');
 						$pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
@@ -221,7 +221,7 @@ class CompraController extends Controller
 							'Body' => $pdf->output(),
 							'ACL' => 'public-read'
 						]);
-						
+
 						$message = 'Se ha aceptado los entregables correctamente.';
 
 						if ($fileAgreement instanceof AcuerdoCompra) {
@@ -263,7 +263,7 @@ class CompraController extends Controller
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 			}
 		}
-		abort(404); 
+		abort(404);
     }
 
     /**

@@ -143,6 +143,7 @@ app || (app = {});
                     }
                 },
                 columns: [
+                    { data: 'fecha_compra', name: 'fecha_compra' },
                     { data: 'codigo_compra', name: 'codigo_compra' },
                     { data: 'nombre_comprador', name: 'nombre_comprador' },
                     { data: 'nombre_vendedor', name: 'nombre_vendedor' },
@@ -157,34 +158,34 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
-                        targets: [1],
+                        targets: [2],
                         className: 'text-capitalize',
                         render: function (data, type, full, row) {
                             return data.toLowerCase() + ' <br> ' + full.buyer_entity_name;
                         }
                     },
                     {
-                        targets: [2],
+                        targets: [3],
                         className: 'text-capitalize',
                         render: function ( data, type, full, row ) {
                             return data.toLowerCase() + ' <br>' + full.entity_name.toLowerCase();
                         }
                     },
                     {
-                        targets: [3],
+                        targets: [4],
                         render: function ( data, type, full, row ) {
                             return data + ' <br>' + full.nombre_categoria_producto;
                         }
                     },
                     {
-                        targets: [4],
+                        targets: [5],
                         className: 'text-capitalize',
                         render: function (data, type, full, row) {
                             return data.toLowerCase();
                         }
                     },
                     {
-                        targets: [5],
+                        targets: [6],
                         className: 'text-capitalize',
                         render: function (data, type, full, row) {
                             if(!_.isNull(data)){
@@ -193,7 +194,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: [6],
+                        targets: [7],
                         orderable: false,
                         width: '63px',
                         className: 'text-center',
