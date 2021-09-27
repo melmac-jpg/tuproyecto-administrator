@@ -126,6 +126,7 @@ class Sesiones extends Command
             }
 
             $sheet->appendRow([
+
               $value->nombre_emprendedor,
               $value->cedula,
               $value->correo_electronico,
@@ -140,6 +141,7 @@ class Sesiones extends Command
               $value->informacion_emprendimiento,
               $value->observaciones,
               $value->aceptacion_sesion,
+
             ]);
           }
         });
