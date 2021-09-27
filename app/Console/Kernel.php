@@ -157,7 +157,7 @@ class Kernel extends ConsoleKernel
 
           //Propace
         // $schedule->command('propace:emailcerfiticate')->everyMinute();
-        $schedule->command('propace:emailcerfiticate')->twiceDaily( '12:00', '16:00' );
+        $schedule->command('propace:emailcerfiticate')->twiceDaily( '13:00' );
 
 
     }
