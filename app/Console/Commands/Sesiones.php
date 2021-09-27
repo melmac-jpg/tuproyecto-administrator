@@ -57,14 +57,10 @@ class Sesiones extends Command
       $query = Mentoria::query();
       $query->select(
           DB::raw("CONCAT(  usuario.nombre_usuario, ' ', p_usuario.primer_apellido_persona ) as nombre_emprendedor"),
-          'usuario.identificacion_usuario as cedula',
-          'usuario.correo_electronico',
-          'usuario.movil_usuario as movil_usuario',
-          'proyecto.nombre_usuario as nombre_proyecto',
-          'ep.nombre_etapa_proyecto',
-          'entidad.descripcion_entidad as descripcion_proyecto',
-          'evento.fecha_evento as fecha_sesion',
-          'evento.hora_inicio_evento as hora_inicio',
+          'usuario.identificacion_usuario as cedula', 'usuario.correo_electronico',
+          'usuario.movil_usuario as movil_usuario', 'proyecto.nombre_usuario as nombre_proyecto',
+          'ep.nombre_etapa_proyecto', 'entidad.descripcion_entidad as descripcion_proyecto',
+          'evento.fecha_evento as fecha_sesion', 'evento.hora_inicio_evento as hora_inicio',
           'evento.hora_fin_evento as hora_fin',
           'om.descripcion_objetivo_mentoria as tema_sesion',
           DB::raw("CONCAT( ts.nombre_tag_sesion_mentoria, ': ', ts.valor_tag_sesion_mentoria ) as informacion_emprendimiento"),
