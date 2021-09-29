@@ -157,8 +157,11 @@ class Kernel extends ConsoleKernel
 
           //Propace
         // $schedule->command('propace:emailcerfiticate')->everyMinute();
-        $schedule->command('propace:emailcerfiticate')->twiceDaily( '12:00', '16:00' );
-
+        // $schedule->command('propace:emailcerfiticate')->dailyAt( '13:00' );
+        $filePathPromotion = storage_path('cron/scheduled_certificate-inactive.txt');
+        $schedule->command('propace:emailcerfiticate')->dailyAt('13:00')
+            ->appendOutputTo($filePathPromotion)
+            ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
     }
 }
