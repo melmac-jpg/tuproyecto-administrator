@@ -109,6 +109,11 @@ class RegistroFaseUsuario extends Model
 			$query->where('usuario.codigo_ciudad', $filters['city']);
 		}
 
+    // States filter
+		$query->whereIn('registro_fase_usuario.codigo_estado', [
+			Estado::getState('active')
+		]);
+
 		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 
 		return Datatables::of($query)
