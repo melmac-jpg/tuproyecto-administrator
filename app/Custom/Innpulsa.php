@@ -39,7 +39,7 @@ class Innpulsa
 
 	public static $program_aldea20 = 504;
 
-	public static $email_user_institution = 'moises.carrillo@innpulsacolombia.com';
+	public static $email_user_institution = 'ruben.gantiva@innpulsacolombia.com';
 
 	public static function getRegion__Moment_Four__Aldea20($type) {
 		switch($type) {
