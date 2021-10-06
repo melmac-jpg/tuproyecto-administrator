@@ -62,7 +62,7 @@ class Sesiones extends Command
           'usuario.correo_electronico as correo_electronico',
           'usuario.movil_usuario as movil_usuario',
           'proyecto.nombre_usuario as nombre_proyecto',
-          // 'ep.nombre_etapa_proyecto as etapa_proyecto',
+          'ep.nombre_etapa_proyecto',
           'proyecto.biografia_usuario as descripcion_proyecto',
           'evento.fecha_evento as fecha_sesion',
           'evento.hora_inicio_evento as hora_inicio',
@@ -87,9 +87,9 @@ class Sesiones extends Command
       //$query->join('core.persona as p_mentor', 'mentor.codigo_usuario', '=', 'p_mentor.codigo_usuario');
 
       //datos nombre etapa proyecto
-      // $query->join( 'core.usuario_institucion as ui', 'mentoria.codigo_usuario', '=', 'ui.codigo_usuario' );
-      // $query->rightJoin( 'core.dato_entidad as de', 'ui.codigo_usuario_institucion', '=', 'de.codigo_usuario_institucion' );
-      // $query->rightJoin( 'core.etapa_proyecto as ep', 'ep.codigo_etapa_proyecto', '=', 'de.codigo_etapa_proyecto' );
+      $query->join( 'core.usuario_institucion as ui', 'proyecto.codigo_usuario', '=', 'ui.codigo_usuario' );
+      $query->join( 'core.dato_entidad as de', 'ui.codigo_usuario_institucion', '=', 'de.codigo_usuario_institucion' );
+      $query->join( 'core.etapa_proyecto as ep', 'ep.codigo_etapa_proyecto', '=', 'de.codigo_etapa_proyecto' );
 
       $query->leftjoin( 'core.evento as evento', 'evento.codigo_evento', '=', 'mentoria.codigo_evento' );
       $query->leftjoin( 'aprende.objetivo_mentoria as om', 'om.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
