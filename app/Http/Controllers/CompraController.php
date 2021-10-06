@@ -144,7 +144,7 @@ class CompraController extends Controller
 			}
 
 			DB::beginTransaction();
-			try {				
+			try {
 				if($request->refused_deliverables){
 					$purchase->codigo_estado = Estado::getState('confirmed');
 
@@ -191,18 +191,18 @@ class CompraController extends Controller
 					$queryUserAssigned->where('acuerdo_compra.codigo_compra', '=', $purchase->codigo_compra);
 					$queryUserAssigned->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
 					$dataUserAssigned = $queryUserAssigned->first();
-					
+
 					if ($dataUserAssigned instanceof AcuerdoCompra) {
 						$purchaseAgreement->fecha_aprobacion_entregables = date('Y-m-d');
 						$purchase->codigo_estado = Estado::getState('finalized');
 						$purchaseAgreement->codigo_estado = Estado::getState('finalized');
 
 						$purchaseAgreement->save();
-						$encryptPurchase = TuProyecto::encryptSrcParams([$id]);						
-						
+						$encryptPurchase = TuProyecto::encryptSrcParams([$id]);
+
 						$data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
-						
-						$fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);						
+
+						$fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);
 
 						$pdf = App::make('dompdf.wrapper');
 						$pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
@@ -221,7 +221,7 @@ class CompraController extends Controller
 							'Body' => $pdf->output(),
 							'ACL' => 'public-read'
 						]);
-						
+
 						$message = 'Se ha aceptado los entregables correctamente.';
 
 						if ($fileAgreement instanceof AcuerdoCompra) {
@@ -263,7 +263,7 @@ class CompraController extends Controller
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 			}
 		}
-		abort(404); 
+		abort(404);
     }
 
     /**
@@ -291,7 +291,7 @@ class CompraController extends Controller
 		}
 
 		$query = Compra::query();
-		$query->select('compra.codigo_compra','nombre_producto','acuerdo_compra.codigo_estado as state_agreement','estado.nombre_estado as state_purchase',
+		$query->select('compra.codigo_compra','nombre_producto', 'fecha_compra', 'acuerdo_compra.codigo_estado as state_agreement','estado.nombre_estado as state_purchase',
 			'buyer.movil_usuario as movil_comprador', 'buyer.correo_electronico as correo_comprador', 'seller.movil_usuario as movil_vendedor', 'seller.correo_electronico as correo_vendedor',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"),
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra','nombre_categoria_producto',
@@ -360,6 +360,7 @@ class CompraController extends Controller
 
 		// Prepare header
 		$header = [];
+		$header[] = 'Fecha de compra';
 		$header[] = 'Número';
 		$header[] = 'Comprador';
 		$header[] = 'Celular comprador';
@@ -376,6 +377,7 @@ class CompraController extends Controller
 		foreach ($transacciones as $transaction)
 		{
 			unset($record);
+			$record[] = $transaction->fecha_compra;
 			$record[] = $transaction->codigo_compra;
 			$record[] = $transaction->nombre_comprador;
 			$record[] = $transaction->movil_comprador;

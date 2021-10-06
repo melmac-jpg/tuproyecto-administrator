@@ -56,52 +56,31 @@ class Sesiones extends Command
 // dd($user->codigo_usuario);
       $query = Mentoria::query();
       $query->select(
-          DB::raw("CONCAT( mentor.nombre_usuario, ' ', p_mentor.primer_apellido_persona ) as nombre_mentor"),
-          DB::raw("CONCAT( usuario.nombre_usuario, ' ', p_usuario.primer_apellido_persona ) as nombre_emprendedor"),
-          'usuario.identificacion_usuario as cedula',
-          'usuario.correo_electronico as correo_electronico',
-          'usuario.movil_usuario as movil_usuario',
-          'proyecto.nombre_usuario as nombre_proyecto',
-          // 'ep.nombre_etapa_proyecto as etapa_proyecto',
-          'proyecto.biografia_usuario as descripcion_proyecto',
-          'evento.fecha_evento as fecha_sesion',
-          'evento.hora_inicio_evento as hora_inicio',
+          DB::raw("CONCAT(  usuario.nombre_usuario, ' ', p_usuario.primer_apellido_persona ) as nombre_emprendedor"),
+          'usuario.identificacion_usuario as cedula', 'usuario.correo_electronico',
+          'usuario.movil_usuario as movil_usuario', 'proyecto.nombre_usuario as nombre_proyecto',
+          'ep.nombre_etapa_proyecto', 'entidad.descripcion_entidad as descripcion_proyecto',
+          'evento.fecha_evento as fecha_sesion', 'evento.hora_inicio_evento as hora_inicio',
           'evento.hora_fin_evento as hora_fin',
           'om.descripcion_objetivo_mentoria as tema_sesion',
           DB::raw("CONCAT( ts.nombre_tag_sesion_mentoria, ': ', ts.valor_tag_sesion_mentoria ) as informacion_emprendimiento"),
           'mentoria.objetivo_mentor as observaciones',
-          'mentoria.fecha_finalizo_mentoria as aceptacion_sesion',
-          'mentoria.codigo_mentoria as codigo_sesion'
+          'mentoria.fecha_finalizo_mentoria as aceptacion_sesion'
       );
-      $query->join('aprende.mentoria_institucion as mi', 'mentoria.codigo_mentoria', '=', 'mi.codigo_mentoria');
-      $query->join('core.asesoria', 'mentoria.codigo_asesoria', '=', 'asesoria.codigo_asesoria');
-      //Emprendedor
-      $query->join('seguridad.usuario as usuario', 'mentoria.codigo_usuario', '=', 'usuario.codigo_usuario');
-      $query->join('core.persona as p_usuario', 'usuario.codigo_usuario', '=', 'p_usuario.codigo_usuario');
-      //Mentor
-      $query->join('seguridad.usuario as mentor', 'mentoria.seg_codigo_usuario', '=', 'mentor.codigo_usuario');
-      $query->join('core.persona as p_mentor', 'mentor.codigo_usuario', '=', 'p_mentor.codigo_usuario');
-      //Proyecto
-      $query->join('core.entidad', 'asesoria.codigo_entidad', '=', 'entidad.codigo_entidad');
-      $query->join('seguridad.usuario as proyecto', 'entidad.codigo_usuario', '=', 'proyecto.codigo_usuario');
-      //$query->join('core.persona as p_mentor', 'mentor.codigo_usuario', '=', 'p_mentor.codigo_usuario');
+      // $query->join('aprende.asesoria_institucion as ai', 'mentoria.codigo_mentoria', '=', 'ai.codigo_asesoria');
 
-      //datos nombre etapa proyecto
-      // $query->join( 'core.usuario_institucion as ui', 'mentoria.codigo_usuario', '=', 'ui.codigo_usuario' );
-      // $query->rightJoin( 'core.dato_entidad as de', 'ui.codigo_usuario_institucion', '=', 'de.codigo_usuario_institucion' );
-      // $query->rightJoin( 'core.etapa_proyecto as ep', 'ep.codigo_etapa_proyecto', '=', 'de.codigo_etapa_proyecto' );
+      $query->join( 'seguridad.usuario as usuario', 'mentoria.codigo_usuario', '=', 'usuario.codigo_usuario' );
+      $query->join( 'core.persona as p_usuario', 'usuario.codigo_usuario', '=', 'p_usuario.codigo_usuario' );
+      $query->join( 'core.entidad as entidad', 'mentoria.seg_codigo_usuario', '=', 'entidad.seg_codigo_usuario' );
+      $query->join( 'seguridad.usuario as proyecto', 'entidad.codigo_usuario', '=', 'proyecto.codigo_usuario' );
+      $query->join( 'core.evento as evento', 'evento.codigo_evento', '=', 'mentoria.codigo_evento' );
+      $query->join( 'aprende.objetivo_mentoria as om', 'om.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
+      $query->join( 'aprende.tag_sesion_mentoria as ts', 'ts.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
+      $query->join( 'core.usuario_institucion as ui', 'proyecto.codigo_usuario', '=', 'ui.codigo_usuario' );
+      $query->join( 'core.dato_entidad as de', 'ui.codigo_usuario_institucion', '=', 'de.codigo_usuario_institucion' );
+      $query->join( 'core.etapa_proyecto as ep', 'de.codigo_etapa_proyecto', '=', 'ep.codigo_etapa_proyecto' );
 
-      $query->leftjoin( 'core.evento as evento', 'evento.codigo_evento', '=', 'mentoria.codigo_evento' );
-      $query->leftjoin( 'aprende.objetivo_mentoria as om', 'om.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
-      $query->leftjoin( 'aprende.tag_sesion_mentoria as ts', 'ts.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
-
-      $query->where('mi.codigo_institucion', '=', $institution->codigo_institucion);
-      $query->orderBy('aprende.mentoria.fecha_mentoria', 'ASC');
-
-      // $query->addSelect('ep.nombre_etapa_proyecto as etapa_proyecto')
-      //       ->join( 'core.usuario_institucion as ui', 'mentoria.codigo_usuario', '=', 'ui.codigo_usuario' )
-      //       ->rightJoin( 'core.dato_entidad as de', 'ui.codigo_usuario_institucion', '=', 'de.codigo_usuario_institucion' )
-      //       ->rightJoin( 'core.etapa_proyecto as ep', 'ep.codigo_etapa_proyecto', '=', 'de.codigo_etapa_proyecto' );
+      $query->orderBy('mentoria.fecha_mentoria', 'ASC');
 
       $dataQuery = $query->get();
 
@@ -114,14 +93,12 @@ class Sesiones extends Command
         $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
           $sheet->setAllBorders('thin');
           $array = array(
-            'Codigo Sesión',
-            'Nombre del mentor',
             'Nombre del emprendedor',
             'Cédula',
             'Correo',
             'Teléfono',
             'Nombre del proyecto',
-            // 'Etapa del proyecto',
+            'Etapa del proyecto',
             'Descripción del proyecto',
             'Fecha de la sesión',
             'Hora de inicio de la sesión',
@@ -145,14 +122,13 @@ class Sesiones extends Command
             }
 
             $sheet->appendRow([
-              $value->codigo_sesion,
-              $value->nombre_mentor,
+
               $value->nombre_emprendedor,
               $value->cedula,
               $value->correo_electronico,
               $value->movil_usuario,
               $value->nombre_proyecto,
-              // $value->etapa_proyecto,
+              $value->nombre_etapa_proyecto,
               $value->descripcion_proyecto,
               $value->fecha_sesion,
               $value->hora_inicio,
@@ -161,6 +137,7 @@ class Sesiones extends Command
               $value->informacion_emprendimiento,
               $value->observaciones,
               $value->aceptacion_sesion,
+
             ]);
           }
         });
