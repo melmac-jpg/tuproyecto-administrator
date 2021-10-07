@@ -116,9 +116,6 @@ class RegistroFaseUsuario extends Model
     // States filter
 		$query->where('registro_fase_usuario.codigo_estado', [ Estado::getState('active')	]);
 
-    // $query->whereRaw('fecha_registro_fase_usuario = (SELECT MAX(rfu.fecha_registro_fase_usuario) FROM core.registro_fase_usuario rfu)');
-    // $query->orderBy('hora_registro_fase_usuario', 'desc');
-
 		return Datatables::of($query)
 			->addColumn('codigo_registro_fase_usuario', function ($data) {
 				return TuProyecto::encryptSrcParams([$data->codigo_registro_fase_usuario]);
