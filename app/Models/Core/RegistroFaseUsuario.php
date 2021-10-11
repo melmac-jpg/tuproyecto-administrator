@@ -42,6 +42,7 @@ class RegistroFaseUsuario extends Model
 
 	public static function getProgramUser(Convocatoria $program, array $filters = [])
 	{
+
 		$query = RegistroFaseUsuario::query();
 		$query->select(
 			"fase.codigo_evaluacion_emprendimiento",
@@ -109,12 +110,10 @@ class RegistroFaseUsuario extends Model
 			$query->where('usuario.codigo_ciudad', $filters['city']);
 		}
 
-    // States filter
-		$query->whereIn('registro_fase_usuario.codigo_estado', [
-			Estado::getState('active')
-		]);
-
 		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+
+    // States filter
+		$query->whereIn('registro_fase_usuario.codigo_estado', [ Estado::getState('finalized'), Estado::getState('active')	]);
 
 		return Datatables::of($query)
 			->addColumn('codigo_registro_fase_usuario', function ($data) {
