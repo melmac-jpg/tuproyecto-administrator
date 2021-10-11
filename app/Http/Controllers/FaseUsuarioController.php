@@ -2081,7 +2081,7 @@ class FaseUsuarioController extends Controller
               case Fase::getIdPhase('propace_test_zarit'):
                 if($request->turn || $request->data['turn']){
 
-                  $registerPhase->codigo_estado = Estado::getState('finalized');
+                  $registerPhase->codigo_estado = Estado::getState('incomplete');
 									// $registerPhase->codigo_fase = Fase::getIdPhase('propace_formacion');
 									$registerPhase->visualizacion_usuario = true;
 									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
