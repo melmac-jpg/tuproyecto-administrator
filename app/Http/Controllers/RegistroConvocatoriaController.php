@@ -28,10 +28,10 @@ class RegistroConvocatoriaController extends Controller
 
 				return response()->json( RegistroFaseUsuario::programUser($program, $request->all()) );
 			}
-        }   
+        }
         abort(404);
     }
-    
+
     /**
 	 * Store a newly created resource in storage.
 	 *
@@ -43,15 +43,15 @@ class RegistroConvocatoriaController extends Controller
 		if($request->ajax()){
             $data = $request->all();
             $data['email'] = $request->correo_electronico;
-            
+
             $user = Usuario::getUserMail( $data );
             if(!$user instanceof Usuario){
-                throw new \Exception("No existe el usuario $request->correo_electronico"); 
+                throw new \Exception("No existe el usuario $request->correo_electronico");
             }
-            
+
             $program = Convocatoria::find( $request->program );
             if(!$program instanceof Convocatoria){
-                throw new \Exception("No existe la convocatoria $request->program");                
+                throw new \Exception("No existe la convocatoria $request->program");
             }
 
             $userValidateRegister = RegistroConvocatoria::where('codigo_convocatoria', $program->codigo_convocatoria)

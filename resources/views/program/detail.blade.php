@@ -357,7 +357,7 @@
 			<br/>
             <!-- start user club -->
             <div class="table-responsive">
-				<table id="program-user-search-table" class="table table-striped table-bordered esta" data-page-length="15">
+				<table id="program-user-search-table" class="table table-striped table-bordered" data-page-length="15">
 					<thead>
 						<tr>
 							<th>Aplicación</th>

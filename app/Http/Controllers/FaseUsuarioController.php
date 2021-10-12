@@ -2081,27 +2081,27 @@ class FaseUsuarioController extends Controller
               case Fase::getIdPhase('propace_test_zarit'):
                 if($request->turn || $request->data['turn']){
 
-                  $registerPhase->codigo_estado = Estado::getState('finalized');
-									$registerPhase->codigo_fase = Fase::getIdPhase('propace_formacion');
+                  $registerPhase->codigo_estado = Estado::getState('incomplete');
+									// $registerPhase->codigo_fase = Fase::getIdPhase('propace_formacion');
 									$registerPhase->visualizacion_usuario = true;
 									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 									$registerPhase->notificacion_registro_fase_usuario = true;
 									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
-									$registerPhase->fecha_registro_fase_usuario = date('Y-m-d');
-									$registerPhase->hora_registro_fase_usuario = date('H:i:s');
+									// $registerPhase->fecha_registro_fase_usuario = date('Y-m-d');
+									// $registerPhase->hora_registro_fase_usuario = date('H:i:s');
 
 
 
 									// Insert Register Phase User
-									// $register = new RegistroFaseUsuario;
-									// $register->codigo_fase = Fase::getIdPhase('propace_formacion');
-									// $register->codigo_usuario = $registerPhase->codigo_usuario;
-									// $register->fecha_registro_fase_usuario = date('Y-m-d');
-									// $register->hora_registro_fase_usuario = date('H:i:s');
-									// $register->codigo_estado = Estado::getState('active');
-									// $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
-									// $register->visualizacion_usuario = false;
-									// $register->save();
+									$register = new RegistroFaseUsuario;
+									$register->codigo_fase = Fase::getIdPhase('propace_formacion');
+									$register->codigo_usuario = $registerPhase->codigo_usuario;
+									$register->fecha_registro_fase_usuario = date('Y-m-d');
+									$register->hora_registro_fase_usuario = date('H:i:s');
+									$register->codigo_estado = Estado::getState('active');
+									$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+									$register->visualizacion_usuario = false;
+									$register->save();
 
 
 

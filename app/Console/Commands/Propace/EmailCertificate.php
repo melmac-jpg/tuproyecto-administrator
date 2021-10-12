@@ -102,6 +102,9 @@ class EmailCertificate extends Command
               $data['_attach'] = $urlCertificado;
               SendEmail::notification($data);
 
+
+             $message = ' Se envió certificado' . ' al Usuario ' . $value->codigo_usuario  ;
+              Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
            }else {
              $message = 'Usuario ' . $value->codigo_usuario  .  ' no ha completado test zarit 2 o ya se envió certificado';
              Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
@@ -123,16 +126,26 @@ class EmailCertificate extends Command
         /* Function to get complete test zarit */
 
         public static function getCompleteTest( $userId ){
-        $query = UsuarioEncuesta::select()
+        $test1 = UsuarioEncuesta::select()
                 ->where([
-                          ['usuario_encuesta.codigo_encuesta', '=', 147],
+                          ['usuario_encuesta.codigo_encuesta', '=', 216],
                           ['usuario_encuesta.codigo_usuario', '=', $userId],
                           ['usuario_encuesta.codigo_estado', '=', Estado::getState('complete')],
                         ]);
 
-        $encuesta = $query->get();
+        $encuesta1 = $test1->get();
 
-        if ( $encuesta->count() > 0 ) {
+
+        $test2 = UsuarioEncuesta::select()
+                ->where([
+                          ['usuario_encuesta.codigo_encuesta', '=', 217],
+                          ['usuario_encuesta.codigo_usuario', '=', $userId],
+                          ['usuario_encuesta.codigo_estado', '=', Estado::getState('complete')],
+                        ]);
+
+        $encuesta2 = $test2->get();
+
+        if ( $encuesta1->count() > 0 && $encuesta2->count() > 0 ) {
           $encuesta = true;
         }else $encuesta = false;
 
