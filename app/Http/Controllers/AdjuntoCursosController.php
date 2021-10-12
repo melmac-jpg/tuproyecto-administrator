@@ -63,8 +63,8 @@ class AdjuntoCursosController extends Controller
                 Log::error($e->getMessage());
                 return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
             }
-           
-        } 
+
+        }
     }
 
     /**
