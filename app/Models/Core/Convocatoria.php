@@ -102,6 +102,7 @@ class Convocatoria extends Model
 			case 'aldea__20': return 504;
 			case 'terpel__20': return 436;
 			case 'propace__course': return  579;
+			case 'propace_pfc': return  617;
 			default: return 'Not program identified';
 		endswitch;
 	}

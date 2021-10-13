@@ -103,12 +103,13 @@ class EmailCertificate extends Command
               SendEmail::notification($data);
 
 
-             $message = ' Se envió certificado' . ' al Usuario ' . $value->codigo_usuario  ;
+              $message = ' Se envió certificado' . ' al Usuario ' . $value->codigo_usuario  ;
               Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
+              $this->info($message);
            }else {
              $message = 'Usuario ' . $value->codigo_usuario  .  ' no ha completado test zarit 2 o ya se envió certificado';
              Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
-
+             $this->info($message);
            }
 
 
