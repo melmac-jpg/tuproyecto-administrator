@@ -125,7 +125,6 @@ class AdjuntoCursosController extends Controller
                         abort(404);
                     }
 
-                    Adjunto::where('codigo_adjunto', '=', $code_attach)->update(['codigo_estado' => Estado::getState('removed')]);
                     AdjuntoCurso::where('codigo_adjunto', '=', $code_attach)->where('codigo_curso', '=', $code_course)->update(['codigo_estado' => Estado::getState('removed')]);
 
                     DB::commit();
