@@ -30,23 +30,25 @@ class Estado extends Model
  		    case 'evaluated': return 15;
  		    case 'closed': return 16;
  		    case 'locked': return 17;
-            case 'pendinginstitution': return 18;
-            case 'preinscription': return 19;
-            case 'notified': return 20;
+        case 'pendinginstitution': return 18;
+        case 'preinscription': return 19;
+        case 'notified': return 20;
  		    case 'forward': return 21;
-            case 'offer': return 22;
-            case 'no_linked': return 23;
-            case 'linked': return 24;
-            case 'rejected': return 25;
-            case 'returned': return 26;
-            case 'replaced': return 27;
-            case 'incomplete': return 28;
-            case 'finalized': return 29;
-            case 'to_finalize': return 30;
-            case 'review_deliverables': return 32;
-            case 'rejection_of_deliverables': return 33;
-			default: return 'Not state identified';
-		endswitch;
+        case 'offer': return 22;
+        case 'no_linked': return 23;
+        case 'linked': return 24;
+        case 'rejected': return 25;
+        case 'returned': return 26;
+        case 'replaced': return 27;
+        case 'incomplete': return 28;
+        case 'finalized': return 29;
+        case 'to_finalize': return 30;
+        case 'review_deliverables': return 32;
+        case 'rejection_of_deliverables': return 33;
+			  case 'pending_accept_session': return 34;
+
+			  default: return 'Not state identified';
+      endswitch;
     }
 
     public static function getStatelist($filter)

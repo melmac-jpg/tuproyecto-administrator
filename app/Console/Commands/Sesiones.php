@@ -8,6 +8,7 @@ use App\Models\Param\Institucion;
 use App\Models\Seguridad\Usuario;
 use Illuminate\Console\Command;
 use Log, DB, Excel, Storage, SendEmail;
+use App\Models\Core\Estado;
 
 class Sesiones extends Command
 {
@@ -71,7 +72,9 @@ class Sesiones extends Command
           DB::raw("CONCAT( ts.nombre_tag_sesion_mentoria, ': ', ts.valor_tag_sesion_mentoria ) as informacion_emprendimiento"),
           'mentoria.objetivo_mentor as observaciones',
           'mentoria.fecha_finalizo_mentoria as aceptacion_sesion',
-          'mentoria.codigo_mentoria as codigo_sesion'
+          'mentoria.fecha_finalizo_mentoria',
+          'mentoria.codigo_mentoria as codigo_sesion',
+          'mentoria.codigo_estado'
       );
       $query->join('aprende.mentoria_institucion as mi', 'mentoria.codigo_mentoria', '=', 'mi.codigo_mentoria');
       $query->join('core.asesoria', 'mentoria.codigo_asesoria', '=', 'asesoria.codigo_asesoria');
@@ -97,11 +100,6 @@ class Sesiones extends Command
 
       $query->where('mi.codigo_institucion', '=', $institution->codigo_institucion);
       $query->orderBy('aprende.mentoria.fecha_mentoria', 'ASC');
-
-      // $query->addSelect('ep.nombre_etapa_proyecto as etapa_proyecto')
-      //       ->join( 'core.usuario_institucion as ui', 'mentoria.codigo_usuario', '=', 'ui.codigo_usuario' )
-      //       ->rightJoin( 'core.dato_entidad as de', 'ui.codigo_usuario_institucion', '=', 'de.codigo_usuario_institucion' )
-      //       ->rightJoin( 'core.etapa_proyecto as ep', 'ep.codigo_etapa_proyecto', '=', 'de.codigo_etapa_proyecto' );
 
       $dataQuery = $query->get();
 
@@ -129,7 +127,9 @@ class Sesiones extends Command
             'Tema de la sesión',
             'Información del emprendimiento',
             'Observaciones',
+            'Estado de la sesión',
             'Aceptación de la sesión',
+            'Fecha aceptación de la sesión',
           );
 
           $sheet->rows(array(
@@ -143,6 +143,17 @@ class Sesiones extends Command
             }else{
               $value->aceptacion_sesion ='No';
             }
+
+            if( $value->codigo_estado == Estado::getState('active') ) {
+                $value->codigo_estado = 'Sesión en Desarrollo';
+            } elseif( $value->codigo_estado == Estado::getState('closed') || $value->codigo_estado == Estado::getState('pending_accept_session') ) {
+                $value->codigo_estado = 'Sesión Finalizada';
+            } elseif ( $value->codigo_estado == Estado::getState('removed') ) {
+                $value->codigo_estado = 'Sesión Cancelada';
+            }else {
+              $value->codigo_estado = 'Pendiente';
+            }
+
 
             $sheet->appendRow([
               $value->codigo_sesion,
@@ -160,8 +171,9 @@ class Sesiones extends Command
               $value->tema_sesion,
               $value->informacion_emprendimiento,
               $value->observaciones,
+              $value->codigo_estado,
               $value->aceptacion_sesion,
-
+              $value->fecha_finalizo_mentoria,
             ]);
           }
         });
