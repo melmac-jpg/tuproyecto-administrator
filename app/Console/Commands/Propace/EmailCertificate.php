@@ -157,26 +157,13 @@ class EmailCertificate extends Command
       	/* Certificate Total| */
 
       public static function certificateTotal( $user ) {
-        // $dataCourse = Curso::getTotalCertificate();
-
-				$dateInscription = $user->fecha_inscripcion_curso;
-
-				// foreach ($curseCompleted as $key => $value) {
-				// 	array_push($dateInscription, $value['fecha_inscripcion_curso']);
-				// }
 
 				//se usa array $meses ya que no toma configuraciòn de idioma
 				$meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 
-				if ( !empty($dateInscription) ) {
-
-					$newDate = date("Y-m", strtotime( $dateInscription ) );
+          $newDate = date('Y');
 					$date = strftime(" de %Y", strtotime($newDate));
-					$date = $meses[ date('n', strtotime( $dateInscription ) )-1] . $date ;
-
-				}else {
-					$date = '';
-				}
+					$date = $meses[ date('n', strtotime( $newDate ) )-1] . $date ;
 
         $data = [];
         $data['title'] = "Certificado";
