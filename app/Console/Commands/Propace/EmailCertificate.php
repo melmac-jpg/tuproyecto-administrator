@@ -133,27 +133,22 @@ class EmailCertificate extends Command
         $encuesta2 = $test2->get();
         if ( $encuesta1->count() > 0 && $encuesta2->count() > 0 )
             $encuesta = true;
-        else 
+        else
             $encuesta = false;
         return $encuesta;
     }
 
-   	/* Certificate Total| */
-    public static function certificateTotal( $user ) {
-        // $dataCourse = Curso::getTotalCertificate();
-		$dateInscription = $user->fecha_inscripcion_curso;
-		// foreach ($curseCompleted as $key => $value) {
-		// 	array_push($dateInscription, $value['fecha_inscripcion_curso']);
-		// }
-		//se usa array $meses ya que no toma configuraciòn de idioma
-		$meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-		if ( !empty($dateInscription) ) {
-			$newDate = date("Y-m", strtotime( $dateInscription ) );
-			$date = strftime(" de %Y", strtotime($newDate));
-			$date = $meses[ date('n', strtotime( $dateInscription ) )-1] . $date ;
-		}else {
-			$date = '';
-		}
+
+      	/* Certificate Total| */
+
+      public static function certificateTotal( $user ) {
+
+				//se usa array $meses ya que no toma configuraciòn de idioma
+				$meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+          $newDate = date('Y');
+					$date = strftime(" de %Y", strtotime($newDate));
+					$date = $meses[ date('n', strtotime( $newDate ) )-1] . $date ;
 
         $data = [];
         $data['title'] = "Certificado";
