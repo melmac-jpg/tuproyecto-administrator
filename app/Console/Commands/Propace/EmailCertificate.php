@@ -95,7 +95,7 @@ class EmailCertificate extends Command
                     $data['_inst'] = 75;
                     $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto', $value->nickname_usuario,'convocatorias');
                     $data['_attach'] = $urlCertificado;
-                    //SendEmail::notification($data);
+                    SendEmail::notification($data);
 
                     $message = ' Se envió certificado' . ' al Usuario ' . $value->codigo_usuario  ;
                     Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
