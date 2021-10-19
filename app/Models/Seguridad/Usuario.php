@@ -298,11 +298,11 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 							->where('mentor.role_id', '=', Rol::getRol( $filters['role'] ));
 					});
 					break;
-				
+
 				default:
 					break;
 			};
-			
+
 		};
 
 		$query->whereRaw("trim(lower(correo_electronico)) = trim(lower('$filters[email]'))");
@@ -428,7 +428,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
     	$query->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('terms'));
 		$query->whereRaw('aceptacion_terminos.fecha_aceptacion_terminos is not null');
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
-		
+
 		// Filter Order
 		$order = null;
 		$columns = null;
@@ -887,7 +887,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		if(is_array($role)) {
 			$role = $role['id'];
 		}
-		
+
 		$this->roles()->wherePivot('codigo_institucion',session('institution')->codigo_institucion)
 		->attach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
 	}
@@ -1119,7 +1119,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
     {
        return $this->belongsToMany('App\Models\Core\Adjunto', 'core.adjunto_usuario', 'codigo_usuario', 'codigo_adjunto');
 	}
-	
+
 	 /**
    * Sync Algolia index
    */
@@ -1127,7 +1127,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 	\Artisan::queue('algolia:sync');
 
-	
+
     $user = Usuario::find(\Auth::user()->codigo_usuario);
     if(!$user instanceof Usuario) {
       $errormsg = "App\Models\Core\Convocatoria@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
@@ -1151,7 +1151,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
    * Desync Algolia index
    */
   public function desyncIndex(){
-	
+
 	\Artisan::queue('algolia:desyncitem', [
 		'type' => 'mentor',
 		'id' => $this->codigo_usuario
