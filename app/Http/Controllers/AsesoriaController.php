@@ -107,7 +107,7 @@ class AsesoriaController extends Controller
       $acceptTerms = $acceptTerms->first();
 
 		if($acceptTerms->terminos_aceptados != true){
-			return response()->json(['success' => false, 'errors' => 'El mentor no aceptó los Terminos y Políticas de mentoria en la plataforma']);
+			return response()->json(['success' => false, 'errors' => 'El mentor no ha aceptado los Términos y Políticas de mentoria en la plataforma']);
 		}
 
 		if($request->ajax()){
