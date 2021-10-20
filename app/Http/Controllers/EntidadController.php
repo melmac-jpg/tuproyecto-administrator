@@ -225,7 +225,7 @@ class EntidadController extends Controller
       $entityTypes = ClaseEmprendimiento::getClasses();
       $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
       $stage = EtapaProyecto::getStage($entity->codigo_etapa_proyecto);
-      
+
       return view('project.create-edit', compact('project','identificationType','entityTypes','cities','person', 'stages', 'stage'));
 
     }
@@ -240,7 +240,7 @@ class EntidadController extends Controller
     public function update(Request $request, $id)
     {
       $data = $request->all();
-      
+
       if($request->ajax()){
 			// Decrypt src-param
 			DB::beginTransaction();
@@ -285,7 +285,7 @@ class EntidadController extends Controller
 
         }
         $entity->save();
-        
+
         if (isset($data['etapa_usuario'])) {
           $dateEntity->codigo_etapa_proyecto = $data['etapa_usuario'];
           $dateEntity->save();

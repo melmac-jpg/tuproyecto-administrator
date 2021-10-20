@@ -13,6 +13,9 @@ use SendEmail, TuProyecto, Log, DB, Auth;
 use App\Models\Core\Asesoria, App\Models\Core\TemaMentoria, App\Models\Core\Estado , App\Models\Seguridad\Usuario, App\Models\Aprende\AsesoriaInstitucion, App\Models\Core\Entidad, App\Models\Aprende\EvaluacionAsesoria;
 
 use App\Models\Bita\LogActivity;
+use App\Models\Param\TerminosCondiciones;
+use App\Models\Seguridad\AceptacionTerminos;
+
 
 class AsesoriaController extends Controller
 {
@@ -35,7 +38,7 @@ class AsesoriaController extends Controller
 			if($request->has('entity') && !empty($request->entity)){
 				return response()->json( Asesoria::mentoring( $request->all() ) );
 			}
-			
+
 			return Asesoria::getMentoring( $request->all() );
 		}
 
@@ -77,8 +80,6 @@ class AsesoriaController extends Controller
 			abort(404);
 		}
 
-
-
 		// validation if mentor have mentoring active with the same project
 		$validationMentoring = Asesoria::join('aprende.asesoria_institucion', 'asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
 			->where('asesoria_institucion.codigo_institucion', session('institution')->codigo_institucion)
@@ -88,6 +89,25 @@ class AsesoriaController extends Controller
 			->first();
 		if($validationMentoring instanceof Asesoria){
 			return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
+		}
+
+		// validate if I accept terms
+		$acceptTerms = Usuario::query();
+    $acceptTerms->select(
+			DB::raw("(SELECT CASE WHEN aceptacion_terminos.fecha_aceptacion_terminos IS NULL THEN FALSE ELSE TRUE END  FROM seguridad.aceptacion_terminos
+  				JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
+                JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
+                AND terminos_condiciones.codigo_estado = ".Estado::getState('active')."
+  				JOIN core.usuario_institucion ON usuario_institucion.codigo_usuario = " . $user_mentoring->codigo_usuario . "
+  				AND usuario_institucion.codigo_institucion = ". session('institution')->codigo_institucion ."
+                WHERE terminos_condiciones.tipo_terminos ='".TerminosCondiciones::getTypeTerms('mentoring')."'
+  				AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion) AS terminos_aceptados")
+  );
+
+      $acceptTerms = $acceptTerms->first();
+
+		if($acceptTerms->terminos_aceptados != true){
+			return response()->json(['success' => false, 'errors' => 'El mentor no ha aceptado los Términos y Políticas de mentoria en la plataforma']);
 		}
 
 		if($request->ajax()){
@@ -191,7 +211,7 @@ class AsesoriaController extends Controller
 		$attached = $mentor->attachedAdvice()->get();
 		$evaluationAdviser = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('adviser')]);
 		$evaluationEntrepreneur = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('entrepreneur')]);
-	
+
         return view('mentor.detail', compact('mentor', 'attached', 'evaluationAdviser', 'evaluationEntrepreneur'));
     }
 
