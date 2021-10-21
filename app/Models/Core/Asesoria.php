@@ -128,14 +128,14 @@ class Asesoria extends Model
 			$query->where('tipo_asesoria.codigo_tipo_asesoria', $filters['codigo_tipo_asesoria']);
 		}
 
-		
+
 		 // Filter Order
 		 $order = null;
 		 $columns = null;
 		 $dir = 'asc';
 		//  dd($filters);
-		
-		
+
+
 		 if( isset($filters['order']) && !empty($filters['order']) && isset($filters['columns']) && !empty($filters['columns']) ) {
 			 $order = $filters['order'];
 			 $columns = $filters['columns'];
@@ -147,17 +147,17 @@ class Asesoria extends Model
 				}else{
 					$query->orderBy($columns[$order[0]['column']]['data'], $dir);
 					$query->orderBy('asesoria.fecha_asesoria', 'desc');
-					$query->orderBy('asesoria.hora_asesoria', 'desc');	
-				}			
+					$query->orderBy('asesoria.hora_asesoria', 'desc');
+				}
 			 }else {
 				$query->orderBy('asesoria.fecha_asesoria', 'desc');
 				$query->orderBy('asesoria.hora_asesoria', 'desc');
-		
+
 			 }
 		 }else{
 			$query->orderBy('asesoria.fecha_asesoria', 'desc');
 			$query->orderBy('asesoria.hora_asesoria', 'desc');
-	
+
 		 }
 
 		return Datatables::of($query)->make(true);

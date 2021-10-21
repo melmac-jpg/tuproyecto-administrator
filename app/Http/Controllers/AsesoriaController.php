@@ -35,16 +35,16 @@ class AsesoriaController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			if($request->has('entity') && !empty($request->entity)){
-				return response()->json( Asesoria::mentoring( $request->all() ) );
-			}
+			      if($request->has('entity') && !empty($request->entity)){
+                return response()->json( Asesoria::mentoring( $request->all() ) );
+              }
 
-			return Asesoria::getMentoring( $request->all() );
-		}
+              return Asesoria::getMentoring( $request->all() );
+		      }
 
-		$mentorThemes = TemaMentoria::getThemesList();
-        $states = Estado::getStates([], [Estado::getState('active'), Estado::getState('rejected'), Estado::getState('pending'), Estado::getState('inactive'), Estado::getState('closed')], $filter = null);
-		return view('mentor.index', compact('mentorThemes', 'states'));
+      $mentorThemes = TemaMentoria::getThemesList();
+          $states = Estado::getStates([], [Estado::getState('active'), Estado::getState('rejected'), Estado::getState('pending'), Estado::getState('inactive'), Estado::getState('closed')], $filter = null);
+      return view('mentor.index', compact('mentorThemes', 'states'));
     }
 
     /**
@@ -208,7 +208,7 @@ class AsesoriaController extends Controller
 			abort(404,'menor no encontrado');
 		}
 
-		$attached = $mentor->attachedAdvice()->get();
+    $attached = $mentor->attachedAdvice()->get();
 		$evaluationAdviser = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('adviser')]);
 		$evaluationEntrepreneur = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('entrepreneur')]);
 
