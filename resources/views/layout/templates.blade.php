@@ -94,7 +94,7 @@
 
 {{-- post Discussion template --}}
 <script type="text/template" id="discussion-item-tpl">
-    <ul class="list-unstyled msg_list">
+    {{--  <ul class="list-unstyled msg_list">
         <li>
             <a>
                 <span class="image">
@@ -104,7 +104,7 @@
                     <span><strong><%- nombre_usuario %></strong></span>
                     <span class="time tp_time-discussion"><%- window.moment([fecha_discusion].join(' '), "YYYY-MM-DD HH:mm").format("MMMM DD YYYY, h:mm a") %></span>
                 </span>
-                <span class="message">
+                <p class="message">
                     <%= texto_discucion %>
                 </span>
                 <span class="time">
@@ -114,7 +114,24 @@
                 </span>
             </a>
         </li>
-    </ul>
+    </ul>  --}}
+    <div class="list-unstyled msg_list">
+        <div class="right col-md-5 col-sm-6 col-xs-5 text-center tp_content-image-profile">
+            <img class="img-circle img-responsive" src="<%- imagen_usuario  %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
+        </div>
+        <div>
+            <span class="text-capitalize"><strong><%- nombre_usuario %></strong></span>
+            <p class="time text-muted"><%- window.moment([fecha_discusion].join(' '), "YYYY-MM-DD HH:mm").format("MMMM DD YYYY, h:mm a") %></p>
+        </div>
+        <p class="message">
+            <%= texto_discucion %>
+        </p>
+        <p class="time">
+            <span href="#" class="show-comment-field" title="Haz un comentario">
+                <i class="fa fa-comment show-comment"> <%- contador_comentarios_discucion %></i>
+            </span>
+        </p>
+    </div>
     <div class="post-comments-box discussion-comments-box hidesoft">
         @if( Auth::check() )
             <div class="user-comment discussion-user-comment">
@@ -343,7 +360,7 @@
 				</div>
 			</div>
 		</div>
-	</div>		
+	</div>
 </script>
 
 {{-- Template for activities log --}}
@@ -355,8 +372,8 @@
 
 {{-- Button view more template --}}
 <script type="text/template" id="btn-view-more-tpl">
-	<div class="row btn-activity-view-more">
-		<div class="col-xs-12 columns">
+	<div class="btn-activity-view-more">
+		<div class="col-xs-12 columns expanded">
 			<a href="" class="btn-view-more">Mostrar más</a>
 		</div>
 	</div>
