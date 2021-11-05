@@ -928,6 +928,10 @@ class ReportMonitoreoAldea20 extends Command
         else if(in_array($user, [28906])){
             \Log::info("Se evalua entre 300 y 20000 \n");
             $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT BETWEEN 300000000 AND 2000000000');
+        }
+        else if($user > 39353){
+            \Log::info("Se evalua mayor a 300 \n");
+            $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT >= 300000000');
         }	    
         else{
             \Log::info("Se evalua mayor a 100 \n");
