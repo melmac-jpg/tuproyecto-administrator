@@ -25,6 +25,8 @@
 							@endif
 							<li role="seo"><a href="#tab_seo" id="seo-tab" role="tab" data-toggle="tab" aria-expanded="true">SEO</a>
 							</li>
+							<li role="organizadores"><a href="#tab_organizadores" id="seo-organizadores" role="organizadores" data-toggle="tab" aria-expanded="true">Organizadores</a>
+							</li>
 						</ul>
 					@else
 						<div class="x_title">
@@ -335,6 +337,103 @@
 									@endif
 								</div>
 							</div>
+						</div>
+						<div class="tab-pane fade" role="organizadores" id="tab_organizadores" aria-labelledby="organizadores-tab">
+							<div class="well">
+						 
+								<div id="wrapper-render-organizers">
+									<div class="row">
+											<div class="col-xs-12">
+												<div class="form-group">
+													<!-- Table themes course -->
+													<!--<fieldset class="well panel-section-form" name="fields_organizers-event" id="fields_organizers-event">-->
+													<div>
+														<div class="x_panel">
+															<div class="row">
+																<div class="col-xs-12">
+																	<div class="form-group">
+																		<div class="table-responsive">
+																			<table id="organizer-search-table" class="table table-striped table-bordered" data-page-length="15">
+																			<thead>
+																			<tr class="headings">
+																			<th class="column-title">Nombre</th>
+																			<th class="column-title">Nick Name</th>
+																			<th class="column-title">Ciudad</th>
+																			</tr>
+																			</thead>
+																			<tbody >
+																	<!-- Render view  -->
+																	</tbody>
+																</table>
+																</div>
+															</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-organizers-event', 'data-parsley-validate' => '') ) !!}
+
+												<div class="form-group">
+													<div class="row">
+														<div class="col-md-12 col-xs-12" >
+															<div class="x_panel">
+																<div class="row">
+																	<div class="col-md-4 col-md-offset-4 col-sm-11 col-xs-9">
+																		<label>Organizadores <span class="required">*</span></label>
+																		<select name="codigo_patrocinador" id="codigo_patrocinador" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('patrocinador.index') }}"  data-placeholder="Seleccione..." placeholder="Seleccione..." data-param="list" style="width: 100%">
+																		</select>
+																	</div>
+																	<!--<div class="col-md-1 col-sm-1 col-xs-2">
+																		<div class="round-button">
+																			<div class="round-button-circle">
+																				<a href="" title="Crear organizador" class="round-button">
+																					<i class="fa fa-plus"></i>
+																				</a>
+																			</div>
+																		</div>
+																	</div>-->
+																</div>
+																<br>
+																<div class="text-center">
+																	<button type="submit" class="btn btn-success" title="Agregar organizador"><i class="fa fa-plus"></i> Agregar</button>
+																</div>
+															</div>
+											{!! Form::close() !!}
+											
+										 			<div id="crear_organizador">
+														<form id="formAddOrganizers">
+													 
+															<div class="x_panel">
+																<div class="row">
+																	<div class="col-md-6 col-sm-6 col-xs-12">
+																		<label>Nombre <span class="required">*</span></label>
+																		<input type="text" name="nombre_patrocinador" id="nombre_patrocinador" class="form-control" >
+																	</div>
+																	<div class="col-md-3 col-sm-6 col-xs-12">
+																		<label>Imagen <span class="required">*</span></label>
+																		<input type="text" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" >
+																	</div>
+																	<div class="col-md-3 col-sm-6 col-xs-12">
+																		<div class="text-center">
+																			<button type="submit" class="btn btn-success" title="Agregar organizador"><i class="fa fa-plus"></i> Agregar</button>
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</form>
+													</div>
+
+														</div>
+													</div>
+										 
+												</div>
+												</div>
+											</div>
+									</div>
+					 
+								</div>
+					 		<!--END CLASS WELL-->
+							</div>	
 						</div>
 					</div>
 				</div>

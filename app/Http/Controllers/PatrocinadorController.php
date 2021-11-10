@@ -68,7 +68,7 @@ class PatrocinadorController extends Controller
 				$organizer->imagen_patrocinador = $request->imagen_patrocinador;
 				$organizer->url_patrocinador = slugtp($request->nombre_patrocinador, $organizer->getTable(), 'url_patrocinador');
 				$organizer->save();
-
+                
 				// Commit Transaction
 				DB::commit();
 				return response()->json(['success' => true, 'message' => 'El organizador ha sido creado correctamente!!']);
