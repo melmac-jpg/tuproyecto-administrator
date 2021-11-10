@@ -417,8 +417,8 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Patrocinador
 	*/
-	Route::resource('patrocinador', 'PatrocinadorController', ['only' => ['index', 'store']]);
-
+	Route::resource('patrocinador', 'PatrocinadorController');
+//	Route::delete('patrocinador/{id}', [PatrocinadorController::class, 'destroy']);
 	/*
 	| Log actividad
 	*/

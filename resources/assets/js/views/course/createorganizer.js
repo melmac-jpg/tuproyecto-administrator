@@ -11,16 +11,12 @@ app || (app = {});
 
 	app.CourseCreateOrganizer= Backbone.View.extend({
         el: '#crear_organizador',
-        //template: _.template( ($('#form-add-organizers').html() || '') ),
-
 		events: {
             'submit #formAddOrganizers': 'AddOrganizer',
 		},
 
         initialize : function(opts) {
  
-
-            // Collection attachments
             this.OrganizerModel = new app.OrganizerModel();
 
 			// Events Listener
@@ -29,8 +25,11 @@ app || (app = {});
 			//this.listenTo( this.OrganizerModel, 'reset', this.addCourseContents );
             this.listenTo( this.OrganizerModel, 'request', this.loadSpinner );
             this.listenTo( this.OrganizerModel, 'sync', this.responseServer );
+
+ 
 		},
-        /**
+
+            /**
             * response of the server
             */
         responseServer: function ( model, resp, opts ) {
