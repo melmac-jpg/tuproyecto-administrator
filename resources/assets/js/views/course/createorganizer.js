@@ -75,15 +75,7 @@ app || (app = {});
             var direction = $('#direction').val();
             var _token2 = $("input[name=_token]").val();
             var orga = $(e.target).nestable('serialize');
- 
-
-        /*    var organizer = {
-                _token: $("input[name=_token]").val(),
-                nombre_patrocinador: $('#nombre_patrocinador').val(),
-                imagen_patrocinador: $('#imagen_patrocinador').val(),
-            }
-              console.log(organizer);
-*/
+  
               window.Misc.setSpinner( this.$el );
 
              // this.organizer = new app.OrganizerModel({nombre_patrocinador: $('#nombre_patrocinador').val(), imagen_patrocinador:  $('#imagen_patrocinador').val()});
@@ -96,7 +88,7 @@ app || (app = {});
                 },
                 {
                     success: function (resp, state, jqXHR) {
-                     //   console.log('todo bien success');
+               
                         window.Misc.removeSpinner({
                             wrap: _this.$el,
                             direct: false
@@ -113,7 +105,7 @@ app || (app = {});
                                 e.target.reset()
 
                             }else {
-                              //  console.log('showAlertBox 1');
+                               
                                 window.Misc.showAlertBox({
                                     text: state.message,
                                     type: 'alert',
@@ -123,7 +115,7 @@ app || (app = {});
                
                     },
                     error: function (xhr, ajaxOptions, thrownError) {
-                      //  console.log('showAlertBox 2');
+                     
                         window.Misc.showAlertBox({
                             text: 'Error, recarge navegador',
                             type: 'alert',
@@ -148,52 +140,6 @@ app || (app = {});
                     });
                      
                 }
-
-             /* $.ajax({
-                url: window.Misc.urlFull( Route.route('patrocinador') ),
-                type: "POST",
-                data: organizer,
-                beforeSend: function () {
-                  console.log('enviando usuaro');
-                },
-                success: function (response) {
-                  console.log('respuesta ',response)
-                },
-                errr: function (err) {
-                  console.log('error ', err);
-                }
-              });*/
-
-/*              $.post( window.Misc.urlFull( Route.route('patrocinador.index') ), {
-               '_token': $('meta[name=csrf-token]').attr('content'),
-                data: organizer
-            }).success( function (resp){
-
-                window.Misc.removeSpinner({
-                    wrap: _this.$el,
-                    direct: false
-                });
-
-                //complete proccess
-                if( resp.success !== undefined ) {
-                    if( resp.success ){
-                        window.Misc.showAlertBox({
-                            text: resp.message,
-                            type: 'success',
-                            closeTime: 5000
-                        });
-
- 
-                    }else {
-                        window.Misc.showAlertBox({
-                            text: resp.errors,
-                            type: 'alert',
-                            closeTime: 5000
-                        });
- 
-                    }
-                }
-            });*/
         }
  
 	});
