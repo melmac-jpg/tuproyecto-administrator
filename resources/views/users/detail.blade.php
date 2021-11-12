@@ -190,18 +190,7 @@
           </div>
           </div>
           <div class="tablet-6 columns">
-							<div class="panel-content radius <%- owner ? 'editable' : '' %>">
-								<div id="mentor-specialities-container" class="input-field">
-									<h4 class="thin-header inst-color-secondary">{!! transtp('mentoring.create.highlightedspecialty') !!}</h4>
-                    <select name="codigo_especialidad_destaca" id="codigo_especialidad_destaca" class="choice-filter-specialities" placeholder="Seleccione una especialidad" data-placeholder="Seleccione una especialidad">
-											<option value="" selected disabled>Seleccione una especialidad</option>
-                      @foreach( App\Models\Core\Especialidad::getSpecialtiesList() as $key => $value)
-                        <option value="{{ $key }}" <%- (typeof(mentor.codigo_especialidad_destaca) !== 'undefined') && (mentor.codigo_especialidad_destaca == {{ $key }}) ? 'selected' : ''  %> >{{ $value }}</option>
-                      @endforeach
-										</select>
-								</div>
-								<br>
-          </div>
+			
             <div class="tablet-6 columns">
               <div class="panel-content radius <%- owner ? 'editable' : '' %>">
                 <div id="mentor-specialities-container" class="input-field">
