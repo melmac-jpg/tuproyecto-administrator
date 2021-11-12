@@ -155,7 +155,7 @@ class ReportMonitoreoAldea20 extends Command
         $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->leftJoin('core.puntaje_registro_fase', 'puntaje_registro_fase.codigo_registro_fase_usuario', '=', 'rfu_reto2.codigo_registro_fase_usuario');
         $query->where('registro_convocatoria.codigo_convocatoria', '=', 504);
-        // $query->whereIn('registro_convocatoria.numero_registro_convocatoria', [8211,8193]);
+        // $query->whereIn('registro_convocatoria.numero_registro_convocatoria', [8363]);
         $query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
         $query->orderBy('fecha_registro_convocatoria', 'asc');
         $query->orderBy('hora_registro_convocatoria','asc');
@@ -921,19 +921,19 @@ class ReportMonitoreoAldea20 extends Command
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 4336);
 		$query->whereIn('respuesta_encuesta.cor_codigo_opcion_encuesta', [7146, 7147]);
 		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
-        if($user > 36618){
-            \Log::info("Se evalua entre 300 y 20000 \n");
+        if($user > 36618 && $user <= 39350){
+            \Log::info("Se evalua entre 300 y 20000 primera \n");
             $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT BETWEEN 300000000 AND 2000000000');
         }
         else if(in_array($user, [28906])){
-            \Log::info("Se evalua entre 300 y 20000 \n");
+            \Log::info("Se evalua entre 300 y 20000 segunda \n");
             $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT BETWEEN 300000000 AND 2000000000');
         }
         else if($user > 39350){
             \Log::info("Se evalua mayor a 300 \n");
             $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT >= 300000000');
         }	    
-        else{
+        else if($user <= 36618){
             \Log::info("Se evalua mayor a 100 \n");
             $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT > 100000000');
         }            
@@ -954,9 +954,10 @@ class ReportMonitoreoAldea20 extends Command
 
 		$total__score = 0;
 		$expected__response = 0;
+        \Log::info("Va aca -------------------------------------- \n");
 		if (self::getMasDe100__4336($user) != null) {
+            \Log::info("Anterior: ".(int)self::getMasDe100__4336($user)->texto_respuesta_encuesta." nueva: ".(int)$query->first()->texto_respuesta_encuesta." \n");
 			$expected__response = (int)self::getMasDe100__4336($user)->texto_respuesta_encuesta + 100000000;
-
 			if((int)$query->first()->texto_respuesta_encuesta >= $expected__response) {
 				$total__score = 10;
 			}
