@@ -25,8 +25,8 @@
 					</div>
 					<div class="row">
 						<div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3 col-xs-12">
-							<label>Descripción <span class="required">*</span></label>
-							<textarea type="text" name="description" id="description" class="form-control" data-parsley-maxlength="200" value="{{ isset($role) ? $role->description : '' }}" required>{{ isset($role) ? $role->description : '' }}</textarea>
+							<label>Descripción<span class="required">*</span></label>
+							<textarea type="text" name="description" id="description" class="form-control" data-parsley-maxlength="500" value="{{ isset($role) ? $role->description : '' }}" required>{{ isset($role) ? $role->description : '' }}</textarea>
 						</div>
 					</div>
 
