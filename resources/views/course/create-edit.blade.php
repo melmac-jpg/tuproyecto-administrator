@@ -25,8 +25,8 @@
 							@endif
 							<li role="seo"><a href="#tab_seo" id="seo-tab" role="tab" data-toggle="tab" aria-expanded="true">SEO</a>
 							</li>
-							<li role="organizadores"><a href="#tab_organizadores" id="seo-organizadores" role="organizadores" data-toggle="tab" aria-expanded="true">Organizadores</a>
-							</li>
+							<li role="organizadores" class="aqui"><a href="#tab_organizadores" id="tab-organizadores" role="organizadores" data-toggle="tab" aria-expanded="true">Organizadores</a>
+							</li>					
 						</ul>
 					@else
 						<div class="x_title">
@@ -376,12 +376,20 @@
 													</div>
 											</div>
 									</div>
-
+									<div class="row">
+										<div class="col-xs-12">
+											<div class="x_panel">
+												<div id="list_organizers_add">
+													 <!--Render template id="list-organizers-add-tpl"-->
+												</div>
+											</div>
+										</div>
+									</div>
 									<div class="row">
 										<div class="col-xs-12">
 											<div class="x_panel">
 												<div id="list_organizers">
-													 
+													 <!--Render template id="organizers-list-tpl"-->
 												</div>
 											</div>
 										</div>
@@ -403,21 +411,30 @@
 				<div class="col-xs-12">
 					<div class="form-group">
 						<div class="table-responsive">
+							<h4>Organizadores existentes</h4>
+							 
+						<!--	<div class="col-md-4 col-sm-6 ">
+								<div style="display: flex">
+									<input type="text"  id="nombre_patrocinador" class="form-control">
+									<button class="btn-success btn-sm btn-search"><i class="fa fa-search"></i></button>
+
+								</div>
+							</div> -->
+
 							<table id="organizer-search-table" class="table table-striped table-bordered" data-page-length="15">
 								<thead>
 									<tr class="headings">
-										<th class="column-title">docigo</th>
+										<th class="column-title">Código</th>
 										<th class="column-title">Nombre del organizador</th>
 										<th class="column-title">Imagen</th>
 										<th class="column-title">Agregar/Quitar del Curso</th>
 										<th class="column-title">Eliminar Organizador de DB</th>
--->
 
 									</tr>
 								</thead>
 								<tfoot>
 									<tr> 
-										<th>codigo</th>
+										<th>Código</th>
 										<th>Nombre del organizador</th>
 										<th>Imagen</th>
 										<th>Agregar/Quitar del Curso</th>
@@ -435,6 +452,42 @@
 		</div>
 	</script>
 
+	<script type="text/template" id="list-organizers-add-tpl">
+ 
+			<div class="row">
+				<div class="col-xs-12">
+					<div class="form-group">
+						<h4>Organizadores agregados a este curso</h4>
+						<button class="btn btn-info btn-sm ShowOrganizersAdd">Ver Lista</button>
+						<div class="table-responsive tableListOrganizersAdds">
+							<table id="organizerAdd-search-table" class="table table-striped table-bordered " data-page-length="10">
+								<thead>
+									<tr class="headings">
+										<th class="column-title">Id</th>
+										<th class="column-title">Código</th>
+										<th class="column-title">&nbsp</th>
+
+									</tr>
+								</thead>
+								<tfoot>
+									<tr> 
+										<th>Id</th>
+										<th>Código</th>&nbsp
+										<th>&nbsp</th>
+
+									</tr>
+								</tfoot>
+								<tbody >
+									<!-- Render view  -->
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+ 
+	</script>
+
 	{{-- buttons acction --}}
 	<script type="text/template" id="buttons-action-organizer-tpl">
 	<!--	<div class="btn-group tp_btn-group">
@@ -447,15 +500,19 @@
 				</li>
 			</ul>
 
-		</div>-->
+		</div>
 		<a href="#" class="btn btn-success btn-sm ">Agregar</a>
-		<a href="#" class="btn btn-danger btn-sm ">Quitar</a>
+		<a href="#" class="btn btn-danger btn-sm ">Quitar</a>-->
+		<button class="btn btn-success btn-sm AddOrganizer" value="<%- full.codigo_patrocinador %>">Agregar</button>
+
+	</script>
+	{{-- buttons templateButtonsRemoveOrganizer --}}
+	<script type="text/template" id="buttons-RemoveOrganizer-tpl">
+		<button class="btn btn-danger btn-sm RemoveOrganizer" value="<%- full.id %>">Quitar</button>
 	</script>
 
 	{{-- buttons-delete-organizer-tpl  --}}
 	<script type="text/template" id="buttons-delete-organizer-tpl">
- 
-		<!--<a class="btn btn-danger btn-sm DeleteOrganizerDB" value="<%- full.codigo_patrocinador %>">Eliminar de DB</a>-->
 		<button class="btn btn-danger btn-sm DeleteOrganizerDB" value="<%- full.codigo_patrocinador %>">Eliminar de DB</button>
 	</script> 
 

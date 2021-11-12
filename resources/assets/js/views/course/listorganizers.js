@@ -17,6 +17,10 @@ app || (app = {});
 		events: {
             //'submit #formAddOrganizers': 'AddOrganizer',
             'click .DeleteOrganizerDB': 'DeleteOrganizerDB',
+            'click .AddOrganizer': 'AddOrganizer',
+            'click .RemoveOrganizer': 'RemoveOrganizer',
+           // 'click .btn-search': 'search',
+
 		},
 
         initialize : function(opts) {
@@ -29,8 +33,8 @@ app || (app = {});
 			//this.listenTo( this.model, 'change', this.render );
 			//this.listenTo( this.OrganizerModel, 'add', this.addCourseContent );
 			//this.listenTo( this.OrganizerModel, 'reset', this.addCourseContents );
-            this.listenTo( this.OrganizerModel, 'request', this.loadSpinner );
-            this.listenTo( this.OrganizerModel, 'sync', this.responseServer );
+         //   this.listenTo( this.OrganizerModel, 'request', this.loadSpinner );
+          //  this.listenTo( this.OrganizerModel, 'sync', this.responseServer );
 
             this.render();
 		},
@@ -45,7 +49,7 @@ app || (app = {});
     
                 // Initialize attributes
                 // this.$searchState   = this.$('#codigo_estado');
-                // this.$searchNombre  = this.$('#nombre_proyecto');
+              //   this.$searchNombre  = this.$('#nombre_patrocinador');
                 // this.$formFilters   = this.$('#form-projects-filter');
                 // this.$searchStageProyect  = this.$('#codigo_etapa_proyecto');
                 // this.$searchCategoryProyect  = this.$('#codigo_categoria_proyecto');
@@ -72,13 +76,13 @@ app || (app = {});
                 ajax:
                 {
                     url: window.Misc.urlFull( Route.route('patrocinador.index') ),
-                 //  data: function( data ) {
+                  // data: function( data ) {
                     //    console.log(data);
-                       // data.nombre_usuario   = _this.$searchNombre.val();
+                    //    data.nombre_patrocinador   = _this.$searchNombre.val();
                        // data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
                       //  data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
                       //  data.correo_electronico_emprendedor = _this.$searchEntrepreneur.val();
-                   // },
+                 //  },
                 },
                 columns: [
                     { data: 'codigo_patrocinador', name: 'codigo_patrocinador' },
@@ -140,6 +144,7 @@ app || (app = {});
                     success: function (resp, state, jqXHR) {
    
                         _this.organizerSearchTable.ajax.reload();
+         
 
                         window.Misc.removeSpinner({
                             wrap: _this.$el,
@@ -179,9 +184,82 @@ app || (app = {});
      
         },
 
+        AddOrganizer: function(e){ //ADD ORGANIZADOR AL CURSO
+            e.preventDefault();
+            e.stopPropagation();
+            var _this = this;
+            window.Misc.setSpinner( this.$el );
+        
+            var codigo_patrocinador = e.target.value;
+            var codigo_curso = app.CodigoCurso.codigo_curso;
+
+          this.organizer = new app.OrganizerCourseModel();
+          this.organizer.save(
+                {
+                    codigo_patrocinador: codigo_patrocinador, 
+                    codigo_curso: codigo_curso
+                },
+                {
+                    success: function (resp, state, jqXHR) {
+     
+                        window.Misc.removeSpinner({
+                            wrap: _this.$el,
+                            direct: false
+                        });
+           
+                        //complete proccess                  
+                            if( state.success == true ){
+                                window.Misc.showAlertBox({
+                                    text: state.message,
+                                    type: 'success',
+                                    closeTime: 5000
+                                });
+                      
+                            }else {
+                               
+                                window.Misc.showAlertBox({
+                                    text: state.errors,
+                                    type: 'alert',
+                                    closeTime: 5000
+                                });        
+                            }
+               
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                     
+                        window.Misc.showAlertBox({
+                            text: 'Error, recarge navegador',
+                            type: 'alert',
+                            closeTime: 5000
+                        });
+                    }
+                });
+        },
+ 
+        RemoveOrganizer: function(e){ //REMOVE ORGANIZADOR DEL CURSO
+            e.preventDefault();
+            e.stopPropagation();
+            var _this = this;
+            window.Misc.setSpinner( this.$el );
+ 
+            var codigo_patrocinador = e.target.value;
+            var codigo_curso = app.CodigoCurso.codigo_curso;
+
+          this.organizer = new app.OrganizerCourseModel(               
+            {
+                codigo_patrocinador: codigo_patrocinador, 
+                codigo_curso: codigo_curso
+            });
+   
+        },
+        search: function(e) {
+            e.preventDefault();
+            this.organizerSearchTable.ajax.reload();
+        },
+
 
         loadSpinner: function () {
-            console.log('loadSpinner');
+           
             window.Misc.setSpinner( this.$el );
         },
  

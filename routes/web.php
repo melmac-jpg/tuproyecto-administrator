@@ -418,7 +418,12 @@ Route::group(['middleware' => 'auth'], function()
 	| Patrocinador
 	*/
 	Route::resource('patrocinador', 'PatrocinadorController');
-//	Route::delete('patrocinador/{id}', [PatrocinadorController::class, 'destroy']);
+
+	/*
+	| patrocinador curso
+	*/
+	Route::resource('patrocinadorCurso', 'PatrocinadorCursoController');
+
 	/*
 	| Log actividad
 	*/
