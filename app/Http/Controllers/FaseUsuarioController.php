@@ -56,6 +56,9 @@ class FaseUsuarioController extends Controller
 							case Convocatoria::getProgram('propace_pfc'):
 								$respuesta =  Propace::getProgramPFC($program, $request->all());
 							break;
+							case Convocatoria::getProgram('propace_pfc_abierto'):
+								$respuesta =  Propace::getProgramPFC($program, $request->all());
+							break;
 							default :
 								$respuesta = RegistroFaseUsuario::getProgramUser($program, $request->all());
 							break;
@@ -1944,7 +1947,7 @@ class FaseUsuarioController extends Controller
 					break;
 
 					case Institucion::institution('propace'):
-						Propace::registerToPhase($phase, $dataUser, $registerPhase, $request);
+						$messageFase = Propace::registerToPhase($phase, $dataUser, $registerPhase, $request);
 					break;
 
 					case Institucion::institution('bolivar') :
@@ -2048,6 +2051,11 @@ class FaseUsuarioController extends Controller
 				}
 				// Commit Transaction
 				DB::commit();
+
+				if (isset($messageFase)) {
+					return response()->json(['success' => false, 'errors' => $messageFase ]);
+				}
+
 				return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'visualizacion_usuario' => $request->turn, 'codigo_estado' => $registerPhase->codigo_estado]);
 
 			}catch(\Exception $e){

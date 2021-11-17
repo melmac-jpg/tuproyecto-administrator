@@ -192,7 +192,7 @@ class Propace
                 $registerPhase->save();
 
             break;
-            case Fase::getIdPhase('propace_formacion'):
+            case Fase::getIdPhase('propace_formacions'):
                 if($request->turn || $request->data['turn']){
 
                     $registerPhase->codigo_estado = Estado::getState('finalized');
@@ -206,7 +206,51 @@ class Propace
                     $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
                 }
                 $registerPhase->save();
-            break;								
+            break;	
+            
+            case Fase::getIdPhase('registro_pfc_abierto'):
+                if($request->turn || $request->data['turn']){
+                    $registerPhase->codigo_estado = Estado::getState('finalized');
+                    $registerPhase->visualizacion_usuario = true;
+                    $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+                    $registerPhase->notificacion_registro_fase_usuario = true;
+                    $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+                    // Insert Register Phase User
+                    $register = new RegistroFaseUsuario;
+                    $register->codigo_fase = Fase::getIdPhase('registro_pfc_formacion');
+                    $register->codigo_usuario = $registerPhase->codigo_usuario;
+                    $register->fecha_registro_fase_usuario = date('Y-m-d');
+                    $register->hora_registro_fase_usuario = date('H:i:s');
+                    $register->codigo_estado = Estado::getState('active');
+                    $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+                    $register->visualizacion_usuario = false;
+                    $register->save();
+                    // Sending Email
+                    $data = [];
+                    $data['_template'] = 'emails.program.propace.notification_propace';
+                    $data['_subject'] = 'Programa de formación a cuidadores';
+                    // Data Template
+                    $data['comment'] = Lang::get('program.mail.body.propaceCambioFase');
+                    $data['_to'] = $dataUser->correo_electronico;
+                    $data['_to_name'] = ucwords(strtolower($dataUser->nombre_usuario));
+                    $data['_inst'] = session('institution')->codigo_institucion;
+                    $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+                    // $data['_attach'] = [$result['ObjectURL'] => 'Empodera.pdf'];
+                    SendEmail::notification($data);
+                }else {
+                    $registerPhase->visualizacion_usuario = false;
+                    $registerPhase->notificacion_registro_fase_usuario = false;
+                    $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+                }
+
+                $registerPhase->save();
+
+            break;
+            default:
+                if($request->turn || $request->data['turn']){
+                    return 'No hay mas fases';
+                }
+        
         }
     }
     

@@ -642,7 +642,7 @@ app || (app = {});
          * render program user
          */
         renderProgramUser: function (data) {
-            console.log('renderProgramUser')
+            //console.log('renderProgramUser')
             var _this = this;
 
             this.$gridSearchTable = this.$('#program-user-search-table');
@@ -685,7 +685,7 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log('Full Data renderProgramUser: ', full);
+                            //console.log('Full Data renderProgramUser: ', full);
                             if(full.nombre_fase != 'Formación'){
                                 if( full.visualizacion_usuario ) {
                                     return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
@@ -707,7 +707,7 @@ app || (app = {});
          */
         renderProgramCoursePropace: function (data) {
             var _this = this;
-            console.log('renderProgramCoursePropace')
+            //console.log('renderProgramCoursePropace')
             this.$gridSearchTable = this.$('#program-user-search-table');
             this.gridSearchTable = this.$gridSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -748,8 +748,8 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log('Full Data renderProgramCoursePropace', full);
-                            console.log('data: ', data);
+                            /*console.log('Full Data renderProgramCoursePropace', full);
+                            console.log('data: ', data);*/
                             if( full.visualizacion_usuario ) {
                                 return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
                             }else {
@@ -918,7 +918,7 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-
+                            
                             if( full.visualizacion_usuario ) {
                                 return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
                             }else {
@@ -991,7 +991,7 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log('Full', full);
+                            //console.log('Full', full);
                             if( full.visualizacion_usuario ) {
                                 return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
                             }else {
@@ -1081,7 +1081,7 @@ app || (app = {});
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
 
-                            if( full.visualizacion_usuario ) {
+                            if( full.visualizacion_usuario ) {  
                                 return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
                             }else {
                                 return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
@@ -1365,7 +1365,7 @@ app || (app = {});
          * confirm turn
          */
         onConfirm: function (e) {
-            console.log('estoy OnConfirm');
+           // console.log('estoy OnConfirm');
             e.preventDefault();
             this.participantProgramModel = new app.ParticipantProgramModel();
             this.listenToOnce( this.participantProgramModel, 'request', this.loadSpinner );
@@ -1391,8 +1391,7 @@ app || (app = {});
                     onConfirm: function () {
                         _this.participantProgramModel.save( data, {patch: true, wait:true,
                             success: function (model, resp) {
-                                console.log('model ', model)
-                                console.log('resp ', resp);
+
                                 // complete proccess
                                 window.Misc.removeSpinner({
                                     'wrap': _this.$el,
@@ -1435,7 +1434,7 @@ app || (app = {});
 
                                             default:
                                                 _this.gridSearchTable.ajax.reload( null, false );
-                                                console.log('recarga tabla')
+                                       
                                                 break;
                                         }
 

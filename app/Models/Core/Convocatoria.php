@@ -103,6 +103,8 @@ class Convocatoria extends Model
 			case 'terpel__20': return 436;
 			case 'propace__course': return  579;
 			case 'propace_pfc': return  617;
+			case 'propace_pfc_abierto': return  623;
+
 			default: return 'Not program identified';
 		endswitch;
 	}
