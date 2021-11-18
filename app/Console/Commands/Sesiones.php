@@ -74,7 +74,8 @@ class Sesiones extends Command
           'mentoria.fecha_finalizo_mentoria as aceptacion_sesion',
           'mentoria.fecha_finalizo_mentoria',
           'mentoria.codigo_mentoria as codigo_sesion',
-          'mentoria.codigo_estado'
+          'mentoria.codigo_estado',
+          'mentoria.descripcion_mentoria'
       );
       $query->join('aprende.mentoria_institucion as mi', 'mentoria.codigo_mentoria', '=', 'mi.codigo_mentoria');
       $query->join('core.asesoria', 'mentoria.codigo_asesoria', '=', 'asesoria.codigo_asesoria');
@@ -103,7 +104,7 @@ class Sesiones extends Command
 
       $dataQuery = $query->get();
 
-      // dd($dataQuery[0]);
+       //dd($dataQuery[0]);
 
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_sesiones', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
@@ -124,12 +125,12 @@ class Sesiones extends Command
             'Fecha de la sesión',
             'Hora de inicio de la sesión',
             'Hora fin de la sesión',
+            'Descripción de sesión',
             'Tema de la sesión',
             'Información del emprendimiento',
             'Observaciones',
             'Estado de la sesión',
             'Aceptación de la sesión',
-            'Fecha aceptación de la sesión',
           );
 
           $sheet->rows(array(
@@ -139,7 +140,7 @@ class Sesiones extends Command
           foreach ($dataQuery as $value) {
 
             if ( $value->aceptacion_sesion ) {
-              $value->aceptacion_sesion = 'Si';
+              $value->aceptacion_sesion = $value->fecha_finalizo_mentoria;
             }else{
               $value->aceptacion_sesion ='No';
             }
@@ -168,12 +169,12 @@ class Sesiones extends Command
               $value->fecha_sesion,
               $value->hora_inicio,
               $value->hora_fin,
+              $value->descripcion_mentoria,
               $value->tema_sesion,
               $value->informacion_emprendimiento,
               $value->observaciones,
               $value->codigo_estado,
               $value->aceptacion_sesion,
-              $value->fecha_finalizo_mentoria,
             ]);
           }
         });
