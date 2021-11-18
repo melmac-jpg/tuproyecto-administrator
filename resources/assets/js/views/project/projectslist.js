@@ -98,7 +98,7 @@ app || (app = {});
                     },
                     {
                         targets: 4,
-                        width: '10%',
+                       // width: '10%',
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {

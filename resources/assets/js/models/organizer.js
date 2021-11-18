@@ -33,8 +33,11 @@ app || (app = {});
         * validate attributes model in the change
         * @param Object. modified attributes model
         */
-        validate: function (attrs) {
-
+        validate: function (attrs, options) {
+          //  console.log(attrs);
+            if (attrs.nombre_patrocinador == "" || attrs.imagen_patrocinador == "") {
+                return "Ambos campos son obligatorios";
+            }
         }
     });
 
