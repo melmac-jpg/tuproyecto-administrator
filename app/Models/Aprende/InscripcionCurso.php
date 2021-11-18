@@ -20,7 +20,16 @@ class InscripcionCurso extends Model {
 
 	public $timestamps = false;
 
-	protected $fillable = array('codigo_curso');
+	protected $fillable = array(
+								'codigo_usuario',
+								'codigo_curso',
+								'codigo_estado',
+								'fecha_inscripcion_curso',
+								'hora_inscripcion_curso',
+								'porcentaje_progreso',
+								'codigo_institucion',
+								'fecha_envio_certificado'
+							);
 
     /**
      * Defining Relations
