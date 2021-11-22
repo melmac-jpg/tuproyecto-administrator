@@ -98,6 +98,8 @@ class Kernel extends ConsoleKernel
         Commands\Propace\LoadUsers::class,
         Commands\Propace\UpdateScoreEvaluation::class,
         Commands\Propace\EmailCertificate ::class,
+        Commands\Propace\EmailCertificatePfcAbierto ::class,
+
 
         // Bwee
         Commands\Bewee\LoadUsers::class,
@@ -160,6 +162,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('propace:emailcerfiticate')->dailyAt('13:00')
             ->appendOutputTo($filePathPromotion)
             ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+
+        //$schedule->command('propace:emailcerfiticatePfcAbierto')->everyMinute();
 
     }
 }

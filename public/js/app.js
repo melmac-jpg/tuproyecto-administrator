@@ -12832,10 +12832,14 @@ app || (app = {});
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
 * Class CategoryCreateEditView extends of Backbone View
 =======
 * Class ArticleCreateEditView extends of Backbone View
 >>>>>>> dev-admin-compensar
+=======
+* Class ArticleCreateEditView extends of Backbone View
+>>>>>>> dev-admin-propace
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -12846,12 +12850,20 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     app.CategoryCreateEditView = Backbone.View.extend({
         el: '#category-content',
+=======
+    app.ArticleCreateEditView = Backbone.View.extend({
+        el: '#articles-content',
+>>>>>>> dev-admin-propace
         events: {
-            'submit #form-category': 'addCategory'
+            'submit #form-article': 'addArticle',
+            'click #twitter-tab': 'onRenderViewTabTwitter',
+            'click #facebook-tab': 'onRenderViewTabFacebook'
         },
         parameters: {
+<<<<<<< HEAD
 
 =======
     app.ArticleCreateEditView = Backbone.View.extend({
@@ -12864,6 +12876,9 @@ app || (app = {});
         parameters: {
             codigo_contenido: null
 >>>>>>> dev-admin-compensar
+=======
+            codigo_contenido: null
+>>>>>>> dev-admin-propace
         },
 
         /**
@@ -12871,9 +12886,13 @@ app || (app = {});
         */
         initialize : function(opts) {
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 >>>>>>> dev-admin-compensar
+=======
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+>>>>>>> dev-admin-propace
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
@@ -12888,8 +12907,11 @@ app || (app = {});
             };
 
 <<<<<<< HEAD
+<<<<<<< HEAD
             this.channelCategoryModel = new app.ChannelCategoryModel();
 =======
+=======
+>>>>>>> dev-admin-propace
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
 
@@ -12901,18 +12923,27 @@ app || (app = {});
 
                 return _this;
             });
+<<<<<<< HEAD
 >>>>>>> dev-admin-compensar
+=======
+>>>>>>> dev-admin-propace
 
             // Events Listener
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> dev-admin-propace
 
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
+<<<<<<< HEAD
 >>>>>>> dev-admin-compensar
+=======
+>>>>>>> dev-admin-propace
         },
 
         /*
@@ -12920,411 +12951,7 @@ app || (app = {});
         */
         render: function() {
 <<<<<<< HEAD
-            //
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                wrap: this.$el,
-                direct: false
-            });
-
-            // response success or error
-            var type = resp.success ? 'success' : 'alert',
-                text = resp.success ?
-                        (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
-
-            if( _.isObject( resp.errors ) ) {
-
-                var listError = '<ul>';
-
-                $.each(resp.errors, function(field, item) {
-                     listError += '<li>'+ item[0] +'</li>';
-                });
-                listError += '</ul>';
-
-                text = listError;
-            }
-
-            var conf = {
-                'text': text,
-                'type': type
-            };
-            _.extend(this.configAlert, conf);
-
-            //complete proccess
-            if( resp.success !== undefined ) {
-                if( resp.success ){
-
-                    window.Misc.showAlertBox(this.configAlert);
-                    app.AppRouter.navigate( Route.route('comunidad.categoria.edit',{categoria: this.model.get('codigo_categoria_canal')}) );
-
-                }else {
-                    window.Misc.showAlertBox(this.configAlert);
-                }
-            }
-        },
-
-        /*
-         * Add category
-        */
-        addCategory: function (e) {
-            e.preventDefault();
-
-            var data = window.Misc.formToJson( e.target )
-            this.model.save( data, {wait: true} );
-        }
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class CategoyListView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.CategoyListView = Backbone.View.extend({
-
-        el: '#category-content',
-        templateConfirm: _.template( ($('#confirm-category-tpl').html() || '') ),
-        events: {
-            'click .btn-search': 'search',
-            'click .btn-clear': 'clear',
-            'click .success': 'onModalConfirm',
-            'click .danger': 'onModalConfirm'
-        },
-        parameters: {
-            dataFilter: {}
-        },
-
-        /**
-         * Constructor Method
-         */
-        initialize : function(opts) {
-            this.channelCategoryModel = new app.ChannelCategoryModel();
-        },
-
-        /*
-         * Render View Element
-         */
-        render: function() {
-
-            // Initialize attributes
-            this.$searchState       = this.$('#codigo_estado');
-            this.$searchNombre      = this.$('#nombre_categoria_canal');
-            this.$categoryListSearchTable    = this.$('#category-list-search-table');
-
-            // overwrite model id attribute
-            this.referenceViews();
-        },
-
-        /**
-         * reference to views
-         */
-        referenceViews: function () {
-
-            var _this = this;
-            this.categoryListSearchTable = this.$categoryListSearchTable.DataTable({
-                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
-                processing: true,
-                serverSide: true,
-                language: window.Misc.dataTableES(),
-                ajax: {
-                    url: window.Misc.urlFull( Route.route('comunidad.categoria.index') ),
-                    data: function( data ) {
-                        data.nombre_categoria_canal   = _this.$searchNombre.val();
-                        data.codigo_estado  = _this.$searchState.val();
-                    },
-                },
-                columns: [
-                    { data: 'nombre_categoria_canal', name: 'nombre_categoria_canal'       },
-                ],
-                order: [
-                    [ 0, 'asc' ]
-                ],
-                columnDefs: [
-                    {
-                        targets: 0,
-                        render: function ( data, type, full, row ) {
-                            var ucFirst = full.nombre_categoria_canal.charAt(0).toUpperCase() + full.nombre_categoria_canal.slice(1)
-
-                            return '<a href="' + window.Misc.urlFull(Route.route('comunidad.categoria.edit', {categorium: full.codigo_categoria_canal}) ) + '" title="Ver categoría" style="color:#3FC1A5">'+ucFirst+'</a>';
-                        }
-                    },
-                    {
-                        targets: 1,
-                        width: '10%',
-                        orderable: false,
-                        render: function ( data, type, full, row ) {
-                            return '<a href="'+ window.Misc.urlFull(Route.route('comunidad.categoria.edit', {categorium: full.codigo_categoria_canal}) ) +'" title="Editar categoría" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
-                                '<a title="Inactivar categoría" data-id="'+ full.codigo_categoria_canal +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
-                        }
-                    }
-                ],
-                fnRowCallback: function( row, data ) {
-                    if ( data.codigo_estado == window._tp.getState['inactive'] ) {
-                        $(row).find('.green').attr( "class", "glyphicon glyphicon-remove red" );
-                        $(row).find('.success').attr( "title", "Activar categoría" );
-                    }if(data.codigo_estado == window._tp.getState['active']){
-                        $(row).find('.red').attr( "class", "glyphicon glyphicon-ok green" );
-                    }
-                }
-            });
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$gridSearchTable );
-        },
-
-        search: function(e) {
-            e.preventDefault();
-            this.categoryListSearchTable.ajax.reload();
-        },
-
-        clear: function(e) {
-            e.preventDefault();
-
-            this.$searchState.val('');
-            this.$searchNombre.val('');
-
-            this.categoryListSearchTable.ajax.reload();
-        },
-
-        // Modal confirm
-        onModalConfirm: function (e) {
-            e.preventDefault();
-
-            this.listenToOnce( this.channelCategoryModel, 'request', this.loadSpinner );
-
-            var _this = this,
-                data = {
-                    'codigo_categoria_canal': $(e.currentTarget).data('id'),
-                    'change_state': true
-                };
-
-            if( this.acceptConfirm instanceof Backbone.View ) {
-                this.acceptConfirm.stopListening();
-                this.acceptConfirm.undelegateEvents();
-            }
-
-            this.acceptConfirm = new app.ConfirmWindow({
-                parameters: {
-                    template: this.templateConfirm,
-                    titleConfirm: "Confirmación",
-                    onConfirm: function () {
-                        _this.channelCategoryModel.save(data, {wait: true, patch: true,
-                            success: function (model, resp) {
-                                // complete proccess
-                                window.Misc.removeSpinner({
-                                    'wrap': _this.$el,
-                                    'direct': false
-                                });
-
-                                // response success or error
-                                var type = resp.success ? 'success' : 'alert',
-                                    text = resp.success ?
-                                        (resp.message !== undefined ? resp.message : '...')
-                                        : resp.errors;
-
-                                if( _.isObject( resp.errors ) ){
-
-                                    var listError = '<ul>';
-
-                                    $.each(resp.errors, function(field, item) {
-                                         listError += '<li>'+ item[0] +'</li>';
-                                    });
-                                    listError += '</ul>';
-
-                                    text = listError;
-                                }
-
-                                var config = {
-                                    'text': text,
-                                    'type': type
-                                }
-                                confCrop =  $.extend({}, _this.configAlert, config);
-
-                                //complete proccess
-                                if( resp.success !== undefined ){
-                                    if( resp.success ){
-                                        window.Misc.showAlertBox( confCrop );
-                                        _this.categoryListSearchTable.ajax.reload( null, false );
-                                    }else{
-                                        window.Misc.showAlertBox( confCrop );
-                                    }
-                                }
-                            }
-                        });
-                    }
-                }
-            });
-
-            this.acceptConfirm.render();
-        }
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ChannelCreateEditView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ChannelCreateEditView = Backbone.View.extend({
-        el: '#channel-content',
-        templateProfessionSearch: _.template( ($('#search-professions-toggle-tpl').html() || '') ),
-        events: {
-            'click .round-button': 'onModal',
-            'submit #form-channel': 'addChannel',
-            'click .btn-add-profession': 'onProfessionSearchToggle',
-            'submit #form-profession-channel': 'onAddProfession',
-            'click #profession-tab': 'onGetProfessions'
-        },
-        parameters: {
-            //
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-
-            this.$professionsSearch = this.$('#search-professions-toggle');
-
-            this.channelCategoryModel = new app.ChannelCategoryModel();
-            this.channelProfessionList = new app.ChannelProfessionsList();
-
-            // Events Listener
-            this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-            this.$searchName = this.$('#nombnre_profesion_persona');
-            this.referenceViews();
-        },
-
-        /**
-		* fires libraries js and functions
-		*/
-        ready: function () {
-
-            if(typeof window.initComponent.select2Trigger == 'function' ){
-                window.initComponent.select2Trigger();
-            }
-        },
-
-        // Reference to view
-        referenceViews: function () {
-            var _this = this;
-
-            // View list users channel
-            this.userChannelModel = new app.UserChannelModel();
-
-            var channelUserListView = new app.ChannelUserListView({
-                el: this.$('.tp_x_content'),
-				model: this.userChannelModel,
-                collection: this.collection,
-				parameters: {
-                    data: _this.parameters.dataFilter,
-                    channel: _this.model.get('codigo_canal')
-				}
-			});
-
-            channelUserListView.trigger('getdata', {channel: this.model.get('codigo_canal')});
-        },
-
-        onGetProfessions: function () {
-
-            // View list professions channel
-            channelProfessionsListView = new app.ChannelProfessionsListView({
-                el: this.$('.tp_x_content'),
-                collection: this.channelProfessionList,
-				parameters: {
-                    channel: this.model.get('codigo_canal'),
-                    data: { resource: window._tp.getResource['professions'] }
-				}
-            });
-
-            channelProfessionsListView.trigger('getdata', {
-                channel: this.model.get('codigo_canal'),
-                resource: window._tp.getResource['professions']
-            });
-        },
-
-        // Slide compenent search profession
-        onProfessionSearchToggle: function (e) {
-            e.preventDefault();
-
-            // Render template in mode hide
-            this.$professionsSearch.html( this.templateProfessionSearch() ).hide();
-            this.$professionsSearch.slideToggle('slow');
-            this.ready();
-        },
-
-        // Add user collection
-        onAddProfession: function (e) {
-            e.preventDefault();
-
-            var _this = this,
-                data = window.Misc.formToJson( e.target );
-
-            data.channel = this.model.get('codigo_canal');
-            data.codigo_tabla_vinculo_canal = window._tp.getResource['professions'];
-
-            // Init spinner
-            window.Misc.setSpinner( this.$el );
-
-            this.channelProfessionList.trigger('store', data);
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false
-            });
+<<<<<<< HEAD
 =======
 
             // Initialize attributes
@@ -13340,6 +12967,7 @@ app || (app = {});
         * Fires before of run render function
         */
         beforeRender: function () {
+>>>>>>> dev-admin-propace
             //
         },
 
@@ -13437,7 +13065,450 @@ app || (app = {});
                 }
             });
             this.socialSeoView.render();
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
+            });
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+            if( _.isObject( resp.errors ) ) {
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.Misc.showAlertBox(this.configAlert);
+
+                    if(resp.redirect){
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('contenido.edit', {contenido: this.model.get('codigo_contenido')}) ) );
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                }
+            }
+        },
+
+        /*
+         * Add article
+        */
+        addArticle: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target )
+            this.model.save( data, {patch: true, wait: true} );
+        },
+
+        // ===============================================================
+		//              start of image uploader crop
+		// ===============================================================
+
+		/**
+		* set image uploader crop
+		*/
+		setImgUploaderCrop: function () {
+
+			var _this = this;
+
+			this.$wrapperImgToCrop.imageUploaderCrop({
+				formCrop: this.$('#form-article'),
+				imgCrop: this.$('#img-article-tocrop'),
+				previewImg: this.$('#article-preview-tocrop'),
+				uploaderImg: this.$('#uploader-article-image'),
+				templateImgUploader: 'qq-img-uploader-crop-template',
+                btnToCrop: this.$('#btn-to-crop'),
+				configImg: {
+					maxWidthImg : 780 * 4,
+					maxHeightImg : 520 * 4,
+					minWidthImg : 780,
+					minHeightImg : 520
+				},
+				uploadding: {
+					inputName: 'file',
+					endpoint: document.url + Route.route('file.temp'),
+					customHeaders: {
+						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+					},
+					params: {
+						'_token': $('meta[name="csrf-token"]').attr('content')
+					}
+				},
+                messages: window._tp.messages,
+				cropping: {
+					endpoint: document.url + Route.route('file.crop'),
+					params: {}
+				},
+				extraDropzones: [this.$('#image-crop-article')],
+				// Events handlers
+				callbacks: {
+					onLoadImg: function ($uploaderImg, id, name) {
+
+						window.Misc.setSpinner( $uploaderImg );
+					},
+					onCompleteLoad: function ($uploaderImg, id, name, res) {
+						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
+
+						window.Misc.removeSpinner({
+							'wrap': $uploaderImg,
+							'direct': false
+						});
+
+                        if(res.success){
+                            window.Misc.showAlertBox({
+                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
+                                type: 'info'
+                            });
+                        }
+					},
+					onCropping: function (jcrop_img) {
+						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
+					},
+					onCropComplete: function (jcrop_img, resp, jqXHR) {
+						// response success or error
+						var confCrop = {},
+							type = resp.success ? 'success' : 'alert',
+							text = resp.success ?
+								(resp.message !== undefined ? resp.message : '')
+								: resp.errors;
+
+						if( _.isObject( resp.errors ) ){
+
+							var listError = '<ul>';
+
+							$.each(resp.errors, function(field, item) {
+								 listError += '<li>'+ item[0] +'</li>';
+							});
+							listError += '</ul>';
+
+							text = listError;
+						}
+
+						var conf = {
+							wrapper: this.$element.find('.iuc__content-image-to-crop'),
+							text: text,
+							type: type
+						};
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						if( resp.success !== undefined ) {
+							if( resp.success ){
+								_this.model.set('imagen_contenido', resp.file_path);
+                                _this.$('[name="imagen_contenido"]').val(resp.file_path);
+                                window.Misc.showAlertBox( confCrop );
+							}else{
+								window.Misc.showAlertBox( confCrop );
+							}
+						}
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+					},
+					onCropError: function (jcrop_img, jqXHR, error) {
+						var confCrop = {},
+							conf = {
+								wrapper: this.$element.find('.iuc__content-image-to-crop'),
+								text: 'La imagen no puede ser ajustada.',
+								type: 'alert',
+								close: true
+							};
+
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+						window.Misc.showAlertBox( confCrop );
+					}
+				},
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+		}
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ArticleDetailView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleDetailView = Backbone.View.extend({
+        el: '#articles-content',
+        events: {
+            'submit #form-article': 'addArticle'
+        },
+        parameters: {
+            codigo_contenido: null
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+            // this.voucherList = new app.PurchasesList();
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            // Initialize attributes
+            this.referenceViews();
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+<<<<<<< HEAD
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
+=======
+
+            // Initialize attributes
+            this.$formCreate = this.$('#form-article');
+            this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
+
+            if(this.model.id){
+                this.referenceViews();
+            }
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+
+            // render uploader and cropper of image
+            this.setImgUploaderCrop();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+=======
+>>>>>>> dev-admin-propace
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+<<<<<<< HEAD
+            if( this.$('#section-channel-content').length > 0 ){
+                // Render multiselect channel content
+                this.channelContentView = new app.ChannelContentView({
+                    el: this.$('#section-channel-content'),
+                    parameters:{
+                        id_contenido: this.model.get('codigo_contenido'),
+                        tipo_contenido: window._tp.getModule['blog']
+                    }
+                });
+            }
+
+            if(this.model.id){
+                this.articleSeoView = new app.ArticleSeoView({
+                    model: this.model
+                });
+                this.articleSeoView.render();
+            }
+        },
+
+        /**
+        * Render view tap facebook
+        */
+        onRenderViewTabFacebook: function () {
+            // Tab facebook
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
+            }
+
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_facebook',
+                model: this.model,
+                parameters: {
+                    social: 'facebook',
+                    fieldimage: 'imagen_facebook',
+                    data: {
+                        nombre: this.model.get('nombre_facebook'),
+                        imagen: this.model.get('imagen_facebook'),
+                        descripcion: this.model.get('descripcion_facebook')
+                    }
+                }
+            });
+            this.socialSeoView.render();
+        },
+
+        /**
+        * Render view tap twitter
+        */
+        onRenderViewTabTwitter: function () {
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
+            }
+
+            // Tab twitter
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_twitter',
+                model: this.model,
+                parameters: {
+                    social: 'twitter',
+                    fieldimage: 'imagen_twitter',
+                    data: {
+                        nombre: this.model.get('nombre_twitter'),
+                        imagen: this.model.get('imagen_twitter'),
+                        descripcion: this.model.get('descripcion_twitter')
+                    }
+                }
+            });
+            this.socialSeoView.render();
 >>>>>>> dev-admin-compensar
+=======
+            //
+>>>>>>> dev-admin-propace
         },
 
         /**
@@ -13452,13 +13523,18 @@ app || (app = {});
         */
         responseServer: function ( model, resp, opts ) {
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 
 >>>>>>> dev-admin-compensar
+=======
+
+>>>>>>> dev-admin-propace
             window.Misc.removeSpinner({
-                wrap: this.$el,
-                direct: false
+                'wrap': this.$el,
+                'direct': true
             });
+<<<<<<< HEAD
 
             // response success or error
 <<<<<<< HEAD
@@ -13514,26 +13590,16 @@ app || (app = {});
          * Add channel
         */
         addChannel: function (e) {
+=======
+        },
+
+        addArticle: function (e) {
+>>>>>>> dev-admin-propace
             e.preventDefault();
 
             var data = window.Misc.formToJson( e.target )
-            this.model.save( data, {wait: true} );
-        },
-
-        // Open modal view
-        onModal: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            this.modalChannelCategory = new app.FormSampleWindow({
-                model: this.channelCategoryModel,
-                parameters: {
-                    template: _.template( ($('#form-modal-tpl').html() || '') ),
-                    title: 'Agregar categoría'
-                }
-            });
-
-            this.modalChannelCategory.render();
+            data.codigo_contenido = this.model.get('codigo_contenido');
+            this.model.save( data, {patch: true, wait: true} );
         }
 =======
          * Add article
@@ -13713,10 +13779,14 @@ app || (app = {});
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
 * Class ChannelListView extends of Backbone View
 =======
 * Class ArticleDetailView extends of Backbone View
 >>>>>>> dev-admin-compensar
+=======
+* Class ArticleItemView extends of Backbone View
+>>>>>>> dev-admin-propace
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -13727,43 +13797,51 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     app.ChannelListView = Backbone.View.extend({
 
         el: '#channel-content',
         templateConfirm: _.template( ($('#confirm-channel-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+=======
+    app.ArticleItemView = Backbone.View.extend({
+        tagName: 'li',
+        className: 'article-list',
+        template: _.template( ($('#content-list-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-content-confirm-tpl').html() || '') ),
+>>>>>>> dev-admin-propace
         events: {
-            'click .btn-search': 'search',
-            'click .btn-clear': 'clear',
-            'click .success': 'onModalConfirm',
-            'click .danger': 'onModalConfirm'
+            'click .btn-back': 'onModalConfirm',
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-approve': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}
         },
 
         /**
-         * Constructor Method
-         */
-        initialize : function(opts) {
+        * Constructor Method
+        */
+        initialize: function (opts) {
             // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ){
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            if( opts !== undefined && _.isObject(opts.parameters) ) {
+
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
             }
-            
-            this.channelModel = new app.ChannelModel();
+
+            // Events Listener
+			this.listenTo( this.model, "change", this.render );
         },
 
         /*
-         * Render View Element
-         */
-        render: function() {
+        * Render View Element
+        */
+        render: function () {
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
 
-            // Initialize attributes
-            this.$channelListSearchTable    = this.$('#channel-list-search-table');
-            this.$searchNombre              = this.$('#nombre_canal');
-            this.$searchState               = this.$('#codigo_estado');
-
+<<<<<<< HEAD
             // overwrite model id attribute
 =======
     app.ArticleDetailView = Backbone.View.extend({
@@ -14002,11 +14080,20 @@ app || (app = {});
 
 <<<<<<< HEAD
             this.listenToOnce( this.channelModel, 'request', this.loadSpinner );
+=======
+            return this;
+        },
+
+        // Modal confirm
+        onModalConfirm: function (e) {
+            e.preventDefault();
+>>>>>>> dev-admin-propace
 
             var _this = this,
-                template,
-                target = $(e.currentTarget);
+                action = $(e.target).attr('data-value'),
+                article_name = $(e.target).attr('data-name'),
                 data = {
+<<<<<<< HEAD
                     'codigo_canal': target.data('id'),
                     'change_state': true
 =======
@@ -14017,6 +14104,10 @@ app || (app = {});
                     'change_state': true,
                     'action': action
 >>>>>>> dev-admin-compensar
+=======
+                    'change_state': true,
+                    'action': action
+>>>>>>> dev-admin-propace
                 };
 
             if( this.acceptConfirm instanceof Backbone.View ) {
@@ -14026,15 +14117,18 @@ app || (app = {});
 
             this.acceptConfirm = new app.ConfirmWindow({
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+                model: this.model,
+>>>>>>> dev-admin-propace
                 parameters: {
-                    template: this.templateConfirm( {
-                        channel: target.data('name'),
-                        action: target.data('action'),
-                        count: target.data('inscribed'),
-                        codigo_estado: target.data('state')
-                    } ),
+                    template: this.templateConfirm({
+                        action : action,
+                        article_name: article_name
+                    }),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
+<<<<<<< HEAD
                         _this.channelModel.save(data, {wait: true, patch: true,
 =======
                 model: this.model,
@@ -14047,6 +14141,9 @@ app || (app = {});
                     onConfirm: function () {
                         this.model.save(data, {wait: true,
 >>>>>>> dev-admin-compensar
+=======
+                        this.model.save(data, {wait: true,
+>>>>>>> dev-admin-propace
                             success: function (model, resp) {
                                 // complete proccess
                                 window.Misc.removeSpinner({
@@ -14083,10 +14180,14 @@ app || (app = {});
                                     if( resp.success ){
                                         window.Misc.showAlertBox( confCrop );
 <<<<<<< HEAD
+<<<<<<< HEAD
                                         _this.channelListSearchTable.ajax.reload( null, false );
 =======
 
 >>>>>>> dev-admin-compensar
+=======
+
+>>>>>>> dev-admin-propace
                                     }else{
                                         window.Misc.showAlertBox( confCrop );
                                     }
@@ -14104,6 +14205,7 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD
 <<<<<<< HEAD
 * Class ChannelProfessionItemView extends of Backbone View
 =======
@@ -14436,6 +14538,9 @@ app || (app = {});
 /**
 * Class ArticleSeoView extends of Backbone View
 >>>>>>> dev-admin-compensar
+=======
+* Class ArticleListView extends of Backbone View
+>>>>>>> dev-admin-propace
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -14446,13 +14551,19 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     app.ChannelProfessionsListView = Backbone.View.extend({
         tagName: 'table',
+=======
+    app.ArticleListView = Backbone.View.extend({
+        el: '#articles-content',
+>>>>>>> dev-admin-propace
         templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
         events: {
             //
         },
         parameters: {
+<<<<<<< HEAD
             dataFilter: {}
 =======
     app.ArticleSeoView = Backbone.View.extend({
@@ -14463,19 +14574,28 @@ app || (app = {});
         parameters: {
             codigo_contenido: null
 >>>>>>> dev-admin-compensar
+=======
+			dataFilter: {}
+>>>>>>> dev-admin-propace
         },
 
         /**
         * Constructor Method
         */
 <<<<<<< HEAD
+<<<<<<< HEAD
         initialize : function(opts){
+=======
+        initialize: function (opts) {
+            var _this = this;
+>>>>>>> dev-admin-propace
 
-            // Extend options parameters
+            // extends parameters
             if( opts !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = _.extend({}, this.parameters, opts.parameters);
             }
 
+<<<<<<< HEAD
             // Initialize attributes
 =======
         initialize : function(opts) {
@@ -14498,21 +14618,23 @@ app || (app = {});
             var _this = this;
 <<<<<<< HEAD
 
+=======
+>>>>>>> dev-admin-propace
             // initialize reference to elements
-            this.$formFilter    = this.$('#channel-profession-filter');
-            this.$noResults     = this.$('#article-list > .no-results-filter');
-            this.$wrapPagination    = this.$('.wrap-pagination-professions');
-            this.$blockFiltersMenu  = this.$('#channel-profession-filter-content');
+            this.$formFilter = this.$('#form-article-filter');
+            this.$postsWrap = this.$('#tp_list-content-article');
+            this.$wrapPagination = this.$('.wrap-pagination');
+            this.$blockFiltersMenu = this.$('#content-form-article-filter');
+            this.$noResults = this.$('#article-list > .no-results-filter');
 
 			// set paginations
 			this.$wrapPagination.each(function(index, el) {
-
 				var pagination = new app.Paginator({
 					className: 'right pagination tablet-text-right',
 					collection: _this.collection,
 					parameters: {
-						'nameForm': this.$formFilter,
-						'data': _.extend(_this.parameters.dataFilter, _this.parameters.data)
+						'nameForm': _this.$formFilter,
+						'data': _this.parameters.dataFilter
 					}
 				});
 
@@ -14520,6 +14642,16 @@ app || (app = {});
 
 			}.bind(this));
 
+            // Events Listeners
+			this.listenTo( this.collection, 'add', this.addOne );
+			this.listenTo( this.collection, 'reset', this.addAll );
+			this.listenTo( this.collection, 'request', this.loadSpinner);
+			this.listenTo( this.collection, 'sync', this.responseServer);
+            this.on('getdata', this.getData);
+        },
+
+        render: function () {
+            var _this = this;
             // set block filter
             this.$blockFiltersMenu.each(function(index, el) {
                 var blockFilterMenu = new app.FilterData({
@@ -14528,34 +14660,26 @@ app || (app = {});
                     parameters: {
                         'nameForm': _this.$formFilter,
                         'callBackFilter': function (newDataFilter) {
-                            _this.getData(_.extend(newDataFilter, _this.parameters.data ? { channel: _this.parameters.channel, resource: window._tp.getResource['professions'] } : _this.parameters.data ), true);
+
+                            // navigate to route
+                            // app.AppRouter.navigate(
+                            //     Route.route('contenido.index', _.omit(newDataFilter, function (value, key) {
+                            //         return key === 'codigo_estado' && value == window._tp.getState['active'];
+                            //     })),
+                            //     {trigger: false, replace: true}
+                            // );
+                            _this.getData(newDataFilter, true);
                         },
-                        'dataFilter': _.extend({
-                            channel: _this.parameters.channel
-                        }, _this.parameters.dataFilter)
+                        'dataFilter': _.extend({}, _this.parameters.dataFilter)
                     }
                 });
             });
-
-            // Events Listener
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner );
-            this.listenTo( this.collection, 'sync', this.responseServer );
-
-            // custom events listener
-            this.listenTo( this.collection, 'store', this.storeOne );
-
-             // Events Listener custome
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-
-            this.on('getdata', this.getData);
         },
 
         /**
         * get reset data
-        *
+        * @param dataFilter Object
+        * @param replace Boolean
         */
         getData: function  (dataFilter, replace) {
             dataFilter || (dataFilter = {});
@@ -14587,40 +14711,46 @@ app || (app = {});
         },
 
         /**
-        * fires libraries js
-        */
+		* fires libraries js and functions
+		*/
         ready: function () {
-
-            // reload plugins
-        },
-
-        /**
-        * Render view comment by model
-        * @param Object linkChannelModel Model instance
-        */
-        addOne: function (linkChannelModel, collection, opts) {
-            if( _.isUndefined(linkChannelModel.id) ){
-                return;
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
             }
-
-            var view = new app.ChannelProfessionItemView({
-                model: linkChannelModel
-            });
-
-            this.$el.find('tbody').append( view.render().el );
-            this.ready();
         },
 
         /**
-        * Render all view jury of the collection
-        */
-        addAll: function () {
+		* Render view comment by model
+		* @param Object marketPlaceModel Model instance
+		*/
+		addOne: function (articleModel) {
+
+		   var view = new app.ArticleItemView({
+				model: articleModel,
+				parameters: {
+					dataFilter: this.parameters.dataFilter
+				}
+			});
+
+			this.$postsWrap.append( view.render().el );
+
+            if( (this.collection.indexOf(articleModel) + 1) >= this.collection.length ) {
+                this.ready();
+            }
+		},
+
+		/**
+		* Render all view Marketplace of the collection
+		*/
+		addAll: function () {
             if(!this.collection.length) {
                 this.$noResults.show();
+                window.Misc.removeSpinner({'wrap': this.$postsWrap});
             }else {
                 this.$noResults.hide();
             }
 
+<<<<<<< HEAD
             this.$el.find('tbody').html('');
             this.collection.forEach( this.addOne, this );
         },
@@ -14712,10 +14842,30 @@ app || (app = {});
                 'removeWithBackspace' : true,
                 'minChars' : 1,
                 'placeholderColor' : '#666666'
+=======
+			this.$postsWrap.html('');
+			this.collection.forEach( this.addOne, this );
+		},
+
+        /**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+			window.Misc.setSpinner( this.$postsWrap );
+		},
+
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+			window.Misc.removeSpinner({
+                'wrap': this.$postsWrap
+>>>>>>> dev-admin-propace
             });
         }
    });
 
+<<<<<<< HEAD
 })(jQuery, this, this.document);
 
 /**
@@ -14857,6 +15007,13 @@ app || (app = {});
         },
 
         /**
+=======
+			// set result count
+			this.resultCount(this.collection.state);
+		},
+
+		/**
+>>>>>>> dev-admin-propace
 		* set result count
 		* @param Object states
 		*/
@@ -14873,12 +15030,24 @@ app || (app = {});
 
 			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
 
-			this.$('.wrap-result-count-professions').html(this.templateResultCount({
+			this.$('.wrap-result-count').html(this.templateResultCount({
 				'from': fromResult,
 				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
 				'totalRecords': this.collection.state.totalRecords
 			}));
+		},
+
+		/**
+		* change order by
+		*/
+		onOrdering: function (e) {
+			var orderBy = $(e.target).find('option:selected').val();
+			// filter new data
+			this.trigger('getdata', {
+				orderBy: orderBy
+			});
 		}
+<<<<<<< HEAD
 =======
                     app.AppRouter.navigate( Route.route('comunidad.categoria.edit',{categoria: this.model.get('codigo_categoria_canal')}) );
 
@@ -14899,15 +15068,22 @@ app || (app = {});
         }
 >>>>>>> dev-admin-compensar
    });
+=======
+    });
+>>>>>>> dev-admin-propace
 
 })(jQuery, this, this.document);
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
 * Class ChannelUserItemView extends of Backbone View
 =======
 * Class CategoyListView extends of Backbone View
 >>>>>>> dev-admin-compensar
+=======
+* Class ArticleSeoView extends of Backbone View
+>>>>>>> dev-admin-propace
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -14917,6 +15093,7 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+<<<<<<< HEAD
 <<<<<<< HEAD
     app.ChannelUserItemView = Backbone.View.extend({
         tagName: 'li',
@@ -14935,70 +15112,99 @@ app || (app = {});
             'click .success': 'onModalConfirm',
             'click .danger': 'onModalConfirm'
 >>>>>>> dev-admin-compensar
+=======
+    app.ArticleSeoView = Backbone.View.extend({
+        el: '#tab_general',
+        events: {
+            'submit #form-article-seo-general': 'addArticleSeo'
+>>>>>>> dev-admin-propace
         },
         parameters: {
-            dataFilter: {}
+            codigo_contenido: null
         },
 
         /**
 <<<<<<< HEAD
         * Constructor Method
         */
-        initialize: function (opts) {
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ) {
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
 
-            // Events Listener
-			this.listenTo( this.model, "change", this.render );
-            this.listenTo( this.model, 'destroy', this.remove );
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
         },
 
         /*
         * Render View Element
         */
-        render: function () {
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-            return this;
+        render: function() {
+            // Initialize attributes
+            this.$tags_contenido = this.$('#tags_contenido');
+
+            if(this.model.id){
+                this.referenceViews();
+            }
         },
 
         /**
-        * remove DOM element
+        * Fires before of run render function
         */
-        remove: function () {
-            this.$el.fadeOut('fast', function() {
-                this.$el.remove();
-            }.bind(this));
+        beforeRender: function () {
+            //
         },
 
-        onModalConfirm: function (e) {
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+            this.renderTagsPost();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            //
+        },
+
+        /*
+         * Add article seo
+        */
+        addArticleSeo: function (e) {
             e.preventDefault();
-            e.stopPropagation();
 
-            var _this = this,
-                collection = this.model.collection,
-                type = $(e.currentTarget).data('type')
-                body_message = $(e.currentTarget).data('message'),
-                attributes = this.model.toJSON();
+            var data = window.Misc.formToJson( e.target );
+            data.seo = true;
+            data.seo_general = true;
+            data.update_tags = true;
 
-            this.acceptConfirm = new app.ConfirmWindow({
-                model: this.model,
-                parameters: {
-                    template: !body_message ? _.template($("#confirm-user-tpl").html() || "") : _.template($("#confirm-activation-user-tpl").html() || ""),
-                    titleConfirm: type === 'delete' ? 'Eliminar usuario' : 'Activación de usuario',
-                    bodyMessage: body_message ? body_message : null,
-                    type: type,
-                    callBack: function (respState, resp, dataFilter) {
-
-                        if( respState ) {
-                            window.Misc.showAlertBox({
-                                text: resp.message !== undefined ? resp.message : '...',
-                                type: 'success'
-                            });
-
+<<<<<<< HEAD
                             window.Misc.removeSpinner({
                                 'wrap': _this.$el.parents(),
                                 'direct': false
@@ -15173,19 +15379,42 @@ app || (app = {});
 >>>>>>> dev-admin-compensar
                 }
             });
+=======
+            this.model.save( data, {patch: true, wait: true} );
+        },
+>>>>>>> dev-admin-propace
 
-            this.acceptConfirm.render();
+        /**
+        * Init Tags Input
+        */
+        renderTagsPost: function () {
+
+            this.$tags_contenido.tagsInput({
+                'autocomplete_url': document.url + Route.route('tag.index'),
+                'autocomplete': { selectFirst:true, width:'300px', autoFill:true },
+                'height': 'auto',
+                'width': '100%',
+                'interactive': true,
+                'defaultText': 'Agrega una etiqueta',
+                'removeWithBackspace' : true,
+                'minChars' : 1,
+                'placeholderColor' : '#666666'
+            });
         }
-    });
+   });
 
 })(jQuery, this, this.document);
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
 * Class ChannelUserListView extends of Backbone View
 =======
 * Class ChannelCreateEditView extends of Backbone View
 >>>>>>> dev-admin-compensar
+=======
+* Class CategoryCreateEditView extends of Backbone View
+>>>>>>> dev-admin-propace
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -15196,14 +15425,19 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     app.ChannelUserListView = Backbone.View.extend({
         templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
         templateUsersSearch: _.template( ($('#search-users-toggle-tpl').html() || '') ),
+=======
+    app.CategoryCreateEditView = Backbone.View.extend({
+        el: '#category-content',
+>>>>>>> dev-admin-propace
         events: {
-            'click .btn-add': 'onUserSearchToggle',
-            'submit #form-user-channel': 'onAddUser'
+            'submit #form-category': 'addCategory'
         },
         parameters: {
+<<<<<<< HEAD
 			dataFilter: {}
 =======
     app.ChannelCreateEditView = Backbone.View.extend({
@@ -15219,11 +15453,15 @@ app || (app = {});
         parameters: {
             //
 >>>>>>> dev-admin-compensar
+=======
+
+>>>>>>> dev-admin-propace
         },
 
         /**
         * Constructor Method
         */
+<<<<<<< HEAD
 <<<<<<< HEAD
         initialize: function (opts) {
             var _this = this;
@@ -15239,6 +15477,13 @@ app || (app = {});
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 >>>>>>> dev-admin-compensar
+=======
+        initialize : function(opts) {
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+>>>>>>> dev-admin-propace
 
             //Init Attribute
             this.configAlert = {
@@ -15248,6 +15493,7 @@ app || (app = {});
                 'speedClose': 500
             };
 
+<<<<<<< HEAD
 <<<<<<< HEAD
             // initialize reference to elements
             this.$formFilter    = this.$('#channel-user-filter');
@@ -15289,25 +15535,26 @@ app || (app = {});
                     }
                 });
             });
+=======
+            this.channelCategoryModel = new app.ChannelCategoryModel();
+>>>>>>> dev-admin-propace
 
-            // Events Listeners
-			this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-			this.listenTo( this.collection, 'request', this.loadSpinner);
-			this.listenTo( this.collection, 'sync', this.responseServer);
-            if(!_.isUndefined(this.parameters.channel)){
-                this.on('getdata', this.getData);
-            }
+            // Events Listener
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
         },
 
-        render: function () {
+        /*
+        * Render View Element
+        */
+        render: function() {
             //
         },
 
         /**
-        * get reset data
-        *
+        * Load spinner on the request
         */
+<<<<<<< HEAD
         getData: function  (dataFilter, replace) {
             dataFilter || (dataFilter = {});
             replace || (replace = false);
@@ -15364,76 +15611,65 @@ app || (app = {});
                 window.initComponent.configEllipsis();
             }
         },
-
-        /**
-		* Render view comment by model
-		* @param Object UserChannelModel Model instance
-		*/
-		addOne: function (UserChannelModel) {
-
-            if (UserChannelModel.changed && UserChannelModel.changed.success != false) {
-                var view = new app.ChannelUserItemView({
-                    model: UserChannelModel,
-                    parameters: {
-                        dataFilter: this.parameters.dataFilter
-                    }
-                });
-
-                this.$postsWrap.append( view.render().el );
-
-                if( (this.collection.indexOf(UserChannelModel) + 1) >= this.collection.length ) {
-                    this.ready();
-                }
-            }
-		},
-
-		/**
-		* Render all view Course of the collection
-		*/
-		addAll: function () {
-
-            if(!this.collection.length) {
-                this.$noResults.show();
-            }else {
-                this.$noResults.hide();
-            }
-
-			this.$postsWrap.html('');
-			this.collection.forEach( this.addOne, this );
-		},
-
-        /**
-		* Load spinner on the request
-		*/
-		loadSpinner: function ( target, xhr, opts ) {
-			window.Misc.setSpinner( this.$el );
-		},
-
-        /**
-		* response of the server
-		*/
-		responseServer: function ( target, resp, opts ) {
-			window.Misc.removeSpinner({
-                'wrap': this.$el,
-				'direct': false
-            });
-
-			// set result count
-			this.resultCount(this.collection.state);
-		},
-
-        // Slide compenent search user
-        onUserSearchToggle: function (e) {
-            e.preventDefault();
-
-            // Render template in mode hide
-            this.$usersSearch.html( this.templateUsersSearch() ).hide();
-            this.$usersSearch.slideToggle('slow');
+=======
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
         },
 
-        // Add user collection
-        onAddUser: function (e) {
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+>>>>>>> dev-admin-propace
+
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
+            });
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+            if( _.isObject( resp.errors ) ) {
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+
+                    window.Misc.showAlertBox(this.configAlert);
+                    app.AppRouter.navigate( Route.route('comunidad.categoria.edit',{categoria: this.model.get('codigo_categoria_canal')}) );
+
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                }
+            }
+        },
+
+        /*
+         * Add category
+        */
+        addCategory: function (e) {
             e.preventDefault();
+<<<<<<< HEAD
             e.stopPropagation();
 =======
 
@@ -15682,15 +15918,26 @@ app || (app = {});
         }
    });
 >>>>>>> dev-admin-compensar
+=======
+
+            var data = window.Misc.formToJson( e.target )
+            this.model.save( data, {wait: true} );
+        }
+   });
+>>>>>>> dev-admin-propace
 
 })(jQuery, this, this.document);
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
 * Class PublishChannelsItemView extends of Backbone View
 =======
 * Class ChannelListView extends of Backbone View
 >>>>>>> dev-admin-compensar
+=======
+* Class CategoyListView extends of Backbone View
+>>>>>>> dev-admin-propace
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -15700,6 +15947,7 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
+<<<<<<< HEAD
 <<<<<<< HEAD
     app.PublishChannelsItemView = Backbone.View.extend({
         tagName: 'li',
@@ -15713,11 +15961,21 @@ app || (app = {});
         templateConfirm: _.template( ($('#confirm-channel-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
+=======
+    app.CategoyListView = Backbone.View.extend({
+
+        el: '#category-content',
+        templateConfirm: _.template( ($('#confirm-category-tpl').html() || '') ),
+        events: {
+>>>>>>> dev-admin-propace
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click .success': 'onModalConfirm',
             'click .danger': 'onModalConfirm'
+<<<<<<< HEAD
 >>>>>>> dev-admin-compensar
+=======
+>>>>>>> dev-admin-propace
         },
         parameters: {
             dataFilter: {}
@@ -15725,27 +15983,187 @@ app || (app = {});
 
         /**
 <<<<<<< HEAD
+<<<<<<< HEAD
         * Constructor Method
         */
         initialize: function (opts) {
             //
+=======
+         * Constructor Method
+         */
+        initialize : function(opts) {
+            this.channelCategoryModel = new app.ChannelCategoryModel();
+>>>>>>> dev-admin-propace
         },
 
         /*
-        * Render View Element
-        */
-        render: function () {
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
+         * Render View Element
+         */
+        render: function() {
 
-            return this;
+            // Initialize attributes
+            this.$searchState       = this.$('#codigo_estado');
+            this.$searchNombre      = this.$('#nombre_categoria_canal');
+            this.$categoryListSearchTable    = this.$('#category-list-search-table');
+
+            // overwrite model id attribute
+            this.referenceViews();
+        },
+
+        /**
+         * reference to views
+         */
+        referenceViews: function () {
+
+            var _this = this;
+            this.categoryListSearchTable = this.$categoryListSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('comunidad.categoria.index') ),
+                    data: function( data ) {
+                        data.nombre_categoria_canal   = _this.$searchNombre.val();
+                        data.codigo_estado  = _this.$searchState.val();
+                    },
+                },
+                columns: [
+                    { data: 'nombre_categoria_canal', name: 'nombre_categoria_canal'       },
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            var ucFirst = full.nombre_categoria_canal.charAt(0).toUpperCase() + full.nombre_categoria_canal.slice(1)
+
+                            return '<a href="' + window.Misc.urlFull(Route.route('comunidad.categoria.edit', {categorium: full.codigo_categoria_canal}) ) + '" title="Ver categoría" style="color:#3FC1A5">'+ucFirst+'</a>';
+                        }
+                    },
+                    {
+                        targets: 1,
+                        width: '10%',
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="'+ window.Misc.urlFull(Route.route('comunidad.categoria.edit', {categorium: full.codigo_categoria_canal}) ) +'" title="Editar categoría" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
+                                '<a title="Inactivar categoría" data-id="'+ full.codigo_categoria_canal +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                    if ( data.codigo_estado == window._tp.getState['inactive'] ) {
+                        $(row).find('.green').attr( "class", "glyphicon glyphicon-remove red" );
+                        $(row).find('.success').attr( "title", "Activar categoría" );
+                    }if(data.codigo_estado == window._tp.getState['active']){
+                        $(row).find('.red').attr( "class", "glyphicon glyphicon-ok green" );
+                    }
+                }
+            });
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$gridSearchTable );
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.categoryListSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchState.val('');
+            this.$searchNombre.val('');
+
+            this.categoryListSearchTable.ajax.reload();
+        },
+
+        // Modal confirm
+        onModalConfirm: function (e) {
+            e.preventDefault();
+
+            this.listenToOnce( this.channelCategoryModel, 'request', this.loadSpinner );
+
+            var _this = this,
+                data = {
+                    'codigo_categoria_canal': $(e.currentTarget).data('id'),
+                    'change_state': true
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.channelCategoryModel.save(data, {wait: true, patch: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( confCrop );
+                                        _this.categoryListSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
         }
     });
 
 })(jQuery, this, this.document);
 
 /**
-* Class PublishCreateEditView extends of Backbone View
+* Class ChannelCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -15755,18 +16173,15 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.PublishCreateEditView = Backbone.View.extend({
-        el: '#publish-content',
-        templateCalendar: _.template( ($('#module-resource-calendar-tpl').html() || '') ),
-        templateBlog: _.template( ($('#module-resource-blog-tpl').html() || '') ),
-        templateCourse: _.template( ($('#module-resource-course-tpl').html() || '') ),
-        templateProgram: _.template( ($('#module-resource-program-tpl').html() || '') ),
-        events: { 
-            'submit #form-publish-channels': 'addPublish',
-            'change #codigo_modulo': 'onDataModule',
-            'change #codigo_recurso_modulo': 'onResourceModule',
-            'ifChanged #publish_general': 'onPublishGeneral',
-            'ifChanged .publish_channels': 'onPublishchannels'
+    app.ChannelCreateEditView = Backbone.View.extend({
+        el: '#channel-content',
+        templateProfessionSearch: _.template( ($('#search-professions-toggle-tpl').html() || '') ),
+        events: {
+            'click .round-button': 'onModal',
+            'submit #form-channel': 'addChannel',
+            'click .btn-add-profession': 'onProfessionSearchToggle',
+            'submit #form-profession-channel': 'onAddProfession',
+            'click #profession-tab': 'onGetProfessions'
         },
         parameters: {
             //
@@ -15776,221 +16191,135 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
-            // initialize reference to elements
-            this.$sectionContent = this.$('#content-list-channels');
-            this.$postsWrap = this.$('#list-channels-publish');
-            this.$noResults = this.$('#content-list-channels > .no-results-filter');
 
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
             this.configAlert = {
                 'wrapper': '#main-wrap',
-                'closeTime': 20000,
+                'closeTime': 6000,
                 'speedOpen': 500,
                 'speedClose': 500
             };
 
-            // initialize model
-            this.model = new app.PublishModel();
+            this.$professionsSearch = this.$('#search-professions-toggle');
 
-            // initialize collection
-            this.channelsContentList = new app.ChannelsContentList();
+            this.channelCategoryModel = new app.ChannelCategoryModel();
+            this.channelProfessionList = new app.ChannelProfessionsList();
 
-            // Events Listeners
+            // Events Listener
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
-			this.listenTo( this.channelsContentList, 'add', this.addOne );
-			this.listenTo( this.channelsContentList, 'reset', this.addAll );
-			this.listenTo( this.channelsContentList, 'change', this.addAll );
-			this.listenTo( this.channelsContentList, 'request', this.loadSpinner);
-			this.listenTo( this.channelsContentList, 'sync', this.responseServer);
         },
 
         /*
         * Render View Element
         */
         render: function() {
-            //
+            this.$searchName = this.$('#nombnre_profesion_persona');
+            this.referenceViews();
         },
 
         /**
-		* Render view comment by model
-		* @param Object channelContent Model instance
+		* fires libraries js and functions
 		*/
-		addOne: function (channelContent) {
-            if(channelContent.get('codigo_canal')){
-                var view = new app.PublishChannelsItemView({
-                    model: channelContent
-                });
-
-                this.$postsWrap.append( view.render().el );
-
-                if( (this.channelsContentList.indexOf(channelContent) + 1) >= this.channelsContentList.length ) {
-                    this.ready();
-                }
-            }
-		},
-
-		/**
-		* Render all view Course of the collection
-		*/
-		addAll: function () {
-
-            if(!this.channelsContentList.length) {
-                this.$noResults.show();
-            }else {
-                this.$noResults.hide();
-            }
-
-			this.$postsWrap.html('');
-			this.channelsContentList.forEach( this.addOne, this );
-		},
-
-        /**
-        * fires libraries jscourseModel
-        */
         ready: function () {
-            if( typeof window.initComponent.select2Trigger == 'function' ){
+
+            if(typeof window.initComponent.select2Trigger == 'function' ){
                 window.initComponent.select2Trigger();
             }
-
-            if( typeof window.initComponent.icheckTrigger == 'function' ){
-                window.initComponent.icheckTrigger();
-            }
         },
 
-        // Get data module
-        onDataModule: function (e) {
+        // Reference to view
+        referenceViews: function () {
+            var _this = this;
+
+            // View list users channel
+            this.userChannelModel = new app.UserChannelModel();
+
+            var channelUserListView = new app.ChannelUserListView({
+                el: this.$('.tp_x_content'),
+				model: this.userChannelModel,
+                collection: this.collection,
+				parameters: {
+                    data: _this.parameters.dataFilter,
+                    channel: _this.model.get('codigo_canal')
+				}
+			});
+
+            channelUserListView.trigger('getdata', {channel: this.model.get('codigo_canal')});
+        },
+
+        onGetProfessions: function () {
+
+            // View list professions channel
+            channelProfessionsListView = new app.ChannelProfessionsListView({
+                el: this.$('.tp_x_content'),
+                collection: this.channelProfessionList,
+				parameters: {
+                    channel: this.model.get('codigo_canal'),
+                    data: { resource: window._tp.getResource['professions'] }
+				}
+            });
+
+            channelProfessionsListView.trigger('getdata', {
+                channel: this.model.get('codigo_canal'),
+                resource: window._tp.getResource['professions']
+            });
+        },
+
+        // Slide compenent search profession
+        onProfessionSearchToggle: function (e) {
             e.preventDefault();
-            var module_code = $(e.target).val();
 
-            if(module_code == window._tp.getModule['calendar']){
-                this.$('#module-resource').html( this.templateCalendar );
-            }
-
-            if(module_code == window._tp.getModule['course']){
-                this.$('#module-resource').html( this.templateCourse );
-            }
-
-            if(module_code == window._tp.getModule['blog']){
-                this.$('#module-resource').html( this.templateBlog );
-            }
-
-            if(module_code == window._tp.getModule['program']){
-                this.$('#module-resource').html( this.templateProgram );
-            }
-
+            // Render template in mode hide
+            this.$professionsSearch.html( this.templateProfessionSearch() ).hide();
+            this.$professionsSearch.slideToggle('slow');
             this.ready();
-            this.onClearCollection();
         },
 
-        // Get data resource module
-        onResourceModule: function (e) {
+        // Add user collection
+        onAddProfession: function (e) {
             e.preventDefault();
 
-            var resource_module = $(e.target).val(),
-                module_code = this.$('#codigo_modulo').val(),
-                type = 'list';
+            var _this = this,
+                data = window.Misc.formToJson( e.target );
 
-            if(resource_module){
-                this.channelsContentList.fetch({data: {tipo_contenido: module_code, id_contenido: resource_module, type: type}, reset: true});
-            }
+            data.channel = this.model.get('codigo_canal');
+            data.codigo_tabla_vinculo_canal = window._tp.getResource['professions'];
 
-            this.onClearCollection();
-        },
+            // Init spinner
+            window.Misc.setSpinner( this.$el );
 
-        // Clear collection list wiew
-        onClearCollection: function () {
-            if(this.channelsContentList.length){
-                var collection = this.channelsContentList;
-                _.each(_.clone(collection.models), function(model) {
-                    model.clear();
-                    collection.remove(model, {reset: true});
-                });
-            }
-        },
+            this.channelProfessionList.trigger('store', data);
 
-        // Remove checkboxes cheched
-        onPublishGeneral: function (e) {
-            e.preventDefault();
-            var checkedChannels = this.$('.publish_channels').parent('[class*="icheckbox"]');
-
-            // for (var i = 0; i < checkedChannels.length; i++) {
-            //     if (this.$(checkedChannels[i]).hasClass("checked")) {
-            //         this.$(checkedChannels[i]).iCheck('uncheck');
-            //     }
-            // }
-        },
-
-        // Remove chechbox general
-        onPublishchannels: function () {
-            var checkedChannels = this.$('#publish_general').parent('[class*="icheckbox"]');
-
-            // if (this.$(checkedChannels).hasClass("checked")) {
-            //     this.$(checkedChannels).iCheck('uncheck');
-            // }
-        },
-
-        addPublish: function (e) {
-            e.preventDefault();
-
-            var data = window.Misc.formToJson( e.target );
-
-            if(!data.codigo_modulo){
-                window.Misc.showAlertBox( {text: 'Debes seleccionar un módulo', type: 'alert'} );
-                return;
-            }
-
-            if(!data.codigo_recurso_modulo){
-                var resource = '';
-
-                if(data.codigo_modulo == window._tp.getModule['calendar']){
-                    resource = 'un evento';
-                }
-
-                if(data.codigo_modulo == window._tp.getModule['course']){
-                    resource = 'un curso';
-                }
-
-                if(data.codigo_modulo == window._tp.getModule['blog']){
-                    resource = 'un blog';
-                }
-
-                if(data.codigo_modulo == window._tp.getModule['program']){
-                    resource = 'una convocatoria';
-                }
-
-                window.Misc.showAlertBox( {text: 'Debes seleccionar ' + resource, type: 'alert'} );
-                return;
-            }
-
-            if(!data.channel){
-                window.Misc.showAlertBox( {text: 'Debes seleccionar mínimo un canal o la opción general', type: 'alert'} );
-                return;
-            }
-
-            this.model.save( data, {wait: true} );
-
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
         },
 
         /**
         * Load spinner on the request
         */
         loadSpinner: function () {
-            window.Misc.setSpinner( this.$sectionContent );
+            window.Misc.setSpinner( this.$el );
         },
 
         /**
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
-            var _this = this;
-
             window.Misc.removeSpinner({
-                wrap: this.$sectionContent,
+                wrap: this.$el,
                 direct: false
             });
 
             // response success or error
-            var type = resp.success ? 'success' : 'alert',
+            var _this = this,
+                type = resp.success ? 'success' : 'alert',
                 text = resp.success ?
                         (resp.message !== undefined ? resp.message : '...')
                             : resp.errors;
@@ -16016,27 +16345,50 @@ app || (app = {});
             //complete proccess
             if( resp.success !== undefined ) {
                 if( resp.success ){
-                    window.Misc.showAlertBox( this.configAlert );
-                    this.onClearCollection();
-                    this.clearFields();
+                    window.Misc.showAlertBox(this.configAlert);
+
+                    if(resp.redirect){
+                        setTimeout(function(){
+                            window.Misc.redirect( app.AppRouter.navigate( Route.route('comunidad.canal.edit',{canal: _this.model.get('codigo_canal') }) ) );
+                        }, 3000);
+                    }
                 }else {
-                    window.Misc.showAlertBox( this.configAlert );
+                    window.Misc.showAlertBox(this.configAlert);
                 }
             }
         },
 
-        clearFields: function () {
-            this.$('#codigo_modulo').val('');
-            this.$('#section-content-resource').remove();
-            this.onPublishchannels();
-        }
+        /*
+         * Add channel
+        */
+        addChannel: function (e) {
+            e.preventDefault();
 
-    });
+            var data = window.Misc.formToJson( e.target )
+            this.model.save( data, {wait: true} );
+        },
+
+        // Open modal view
+        onModal: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.modalChannelCategory = new app.FormSampleWindow({
+                model: this.channelCategoryModel,
+                parameters: {
+                    template: _.template( ($('#form-modal-tpl').html() || '') ),
+                    title: 'Agregar categoría'
+                }
+            });
+
+            this.modalChannelCategory.render();
+        }
+   });
 
 })(jQuery, this, this.document);
 
 /**
-* Class CourseContentItemView extends of Backbone View
+* Class ChannelListView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -16046,76 +16398,127 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.CourseContentItemView = Backbone.View.extend({
-        tagName: 'li',
-        className: 'dd-item dd3-item',
-        templateCourseContent: _.template( ($('#item-attachment-theme-tpl').html() || '') ),
-        templateConfirm: _.template( ($('#course-attachment-delete-tpl').html() || '') ),
+    app.ChannelListView = Backbone.View.extend({
+
+        el: '#channel-content',
+        templateConfirm: _.template( ($('#confirm-channel-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
-            'click .edit-course-content': 'onEdit',
-            'click .active-course-content-theme': 'onModalConfirm',
-            'click .inactive-course-content-theme': 'onModalConfirm',
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'click .success': 'onModalConfirm',
+            'click .danger': 'onModalConfirm'
         },
-		parameters: {
-		   template: 'templateCourseContent'
-		},
+        parameters: {
+            dataFilter: {}
+        },
+
         /**
-        * Constructor Method
-        */
-        initialize: function (opts) {
+         * Constructor Method
+         */
+        initialize : function(opts) {
             // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ) {
-
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
-
-            this.$el.data('codigo_contenido_curso', this.model.get('codigo_contenido_curso'));
-            this.$el.data('orden_contenido_curso', this.model.get('orden_contenido_curso'));
-
-            // Events Listener
-			this.listenTo( this.model, "change", this.render );
+            
+            this.channelModel = new app.ChannelModel();
         },
 
         /*
-        * Render View Element
-        */
-        render: function () {
-            var attributes = this.model.toJSON();
-			this.$el.html( this[this.parameters.template](attributes) );
+         * Render View Element
+         */
+        render: function() {
 
-            return this;
+            // Initialize attributes
+            this.$channelListSearchTable    = this.$('#channel-list-search-table');
+            this.$searchNombre              = this.$('#nombre_canal');
+            this.$searchState               = this.$('#codigo_estado');
+
+            // overwrite model id attribute
+            this.referenceViews();
         },
 
-        /*
-        * Modal edit content
+        /**
+         * reference to views
+         */
+        referenceViews: function () {
+
+            var _this = this;
+            this.channelListSearchTable = this.$channelListSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('comunidad.canal.index') ),
+                    data: function( data ) {
+                        data.nombre_canal   = _this.$searchNombre.val();
+                        data.codigo_estado  = _this.$searchState.val();
+                    },
+                },
+                columns: [
+                    { data: 'nombre_canal', name: 'nombre_canal'       },
+                    { data: 'descripcion_canal',  name: 'descripcion_canal' },
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            var ucFirst = full.nombre_canal.charAt(0).toUpperCase() + full.nombre_canal.slice(1);
+                            return '<a href="' + window.Misc.urlFull(Route.route('comunidad.canal.edit', {canal: full.codigo_canal}) ) + '" title="Ver canal" style="color:#3FC1A5">'+ucFirst+'</a>';
+                        }
+                    },
+                    {
+                        targets: 2,
+                        width: '10%',
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} )
+                        }
+                    }
+                ]
+            });
+        },
+
+        /**
+        * Load spinner on the request
         */
-        onEdit: function (e) {
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$gridSearchTable );
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.channelListSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
             e.preventDefault();
 
-            this.sendCourseContent = new app.CourseContentWindow({
-                model: this.model,
-                parameters: {
-                    data:{
-                        codigo_contenido_curso: this.model.get('codigo_contenido_curso'),
-                        codigo_curso: this.parameters.codigo_curso,
-                        codigo_tema_curso: this.model.get('codigo_tema_curso')
-                    }
-                }
-            });
+            this.$searchState.val('');
+            this.$searchNombre.val('');
 
-            this.sendCourseContent.render();
+            this.channelListSearchTable.ajax.reload();
         },
 
-
-        /*
-        * Modal Confirm
-        */
+        // Modal confirm
         onModalConfirm: function (e) {
             e.preventDefault();
-            e.stopPropagation();
+
+            this.listenToOnce( this.channelModel, 'request', this.loadSpinner );
 
             var _this = this,
+                template,
+                target = $(e.currentTarget);
                 data = {
+<<<<<<< HEAD
 =======
          * Constructor Method
          */
@@ -16223,6 +16626,9 @@ app || (app = {});
                 data = {
                     'codigo_canal': target.data('id'),
 >>>>>>> dev-admin-compensar
+=======
+                    'codigo_canal': target.data('id'),
+>>>>>>> dev-admin-propace
                     'change_state': true
                 };
 
@@ -16233,11 +16639,20 @@ app || (app = {});
 
             this.acceptConfirm = new app.ConfirmWindow({
 <<<<<<< HEAD
+<<<<<<< HEAD
                 model: this.model,
+=======
+>>>>>>> dev-admin-propace
                 parameters: {
-                    template: this.templateConfirm,
+                    template: this.templateConfirm( {
+                        channel: target.data('name'),
+                        action: target.data('action'),
+                        count: target.data('inscribed'),
+                        codigo_estado: target.data('state')
+                    } ),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
+<<<<<<< HEAD
                         this.model.save(data, {wait: true,
 =======
                 parameters: {
@@ -16251,6 +16666,9 @@ app || (app = {});
                     onConfirm: function () {
                         _this.channelModel.save(data, {wait: true, patch: true,
 >>>>>>> dev-admin-compensar
+=======
+                        _this.channelModel.save(data, {wait: true, patch: true,
+>>>>>>> dev-admin-propace
                             success: function (model, resp) {
                                 // complete proccess
                                 window.Misc.removeSpinner({
@@ -16281,14 +16699,19 @@ app || (app = {});
                                     'type': type
                                 }
 <<<<<<< HEAD
+<<<<<<< HEAD
                                 _.extend(_this.configAlert, config);
 =======
                                 confCrop =  $.extend({}, _this.configAlert, config);
 >>>>>>> dev-admin-compensar
+=======
+                                confCrop =  $.extend({}, _this.configAlert, config);
+>>>>>>> dev-admin-propace
 
                                 //complete proccess
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
+<<<<<<< HEAD
 <<<<<<< HEAD
                                         window.Misc.showAlertBox({
                                             text: resp.message,
@@ -16307,6 +16730,12 @@ app || (app = {});
                                     }else{
                                         window.Misc.showAlertBox( confCrop );
 >>>>>>> dev-admin-compensar
+=======
+                                        window.Misc.showAlertBox( confCrop );
+                                        _this.channelListSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+>>>>>>> dev-admin-propace
                                     }
                                 }
                             }
@@ -16317,20 +16746,28 @@ app || (app = {});
 
             this.acceptConfirm.render();
 <<<<<<< HEAD
+<<<<<<< HEAD
         },
 =======
         }
 >>>>>>> dev-admin-compensar
+=======
+        }
+>>>>>>> dev-admin-propace
     });
 
 })(jQuery, this, this.document);
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
 * Class CourseCreateEditView extends of Backbone View
 =======
 * Class ChannelProfessionItemView extends of Backbone View
 >>>>>>> dev-admin-compensar
+=======
+* Class ChannelProfessionItemView extends of Backbone View
+>>>>>>> dev-admin-propace
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -16341,17 +16778,21 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     app.CourseCreateEditView = Backbone.View.extend({
         el: '#course-content',
         templateUrlExternal: _.template( ($('#url-external-course-tpl').html() || '') ),
+=======
+    app.ChannelProfessionItemView = Backbone.View.extend({
+        tagName: 'tr',
+        template: _.template( ($('#list-assignment-profession-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-channel-profession-tpl').html() || '') ),
+>>>>>>> dev-admin-propace
         events: {
-            'submit #form-course': 'addCourse',
-            'change #codigo_orientacion_curso': 'onFields',
-            'click #twitter-tab': 'onRenderViewTabTwitter',
-            'click #facebook-tab': 'onRenderViewTabFacebook',
-            'apply.daterangepicker #fecha_apertura_curso': 'onDate'
+            'click .danger': 'onRemove'
         },
         parameters: {
+<<<<<<< HEAD
             codigo_curso: null
 =======
     app.ChannelProfessionItemView = Backbone.View.extend({
@@ -16364,11 +16805,15 @@ app || (app = {});
         parameters: {
             //
 >>>>>>> dev-admin-compensar
+=======
+            //
+>>>>>>> dev-admin-propace
         },
 
         /**
         * Constructor Method
         */
+<<<<<<< HEAD
 <<<<<<< HEAD
         initialize : function(opts) {
             _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyFile', 'onDeleteFile', 'onCompleteLoadFile', 'onCompleteFetchFiles');
@@ -16397,164 +16842,107 @@ app || (app = {});
 
                 return _this;
             });
+=======
+        initialize: function (opts) {
+            if( opts !== undefined && _.isObject(opts.parameters) )
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+>>>>>>> dev-admin-propace
 
-            if(this.model.id){
-                this.fieldsShow(this.$el.find('#codigo_orientacion_curso').val());
-            }
-            
-            // Events Listener
-            this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
+            // initialize attributes
 
-            // Events listener custom
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
+            // Events listeners
+            this.listenTo(this.model, 'destroy', this.remove);
+            this.listenTo(this.model, 'request', this.loadSpinner);
+            this.listenTo(this.model, 'sync', this.responseServer);
         },
 
-        /*
+        /**
         * Render View Element
         */
-        render: function() {
-            // references
-            this.$wrapperCourseThemes = this.$('#wrapper-render-themes');
+        render: function () {
+            var attributes = this.model.toJSON();
 
-            // Initialize attributes
-            this.$formCreate = this.$('#form-course');
-            this.$formAddThemes = this.$('#form-add-themes-course');
-            this.$wrapperImgToCrop = this.$('#wrap-course-uploader-tocrop');
+            this.$el.html( this.template(attributes) );
 
-            this.referenceViews();
+            // references to elements
+
+            return this;
         },
 
         /**
-        * Fires before of run render function
+        * remove DOM element
         */
-        beforeRender: function () {
-            //
+        remove: function () {
+
+            this.$el.fadeOut('fast', function() {
+                this.$el.remove();
+            }.bind(this));
         },
 
         /**
-        * Fires before of run render function
+        * Load spinner on the request
         */
-        afterRender: function () {
-            // render uploader and cropper of image
-            this.setImgUploaderCrop();
-            this.ready();
+        loadSpinner: function ( target, xhr, opts ) {
+
+            if( target instanceof Backbone.Model )
+                window.Misc.setSpinner( this.$el );
         },
 
         /**
-        * fires libraries js
+        * response of the server
         */
-        ready: function () {
-            var _this = this;
+        responseServer: function ( target, resp, opts ) {
 
-            if( typeof window.initComponent.datepickerTrigger == 'function' ){
-                window.initComponent.datepickerTrigger();
-            }
-
-            // input mask
-            this.$(":input").inputmask();
-        },
-
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-            console.log(this.parameters);
-
-            this.courseThemeView = new app.CourseThemeView({
-                el: this.$wrapperCourseThemes,
-                model: this.model,
-                collection: this.collection
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
             });
-
-            this.courseThemeView.render();
-
-            if( this.$('#section-channel-content').length > 0 ){
-                // Render multiselect channel content
-                this.channelContentView = new app.ChannelContentView({
-                    el: this.$('#section-channel-content'),
-                    parameters:{
-                        id_contenido: this.model.get('codigo_curso'),
-                        tipo_contenido: window._tp.getModule['course']
-                    }
-                });
-            }
-
-            if(this.model.id){
-                this.courseSeoView = new app.CourseSeoView({
-                    model: this.model
-                });
-                this.courseSeoView.render();
-            }
         },
 
         /**
-        * Render view tap facebook
+        * remove item and send a request to the server
         */
-        onRenderViewTabFacebook: function () {     
-            // Tab facebook
-            if ( this.socialSeoView instanceof Backbone.View ){
-                this.socialSeoView.stopListening();
-                this.socialSeoView.undelegateEvents();
-            }
-
-            this.socialSeoView = new app.SocialSeoView({
-                el: '#tab_facebook',
-                model: this.model,
-                parameters: {
-                    social: 'facebook',
-                    fieldimage: 'imagen_facebook',
-                    data: {
-                        nombre: this.model.get('nombre_facebook'),
-                        imagen: this.model.get('imagen_facebook'),
-                        descripcion: this.model.get('descripcion_facebook')
-                    }
-                }
-            });
-            this.socialSeoView.render();
-        },
-
-        /**
-        * Render view tap twitter
-        */
-        onRenderViewTabTwitter: function () {
-            if ( this.socialSeoView instanceof Backbone.View ){
-                this.socialSeoView.stopListening();
-                this.socialSeoView.undelegateEvents();
-            }
-
-            // Tab twitter
-            this.socialSeoView = new app.SocialSeoView({
-                el: '#tab_twitter',
-                model: this.model,
-                parameters: {
-                    social: 'twitter',
-                    fieldimage: 'imagen_twitter',
-                    data: {
-                        nombre: this.model.get('nombre_twitter'),
-                        imagen: this.model.get('imagen_twitter'),
-                        descripcion: this.model.get('descripcion_twitter')
-                    }
-                }
-            });
-            this.socialSeoView.render();
-        },
-
-        // Event change field
-        onFields: function (e) {
+        onRemove: function (e) {
             e.preventDefault();
-            this.fieldsShow($(e.target).val());
-        },
 
-        // Render section url external and survey
-        fieldsShow: function (param) {
-            var urlExternalProgram = this.$el.find('#url-external-course');
+            var action = $(e.currentTarget).attr('data-action'),
+                profession_name = $(e.currentTarget).attr('data-name');
 
-            if( param == window._tp.courseOrientation['external'] ){
-                urlExternalProgram.html( this.templateUrlExternal );
-            }
+            var deleteConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template:this.templateConfirm( {
+                        action : action,
+                        profession_name: profession_name
+                    } ),
+                    titleConfirm: 'Eliminar profesión',
+                    callBack: function (respState, resp, dataFilter) {
 
+                        if( respState ) {
+                            window.Misc.showAlertBox({
+                                text: resp.message !== undefined ? resp.message : '...',
+                                type: 'success'
+                            });
+                        }
+                    }
+                }
+            });
+            deleteConfirm.render();
+        }
+    });
+
+})(jQuery, this, this.document)
+
+/**
+* Class ChannelProfessionsListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+<<<<<<< HEAD
             if( param == window._tp.courseOrientation['internal'] ){
                 $('#url-external-section').remove();
             }
@@ -16841,17 +17229,152 @@ app || (app = {});
             if( target instanceof Backbone.Collection )
                 window.Misc.setSpinner( this.$el );
 >>>>>>> dev-admin-compensar
+=======
+(function ($, window, document, undefined) {
+
+    app.ChannelProfessionsListView = Backbone.View.extend({
+        tagName: 'table',
+        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+            dataFilter: {}
+>>>>>>> dev-admin-propace
         },
 
         /**
-        * response of the server
+        * Constructor Method
         */
 <<<<<<< HEAD
+<<<<<<< HEAD
         responseServer: function ( model, resp, opts ) {
+=======
+        initialize : function(opts){
+>>>>>>> dev-admin-propace
 
-            window.Misc.removeSpinner({
-                wrap: this.$el,
-                direct: false
+            // Extend options parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Initialize attributes
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+
+            // initialize reference to elements
+            this.$formFilter    = this.$('#channel-profession-filter');
+            this.$noResults     = this.$('#article-list > .no-results-filter');
+            this.$wrapPagination    = this.$('.wrap-pagination-professions');
+            this.$blockFiltersMenu  = this.$('#channel-profession-filter-content');
+
+			// set paginations
+			this.$wrapPagination.each(function(index, el) {
+
+				var pagination = new app.Paginator({
+					className: 'right pagination tablet-text-right',
+					collection: _this.collection,
+					parameters: {
+						'nameForm': this.$formFilter,
+						'data': _.extend(_this.parameters.dataFilter, _this.parameters.data)
+					}
+				});
+
+				$(el).html( pagination.render().el );
+
+			}.bind(this));
+
+            // set block filter
+            this.$blockFiltersMenu.each(function(index, el) {
+                var blockFilterMenu = new app.FilterData({
+                    el: el,
+                    collection: _this.collection,
+                    parameters: {
+                        'nameForm': _this.$formFilter,
+                        'callBackFilter': function (newDataFilter) {
+                            _this.getData(_.extend(newDataFilter, _this.parameters.data ? { channel: _this.parameters.channel, resource: window._tp.getResource['professions'] } : _this.parameters.data ), true);
+                        },
+                        'dataFilter': _.extend({
+                            channel: _this.parameters.channel
+                        }, _this.parameters.dataFilter)
+                    }
+                });
+            });
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+
+            // custom events listener
+            this.listenTo( this.collection, 'store', this.storeOne );
+
+             // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+            this.on('getdata', this.getData);
+        },
+
+        /**
+        * get reset data
+        *
+        */
+        getData: function  (dataFilter, replace) {
+            dataFilter || (dataFilter = {});
+            replace || (replace = false);
+
+            // if data replaced to override dataFilter
+            if(replace) {
+                _.extend(this.parameters.dataFilter, _.omit(this.parameters.dataFilter, function (value, key, object) {
+                    if( !_.findKey(dataFilter, key) ) {
+                        delete object[key];
+                    }
+                    return !_.findKey(dataFilter, key);
+                }), dataFilter);
+            }else{
+                _.extend(this.parameters.dataFilter, dataFilter);
+            }
+
+            var passedPage = parseInt(this.parameters.dataFilter.page),
+                firstPage = this.collection.state.firstPage,
+                pageSize = this.collection.state.pageSize;
+
+            // Calculate passed page from query params
+            passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
+
+            this.collection.getPage(passedPage, {
+                reset: true,
+                data: _.clone(this.parameters.dataFilter)
+            });
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            // reload plugins
+        },
+
+        /**
+        * Render view comment by model
+        * @param Object linkChannelModel Model instance
+        */
+        addOne: function (linkChannelModel, collection, opts) {
+            if( _.isUndefined(linkChannelModel.id) ){
+                return;
+            }
+
+            var view = new app.ChannelProfessionItemView({
+                model: linkChannelModel
             });
 =======
         responseServer: function ( target, resp, opts ) {
@@ -16862,6 +17385,56 @@ app || (app = {});
                 this.$noResults.css('display', 'none');
             }
 >>>>>>> dev-admin-compensar
+
+            this.$el.find('tbody').append( view.render().el );
+            this.ready();
+        },
+
+        /**
+        * Render all view jury of the collection
+        */
+        addAll: function () {
+            if(!this.collection.length) {
+                this.$noResults.show();
+            }else {
+                this.$noResults.hide();
+            }
+
+            this.$el.find('tbody').html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * stores a assignment jury
+        * @param form element
+        */
+        storeOne: function ( data ) {
+
+            data || (data = {});
+            this.collection.create(data, {patch:true, wait:true});
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            this.$noResults.css('display', 'none');
+
+            if( target instanceof Backbone.Collection )
+                window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( target, resp, opts ) {
+
+            if( target instanceof Backbone.Collection && !target.length ){
+                this.$noResults.fadeIn('fast');
+            }else {
+                this.$noResults.css('display', 'none');
+            }
 
             // response success or error
             var type = resp.success ? 'success' : 'alert',
@@ -16888,11 +17461,22 @@ app || (app = {});
             _.extend(this.configAlert, conf);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+            // remove spinner
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
+
+>>>>>>> dev-admin-propace
             //complete proccess
             if( resp.success !== undefined ) {
                 if( resp.success ){
+
                     window.Misc.showAlertBox(this.configAlert);
 
+<<<<<<< HEAD
                     if(resp.redirect){
                         window.Misc.redirect( app.AppRouter.navigate( Route.route('curso.edit',{curso: this.model.get('codigo_curso')}) ) );
                     }
@@ -16910,125 +17494,109 @@ app || (app = {});
                     window.Misc.showAlertBox(this.configAlert);
 
 >>>>>>> dev-admin-compensar
+=======
+>>>>>>> dev-admin-propace
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
                     return false;
                 }
             }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+
+            // set result count
+			this.resultCount(this.collection.state);
+>>>>>>> dev-admin-propace
         },
 
         /**
-        * Add new course
-        */
-        addCourse: function (e) {
-            e.preventDefault();
+		* set result count
+		* @param Object states
+		*/
+		resultCount: function (states) {
+            var fromResult = 0,
+                toResult = 0;
 
-            var data = window.Misc.formToJson( e.target )
-            this.model.save( data, {wait: true, patch: true} );
+			if( !(this.collection instanceof Backbone.PageableCollection) )
+				return;
+
+            if(this.collection.state.totalPages){
+                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
+            }
+
+			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
+
+			this.$('.wrap-result-count-professions').html(this.templateResultCount({
+				'from': fromResult,
+				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
+				'totalRecords': this.collection.state.totalRecords
+			}));
+		}
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ChannelUserItemView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ChannelUserItemView = Backbone.View.extend({
+        tagName: 'li',
+        template: _.template( ($('#user-role-list-tpl').html() || '') ),
+        events: {
+            'click .danger': 'onModalConfirm',
+            'click .activate': 'onModalConfirm'
+        },
+        parameters: {
+            dataFilter: {}
         },
 
-        // ===============================================================
-		//              start of image uploader crop
-		// ===============================================================
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ) {
 
-		/**
-		* set image uploader crop
-		*/
-		setImgUploaderCrop: function () {
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
 
-			var _this = this;
+            // Events Listener
+			this.listenTo( this.model, "change", this.render );
+            this.listenTo( this.model, 'destroy', this.remove );
+        },
 
-			this.$wrapperImgToCrop.imageUploaderCrop({
-				formCrop: this.$('#form-course'),
-				imgCrop: this.$('#img-course-tocrop'),
-				previewImg: this.$('#course-preview-tocrop'),
-				uploaderImg: this.$('#uploader-course-image'),
-				templateImgUploader: 'qq-img-uploader-crop-template',
-                btnToCrop: this.$('#btn-to-crop'),
-				configImg: {
-					maxWidthImg : 770 * 4,
-					maxHeightImg : 500 * 4,
-					minWidthImg : 770,
-                    minHeightImg : 500
-				},
-				uploadding: {
-					inputName: 'file',
-					endpoint: document.url + Route.route('file.temp'),
-					customHeaders: {
-						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-					},
-					params: {
-						'_token': $('meta[name="csrf-token"]').attr('content')
-					}
-				},
-				cropping: {
-					endpoint: document.url + Route.route('file.crop'),
-					params: {}
-				},
-				extraDropzones: [this.$('#image-crop-course')],
-				// Events handlers
-				callbacks: {
-					onLoadImg: function ($uploaderImg, id, name) {
+        /*
+        * Render View Element
+        */
+        render: function () {
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+            return this;
+        },
 
-						window.Misc.setSpinner( $uploaderImg );
-					},
-					onCompleteLoad: function ($uploaderImg, id, name, res) {
-						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
+        /**
+        * remove DOM element
+        */
+        remove: function () {
+            this.$el.fadeOut('fast', function() {
+                this.$el.remove();
+            }.bind(this));
+        },
 
-						window.Misc.removeSpinner({
-							'wrap': $uploaderImg,
-							'direct': false
-						});
+        onModalConfirm: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
 
-                        if(res.success){
-                            window.Misc.showAlertBox({
-                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
-                                type: 'info'
-                            });
-                        }
-					},
-					onCropping: function (jcrop_img) {
-						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
-					},
-					onCropComplete: function (jcrop_img, resp, jqXHR) {
-						// response success or error
-						var confCrop = {},
-							type = resp.success ? 'success' : 'alert',
-							text = resp.success ?
-								(resp.message !== undefined ? resp.message : '')
-								: resp.errors;
-
-						if( _.isObject( resp.errors ) ){
-
-							var listError = '<ul>';
-
-							$.each(resp.errors, function(field, item) {
-								 listError += '<li>'+ item[0] +'</li>';
-							});
-							listError += '</ul>';
-
-							text = listError;
-						}
-
-						var conf = {
-							wrapper: this.$element.find('.iuc__content-image-to-crop'),
-							text: text,
-							type: type
-						};
-						confCrop = $.extend({}, _this.configAlert, conf);
-
-						if( resp.success !== undefined ) {
-
-                            if( resp.success ){
-                                _this.$('[name="imagen_curso"]').val(resp.file_path);
-                                window.Misc.showAlertBox( confCrop );
-							}else{
-								window.Misc.showAlertBox( confCrop );
-							}
-						}
-
+<<<<<<< HEAD
 						window.Misc.removeSpinner({
 							'wrap': this.$element.find('.iuc__content-image-to-crop'),
 							'direct': false
@@ -18420,182 +18988,47 @@ app || (app = {});
         },
 
         // Uploader
+=======
+            var _this = this,
+                collection = this.model.collection,
+                type = $(e.currentTarget).data('type')
+                body_message = $(e.currentTarget).data('message'),
+                attributes = this.model.toJSON();
 
-        renderUploaderFile: function () {
-            var _this = this;
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: !body_message ? _.template($("#confirm-user-tpl").html() || "") : _.template($("#confirm-activation-user-tpl").html() || ""),
+                    titleConfirm: type === 'delete' ? 'Eliminar usuario' : 'Activación de usuario',
+                    bodyMessage: body_message ? body_message : null,
+                    type: type,
+                    callBack: function (respState, resp, dataFilter) {
 
-            this.uploaderFile = $('#upload-attach-course');
+                        if( respState ) {
+                            window.Misc.showAlertBox({
+                                text: resp.message !== undefined ? resp.message : '...',
+                                type: 'success'
+                            });
 
-            this.uploaderFile.fineUploader({
-                debug: false,
-                template: 'qq-attachments-template',
-                session: {
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.cursos.index')),
-                    params: {
-                        'codigo_curso': _this.model.get('codigo_curso'),
-                    },
-                    refreshOnRequest: false
-                },
-                request: {
-                    inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.cursos.index')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_curso': _this.model.get('codigo_curso')
-                    }
-                },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.cursos.index')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    }
-                },
-                thumbnails: {
-                    placeholders: {
-                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-                    }
-                },
-                autoUpload: true,
-                multiple: true,
-                validation: {
-                    allowedExtensions: ['doc', 'pdf'],
-                    itemLimit: 0,
-                    stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
-                },
-                // Events handlers
-                callbacks: {
-                    onSubmitted: _this.onReadyFile,
-                    onComplete: _this.onCompleteLoadFile,
-                    onSessionRequestComplete: _this.onCompleteFetchFiles,
-                    onSubmitDelete: this.onDeleteFile,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
-                            }, 500);
+                            window.Misc.removeSpinner({
+                                'wrap': _this.$el.parents(),
+                                'direct': false
+                            });
+                            collection.remove(_this.model);
                         }
                     }
-                },
-                dragAndDrop: {
-                    extraDropzones: []
-                },
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...',
-                },
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-                },
-                showConfirm: function (message) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-                    return promise;
-                },
-                showPrompt: function (message, defaultValue) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-                    return promise;
                 }
             });
-        },
 
-        onReadyFile: function (id, name) {
-            this.ready();
-        },
-
-        onCompleteLoadFile: function (id, name, resp) {
-            var _this = this;
-            this.uploaderFile = $('#upload-attach-course');
-            var dataAttachment = {
-                'direccion_adjunto': resp.file_path,
-                'nombre_adjunto': name,
-                'codigo_convocatoria': this.model.get('codigo_convocatoria')
-            };
-            var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', id);
-            this.itemWasLoaded($itemFile, dataAttachment);
-            this.AttachmentModel.idAttribute = null;
-            this.AttachmentModel.save(dataAttachment, { type: 'POST', wait: true, success: function(){
-                _this.parameters.data.push({"codigo_adjunto" : _this.AttachmentModel.get('codigo_adjunto')});
-            }});
-        },
-
-        onDeleteFile: function(id) {
-            var data = this.parameters.data[id];
-            var parameters = {
-                "codigo_curso": this.model.get('codigo_curso'),
-                "codigo_adjunto": data.codigo_adjunto
-            };
-            this.uploaderFile.fineUploader('setDeleteFileParams', parameters, id);
-        },
-
-        onCompleteFetchFiles: function (resp, success) {
-            this.uploaderFile = $('#upload-attach-course');        
-            if (Array.isArray(resp)) {
-                this.parameters.data = resp;
-            } else {
-                return false
-            }
-            var _this = this,
-                count = 0;
-            if( success ) {
-                _.each(resp, function(file) {
-
-                    var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', count);
-                    this.itemWasLoaded($itemFile, file);
-
-                    count++;
-                }, this);
-            }
-        },
-
-        itemWasLoaded: function ($itemFile, fileObj) {
-            // console.log(fileObj);
-            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
-            // reload plugins function
-            this.ready();
-
-            $itemFile.find('select').addClass('qq-hide')
-                .next('.select2-container').addClass('qq-hide');
-        },
-   });
+            this.acceptConfirm.render();
+        }
+    });
 
 })(jQuery, this, this.document);
 
 /**
-* Class CourseDetailView extends of Backbone View
-* @author TuProyecto || Desarrollador : @rfigueredo
+* Class ChannelUserListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 
@@ -18603,9 +19036,163 @@ app || (app = {});
 app || (app = {});
 
 (function ($, window, document, undefined) {
+>>>>>>> dev-admin-propace
 
-    app.CourseDetailView = Backbone.View.extend({
+    app.ChannelUserListView = Backbone.View.extend({
+        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
+        templateUsersSearch: _.template( ($('#search-users-toggle-tpl').html() || '') ),
+        events: {
+            'click .btn-add': 'onUserSearchToggle',
+            'submit #form-user-channel': 'onAddUser'
+        },
+        parameters: {
+			dataFilter: {}
+        },
 
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            var _this = this;
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            // initialize reference to elements
+            this.$formFilter    = this.$('#channel-user-filter');
+            this.$postsWrap     = this.$('#list-content-article');
+            this.$usersSearch   = this.$('#search-users-toggle');
+            this.$noResults     = this.$('#article-list > .no-results-filter');
+            this.$wrapPagination    = this.$('.wrap-pagination');
+            this.$blockFiltersMenu  = this.$('#channel-user-filter-content');
+
+			// set paginations
+			this.$wrapPagination.each(function(index, el) {
+
+				var pagination = new app.Paginator({
+					className: 'right pagination tablet-text-right',
+					collection: _this.collection,
+					parameters: {
+						'nameForm': this.$formFilter,
+						'data': _.extend(_this.parameters.dataFilter, _this.parameters.data)
+					}
+				});
+
+				$(el).html( pagination.render().el );
+
+			}.bind(this));
+
+            // set block filter
+            this.$blockFiltersMenu.each(function(index, el) {
+                var blockFilterMenu = new app.FilterData({
+                    el: el,
+                    collection: _this.collection,
+                    parameters: {
+                        'nameForm': _this.$formFilter,
+                        'callBackFilter': function (newDataFilter) {
+                            _this.getData(_.extend(newDataFilter, _this.parameters.data ? { channel: _this.parameters.channel } : _this.parameters.data ), true);
+                        },
+                        'dataFilter': _.extend({
+                            channel: _this.parameters.channel
+                        }, _this.parameters.dataFilter)
+                    }
+                });
+            });
+
+            // Events Listeners
+			this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+			this.listenTo( this.collection, 'request', this.loadSpinner);
+			this.listenTo( this.collection, 'sync', this.responseServer);
+            if(!_.isUndefined(this.parameters.channel)){
+                this.on('getdata', this.getData);
+            }
+        },
+
+        render: function () {
+            //
+        },
+
+        /**
+        * get reset data
+        *
+        */
+        getData: function  (dataFilter, replace) {
+            dataFilter || (dataFilter = {});
+            replace || (replace = false);
+
+            // if data replaced to override dataFilter
+            if(replace) {
+                _.extend(this.parameters.dataFilter, _.omit(this.parameters.dataFilter, function (value, key, object) {
+                    if( !_.findKey(dataFilter, key) ) {
+                        delete object[key];
+                    }
+                    return !_.findKey(dataFilter, key);
+                }), dataFilter);
+            }else{
+                _.extend(this.parameters.dataFilter, dataFilter);
+            }
+
+            var passedPage = parseInt(this.parameters.dataFilter.page),
+                firstPage = this.collection.state.firstPage,
+                pageSize = this.collection.state.pageSize;
+
+            // Calculate passed page from query params
+            passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
+
+            this.collection.getPage(passedPage, {
+                reset: true,
+                data: _.clone(this.parameters.dataFilter)
+            });
+        },
+
+        /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
+
+        /**
+		* Render view comment by model
+		* @param Object UserChannelModel Model instance
+		*/
+		addOne: function (UserChannelModel) {
+
+            if (UserChannelModel.changed && UserChannelModel.changed.success != false) {
+                var view = new app.ChannelUserItemView({
+                    model: UserChannelModel,
+                    parameters: {
+                        dataFilter: this.parameters.dataFilter
+                    }
+                });
+
+                this.$postsWrap.append( view.render().el );
+
+                if( (this.collection.indexOf(UserChannelModel) + 1) >= this.collection.length ) {
+                    this.ready();
+                }
+            }
+		},
+
+		/**
+		* Render all view Course of the collection
+		*/
+		addAll: function () {
+
+<<<<<<< HEAD
         el: '#course-content',
         templateConfirm: _.template( ($('#confirm-form-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
@@ -18862,29 +19449,62 @@ app || (app = {});
             this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'sync', this.responseServer );
 =======
-
-            // extends parameters
-             if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
+=======
+            if(!this.collection.length) {
+                this.$noResults.show();
+            }else {
+                this.$noResults.hide();
             }
 
+			this.$postsWrap.html('');
+			this.collection.forEach( this.addOne, this );
+		},
+>>>>>>> dev-admin-propace
 
+        /**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+			window.Misc.setSpinner( this.$el );
+		},
 
-            var _this = this;
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+			window.Misc.removeSpinner({
+                'wrap': this.$el,
+				'direct': false
+            });
 
+			// set result count
+			this.resultCount(this.collection.state);
+		},
+
+        // Slide compenent search user
+        onUserSearchToggle: function (e) {
+            e.preventDefault();
+
+<<<<<<< HEAD
 >>>>>>> dev-admin-compensar
-
-            // Events Listener custome
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-
+=======
+            // Render template in mode hide
+            this.$usersSearch.html( this.templateUsersSearch() ).hide();
+            this.$usersSearch.slideToggle('slow');
         },
+>>>>>>> dev-admin-propace
 
-        /*
-         * Render View Element
-         */
-        render: function() {
+        // Add user collection
+        onAddUser: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
 
+            var _this = this,
+                data = window.Misc.formToJson( e.target );
+
+            data.channel = this.parameters.channel;
+
+<<<<<<< HEAD
 <<<<<<< HEAD
             var attributes = this.model.toJSON();
             this.$el.html( this.template(attributes) );
@@ -18913,16 +19533,19 @@ app || (app = {});
             this.$searchState   = this.$('#codigo_estado');
             this.$searchNombre  = this.$('#nombre_evaluacion');
             this.$formListSearchTable   = this.$('#form-list-search-table');
+=======
+            window.Misc.setSpinner( this.$el );
+>>>>>>> dev-admin-propace
 
-            // overwrite model id attribute
-           this.referenceViews();
-        },
+            this.collection.create(data, {wait: true, reset: true,
+                success: function(model, resp, opts){
 
-         /**
-         * reference to views
-         */
-        referenceViews: function () {
+                window.Misc.removeSpinner({
+                    'wrap': this.$el,
+                    'direct': false
+                });
 
+<<<<<<< HEAD
             var _this = this;
             this.formListSearchTable = this.$formListSearchTable.DataTable({
 >>>>>>> dev-admin-compensar
@@ -19015,44 +19638,84 @@ app || (app = {});
             this.formListSearchTable.ajax.reload();
 >>>>>>> dev-admin-compensar
         },
+=======
+                // response success or error
+                var type = resp.success ? 'success' : 'alert',
+                    text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                        : resp.errors;
 
-        clear: function(e) {
-            e.preventDefault();
+                if( _.isObject( resp.errors ) ){
 
-<<<<<<< HEAD
-            this.$searchNombre.val('');
-            this.usersAnswerListSearchTable.ajax.reload();
+                    var listError = '<ul>';
+
+                    $.each(resp.errors, function(field, item) {
+                        listError += '<li>'+ item[0] +'</li>';
+                    });
+                    listError += '</ul>';
+
+                    text = listError;
+                }
+
+                var config = {
+                    'text': text,
+                    'type': type
+                }
+                _.extend(_this.configAlert, config);
+
+                //complete proccess
+                if( resp.success !== undefined ){
+                    if( resp.success ){
+                        window.Misc.showAlertBox( _this.configAlert );
+                        this.$('#correo_electronico_filter_data').val('');
+                        this.$('#nombre_usuario_filter_data').val('');
+                    }else{
+                        window.Misc.showAlertBox( _this.configAlert );
+                    }
+                }
+            }.bind(this)});
         },
 
-        /**
-        * on filter export
-        */
-        onFilterExport: function (e) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
+		/**
+		* set result count
+		* @param Object states
+		*/
+		resultCount: function (states) {
+            var fromResult = 0,
+                toResult = 0;
 
-            data = window.Misc.formToJson(this.$formFilters);
-            data.evaluation = this.model.get('codigo_encuesta');
-            data.curso = this.parameters.dataFilter['curso'];
+			if( !(this.collection instanceof Backbone.PageableCollection) )
+				return;
 
-            window.Misc.redirect( window.Misc.urlFull( Route.route( 'curso.evaluacion.exportar.index', data) ) );
-         },
+            if(this.collection.state.totalPages){
+                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
+            }
 
-        /**
-         * Return to history DOM
-         */
-        onBack: function (e) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
+			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
 
-            window.history.back();
-        },
+			this.$('.wrap-result-count').html(this.templateResultCount({
+				'from': fromResult,
+				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
+				'totalRecords': this.collection.state.totalRecords
+			}));
+		},
+
+		/**
+		* change order by
+		*/
+		onOrdering: function (e) {
+			var orderBy = $(e.target).find('option:selected').val();
+			// filter new data
+			this.trigger('getdata', {
+				orderBy: orderBy
+			});
+		}
     });
 
 })(jQuery, this, this.document);
 
 /**
-* Class CourseItemView extends of Backbone View
+* Class PublishChannelsItemView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -19062,13 +19725,11 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.CourseItemView = Backbone.View.extend({
+    app.PublishChannelsItemView = Backbone.View.extend({
         tagName: 'li',
-        template: _.template( ($('#course-list-tpl').html() || '') ),
-        templateConfirm: _.template( ($('#confirm-course-tpl').html() || '') ),
+        template: _.template( ($('#list-channels-publish-tpl').html() || '') ),
         events: {
-            'click .btn-active': 'onModalConfirm',
-            'click .btn-inactive': 'onModalConfirm'
+            //
         },
         parameters: {
             dataFilter: {}
@@ -19078,16 +19739,184 @@ app || (app = {});
         * Constructor Method
         */
         initialize: function (opts) {
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ) {
-
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
-            }
-
-            // Events Listener
-			this.listenTo( this.model, "change", this.render );
+            //
         },
 
+        /*
+        * Render View Element
+        */
+        render: function () {
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            return this;
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class PublishCreateEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.PublishCreateEditView = Backbone.View.extend({
+        el: '#publish-content',
+        templateCalendar: _.template( ($('#module-resource-calendar-tpl').html() || '') ),
+        templateBlog: _.template( ($('#module-resource-blog-tpl').html() || '') ),
+        templateCourse: _.template( ($('#module-resource-course-tpl').html() || '') ),
+        templateProgram: _.template( ($('#module-resource-program-tpl').html() || '') ),
+        events: { 
+            'submit #form-publish-channels': 'addPublish',
+            'change #codigo_modulo': 'onDataModule',
+            'change #codigo_recurso_modulo': 'onResourceModule',
+            'ifChanged #publish_general': 'onPublishGeneral',
+            'ifChanged .publish_channels': 'onPublishchannels'
+        },
+        parameters: {
+            //
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            // initialize reference to elements
+            this.$sectionContent = this.$('#content-list-channels');
+            this.$postsWrap = this.$('#list-channels-publish');
+            this.$noResults = this.$('#content-list-channels > .no-results-filter');
+
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 20000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            // initialize model
+            this.model = new app.PublishModel();
+
+            // initialize collection
+            this.channelsContentList = new app.ChannelsContentList();
+
+            // Events Listeners
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+			this.listenTo( this.channelsContentList, 'add', this.addOne );
+			this.listenTo( this.channelsContentList, 'reset', this.addAll );
+			this.listenTo( this.channelsContentList, 'change', this.addAll );
+			this.listenTo( this.channelsContentList, 'request', this.loadSpinner);
+			this.listenTo( this.channelsContentList, 'sync', this.responseServer);
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            //
+        },
+
+        /**
+		* Render view comment by model
+		* @param Object channelContent Model instance
+		*/
+		addOne: function (channelContent) {
+            if(channelContent.get('codigo_canal')){
+                var view = new app.PublishChannelsItemView({
+                    model: channelContent
+                });
+
+                this.$postsWrap.append( view.render().el );
+
+                if( (this.channelsContentList.indexOf(channelContent) + 1) >= this.channelsContentList.length ) {
+                    this.ready();
+                }
+            }
+		},
+
+		/**
+		* Render all view Course of the collection
+		*/
+		addAll: function () {
+>>>>>>> dev-admin-propace
+
+            if(!this.channelsContentList.length) {
+                this.$noResults.show();
+            }else {
+                this.$noResults.hide();
+            }
+
+<<<<<<< HEAD
+<<<<<<< HEAD
+            this.$searchNombre.val('');
+            this.usersAnswerListSearchTable.ajax.reload();
+        },
+=======
+			this.$postsWrap.html('');
+			this.channelsContentList.forEach( this.addOne, this );
+		},
+>>>>>>> dev-admin-propace
+
+        /**
+        * fires libraries jscourseModel
+        */
+        ready: function () {
+            if( typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+        },
+
+        // Get data module
+        onDataModule: function (e) {
+            e.preventDefault();
+            var module_code = $(e.target).val();
+
+            if(module_code == window._tp.getModule['calendar']){
+                this.$('#module-resource').html( this.templateCalendar );
+            }
+
+            if(module_code == window._tp.getModule['course']){
+                this.$('#module-resource').html( this.templateCourse );
+            }
+
+            if(module_code == window._tp.getModule['blog']){
+                this.$('#module-resource').html( this.templateBlog );
+            }
+
+            if(module_code == window._tp.getModule['program']){
+                this.$('#module-resource').html( this.templateProgram );
+            }
+
+            this.ready();
+            this.onClearCollection();
+        },
+
+        // Get data resource module
+        onResourceModule: function (e) {
+            e.preventDefault();
+
+            var resource_module = $(e.target).val(),
+                module_code = this.$('#codigo_modulo').val(),
+                type = 'list';
+
+            if(resource_module){
+                this.channelsContentList.fetch({data: {tipo_contenido: module_code, id_contenido: resource_module, type: type}, reset: true});
+            }
+
+            this.onClearCollection();
+        },
+
+<<<<<<< HEAD
         /*
         * Render View Element
         */
@@ -19101,11 +19930,23 @@ app || (app = {});
 
             this.formListSearchTable.ajax.reload();
 >>>>>>> dev-admin-compensar
+=======
+        // Clear collection list wiew
+        onClearCollection: function () {
+            if(this.channelsContentList.length){
+                var collection = this.channelsContentList;
+                _.each(_.clone(collection.models), function(model) {
+                    model.clear();
+                    collection.remove(model, {reset: true});
+                });
+            }
+>>>>>>> dev-admin-propace
         },
 
-        // Modal confirm
-        onModalConfirm: function (e) {
+        // Remove checkboxes cheched
+        onPublishGeneral: function (e) {
             e.preventDefault();
+<<<<<<< HEAD
 <<<<<<< HEAD
 
             var _this = this,
@@ -19155,6 +19996,242 @@ app || (app = {});
                                     'wrap': _this.$el,
                                     'direct': false
                                 });
+=======
+            var checkedChannels = this.$('.publish_channels').parent('[class*="icheckbox"]');
+
+            // for (var i = 0; i < checkedChannels.length; i++) {
+            //     if (this.$(checkedChannels[i]).hasClass("checked")) {
+            //         this.$(checkedChannels[i]).iCheck('uncheck');
+            //     }
+            // }
+        },
+>>>>>>> dev-admin-propace
+
+        // Remove chechbox general
+        onPublishchannels: function () {
+            var checkedChannels = this.$('#publish_general').parent('[class*="icheckbox"]');
+
+            // if (this.$(checkedChannels).hasClass("checked")) {
+            //     this.$(checkedChannels).iCheck('uncheck');
+            // }
+        },
+
+        addPublish: function (e) {
+            e.preventDefault();
+
+<<<<<<< HEAD
+<<<<<<< HEAD
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+=======
+            var data = window.Misc.formToJson( e.target );
+>>>>>>> dev-admin-propace
+
+            if(!data.codigo_modulo){
+                window.Misc.showAlertBox( {text: 'Debes seleccionar un módulo', type: 'alert'} );
+                return;
+            }
+
+            if(!data.codigo_recurso_modulo){
+                var resource = '';
+
+                if(data.codigo_modulo == window._tp.getModule['calendar']){
+                    resource = 'un evento';
+                }
+
+                if(data.codigo_modulo == window._tp.getModule['course']){
+                    resource = 'un curso';
+                }
+
+                if(data.codigo_modulo == window._tp.getModule['blog']){
+                    resource = 'un blog';
+                }
+
+                if(data.codigo_modulo == window._tp.getModule['program']){
+                    resource = 'una convocatoria';
+                }
+
+                window.Misc.showAlertBox( {text: 'Debes seleccionar ' + resource, type: 'alert'} );
+                return;
+            }
+
+            if(!data.channel){
+                window.Misc.showAlertBox( {text: 'Debes seleccionar mínimo un canal o la opción general', type: 'alert'} );
+                return;
+            }
+
+            this.model.save( data, {wait: true} );
+
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$sectionContent );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+            var _this = this;
+
+            window.Misc.removeSpinner({
+                wrap: this.$sectionContent,
+                direct: false
+            });
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+            if( _.isObject( resp.errors ) ) {
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.Misc.showAlertBox( this.configAlert );
+                    this.onClearCollection();
+                    this.clearFields();
+                }else {
+                    window.Misc.showAlertBox( this.configAlert );
+                }
+            }
+        },
+
+        clearFields: function () {
+            this.$('#codigo_modulo').val('');
+            this.$('#section-content-resource').remove();
+            this.onPublishchannels();
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class CourseContentItemView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.CourseContentItemView = Backbone.View.extend({
+        tagName: 'li',
+        className: 'dd-item dd3-item',
+        templateCourseContent: _.template( ($('#item-attachment-theme-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#course-attachment-delete-tpl').html() || '') ),
+        events: {
+            'click .edit-course-content': 'onEdit',
+            'click .active-course-content-theme': 'onModalConfirm',
+            'click .inactive-course-content-theme': 'onModalConfirm',
+        },
+		parameters: {
+		   template: 'templateCourseContent'
+		},
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ) {
+
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            this.$el.data('codigo_contenido_curso', this.model.get('codigo_contenido_curso'));
+            this.$el.data('orden_contenido_curso', this.model.get('orden_contenido_curso'));
+
+            // Events Listener
+			this.listenTo( this.model, "change", this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+            var attributes = this.model.toJSON();
+			this.$el.html( this[this.parameters.template](attributes) );
+
+            return this;
+        },
+
+        /*
+        * Modal edit content
+        */
+        onEdit: function (e) {
+            e.preventDefault();
+
+            this.sendCourseContent = new app.CourseContentWindow({
+                model: this.model,
+                parameters: {
+                    data:{
+                        codigo_contenido_curso: this.model.get('codigo_contenido_curso'),
+                        codigo_curso: this.parameters.codigo_curso,
+                        codigo_tema_curso: this.model.get('codigo_tema_curso')
+                    }
+                }
+            });
+
+            this.sendCourseContent.render();
+        },
+
+
+        /*
+        * Modal Confirm
+        */
+        onModalConfirm: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var _this = this,
+                data = {
+                    'change_state': true
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: this.templateConfirm,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        this.model.save(data, {wait: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
 
                                 // response success or error
                                 var type = resp.success ? 'success' : 'alert',
@@ -19166,7 +20243,6 @@ app || (app = {});
 
                                     var listError = '<ul>';
 
-<<<<<<< HEAD
                                     $.each(resp.errors, function(field, item) {
                                          listError += '<li>'+ item[0] +'</li>';
                                     });
@@ -19179,15 +20255,22 @@ app || (app = {});
                                     'text': text,
                                     'type': type
                                 }
-                                confCrop =  $.extend({}, _this.configAlert, config);
+                                _.extend(_this.configAlert, config);
 
                                 //complete proccess
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
-                                        window.Misc.showAlertBox( confCrop );
-
+                                        window.Misc.showAlertBox({
+                                            text: resp.message,
+                                            type: 'success',
+                                            closeTime: 5000
+                                        });
                                     }else{
-                                        window.Misc.showAlertBox( confCrop );
+                                        window.Misc.showAlertBox({
+                                            text: resp.error,
+                                            type: 'alert',
+                                            closeTime: 5000
+                                        });
                                     }
                                 }
                             }
@@ -19197,13 +20280,13 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
-        }
+        },
     });
 
 })(jQuery, this, this.document);
 
 /**
-* Class CourseListView extends of Backbone View
+* Class CourseCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -19213,252 +20296,38 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.CourseListView = Backbone.View.extend({
+    app.CourseCreateEditView = Backbone.View.extend({
         el: '#course-content',
-        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
+        templateUrlExternal: _.template( ($('#url-external-course-tpl').html() || '') ),
         events: {
-            //
+            'submit #form-course': 'addCourse',
+            'change #codigo_orientacion_curso': 'onFields',
+            'click #twitter-tab': 'onRenderViewTabTwitter',
+            'click #facebook-tab': 'onRenderViewTabFacebook',
+            'apply.daterangepicker #fecha_apertura_curso': 'onDate'
         },
         parameters: {
-			dataFilter: {}
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function (opts) {
-            var _this = this;
-
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ){
-
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
-            }
-
-            // initialize reference to elements
-            this.$formFilter = this.$('#form-course-filter');
-            this.$postsWrap = this.$('#tp_list-content-article');
-            this.$wrapPagination = this.$('.wrap-pagination');
-            this.$blockFiltersMenu = this.$('#content-form-course-filter');
-            this.$noResults = this.$('#article-list > .no-results-filter');
-
-			// set paginations
-			this.$wrapPagination.each(function(index, el) {
-
-				var pagination = new app.Paginator({
-					className: 'right pagination tablet-text-right',
-					collection: _this.collection,
-					parameters: {
-						'nameForm': '#form-course-filter',
-						'data': _this.parameters.dataFilter
-					}
-				});
-
-				$(el).html( pagination.render().el );
-
-			}.bind(this));
-
-            // Events Listeners
-			this.listenTo( this.collection, 'add', this.addOne );
-			this.listenTo( this.collection, 'reset', this.addAll );
-			this.listenTo( this.collection, 'request', this.loadSpinner);
-			this.listenTo( this.collection, 'sync', this.responseServer);
-            this.on('getdata', this.getData);
-        },
-
-        render: function () {
-            var _this = this;
-
-            // set block filter
-			this.$blockFiltersMenu.each(function(index, el) {
-				var blockFilterMenu = new app.FilterData({
-					el: el,
-					collection: _this.collection,
-					parameters: {
-						'nameForm': _this.$formFilter,
-						'callBackFilter': function (newDataFilter) {
-
-                            // navigate to route
-                            app.AppRouter.navigate(
-                                Route.route('curso.index'),
-                                {trigger: false, replace: true}
-                            );
-                            _this.getData(newDataFilter, true);
-                        },
-                        'dataFilter': _.extend({}, _this.parameters.dataFilter)
-					}
-				});
-			});
-        },
-
-        /**
-        * get reset data
-        * @param dataFilter Object
-        * @param replace Boolean
-        */
-        getData: function  (dataFilter, replace) {
-
-            dataFilter || (dataFilter = {});
-            replace || (replace = false);
-
-            // if data replaced to override dataFilter
-            if(replace) {
-                _.extend(this.parameters.dataFilter, _.omit(this.parameters.dataFilter, function (value, key, object) {
-                    if( !_.findKey(dataFilter, key) ) {
-                        delete object[key];
-                    }
-                    return !_.findKey(dataFilter, key);
-                }), dataFilter);
-            }else{
-                _.extend(this.parameters.dataFilter, dataFilter);
-            }
-
-            var passedPage = parseInt(this.parameters.dataFilter.page),
-                firstPage = this.collection.state.firstPage,
-                pageSize = this.collection.state.pageSize;
-
-            // Calculate passed page from query params
-            passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
-
-            this.collection.getPage(passedPage, {
-                reset: true,
-                data: _.clone(this.parameters.dataFilter)
-            });
-        },
-
-        /**
-		* fires libraries js and functions
-		*/
-        ready: function () {
-            if( typeof window.initComponent.configEllipsis == 'function' ){
-                window.initComponent.configEllipsis();
-            }
-        },
-
-        /**
-		* Render view comment by model
-		* @param Object courseModel Model instance
-		*/
-		addOne: function (courseModel) {
-
-		    var view = new app.CourseItemView({
-				model: courseModel,
-				parameters: {
-					dataFilter: this.parameters.dataFilter
-				}
-			});
-
-			this.$postsWrap.append( view.render().el );
-
-            if( (this.collection.indexOf(courseModel) + 1) >= this.collection.length ) {
-                this.ready();
-            }
-		},
-
-		/**
-		* Render all view Course of the collection
-		*/
-		addAll: function () {
-            if(!this.collection.length) {
-                this.$noResults.show();
-                window.Misc.removeSpinner({'wrap': this.$postsWrap});
-            }else {
-                this.$noResults.hide();
-            }
-
-			this.$postsWrap.html('');
-			this.collection.forEach( this.addOne, this );
-		},
-
-        /**
-		* Load spinner on the request
-		*/
-		loadSpinner: function ( target, xhr, opts ) {
-
-			window.Misc.setSpinner( this.$postsWrap );
-		},
-
-        /**
-		* response of the server
-		*/
-		responseServer: function ( target, resp, opts ) {
-
-			window.Misc.removeSpinner({
-				'wrap': this.$el,
-				'direct': false
-			});
-
-			window.Misc.removeSpinner({'wrap': this.$postsWrap})
-
-			// set result count
-			this.resultCount(this.collection.state);
-		},
-
-		/**
-		* set result count
-		* @param Object states
-		*/
-		resultCount: function (states) {
-            var fromResult = 0,
-                toResult = 0;
-
-			if( !(this.collection instanceof Backbone.PageableCollection) )
-				return;
-
-            if(this.collection.state.totalPages){
-                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
-            }
-
-			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
-
-			this.$('.wrap-result-count').html(this.templateResultCount({
-				'from': fromResult,
-				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
-				'totalRecords': this.collection.state.totalRecords
-			}));
-		},
-
-		/**
-		* change order by
-		*/
-		onOrdering: function (e) {
-			var orderBy = $(e.target).find('option:selected').val();
-			// filter new data
-			this.trigger('getdata', {
-				orderBy: orderBy
-			});
-		}
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class CourseSeoView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.CourseSeoView = Backbone.View.extend({
-        el: '#tab_general',
-        events: {
-            'submit #form-course-seo-general': 'addCourseSeo'
+            codigo_curso: null
         },
 
         /**
         * Constructor Method
         */
         initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyFile', 'onDeleteFile', 'onCompleteLoadFile', 'onCompleteFetchFiles');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -19472,6 +20341,14 @@ app || (app = {});
                 return _this;
             });
 
+            if(this.model.id){
+                this.fieldsShow(this.$el.find('#codigo_orientacion_curso').val());
+            }
+            
+            // Events Listener
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
@@ -19481,12 +20358,15 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-            // Initialize attributes
-            this.$tags_curso = this.$('#tags_curso');
+            // references
+            this.$wrapperCourseThemes = this.$('#wrapper-render-themes');
 
-            if(this.model.id){
-                this.referenceViews();
-            }
+            // Initialize attributes
+            this.$formCreate = this.$('#form-course');
+            this.$formAddThemes = this.$('#form-add-themes-course');
+            this.$wrapperImgToCrop = this.$('#wrap-course-uploader-tocrop');
+
+            this.referenceViews();
         },
 
         /**
@@ -19500,46 +20380,146 @@ app || (app = {});
         * Fires before of run render function
         */
         afterRender: function () {
-            this.renderTagsPost();
+            // render uploader and cropper of image
+            this.setImgUploaderCrop();
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            if( typeof window.initComponent.datepickerTrigger == 'function' ){
+                window.initComponent.datepickerTrigger();
+            }
+
+            // input mask
+            this.$(":input").inputmask();
         },
 
         /**
         * reference to views
         */
         referenceViews: function () {
-            //
-        },
+            console.log(this.parameters);
 
-        /*
-         * Add article seo
-        */
-        addCourseSeo: function (e) {
-            e.preventDefault();
+            this.courseThemeView = new app.CourseThemeView({
+                el: this.$wrapperCourseThemes,
+                model: this.model,
+                collection: this.collection
+            });
 
-            var data = window.Misc.formToJson( e.target );
-            data.seo = true;
-            data.seo_general = true;
-            data.update_tags = true;
+            this.courseThemeView.render();
 
-            this.model.save( data, {patch: true, wait: true} );
+            if( this.$('#section-channel-content').length > 0 ){
+                // Render multiselect channel content
+                this.channelContentView = new app.ChannelContentView({
+                    el: this.$('#section-channel-content'),
+                    parameters:{
+                        id_contenido: this.model.get('codigo_curso'),
+                        tipo_contenido: window._tp.getModule['course']
+                    }
+                });
+            }
+
+            if(this.model.id){
+                this.courseSeoView = new app.CourseSeoView({
+                    model: this.model
+                });
+                this.courseSeoView.render();
+            }
         },
 
         /**
-        * Init Tags Input
+        * Render view tap facebook
         */
-        renderTagsPost: function () {
+        onRenderViewTabFacebook: function () {     
+            // Tab facebook
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
+            }
 
-            this.$tags_curso.tagsInput({
-                'autocomplete_url': document.url + Route.route('tag.index'),
-                'autocomplete': { selectFirst:true, width:'300px', autoFill:true },
-                'height': 'auto',
-                'width': '100%',
-                'interactive': true,
-                'defaultText': 'Agrega una etiqueta',
-                'removeWithBackspace' : true,
-                'minChars' : 1,
-                'placeholderColor' : '#666666'
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_facebook',
+                model: this.model,
+                parameters: {
+                    social: 'facebook',
+                    fieldimage: 'imagen_facebook',
+                    data: {
+                        nombre: this.model.get('nombre_facebook'),
+                        imagen: this.model.get('imagen_facebook'),
+                        descripcion: this.model.get('descripcion_facebook')
+                    }
+                }
             });
+            this.socialSeoView.render();
+        },
+
+        /**
+        * Render view tap twitter
+        */
+        onRenderViewTabTwitter: function () {
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
+            }
+
+            // Tab twitter
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_twitter',
+                model: this.model,
+                parameters: {
+                    social: 'twitter',
+                    fieldimage: 'imagen_twitter',
+                    data: {
+                        nombre: this.model.get('nombre_twitter'),
+                        imagen: this.model.get('imagen_twitter'),
+                        descripcion: this.model.get('descripcion_twitter')
+                    }
+                }
+            });
+            this.socialSeoView.render();
+        },
+
+        // Event change field
+        onFields: function (e) {
+            e.preventDefault();
+            this.fieldsShow($(e.target).val());
+        },
+
+        // Render section url external and survey
+        fieldsShow: function (param) {
+            var urlExternalProgram = this.$el.find('#url-external-course');
+
+            if( param == window._tp.courseOrientation['external'] ){
+                urlExternalProgram.html( this.templateUrlExternal );
+            }
+
+            if( param == window._tp.courseOrientation['internal'] ){
+                $('#url-external-section').remove();
+            }
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
+            });
+<<<<<<< HEAD
         }
    });
 =======
@@ -19576,9 +20556,16 @@ app || (app = {});
         }
     });
 >>>>>>> dev-admin-compensar
+=======
+>>>>>>> dev-admin-propace
 
-})(jQuery, this, this.document);
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
 
+<<<<<<< HEAD
 /**
 <<<<<<< HEAD
 * Class CourseThemeView extends of Backbone View
@@ -19589,12 +20576,101 @@ app || (app = {});
 >>>>>>> dev-admin-compensar
 * @link http://TuProyecto.com
 */
+=======
+            if( _.isObject( resp.errors ) ) {
+>>>>>>> dev-admin-propace
 
-//Global App Backbone
-app || (app = {});
+                var listError = '<ul>';
 
-(function ($, window, document, undefined) {
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
 
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.Misc.showAlertBox(this.configAlert);
+
+                    if(resp.redirect){
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('curso.edit',{curso: this.model.get('codigo_curso')}) ) );
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                    return false;
+                }
+            }
+        },
+
+        /**
+        * Add new course
+        */
+        addCourse: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target )
+            this.model.save( data, {wait: true, patch: true} );
+        },
+
+        // ===============================================================
+		//              start of image uploader crop
+		// ===============================================================
+
+		/**
+		* set image uploader crop
+		*/
+		setImgUploaderCrop: function () {
+
+			var _this = this;
+
+			this.$wrapperImgToCrop.imageUploaderCrop({
+				formCrop: this.$('#form-course'),
+				imgCrop: this.$('#img-course-tocrop'),
+				previewImg: this.$('#course-preview-tocrop'),
+				uploaderImg: this.$('#uploader-course-image'),
+				templateImgUploader: 'qq-img-uploader-crop-template',
+                btnToCrop: this.$('#btn-to-crop'),
+				configImg: {
+					maxWidthImg : 770 * 4,
+					maxHeightImg : 500 * 4,
+					minWidthImg : 770,
+                    minHeightImg : 500
+				},
+				uploadding: {
+					inputName: 'file',
+					endpoint: document.url + Route.route('file.temp'),
+					customHeaders: {
+						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+					},
+					params: {
+						'_token': $('meta[name="csrf-token"]').attr('content')
+					}
+				},
+				cropping: {
+					endpoint: document.url + Route.route('file.crop'),
+					params: {}
+				},
+				extraDropzones: [this.$('#image-crop-course')],
+				// Events handlers
+				callbacks: {
+					onLoadImg: function ($uploaderImg, id, name) {
+
+						window.Misc.setSpinner( $uploaderImg );
+					},
+					onCompleteLoad: function ($uploaderImg, id, name, res) {
+						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
+
+<<<<<<< HEAD
 <<<<<<< HEAD
     app.CourseThemeView = Backbone.View.extend({
         template: _.template( ($('#item-theme-course-tpl').html() || '') ),
@@ -19605,25 +20681,36 @@ app || (app = {});
             dataFilter: {},
             totalthemes: 0
         },
+=======
+						window.Misc.removeSpinner({
+							'wrap': $uploaderImg,
+							'direct': false
+						});
+>>>>>>> dev-admin-propace
 
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
+                        if(res.success){
+                            window.Misc.showAlertBox({
+                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
+                                type: 'info'
+                            });
+                        }
+					},
+					onCropping: function (jcrop_img) {
+						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
+					},
+					onCropComplete: function (jcrop_img, resp, jqXHR) {
+						// response success or error
+						var confCrop = {},
+							type = resp.success ? 'success' : 'alert',
+							text = resp.success ?
+								(resp.message !== undefined ? resp.message : '')
+								: resp.errors;
 
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 20000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
+						if( _.isObject( resp.errors ) ){
 
-            // Reference to elements
-            this.$wrapperThemes = this.$('#accordion');
+							var listError = '<ul>';
 
+<<<<<<< HEAD
             // Events Listener
             this.listenTo( this.collection, 'change', this.render );
 			this.listenTo( this.collection, 'add', this.addOne );
@@ -19662,13 +20749,24 @@ app || (app = {});
             this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'sync', this.responseServer );
 >>>>>>> dev-admin-compensar
+=======
+							$.each(resp.errors, function(field, item) {
+								 listError += '<li>'+ item[0] +'</li>';
+							});
+							listError += '</ul>';
+>>>>>>> dev-admin-propace
 
-            // Events Listener custome
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
+							text = listError;
+						}
 
-        },
+						var conf = {
+							wrapper: this.$element.find('.iuc__content-image-to-crop'),
+							text: text,
+							type: type
+						};
+						confCrop = $.extend({}, _this.configAlert, conf);
 
+<<<<<<< HEAD
         /*
 <<<<<<< HEAD
         * Render View Element
@@ -19676,89 +20774,211 @@ app || (app = {});
         render: function() {
             this.$formAddThemes = this.$('#form-add-themes-course');
         },
+=======
+						if( resp.success !== undefined ) {
+>>>>>>> dev-admin-propace
 
-        /**
-		* fires libraries js and functions
-		*/
-        ready: function () {
-            if( typeof window.initComponent.validateForm == 'function' ){
-                window.initComponent.validateForm();
-            }
+                            if( resp.success ){
+                                _this.$('[name="imagen_curso"]').val(resp.file_path);
+                                window.Misc.showAlertBox( confCrop );
+							}else{
+								window.Misc.showAlertBox( confCrop );
+							}
+						}
 
-            if( typeof window.initComponent.configEllipsis == 'function' ){
-                window.initComponent.configEllipsis();
-            }
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+					},
+					onCropError: function (jcrop_img, jqXHR, error) {
+						var confCrop = {},
+							conf = {
+								wrapper: this.$element.find('.iuc__content-image-to-crop'),
+								text: 'La imagen no puede ser ajustada.',
+								type: 'alert',
+								close: true
+							};
+
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+						window.Misc.showAlertBox( confCrop );
+					}
+				},
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+		},
+
+        onDate: function (e) {
+            e.preventDefault();
+
+            var initDate = $(e.target).val();
+
+            $('#fecha_cierre_curso').daterangepicker({
+                startDate: initDate,
+                minDate: initDate,
+                singleDatePicker: true,
+                locale: {
+                    format: 'YYYY-MM-DD'
+                }
+            });
         },
 
-        /**
-		* Render view comment by model
-		* @param Object courseTheme Model instance
-		*/
-		addOne: function (courseTheme) {
-            var view = new app.CourseThemeListView({
-				model: courseTheme,
-				parameters: _.extend(this.parameters, {
-                    template: 'templateThemeCourse',
-                    totalthemes: this.parameters.totalthemes
-				})
-			});
+        // Uploader
 
-			this.$wrapperThemes.append( view.render().el );
+        renderUploaderFile: function () {
+            var _this = this;
 
-            this.resetFields( this.$formAddThemes.find('[name="fields_themes_course"]') );
-		},
+            this.uploaderFile = $('#upload-attach-course');
 
-        /**
-		* Render all view Course of the collection
-		*/
-		addAll: function () {
-            this.parameters.totalthemes = this.collection.length;
-			this.$wrapperThemes.html('');
-			this.collection.forEach( this.addOne, this );
-		},
-
-        /**
-		* add new development activity
-		*/
-		onAddTheme: function (e) {
-			e.preventDefault();
-
-			var _this = this,
-                data = window.Misc.formToJson(this.$formAddThemes),
-				newData = _.pick(data, 'nombre_tema_curso', 'objetivo_tema_curso');
-			newData['codigo_curso'] = this.model.get('codigo_curso');
-
-            this.collection.create(newData, {success: function(model, resp, opts){
-
-                window.Misc.removeSpinner({
-                    'wrap': this.$el,
-                    'direct': false
-                });
-
-                // response success or error
-                var type = resp.success ? 'success' : 'alert',
-                    text = resp.success ?
-                        (resp.message !== undefined ? resp.message : '...')
-                        : resp.errors;
-
-                if( _.isObject( resp.errors ) ){
-
-                    var listError = '<ul>';
-
-                    $.each(resp.errors, function(field, item) {
-                         listError += '<li>'+ item[0] +'</li>';
+            this.uploaderFile.fineUploader({
+                debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.cursos.index')),
+                    params: {
+                        'codigo_curso': _this.model.get('codigo_curso'),
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.cursos.index')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_curso': _this.model.get('codigo_curso')
+                    }
+                },
+                deleteFile: {
+                    enabled: true,
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.cursos.index')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    }
+                },
+                thumbnails: {
+                    placeholders: {
+                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+                    }
+                },
+                autoUpload: true,
+                multiple: true,
+                validation: {
+                    allowedExtensions: ['doc', 'pdf'],
+                    itemLimit: 0,
+                    stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                },
+                // Events handlers
+                callbacks: {
+                    onSubmitted: _this.onReadyFile,
+                    onComplete: _this.onCompleteLoadFile,
+                    onSessionRequestComplete: _this.onCompleteFetchFiles,
+                    onSubmitDelete: this.onDeleteFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+                },
+                dragAndDrop: {
+                    extraDropzones: []
+                },
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...',
+                },
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
                     });
-                    listError += '</ul>';
+                },
+                showConfirm: function (message) {
+                    var promise = new qq.Promise();
 
-                    text = listError;
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+                    return promise;
+                },
+                showPrompt: function (message, defaultValue) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+                    return promise;
                 }
+            });
+        },
 
-                var config = {
-                    'text': text,
-                    'type': type
-                }
-                _.extend(_this.configAlert, config);
+        onReadyFile: function (id, name) {
+            this.ready();
+        },
 
+<<<<<<< HEAD
                 //complete proccess
                 if( resp.success !== undefined ){
                     if( resp.success ){
@@ -19844,29 +21064,62 @@ app || (app = {});
         loadSpinner: function () {
 <<<<<<< HEAD
             window.Misc.setSpinner( this.$wrapperThemes );
+=======
+        onCompleteLoadFile: function (id, name, resp) {
+            var _this = this;
+            this.uploaderFile = $('#upload-attach-course');
+            var dataAttachment = {
+                'direccion_adjunto': resp.file_path,
+                'nombre_adjunto': name,
+                'codigo_convocatoria': this.model.get('codigo_convocatoria')
+            };
+            var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', id);
+            this.itemWasLoaded($itemFile, dataAttachment);
+            this.AttachmentModel.idAttribute = null;
+            this.AttachmentModel.save(dataAttachment, { type: 'POST', wait: true, success: function(){
+                _this.parameters.data.push({"codigo_adjunto" : _this.AttachmentModel.get('codigo_adjunto')});
+            }});
         },
 
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-            //complete proccess
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false
-            });
+        onDeleteFile: function(id) {
+            var data = this.parameters.data[id];
+            var parameters = {
+                "codigo_curso": this.model.get('codigo_curso'),
+                "codigo_adjunto": data.codigo_adjunto
+            };
+            this.uploaderFile.fineUploader('setDeleteFileParams', parameters, id);
+>>>>>>> dev-admin-propace
         },
 
-        /**
-		* reset form fields
-		* @param parentForm Element
-		*/
-		resetFields: function (parentForm) {
-			// reset inputs
-            $(':input', parentForm).not(':button, :submit, :reset, :hidden, :checkbox, :radio').val('').removeAttr();
+        onCompleteFetchFiles: function (resp, success) {
+            this.uploaderFile = $('#upload-attach-course');        
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
 
-			this.ready();
-		}
+                    var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', count);
+                    this.itemWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemWasLoaded: function ($itemFile, fileObj) {
+            // console.log(fileObj);
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
    });
 =======
              window.Misc.setSpinner( this.$gridSearchTable );
@@ -19915,11 +21168,16 @@ app || (app = {});
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
 * Class CourseThemeListView extends of Backbone View
 =======
 * Class CourseItemView extends of Backbone View
 >>>>>>> dev-admin-compensar
 * @author TuProyecto || Desarrollador : @dortegon
+=======
+* Class CourseDetailView extends of Backbone View
+* @author TuProyecto || Desarrollador : @rfigueredo
+>>>>>>> dev-admin-propace
 * @link http://TuProyecto.com
 */
 
@@ -19927,6 +21185,7 @@ app || (app = {});
 app || (app = {});
 
 (function ($, window, document, undefined) {
+<<<<<<< HEAD
 
 <<<<<<< HEAD
 	app.CourseThemeListView = Backbone.View.extend({
@@ -20027,108 +21286,136 @@ app || (app = {});
                             type: 'alert',
                             closeTime: 5000
                         });
+=======
+>>>>>>> dev-admin-propace
 
-                        // Sort initial collection
-                        _this.addCourseContents();
-                    }
-                }
-            });
+    app.CourseDetailView = Backbone.View.extend({
 
+        el: '#course-content',
+        templateConfirm: _.template( ($('#confirm-form-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        events: {
+            'click .btn-search': 'search',
+            'submit #form-filter': 'search',
+            'click .btn-clear': 'clear',
+            'click .success': 'onModalConfirm',
+            'click .danger': 'onModalConfirm'
+        },
+        parameters: {
+            dataFilter: {},
+            course: null
         },
 
         /**
-		* Render view comment by model
-		* @param Object coursecontent Model instance
-		*/
-		addCourseContent: function (coursecontent) {
-            var view = new app.CourseContentItemView({
-				model: coursecontent,
-				parameters: {
-					template: 'templateCourseContent',
-                    codigo_curso:this.model.get('codigo_curso')
-				}
-			});
+         * Constructor Method
+         */
+        initialize : function(opts) {
 
-			this.$wrapperContent.find('ol').append( view.render().el );
-            this.ready();
-		},
+            // extends parameters
+             if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
 
-        /**
-		* Render all view Course of the collection
-		*/
-		addCourseContents: function () {
-			this.$wrapperContent.find('ol').html('');
-			this.courseContentList.forEach( this.addCourseContent, this );
-		},
+
+
+            var _this = this;
+
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+         * Render View Element
+         */
+        render: function() {
+
+            // Initialize attributes
+            this.$formFilters   = this.$('#form-filter');
+            this.$searchState   = this.$('#codigo_estado');
+            this.$searchNombre  = this.$('#nombre_evaluacion');
+            this.$formListSearchTable   = this.$('#form-list-search-table');
+
+            // overwrite model id attribute
+           this.referenceViews();
+        },
+
+         /**
+         * reference to views
+         */
+        referenceViews: function () {
+
+            var _this = this;
+            this.formListSearchTable = this.$formListSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('curso.evaluacion.index') ),
+                    data: function( data ) {
+                        data.nombre_encuesta  = _this.$searchNombre.val();
+                        data.codigo_estado  = _this.$searchState.val();
+                        data.codigo_curso = _this.parameters.course;
+                    },
+                },
+                columns: [
+                    { data: 'nombre_encuesta', name: 'nombre_encuesta' },
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            var ucFirst = full.nombre_encuesta.charAt(0).toUpperCase() + full.nombre_encuesta.slice(1);
+
+                            return '<a href="' + window.Misc.urlFull(Route.route('curso.evaluacion.show', {evaluacion: full.codigo_encuesta, curso: _this.parameters.course}) ) + '" title="Ver formulario" style="color:#3FC1A5">'+full.nombre_encuesta+'</a>';
+                        }
+                    },
+                    {
+                        targets: 1,
+                        width: '10%',
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} )
+                        }
+                    }
+                ]
+            });
+        },
 
         /**
         * Load spinner on the request
         */
         loadSpinner: function () {
-            window.Misc.setSpinner( this.$el );
+            window.Misc.setSpinner( this.$gridSearchTable );
         },
 
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-            window.Misc.removeSpinner({
-                wrap: this.$el,
-                direct: false
-            });
+        search: function(e) {
+            e.preventDefault();
+            this.formListSearchTable.ajax.reload();
         },
 
-        /*
-        * Modal edit content
-        */
-       onEdit: function (e) {
-        e.preventDefault();
+        clear: function(e) {
+            e.preventDefault();
 
-        console.log("Edit THEME!", this.model.toJSON());
+            this.$searchState.val('');
+            this.$searchNombre.val('');
 
-        this.editCourseTheme = new app.CourseThemeWindow({
-            model: this.model,
-            parameters: {
-                data:{
-                    //
-                },
-                totalthemes: this.parameters.totalthemes
-            }
-        });
+            this.formListSearchTable.ajax.reload();
+        },
 
-        this.editCourseTheme.render();
-    },
-
-        /**
-        * Modal course content
-        */
-		onModalAttachment: function (e) {
-			e.preventDefault();
-
-            // Course content model
-            this.courseContentModel = new app.CourseContentModel();
-            this.listenToOnce( this.courseContentModel, 'change:codigo_contenido_curso', function (model) {
-                this.courseContentList.add(model);
-            });
-
-            this.sendCourseContent = new app.CourseContentWindow({
-                model: this.courseContentModel,
-                parameters: {
-                    data:{
-                        codigo_curso: this.model.get('codigo_curso'),
-                        codigo_tema_curso: this.model.get('codigo_tema_curso')
-                    }
-                }
-            });
-
-            this.sendCourseContent.render();
-		},
-
-        /*
-        * Modal Confirm
-        */
+        // Modal confirm
         onModalConfirm: function (e) {
             e.preventDefault();
+<<<<<<< HEAD
             e.stopPropagation();
 =======
     app.CourseItemView = Backbone.View.extend({
@@ -20170,6 +21457,388 @@ app || (app = {});
         onModalConfirm: function (e) {
             e.preventDefault();
 >>>>>>> dev-admin-compensar
+=======
+            this.formModel = new app.FormModel();
+            this.formModel.idAttribute = 'codigo_encuesta';
+            this.formModel.set( {'codigo_encuesta': $(e.currentTarget).data('id')});
+            this.formModel.fetch();
+            this.listenToOnce( this.formModel, 'request', this.loadSpinner );
+>>>>>>> dev-admin-propace
+
+            var _this = this,
+                action = $(e.currentTarget).attr('data-action'),
+                form_name = $(e.currentTarget).attr('data-name'),
+                data = {
+                    'id': $(e.currentTarget).data('id'),
+                    'change_state': true
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm({
+                        action : action,
+                        form_name: form_name
+                    }),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.formModel.save(data, {wait: true, patch: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+
+>>>>>>> dev-admin-propace
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( confCrop );
+                                        _this.formListSearchTable.ajax.reload( null, false );
+                                    }else{
+<<<<<<< HEAD
+                                        window.Misc.showAlertBox({
+                                            text: resp.error,
+                                            type: 'alert',
+                                            closeTime: 5000
+                                        });
+=======
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( confCrop );
+
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+>>>>>>> dev-admin-compensar
+=======
+                                        window.Misc.showAlertBox( confCrop );
+>>>>>>> dev-admin-propace
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+<<<<<<< HEAD
+<<<<<<< HEAD
+        },
+
+        /*
+        * Get collection from theme
+        */
+        onGetAttachment: function (e){
+            e.preventDefault();
+
+            var ariaExpanded = $(e.currentTarget).attr('aria-expanded');
+
+            if( ariaExpanded == 'false' ){
+                this.courseContentList.fetch({
+                    data: {themeCourse: this.model.get('codigo_tema_curso')},
+                    reset: true
+                });
+            }
+        }
+
+	});
+=======
+        }
+    });
+>>>>>>> dev-admin-compensar
+=======
+        }
+    });
+>>>>>>> dev-admin-propace
+
+})(jQuery, this, this.document);
+
+/**
+<<<<<<< HEAD
+<<<<<<< HEAD
+* Class ArticleCreateEditView extends of Backbone View
+=======
+* Class CourseListView extends of Backbone View
+>>>>>>> dev-admin-compensar
+=======
+* Class CourseEvaluationDetailView extends of Backbone View
+>>>>>>> dev-admin-propace
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+<<<<<<< HEAD
+<<<<<<< HEAD
+    app.ArticleCreateEditView = Backbone.View.extend({
+        el: '#articles-content',
+=======
+    app.CourseEvaluationDetailView = Backbone.View.extend({
+
+        el: '#evaluations-content',
+        template: _.template( ($('#evaluation-detail-tpl').html() || '') ),
+        templateUsersAnswer: _.template( ($('#users-answer-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+>>>>>>> dev-admin-propace
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'click #history-back': 'onBack',
+            'submit #evaluation-filter-user-answer': 'search',
+            'click .data-export': 'onFilterExport'
+        },
+        parameters: {
+<<<<<<< HEAD
+            codigo_contenido: null
+=======
+    app.CourseListView = Backbone.View.extend({
+        el: '#course-content',
+        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+			dataFilter: {}
+>>>>>>> dev-admin-compensar
+        },
+
+        /**
+        * Constructor Method
+        */
+<<<<<<< HEAD
+=======
+            dataFilter: {},
+            tab: 'answers'
+        },
+
+        /**
+         * Constructor Method
+         */
+>>>>>>> dev-admin-propace
+        initialize : function(opts) {
+            // extends parameters
+            if(!_.isUndefined(opts) && _.isObject(opts.parameters)){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+         * Render View Element
+         */
+        render: function() {
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            this.$('#grid-container').html( this.templateUsersAnswer( this.model.toJSON()) );
+
+            // Initialize attributes
+            this.$searchNombre  = this.$('#nombre_usuario');
+            this.$formFilters   = this.$('#evaluation-filter-user-answer');
+            this.$usersAnswerListSearchTable = this.$('#users-answer-search-table');
+
+            // overwrite model id attribute
+            this.renderUsersAnswer();
+        },
+
+        /**
+         * reference to views
+         */
+        renderUsersAnswer: function () {
+
+            var _this = this;
+            this.usersAnswerListSearchTable = this.$usersAnswerListSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('formulario.respuesta.index') ),
+                    data: function( data ) {
+                        data.survey = _this.model.get('codigo_encuesta');
+                        data.nombre_usuario = _this.$searchNombre.val();
+                    },
+                },
+                columns: [
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'fecha_usuario_encuesta',  name: 'fecha_usuario_encuesta' },
+                    { data: 'fecha_fin_usuario_encuesta',  name: 'fecha_fin_usuario_encuesta' },
+                    { data: 'nombre_modulo',  name: 'nombre_modulo' },
+                    { data: 'puntaje_total_encuesta',  name: 'puntaje_total_encuesta' },
+                    { data: 'nombre_estado',  name: 'nombre_estado', orderable:false },
+                ],
+                order: [
+                    [ 1, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: [1, 2],
+                        className: 'nowrap'
+                    },
+                    {
+                        targets: 6,
+                        width: '10%',
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} )
+                        }
+                    }
+                ]
+            });
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$gridSearchTable );
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            this.usersAnswerListSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchNombre.val('');
+            this.usersAnswerListSearchTable.ajax.reload();
+        },
+
+        /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            data = window.Misc.formToJson(this.$formFilters);
+            data.evaluation = this.model.get('codigo_encuesta');
+            data.curso = this.parameters.dataFilter['curso'];
+
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'curso.evaluacion.exportar.index', data) ) );
+         },
+
+        /**
+         * Return to history DOM
+         */
+        onBack: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            window.history.back();
+        },
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class CourseItemView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.CourseItemView = Backbone.View.extend({
+        tagName: 'li',
+        template: _.template( ($('#course-list-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-course-tpl').html() || '') ),
+        events: {
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ) {
+
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Events Listener
+			this.listenTo( this.model, "change", this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+            return this;
+        },
+
+        // Modal confirm
+        onModalConfirm: function (e) {
+            e.preventDefault();
 
             var _this = this,
                 data = {
@@ -20213,22 +21882,6 @@ app || (app = {});
                                     text = listError;
                                 }
 
-<<<<<<< HEAD
-                                //complete proccess
-                                if( resp.success !== undefined ){
-                                    if( resp.success ){
-                                        window.Misc.showAlertBox({
-                                            text: resp.message,
-                                            type: 'success',
-                                            closeTime: 5000
-                                        });
-                                    }else{
-                                        window.Misc.showAlertBox({
-                                            text: resp.error,
-                                            type: 'alert',
-                                            closeTime: 5000
-                                        });
-=======
                                 var config = {
                                     'text': text,
                                     'type': type
@@ -20242,7 +21895,6 @@ app || (app = {});
 
                                     }else{
                                         window.Misc.showAlertBox( confCrop );
->>>>>>> dev-admin-compensar
                                     }
                                 }
                             }
@@ -20251,440 +21903,7 @@ app || (app = {});
                 }
             });
 
-            this.acceptConfirm.render();
 <<<<<<< HEAD
-        },
-
-        /*
-        * Get collection from theme
-        */
-        onGetAttachment: function (e){
-            e.preventDefault();
-
-            var ariaExpanded = $(e.currentTarget).attr('aria-expanded');
-
-            if( ariaExpanded == 'false' ){
-                this.courseContentList.fetch({
-                    data: {themeCourse: this.model.get('codigo_tema_curso')},
-                    reset: true
-                });
-            }
-        }
-
-	});
-=======
-        }
-    });
->>>>>>> dev-admin-compensar
-
-})(jQuery, this, this.document);
-
-/**
-<<<<<<< HEAD
-* Class ArticleCreateEditView extends of Backbone View
-=======
-* Class CourseListView extends of Backbone View
->>>>>>> dev-admin-compensar
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-<<<<<<< HEAD
-    app.ArticleCreateEditView = Backbone.View.extend({
-        el: '#articles-content',
-        events: {
-            'submit #form-article': 'addArticle',
-            'click #twitter-tab': 'onRenderViewTabTwitter',
-            'click #facebook-tab': 'onRenderViewTabFacebook'
-        },
-        parameters: {
-            codigo_contenido: null
-=======
-    app.CourseListView = Backbone.View.extend({
-        el: '#course-content',
-        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
-        events: {
-            //
-        },
-        parameters: {
-			dataFilter: {}
->>>>>>> dev-admin-compensar
-        },
-
-        /**
-        * Constructor Method
-        */
-<<<<<<< HEAD
-        initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Events Listener
-            this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
-
-            // Events listener custom
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            // Initialize attributes
-            this.$formCreate = this.$('#form-article');
-            this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
-
-            if(this.model.id){
-                this.referenceViews();
-            }
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-
-            this.ready();
-
-            // render uploader and cropper of image
-            this.setImgUploaderCrop();
-        },
-
-        /**
-        * fires libraries js
-        */
-        ready: function () {
-            var _this = this;
-
-            // input mask
-            this.$(":input").inputmask();
-        },
-
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-            if( this.$('#section-channel-content').length > 0 ){
-                // Render multiselect channel content
-                this.channelContentView = new app.ChannelContentView({
-                    el: this.$('#section-channel-content'),
-                    parameters:{
-                        id_contenido: this.model.get('codigo_contenido'),
-                        tipo_contenido: window._tp.getModule['blog']
-                    }
-                });
-            }
-
-            if(this.model.id){
-                this.articleSeoView = new app.ArticleSeoView({
-                    model: this.model
-                });
-                this.articleSeoView.render();
-            }
-        },
-
-        /**
-        * Render view tap facebook
-        */
-        onRenderViewTabFacebook: function () {
-            // Tab facebook
-            if ( this.socialSeoView instanceof Backbone.View ){
-                this.socialSeoView.stopListening();
-                this.socialSeoView.undelegateEvents();
-            }
-
-            this.socialSeoView = new app.SocialSeoView({
-                el: '#tab_facebook',
-                model: this.model,
-                parameters: {
-                    social: 'facebook',
-                    fieldimage: 'imagen_facebook',
-                    data: {
-                        nombre: this.model.get('nombre_facebook'),
-                        imagen: this.model.get('imagen_facebook'),
-                        descripcion: this.model.get('descripcion_facebook')
-                    }
-                }
-            });
-            this.socialSeoView.render();
-        },
-
-        /**
-        * Render view tap twitter
-        */
-        onRenderViewTabTwitter: function () {
-            if ( this.socialSeoView instanceof Backbone.View ){
-                this.socialSeoView.stopListening();
-                this.socialSeoView.undelegateEvents();
-            }
-
-            // Tab twitter
-            this.socialSeoView = new app.SocialSeoView({
-                el: '#tab_twitter',
-                model: this.model,
-                parameters: {
-                    social: 'twitter',
-                    fieldimage: 'imagen_twitter',
-                    data: {
-                        nombre: this.model.get('nombre_twitter'),
-                        imagen: this.model.get('imagen_twitter'),
-                        descripcion: this.model.get('descripcion_twitter')
-                    }
-                }
-            });
-            this.socialSeoView.render();
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                wrap: this.$el,
-                direct: false
-            });
-
-            // response success or error
-            var type = resp.success ? 'success' : 'alert',
-                text = resp.success ?
-                        (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
-
-            if( _.isObject( resp.errors ) ) {
-
-                var listError = '<ul>';
-
-                $.each(resp.errors, function(field, item) {
-                     listError += '<li>'+ item[0] +'</li>';
-                });
-                listError += '</ul>';
-
-                text = listError;
-            }
-
-            var conf = {
-                'text': text,
-                'type': type
-            };
-            _.extend(this.configAlert, conf);
-
-            //complete proccess
-            if( resp.success !== undefined ) {
-                if( resp.success ){
-                    window.Misc.showAlertBox(this.configAlert);
-
-                    if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('contenido.edit', {contenido: this.model.get('codigo_contenido')}) ) );
-                    }
-                }else {
-                    window.Misc.showAlertBox(this.configAlert);
-                }
-            }
-        },
-
-        /*
-         * Add article
-        */
-        addArticle: function (e) {
-            e.preventDefault();
-
-            var data = window.Misc.formToJson( e.target )
-            this.model.save( data, {patch: true, wait: true} );
-        },
-
-        // ===============================================================
-		//              start of image uploader crop
-		// ===============================================================
-
-		/**
-		* set image uploader crop
-		*/
-		setImgUploaderCrop: function () {
-
-			var _this = this;
-
-			this.$wrapperImgToCrop.imageUploaderCrop({
-				formCrop: this.$('#form-article'),
-				imgCrop: this.$('#img-article-tocrop'),
-				previewImg: this.$('#article-preview-tocrop'),
-				uploaderImg: this.$('#uploader-article-image'),
-				templateImgUploader: 'qq-img-uploader-crop-template',
-                btnToCrop: this.$('#btn-to-crop'),
-				configImg: {
-					maxWidthImg : 780 * 4,
-					maxHeightImg : 520 * 4,
-					minWidthImg : 780,
-					minHeightImg : 520
-				},
-				uploadding: {
-					inputName: 'file',
-					endpoint: document.url + Route.route('file.temp'),
-					customHeaders: {
-						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-					},
-					params: {
-						'_token': $('meta[name="csrf-token"]').attr('content')
-					}
-				},
-                messages: window._tp.messages,
-				cropping: {
-					endpoint: document.url + Route.route('file.crop'),
-					params: {}
-				},
-				extraDropzones: [this.$('#image-crop-article')],
-				// Events handlers
-				callbacks: {
-					onLoadImg: function ($uploaderImg, id, name) {
-
-						window.Misc.setSpinner( $uploaderImg );
-					},
-					onCompleteLoad: function ($uploaderImg, id, name, res) {
-						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
-
-						window.Misc.removeSpinner({
-							'wrap': $uploaderImg,
-							'direct': false
-						});
-
-                        if(res.success){
-                            window.Misc.showAlertBox({
-                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
-                                type: 'info'
-                            });
-                        }
-					},
-					onCropping: function (jcrop_img) {
-						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
-					},
-					onCropComplete: function (jcrop_img, resp, jqXHR) {
-						// response success or error
-						var confCrop = {},
-							type = resp.success ? 'success' : 'alert',
-							text = resp.success ?
-								(resp.message !== undefined ? resp.message : '')
-								: resp.errors;
-
-						if( _.isObject( resp.errors ) ){
-
-							var listError = '<ul>';
-
-							$.each(resp.errors, function(field, item) {
-								 listError += '<li>'+ item[0] +'</li>';
-							});
-							listError += '</ul>';
-
-							text = listError;
-						}
-
-						var conf = {
-							wrapper: this.$element.find('.iuc__content-image-to-crop'),
-							text: text,
-							type: type
-						};
-						confCrop = $.extend({}, _this.configAlert, conf);
-
-						if( resp.success !== undefined ) {
-							if( resp.success ){
-								_this.model.set('imagen_contenido', resp.file_path);
-                                _this.$('[name="imagen_contenido"]').val(resp.file_path);
-                                window.Misc.showAlertBox( confCrop );
-							}else{
-								window.Misc.showAlertBox( confCrop );
-							}
-						}
-
-						window.Misc.removeSpinner({
-							'wrap': this.$element.find('.iuc__content-image-to-crop'),
-							'direct': false
-						});
-					},
-					onCropError: function (jcrop_img, jqXHR, error) {
-						var confCrop = {},
-							conf = {
-								wrapper: this.$element.find('.iuc__content-image-to-crop'),
-								text: 'La imagen no puede ser ajustada.',
-								type: 'alert',
-								close: true
-							};
-
-						confCrop = $.extend({}, _this.configAlert, conf);
-
-						window.Misc.removeSpinner({
-							'wrap': this.$element.find('.iuc__content-image-to-crop'),
-							'direct': false
-						});
-						window.Misc.showAlertBox( confCrop );
-					}
-				},
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-				},
-				showConfirm: function (message) {
-					var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-					return promise;
-				},
-				showPrompt: function (message, defaultValue) {
-					var promise = new qq.Promise();
-
                     window.Misc.promptDialog({
                         text: message,
                         prompt_default: defaultValue,
@@ -20905,15 +22124,24 @@ app || (app = {});
 		}
     });
 >>>>>>> dev-admin-compensar
+=======
+            this.acceptConfirm.render();
+        }
+    });
+>>>>>>> dev-admin-propace
 
 })(jQuery, this, this.document);
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
 * Class ArticleDetailView extends of Backbone View
 =======
 * Class CourseSeoView extends of Backbone View
 >>>>>>> dev-admin-compensar
+=======
+* Class CourseListView extends of Backbone View
+>>>>>>> dev-admin-propace
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -20924,12 +22152,19 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     app.ArticleDetailView = Backbone.View.extend({
         el: '#articles-content',
+=======
+    app.CourseListView = Backbone.View.extend({
+        el: '#course-content',
+        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
+>>>>>>> dev-admin-propace
         events: {
-            'submit #form-article': 'addArticle'
+            //
         },
         parameters: {
+<<<<<<< HEAD
             codigo_contenido: null
 =======
     app.CourseSeoView = Backbone.View.extend({
@@ -20937,15 +22172,19 @@ app || (app = {});
         events: {
             'submit #form-course-seo-general': 'addCourseSeo'
 >>>>>>> dev-admin-compensar
+=======
+			dataFilter: {}
+>>>>>>> dev-admin-propace
         },
 
         /**
         * Constructor Method
         */
-        initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+        initialize: function (opts) {
+            var _this = this;
 
             // extends parameters
+<<<<<<< HEAD
 <<<<<<< HEAD
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
@@ -20957,19 +22196,35 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
 >>>>>>> dev-admin-compensar
+=======
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+>>>>>>> dev-admin-propace
 
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
 
-                _this.trigger('beforeRender');
+            // initialize reference to elements
+            this.$formFilter = this.$('#form-course-filter');
+            this.$postsWrap = this.$('#tp_list-content-article');
+            this.$wrapPagination = this.$('.wrap-pagination');
+            this.$blockFiltersMenu = this.$('#content-form-course-filter');
+            this.$noResults = this.$('#article-list > .no-results-filter');
 
-                render();
+			// set paginations
+			this.$wrapPagination.each(function(index, el) {
 
-                _this.trigger('afterRender');
+				var pagination = new app.Paginator({
+					className: 'right pagination tablet-text-right',
+					collection: _this.collection,
+					parameters: {
+						'nameForm': '#form-course-filter',
+						'data': _this.parameters.dataFilter
+					}
+				});
 
-                return _this;
-            });
+				$(el).html( pagination.render().el );
 
+<<<<<<< HEAD
 <<<<<<< HEAD
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
@@ -20999,41 +22254,129 @@ app || (app = {});
             }
 >>>>>>> dev-admin-compensar
         },
+=======
+			}.bind(this));
 
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
+            // Events Listeners
+			this.listenTo( this.collection, 'add', this.addOne );
+			this.listenTo( this.collection, 'reset', this.addAll );
+			this.listenTo( this.collection, 'request', this.loadSpinner);
+			this.listenTo( this.collection, 'sync', this.responseServer);
+            this.on('getdata', this.getData);
         },
 
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-<<<<<<< HEAD
-
-            this.ready();
-        },
-
-        /**
-        * fires libraries js
-        */
-        ready: function () {
+        render: function () {
             var _this = this;
 
-            // input mask
-            this.$(":input").inputmask();
+            // set block filter
+			this.$blockFiltersMenu.each(function(index, el) {
+				var blockFilterMenu = new app.FilterData({
+					el: el,
+					collection: _this.collection,
+					parameters: {
+						'nameForm': _this.$formFilter,
+						'callBackFilter': function (newDataFilter) {
+>>>>>>> dev-admin-propace
+
+                            // navigate to route
+                            app.AppRouter.navigate(
+                                Route.route('curso.index'),
+                                {trigger: false, replace: true}
+                            );
+                            _this.getData(newDataFilter, true);
+                        },
+                        'dataFilter': _.extend({}, _this.parameters.dataFilter)
+					}
+				});
+			});
         },
 
         /**
-        * reference to views
+        * get reset data
+        * @param dataFilter Object
+        * @param replace Boolean
         */
-        referenceViews: function () {
-            //
+<<<<<<< HEAD
+        afterRender: function () {
+<<<<<<< HEAD
+=======
+        getData: function  (dataFilter, replace) {
+>>>>>>> dev-admin-propace
+
+            dataFilter || (dataFilter = {});
+            replace || (replace = false);
+
+            // if data replaced to override dataFilter
+            if(replace) {
+                _.extend(this.parameters.dataFilter, _.omit(this.parameters.dataFilter, function (value, key, object) {
+                    if( !_.findKey(dataFilter, key) ) {
+                        delete object[key];
+                    }
+                    return !_.findKey(dataFilter, key);
+                }), dataFilter);
+            }else{
+                _.extend(this.parameters.dataFilter, dataFilter);
+            }
+
+            var passedPage = parseInt(this.parameters.dataFilter.page),
+                firstPage = this.collection.state.firstPage,
+                pageSize = this.collection.state.pageSize;
+
+            // Calculate passed page from query params
+            passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
+
+            this.collection.getPage(passedPage, {
+                reset: true,
+                data: _.clone(this.parameters.dataFilter)
+            });
         },
 
         /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
+
+        /**
+		* Render view comment by model
+		* @param Object courseModel Model instance
+		*/
+		addOne: function (courseModel) {
+
+		    var view = new app.CourseItemView({
+				model: courseModel,
+				parameters: {
+					dataFilter: this.parameters.dataFilter
+				}
+			});
+
+			this.$postsWrap.append( view.render().el );
+
+            if( (this.collection.indexOf(courseModel) + 1) >= this.collection.length ) {
+                this.ready();
+            }
+		},
+
+		/**
+		* Render all view Course of the collection
+		*/
+		addAll: function () {
+            if(!this.collection.length) {
+                this.$noResults.show();
+                window.Misc.removeSpinner({'wrap': this.$postsWrap});
+            }else {
+                this.$noResults.hide();
+            }
+
+			this.$postsWrap.html('');
+			this.collection.forEach( this.addOne, this );
+		},
+
+        /**
+<<<<<<< HEAD
         * Load spinner on the request
         */
         loadSpinner: function () {
@@ -21249,16 +22592,28 @@ app || (app = {});
         */
         responseServer: function ( model, resp, opts ) {
 <<<<<<< HEAD
+=======
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
 
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        },
+			window.Misc.setSpinner( this.$postsWrap );
+		},
 
-        addArticle: function (e) {
-            e.preventDefault();
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+>>>>>>> dev-admin-propace
 
+			window.Misc.removeSpinner({
+				'wrap': this.$el,
+				'direct': false
+			});
+
+			window.Misc.removeSpinner({'wrap': this.$postsWrap})
+
+<<<<<<< HEAD
             var data = window.Misc.formToJson( e.target )
             data.codigo_contenido = this.model.get('codigo_contenido');
             this.model.save( data, {patch: true, wait: true} );
@@ -21283,15 +22638,60 @@ app || (app = {});
 		}
 >>>>>>> dev-admin-compensar
    });
+=======
+			// set result count
+			this.resultCount(this.collection.state);
+		},
+
+		/**
+		* set result count
+		* @param Object states
+		*/
+		resultCount: function (states) {
+            var fromResult = 0,
+                toResult = 0;
+
+			if( !(this.collection instanceof Backbone.PageableCollection) )
+				return;
+
+            if(this.collection.state.totalPages){
+                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
+            }
+
+			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
+
+			this.$('.wrap-result-count').html(this.templateResultCount({
+				'from': fromResult,
+				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
+				'totalRecords': this.collection.state.totalRecords
+			}));
+		},
+
+		/**
+		* change order by
+		*/
+		onOrdering: function (e) {
+			var orderBy = $(e.target).find('option:selected').val();
+			// filter new data
+			this.trigger('getdata', {
+				orderBy: orderBy
+			});
+		}
+    });
+>>>>>>> dev-admin-propace
 
 })(jQuery, this, this.document);
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
 * Class ArticleItemView extends of Backbone View
 =======
 * Class CourseThemeListView extends of Backbone View
 >>>>>>> dev-admin-compensar
+=======
+* Class CourseSeoView extends of Backbone View
+>>>>>>> dev-admin-propace
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -21302,38 +22702,52 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     app.ArticleItemView = Backbone.View.extend({
         tagName: 'li',
         className: 'article-list',
         template: _.template( ($('#content-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-content-confirm-tpl').html() || '') ),
+=======
+    app.CourseSeoView = Backbone.View.extend({
+        el: '#tab_general',
+>>>>>>> dev-admin-propace
         events: {
-            'click .btn-back': 'onModalConfirm',
-            'click .btn-active': 'onModalConfirm',
-            'click .btn-approve': 'onModalConfirm',
-            'click .btn-inactive': 'onModalConfirm'
-        },
-        parameters: {
-            dataFilter: {}
+            'submit #form-course-seo-general': 'addCourseSeo'
         },
 
         /**
         * Constructor Method
         */
-        initialize: function (opts) {
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ) {
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
 
-            // Events Listener
-			this.listenTo( this.model, "change", this.render );
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
         },
 
         /*
         * Render View Element
         */
+<<<<<<< HEAD
         render: function () {
             var attributes = this.model.toJSON();
             this.$el.html( this.template(attributes) );
@@ -21559,12 +22973,18 @@ app || (app = {});
                     'change_state': true
 >>>>>>> dev-admin-compensar
                 };
+=======
+        render: function() {
+            // Initialize attributes
+            this.$tags_curso = this.$('#tags_curso');
+>>>>>>> dev-admin-propace
 
-            if( this.acceptConfirm instanceof Backbone.View ) {
-                this.acceptConfirm.stopListening();
-                this.acceptConfirm.undelegateEvents();
+            if(this.model.id){
+                this.referenceViews();
             }
+        },
 
+<<<<<<< HEAD
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
@@ -21591,31 +23011,58 @@ app || (app = {});
                                     text = resp.success ?
                                         (resp.message !== undefined ? resp.message : '...')
                                         : resp.errors;
+=======
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+>>>>>>> dev-admin-propace
 
-                                if( _.isObject( resp.errors ) ){
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+            this.renderTagsPost();
+        },
 
-                                    var listError = '<ul>';
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            //
+        },
 
-                                    $.each(resp.errors, function(field, item) {
-                                         listError += '<li>'+ item[0] +'</li>';
-                                    });
-                                    listError += '</ul>';
+        /*
+         * Add article seo
+        */
+        addCourseSeo: function (e) {
+            e.preventDefault();
 
-                                    text = listError;
-                                }
+            var data = window.Misc.formToJson( e.target );
+            data.seo = true;
+            data.seo_general = true;
+            data.update_tags = true;
 
+<<<<<<< HEAD
 <<<<<<< HEAD
                                 var config = {
                                     'text': text,
                                     'type': type
                                 }
                                 confCrop =  $.extend({}, _this.configAlert, config);
+=======
+            this.model.save( data, {patch: true, wait: true} );
+        },
+>>>>>>> dev-admin-propace
 
-                                //complete proccess
-                                if( resp.success !== undefined ){
-                                    if( resp.success ){
-                                        window.Misc.showAlertBox( confCrop );
+        /**
+        * Init Tags Input
+        */
+        renderTagsPost: function () {
 
+<<<<<<< HEAD
                                     }else{
                                         window.Misc.showAlertBox( confCrop );
 =======
@@ -21667,10 +23114,26 @@ app || (app = {});
 
 	});
 >>>>>>> dev-admin-compensar
+=======
+            this.$tags_curso.tagsInput({
+                'autocomplete_url': document.url + Route.route('tag.index'),
+                'autocomplete': { selectFirst:true, width:'300px', autoFill:true },
+                'height': 'auto',
+                'width': '100%',
+                'interactive': true,
+                'defaultText': 'Agrega una etiqueta',
+                'removeWithBackspace' : true,
+                'minChars' : 1,
+                'placeholderColor' : '#666666'
+            });
+        }
+   });
+>>>>>>> dev-admin-propace
 
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD
 <<<<<<< HEAD
 * Class ArticleListView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
@@ -21678,6 +23141,10 @@ app || (app = {});
 * Class CourseThemeListView extends of Backbone View
 * @author TuProyecto || Desarrollador : @ayn
 >>>>>>> dev-admin-compensar
+=======
+* Class CourseThemeView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @dortegon
+>>>>>>> dev-admin-propace
 * @link http://TuProyecto.com
 */
 
@@ -21687,121 +23154,68 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     app.ArticleListView = Backbone.View.extend({
         el: '#articles-content',
         templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
+=======
+    app.CourseThemeView = Backbone.View.extend({
+        template: _.template( ($('#item-theme-course-tpl').html() || '') ),
+>>>>>>> dev-admin-propace
         events: {
-            //
+            'submit #form-add-themes-course' : 'onAddTheme'
         },
         parameters: {
-			dataFilter: {}
+            dataFilter: {},
+            totalthemes: 0
         },
 
         /**
         * Constructor Method
         */
-        initialize: function (opts) {
-            var _this = this;
-
+        initialize : function(opts) {
             // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ){
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
-            }
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
 
-            // initialize reference to elements
-            this.$formFilter = this.$('#form-article-filter');
-            this.$postsWrap = this.$('#tp_list-content-article');
-            this.$wrapPagination = this.$('.wrap-pagination');
-            this.$blockFiltersMenu = this.$('#content-form-article-filter');
-            this.$noResults = this.$('#article-list > .no-results-filter');
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 20000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
 
-			// set paginations
-			this.$wrapPagination.each(function(index, el) {
-				var pagination = new app.Paginator({
-					className: 'right pagination tablet-text-right',
-					collection: _this.collection,
-					parameters: {
-						'nameForm': _this.$formFilter,
-						'data': _this.parameters.dataFilter
-					}
-				});
+            // Reference to elements
+            this.$wrapperThemes = this.$('#accordion');
 
-				$(el).html( pagination.render().el );
-
-			}.bind(this));
-
-            // Events Listeners
+            // Events Listener
+            this.listenTo( this.collection, 'change', this.render );
 			this.listenTo( this.collection, 'add', this.addOne );
 			this.listenTo( this.collection, 'reset', this.addAll );
-			this.listenTo( this.collection, 'request', this.loadSpinner);
 			this.listenTo( this.collection, 'sync', this.responseServer);
-            this.on('getdata', this.getData);
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
         },
 
-        render: function () {
-            var _this = this;
-            // set block filter
-            this.$blockFiltersMenu.each(function(index, el) {
-                var blockFilterMenu = new app.FilterData({
-                    el: el,
-                    collection: _this.collection,
-                    parameters: {
-                        'nameForm': _this.$formFilter,
-                        'callBackFilter': function (newDataFilter) {
-
-                            // navigate to route
-                            // app.AppRouter.navigate(
-                            //     Route.route('contenido.index', _.omit(newDataFilter, function (value, key) {
-                            //         return key === 'codigo_estado' && value == window._tp.getState['active'];
-                            //     })),
-                            //     {trigger: false, replace: true}
-                            // );
-                            _this.getData(newDataFilter, true);
-                        },
-                        'dataFilter': _.extend({}, _this.parameters.dataFilter)
-                    }
-                });
-            });
-        },
-
-        /**
-        * get reset data
-        * @param dataFilter Object
-        * @param replace Boolean
+        /*
+        * Render View Element
         */
-        getData: function  (dataFilter, replace) {
-            dataFilter || (dataFilter = {});
-            replace || (replace = false);
-
-            // if data replaced to override dataFilter
-            if(replace) {
-                _.extend(this.parameters.dataFilter, _.omit(this.parameters.dataFilter, function (value, key, object) {
-                    if( !_.findKey(dataFilter, key) ) {
-                        delete object[key];
-                    }
-                    return !_.findKey(dataFilter, key);
-                }), dataFilter);
-            }else{
-                _.extend(this.parameters.dataFilter, dataFilter);
-            }
-
-            var passedPage = parseInt(this.parameters.dataFilter.page),
-                firstPage = this.collection.state.firstPage,
-                pageSize = this.collection.state.pageSize;
-
-            // Calculate passed page from query params
-            passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
-
-            this.collection.getPage(passedPage, {
-                reset: true,
-                data: _.clone(this.parameters.dataFilter)
-            });
+        render: function() {
+            this.$formAddThemes = this.$('#form-add-themes-course');
         },
 
         /**
 		* fires libraries js and functions
 		*/
         ready: function () {
+            if( typeof window.initComponent.validateForm == 'function' ){
+                window.initComponent.validateForm();
+            }
+
             if( typeof window.initComponent.configEllipsis == 'function' ){
                 window.initComponent.configEllipsis();
             }
@@ -21809,91 +23223,247 @@ app || (app = {});
 
         /**
 		* Render view comment by model
-		* @param Object marketPlaceModel Model instance
+		* @param Object courseTheme Model instance
 		*/
-		addOne: function (articleModel) {
-
-		   var view = new app.ArticleItemView({
-				model: articleModel,
-				parameters: {
-					dataFilter: this.parameters.dataFilter
-				}
+		addOne: function (courseTheme) {
+            var view = new app.CourseThemeListView({
+				model: courseTheme,
+				parameters: _.extend(this.parameters, {
+                    template: 'templateThemeCourse',
+                    totalthemes: this.parameters.totalthemes
+				})
 			});
 
-			this.$postsWrap.append( view.render().el );
+			this.$wrapperThemes.append( view.render().el );
 
-            if( (this.collection.indexOf(articleModel) + 1) >= this.collection.length ) {
-                this.ready();
-            }
+            this.resetFields( this.$formAddThemes.find('[name="fields_themes_course"]') );
 		},
 
-		/**
-		* Render all view Marketplace of the collection
+        /**
+		* Render all view Course of the collection
 		*/
 		addAll: function () {
-            if(!this.collection.length) {
-                this.$noResults.show();
-                window.Misc.removeSpinner({'wrap': this.$postsWrap});
-            }else {
-                this.$noResults.hide();
-            }
-
-			this.$postsWrap.html('');
+            this.parameters.totalthemes = this.collection.length;
+			this.$wrapperThemes.html('');
 			this.collection.forEach( this.addOne, this );
 		},
 
         /**
-		* Load spinner on the request
+		* add new development activity
 		*/
-		loadSpinner: function ( target, xhr, opts ) {
-			window.Misc.setSpinner( this.$postsWrap );
+		onAddTheme: function (e) {
+			e.preventDefault();
+
+			var _this = this,
+                data = window.Misc.formToJson(this.$formAddThemes),
+				newData = _.pick(data, 'nombre_tema_curso', 'objetivo_tema_curso');
+			newData['codigo_curso'] = this.model.get('codigo_curso');
+
+            this.collection.create(newData, {success: function(model, resp, opts){
+
+                window.Misc.removeSpinner({
+                    'wrap': this.$el,
+                    'direct': false
+                });
+
+                // response success or error
+                var type = resp.success ? 'success' : 'alert',
+                    text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                        : resp.errors;
+
+                if( _.isObject( resp.errors ) ){
+
+                    var listError = '<ul>';
+
+                    $.each(resp.errors, function(field, item) {
+                         listError += '<li>'+ item[0] +'</li>';
+                    });
+                    listError += '</ul>';
+
+                    text = listError;
+                }
+
+                var config = {
+                    'text': text,
+                    'type': type
+                }
+                _.extend(_this.configAlert, config);
+
+                //complete proccess
+                if( resp.success !== undefined ){
+                    if( resp.success ){
+                        window.Misc.showAlertBox( _.extend({title:'Mensaje'}, _this.configAlert) );
+                    }else{
+                        window.Misc.showAlertBox( _.extend({title:'Información'}, _this.configAlert) );
+                    }
+                }
+            }.bind(this)});
 		},
 
         /**
-		* response of the server
-		*/
-		responseServer: function ( target, resp, opts ) {
-			window.Misc.removeSpinner({
-                'wrap': this.$postsWrap
-            });
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$wrapperThemes );
+        },
 
-			// set result count
-			this.resultCount(this.collection.state);
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+            //complete proccess
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
+        },
+
+        /**
+		* reset form fields
+		* @param parentForm Element
+		*/
+		resetFields: function (parentForm) {
+			// reset inputs
+            $(':input', parentForm).not(':button, :submit, :reset, :hidden, :checkbox, :radio').val('').removeAttr();
+
+			this.ready();
+		}
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class CourseThemeListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+	app.CourseThemeListView = Backbone.View.extend({
+        templateThemeCourse: _.template( ($('#item-theme-course-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#course-theme-delete-tpl').html() || '') ),
+		events: {
+            'change .dd': 'onGetNestable',
+            'click .active-theme': 'onModalConfirm',
+            'click .inactive-theme': 'onModalConfirm',
+            'click .edit-course-theme': 'onEdit',
+            'click .attachment-accordion': 'onGetAttachment',
+            'click .add-attachment-theme': 'onModalAttachment'
+		},
+		parameters: {
+		   template: 'templateThemeCourse'
 		},
 
 		/**
-		* set result count
-		* @param Object states
+		* Constructor Method
 		*/
-		resultCount: function (states) {
-            var fromResult = 0,
-                toResult = 0;
+		initialize : function(opts) {
 
-			if( !(this.collection instanceof Backbone.PageableCollection) )
-				return;
+			// extend parameters
+			if(!_.isUndefined(opts) && _.isObject(opts.parameters))
+				this.parameters = $.extend({}, this.parameters, opts.parameters);
 
-            if(this.collection.state.totalPages){
-                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
+            // Collection attachments
+            this.courseContentList = new app.CourseContentList();
+            this.courseContentList.comparator = 'orden_contenido_curso';
+
+			// Events Listener
+			this.listenTo( this.model, 'change', this.render );
+			this.listenTo( this.courseContentList, 'add', this.addCourseContent );
+			this.listenTo( this.courseContentList, 'reset', this.addCourseContents );
+            this.listenTo( this.courseContentList, 'request', this.loadSpinner );
+            this.listenTo( this.courseContentList, 'sync', this.responseServer );
+		},
+
+		// view render
+		render : function () {
+            var attributes = this.model.toJSON();
+			this.$el.html( this[this.parameters.template](attributes) );
+
+            // Reference to elements
+            this.$wrapperContent = this.$('#nestable');
+
+			return this;
+		},
+
+        /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.configNestable == 'function' ){
+                window.initComponent.configNestable();
             }
 
-			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
 
-			this.$('.wrap-result-count').html(this.templateResultCount({
-				'from': fromResult,
-				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
-				'totalRecords': this.collection.state.totalRecords
-			}));
-		},
+        /**
+        * Change position
+        */
+        onGetNestable: function (e) {
+            var _this = this;
+            var sortedItems = $(e.target).nestable('serialize');
 
-		/**
-		* change order by
+            _.each(sortedItems, function (sortItem, indx) {
+                sortItem.orden_contenido_curso = indx + 1;
+            });
+
+            $.post( window.Misc.urlFull( Route.route('curso.tema.contenido.orden') ), {
+                '_token': $('meta[name=csrf-token]').attr('content'),
+                data: sortedItems
+            }).success( function (resp){
+
+                window.Misc.removeSpinner({
+                    wrap: _this.$el,
+                    direct: false
+                });
+
+                //complete proccess
+                if( resp.success !== undefined ) {
+                    if( resp.success ){
+                        window.Misc.showAlertBox({
+                            text: resp.message,
+                            type: 'success',
+                            closeTime: 5000
+                        });
+
+                        // Sort new collection
+                        _this.courseContentList.set(sortedItems, {merge:true, add:false, remove:false});
+                    }else {
+                        window.Misc.showAlertBox({
+                            text: resp.errors,
+                            type: 'alert',
+                            closeTime: 5000
+                        });
+
+                        // Sort initial collection
+                        _this.addCourseContents();
+                    }
+                }
+            });
+
+        },
+
+        /**
+		* Render view comment by model
+		* @param Object coursecontent Model instance
 		*/
-		onOrdering: function (e) {
-			var orderBy = $(e.target).find('option:selected').val();
-			// filter new data
-			this.trigger('getdata', {
-				orderBy: orderBy
+		addCourseContent: function (coursecontent) {
+            var view = new app.CourseContentItemView({
+				model: coursecontent,
+				parameters: {
+					template: 'templateCourseContent',
+                    codigo_curso:this.model.get('codigo_curso')
+				}
 			});
+<<<<<<< HEAD
 		}
     });
 =======
@@ -22243,12 +23813,22 @@ app || (app = {});
 >>>>>>> dev-admin-compensar
 * @link http://TuProyecto.com
 */
+=======
+>>>>>>> dev-admin-propace
 
-//Global App Backbone
-app || (app = {});
+			this.$wrapperContent.find('ol').append( view.render().el );
+            this.ready();
+		},
 
-(function ($, window, document, undefined) {
+        /**
+		* Render all view Course of the collection
+		*/
+		addCourseContents: function () {
+			this.$wrapperContent.find('ol').html('');
+			this.courseContentList.forEach( this.addCourseContent, this );
+		},
 
+<<<<<<< HEAD
 <<<<<<< HEAD
     app.ArticleSeoView = Backbone.View.extend({
         el: '#tab_general',
@@ -22257,108 +23837,161 @@ app || (app = {});
         },
         parameters: {
             codigo_contenido: null
+=======
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+>>>>>>> dev-admin-propace
         },
 
         /**
-        * Constructor Method
+        * response of the server
         */
-        initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+        responseServer: function ( model, resp, opts ) {
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
+            });
+        },
 
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
+        /*
+        * Modal edit content
+        */
+       onEdit: function (e) {
+        e.preventDefault();
+
+        console.log("Edit THEME!", this.model.toJSON());
+
+        this.editCourseTheme = new app.CourseThemeWindow({
+            model: this.model,
+            parameters: {
+                data:{
+                    //
+                },
+                totalthemes: this.parameters.totalthemes
             }
+        });
 
-            //Init Attribute
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
+        this.editCourseTheme.render();
+    },
 
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
+        /**
+        * Modal course content
+        */
+		onModalAttachment: function (e) {
+			e.preventDefault();
 
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
+            // Course content model
+            this.courseContentModel = new app.CourseContentModel();
+            this.listenToOnce( this.courseContentModel, 'change:codigo_contenido_curso', function (model) {
+                this.courseContentList.add(model);
             });
 
-            // Events listener custom
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-        },
+            this.sendCourseContent = new app.CourseContentWindow({
+                model: this.courseContentModel,
+                parameters: {
+                    data:{
+                        codigo_curso: this.model.get('codigo_curso'),
+                        codigo_tema_curso: this.model.get('codigo_tema_curso')
+                    }
+                }
+            });
+
+            this.sendCourseContent.render();
+		},
 
         /*
-        * Render View Element
+        * Modal Confirm
         */
-        render: function() {
-            // Initialize attributes
-            this.$tags_contenido = this.$('#tags_contenido');
+        onModalConfirm: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
 
-            if(this.model.id){
-                this.referenceViews();
+            var _this = this,
+                data = {
+                    'change_state': true
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
             }
-        },
 
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: this.templateConfirm,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        this.model.save(data, {wait: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
 
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-            this.renderTagsPost();
-        },
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
 
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-            //
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox({
+                                            text: resp.message,
+                                            type: 'success',
+                                            closeTime: 5000
+                                        });
+                                    }else{
+                                        window.Misc.showAlertBox({
+                                            text: resp.error,
+                                            type: 'alert',
+                                            closeTime: 5000
+                                        });
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
         },
 
         /*
-         * Add article seo
+        * Get collection from theme
         */
-        addArticleSeo: function (e) {
+        onGetAttachment: function (e){
             e.preventDefault();
 
-            var data = window.Misc.formToJson( e.target );
-            data.seo = true;
-            data.seo_general = true;
-            data.update_tags = true;
+            var ariaExpanded = $(e.currentTarget).attr('aria-expanded');
 
-            this.model.save( data, {patch: true, wait: true} );
-        },
-
-        /**
-        * Init Tags Input
-        */
-        renderTagsPost: function () {
-
-            this.$tags_contenido.tagsInput({
-                'autocomplete_url': document.url + Route.route('tag.index'),
-                'autocomplete': { selectFirst:true, width:'300px', autoFill:true },
-                'height': 'auto',
-                'width': '100%',
-                'interactive': true,
-                'defaultText': 'Agrega una etiqueta',
-                'removeWithBackspace' : true,
-                'minChars' : 1,
-                'placeholderColor' : '#666666'
-            });
+            if( ariaExpanded == 'false' ){
+                this.courseContentList.fetch({
+                    data: {themeCourse: this.model.get('codigo_tema_curso')},
+                    reset: true
+                });
+            }
         }
+<<<<<<< HEAD
    });
 =======
 	app.ListOrganizer= Backbone.View.extend({
@@ -22620,6 +24253,10 @@ app || (app = {});
 
     new app.ListOrganizer()
 >>>>>>> dev-admin-compensar
+=======
+
+	});
+>>>>>>> dev-admin-propace
 
 })(jQuery, this, this.document);
 

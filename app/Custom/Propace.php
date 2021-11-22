@@ -13,7 +13,8 @@ use App\Models\Core\Fase,
     App\Models\Core\RespuestaEncuesta,
     App\Models\Core\UsuarioInstitucion,
     App\Models\Core\Pago,
-    App\Models\Core\TipoRecursoFase;
+    App\Models\Core\TipoRecursoFase,
+    App\Models\Aprende\InscripcionCurso;
 
 class Propace
 {
@@ -192,7 +193,7 @@ class Propace
                 $registerPhase->save();
 
             break;
-            case Fase::getIdPhase('propace_formacions'):
+            case Fase::getIdPhase('propace_formacion'):
                 if($request->turn || $request->data['turn']){
 
                     $registerPhase->codigo_estado = Estado::getState('finalized');
@@ -225,6 +226,48 @@ class Propace
                     $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
                     $register->visualizacion_usuario = false;
                     $register->save();
+ 
+                    //inscripcion a cursos
+                    $courses = [460, 461, 462, 463];
+
+                    $userInstitution = UsuarioInstitucion::select('codigo_usuario_institucion')
+                                                        ->where('codigo_usuario', $dataUser->codigo_usuario)
+                                                        ->where('codigo_institucion', session('institution')->codigo_institucion)
+                                                        ->first();
+
+
+                    foreach ($courses as $course) {
+
+                        InscripcionCurso::create([
+                            'codigo_usuario'          => $registerPhase->codigo_usuario,
+                            'codigo_curso'            => $course,
+                            'codigo_estado'           => Estado::getState('active'),
+                            'fecha_inscripcion_curso' => date('Y-m-d'),
+                            'hora_inscripcion_curso'  => date('H:i:s'),
+                            'porcentaje_progreso'     => 0,
+                            'codigo_institucion'      => session('institution')->codigo_institucion,
+                            'fecha_envio_certificado' => null 
+                        ]);
+
+                        $existPayment = Pago::select('codigo_pago')
+                                        ->where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
+                                        ->where('codigo_recurso', (int)$course)
+                                        ->where('codigo_estado', Estado::getState('active'))
+                                        ->first();
+
+                        if (!$existPayment instanceof Pago) {
+                            $payment = new Pago();
+                            $payment->codigo_institucion = session('institution')->codigo_institucion;
+                            $payment->codigo_estado = Estado::getState('active');
+                            $payment->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+                            $payment->fecha_pago = date('Y-m-d');
+                            $payment->tipo_recurso = TipoRecursoFase::getTypeResource('course');
+                            $payment->codigo_recurso = $course;
+                            $payment->save();
+                        }
+                    }
+
+
                     // Sending Email
                     $data = [];
                     $data['_template'] = 'emails.program.propace.notification_propace';
