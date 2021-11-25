@@ -28,7 +28,7 @@ app || (app = {});
         */
         initialize : function(opts) {
             _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyFile', 'onDeleteFile', 'onCompleteLoadFile', 'onCompleteFetchFiles');
-
+            console.log(opts);
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
@@ -65,6 +65,10 @@ app || (app = {});
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
+
+            //variable para saber codigo curso en vista organizadores
+            app.CodigoCurso = this.parameters;
+          
         },
 
         /*

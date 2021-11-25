@@ -8,6 +8,7 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use DB, Log;
+use Datatables;
 
 use App\Models\Aprende\Patrocinador;
 
@@ -30,14 +31,16 @@ class PatrocinadorController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
-    {
+    { 
         if($request->ajax()){
 			switch ($request->data) {
 				case 'list':
 					return response()->json(Patrocinador::getOrganizersList());
 					break;
 				default:
-					return response()->json(Patrocinador::getOrganizers());
+                    //dd('ajax datos ',$request);
+					//return response()->json(Patrocinador::getOrganizers());
+                    return Datatables::of( Patrocinador::getOrganizers() )->make(true);
 			}
 		}
     }
@@ -68,7 +71,7 @@ class PatrocinadorController extends Controller
 				$organizer->imagen_patrocinador = $request->imagen_patrocinador;
 				$organizer->url_patrocinador = slugtp($request->nombre_patrocinador, $organizer->getTable(), 'url_patrocinador');
 				$organizer->save();
-
+                
 				// Commit Transaction
 				DB::commit();
 				return response()->json(['success' => true, 'message' => 'El organizador ha sido creado correctamente!!']);
@@ -124,6 +127,21 @@ class PatrocinadorController extends Controller
      */
     public function destroy($id)
     {
-        //
+
+			DB::beginTransaction();
+			try {
+                $organizer = Patrocinador::find($id)->delete();
+                //dd($organizer);
+				// Commit Transaction
+				DB::commit();;
+				return response()->json(['success' => true, 'message' => 'El organizador ha sido borrado!!']);
+
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'PatrocinadorController:store', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+			}
+
+       
     }
 }

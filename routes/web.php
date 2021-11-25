@@ -417,7 +417,12 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Patrocinador
 	*/
-	Route::resource('patrocinador', 'PatrocinadorController', ['only' => ['index', 'store']]);
+	Route::resource('patrocinador', 'PatrocinadorController');
+
+	/*
+	| patrocinador curso
+	*/
+	Route::resource('patrocinadorCurso', 'PatrocinadorCursoController');
 
 	/*
 	| Log actividad
