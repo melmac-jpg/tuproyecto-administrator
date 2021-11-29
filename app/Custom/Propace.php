@@ -228,7 +228,7 @@ class Propace
                     $register->save();
  
                     //inscripcion a cursos
-                    $courses = [460, 461, 462, 463];
+                    $courses = [263, 264, 265, 266];
 
                     $userInstitution = UsuarioInstitucion::select('codigo_usuario_institucion')
                                                         ->where('codigo_usuario', $dataUser->codigo_usuario)
