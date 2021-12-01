@@ -162,8 +162,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('propace:emailcerfiticate')->dailyAt('13:00')
             ->appendOutputTo($filePathPromotion)
             ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
-
-        //$schedule->command('propace:emailcerfiticatePfcAbierto')->everyMinute();
+                        
+        //$schedule->command('propace:emailCerfiticatePfcIbague')->everyMinute();
 
     }
 }
