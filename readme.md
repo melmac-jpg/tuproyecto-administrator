@@ -44,17 +44,17 @@ Ejecutar desde la terminal (consola) en la ruta del proyecto **-- npm install --
 
 ------------
 
-##### Proceso para actualizar master desde nuestro pruyecto instalado en local
-    Luego de hacer git pull:
-    De la carpeta public se debe revisar rev-manifest y solucionar conflictos en tal caso. Se solucionan los incidentes de todos los otros archivos fuera de public, si lo hay.
-	Se ejecutan los siguientes comandos Git:
-    rm -rf composer.lock
-    rm -rf boostrap/cache/*
-    composer install
-    php artisan config:cache
-    composer dump-autoload
-    php artisan cache:clear
-    gulp --production
-    sudo chmod -R 777 storage/*
-    Probar el proyecto, login, logout, algunas funcionalidades.
-    
+#### Proceso para actualizar master desde nuestro pruyecto instalado en local
+
+1. Luego de hacer `git pull`:
+2. De la carpeta public se debe revisar rev-manifest y solucionar conflictos <br> en tal caso. Se solucionan los incidentes de todos los otros archivos fuera de <br> public, si los hay.
+3. Se ejecutan los siguientes comandos Git:
+4.  `rm -rf composer.lock`
+5. `rm -rf boostrap/cache/*`
+6. `composer install`
+7. `php artisan config:cache`
+8. `composer dump-autoload`
+9. `php artisan cache:clear`
+10. `gulp --production`
+11. `sudo chmod -R 777 storage/*`
+12. Probar el proyecto, login, logout, algunas funcionalidades.
