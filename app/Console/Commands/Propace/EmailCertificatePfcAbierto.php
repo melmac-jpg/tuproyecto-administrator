@@ -19,14 +19,14 @@ class EmailCertificatePfcAbierto extends Command
      *
      * @var string
      */
-    protected $signature = 'propace:emailcerfiticatePfcAbierto';
+    protected $signature = 'propace:emailCerfiticatePfcIbague';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Envios de certificados de cursos para convocatoria Federación de cuidadores abierto';
+    protected $description = 'Envios de certificados de cursos para convocatoria PFC Ibague particulares';
 
     /**
      * Create a new command instance.
@@ -45,6 +45,8 @@ class EmailCertificatePfcAbierto extends Command
      */
     public function handle()
     {
+        //usuarios registrados a la convocatoria
+        //usuarios registrados a cursos
         //total usuario q' completaron cursos
 		$curseCompleted = InscripcionCurso::select(
 			DB::raw('count(u.correo_electronico)'),
@@ -53,15 +55,17 @@ class EmailCertificatePfcAbierto extends Command
 			DB::raw('max(inscripcion_curso.fecha_inscripcion_curso) AS fecha_inscripcion_curso'),
 			DB::raw('max(inscripcion_curso.codigo_inscripcion_curso) AS codigo_inscripcion_curso'),
 			DB::raw('count(inscripcion_curso.fecha_envio_certificado) AS envio_certificado'),
-			'pe.primer_apellido_persona'
+			'pe.primer_apellido_persona',
         )
 		->join( 'aprende.curso_institucion as ci', 'inscripcion_curso.codigo_curso', '=', 'ci.codigo_curso' )
 		->join( 'seguridad.usuario as u', 'inscripcion_curso.codigo_usuario', '=', 'u.codigo_usuario' )
 		->join( 'core.persona as pe', 'inscripcion_curso.codigo_usuario', '=', 'pe.codigo_usuario' )
+		->join( 'core.registro_convocatoria as rc', 'rc.codigo_usuario', '=', 'inscripcion_curso.codigo_usuario' )
 		->where( 'ci.codigo_institucion', 75 )
 		->where( 'ci.codigo_estado', 8 )
-        ->whereIn('ci.codigo_curso', [460, 461,  462, 463])
+        ->whereIn('ci.codigo_curso', [263,265,266,264])
 		->where( 'inscripcion_curso.porcentaje_progreso', 100 )
+		->where( 'rc.codigo_convocatoria', 623 )
 		->groupBy('u.correo_electronico', 'u.codigo_usuario', 'u.nombre_usuario','u.nickname_usuario', 'pe.primer_apellido_persona')
 		->get();
 
@@ -71,15 +75,16 @@ class EmailCertificatePfcAbierto extends Command
 		$totalCurseInstitution->join('aprende.curso_institucion', function($join){
 			$join->on('curso_institucion.codigo_curso', '=', 'curso.codigo_curso')
 				->where('curso_institucion.codigo_institucion', 75)
-                ->whereIn('curso_institucion.codigo_curso', [460, 461,  462, 463])
+                ->whereIn('curso_institucion.codigo_curso', [263, 264, 265, 266])
 				->where('curso_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
 
         foreach ($curseCompleted as $key => $value) {
-            Log::error("Numero de cursos: ".$totalCurseInstitution->count()." Prueba ".$curseCompleted[ $key ]->count);
+            Log::error("Numero de cursos: ".$totalCurseInstitution->count()." Cursos Completos por usuario $value->codigo_usuario: ".$curseCompleted[ $key ]->count);
             if ( $curseCompleted[ $key ]->count == $totalCurseInstitution->count() ) {
                 $testCompleto = $this->getCompleteTest( $value->codigo_usuario );
-                Log::error(sprintf('%s:%s', 'test comleto', $testCompleto));
+                Log::error("Test completos?  $testCompleto");
+                
                 if ( $testCompleto and $curseCompleted[$key]->envio_certificado == 0 ) {
                     $urlCertificado = $this->certificateTotal( $value );
                     InscripcionCurso::where( 'codigo_inscripcion_curso', $value->codigo_inscripcion_curso)
@@ -97,19 +102,21 @@ class EmailCertificatePfcAbierto extends Command
                     $data['_attach'] = $urlCertificado;
                     SendEmail::notification($data);
 
-                    $message = ' Se envió certificado' . ' al Usuario ' . $value->codigo_usuario  ;
+                    $message = "Se envió certificado  al Usuario $value->codigo_usuario $value->correo_electronico "  ;
                     Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
                     $this->info($message);
                 }else {
-                    $message = 'Usuario ' . $value->codigo_usuario  .  ' no ha completado test zarit 2 o ya se envió certificado';
+                    $message = "Usuario $value->codigo_usuario  $value->correo_electronico  no ha completado test zarit 2 o ya se envió certificado";
                     Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
                     $this->info($message);
                 }
             }else {
-                $message = 'Usuario ' . $value->codigo_usuario  . ' no ha completado los cursos';
+                $message = "Usuario $value->codigo_usuario $value->correo_electronico no ha completado los cursos";
                 Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
             }
         }
+ 
+       // Log::info("Total usuarios registrados a la convocatoria, registrados a cursos y que completaron cursos: $curseCompleted ");
     }
 
     /* Function to get complete test zarit */
