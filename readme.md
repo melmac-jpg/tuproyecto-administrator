@@ -39,3 +39,22 @@ Ejecutar desde la terminal (consola) en la ruta del proyecto **-- bower install 
 2. Pulse Editor React:
 
 Ejecutar desde la terminal (consola) en la ruta del proyecto **-- npm install --** (se instala las dependencias para el front-end en la ruta **-- /administrador/node_modules --**).
+
+
+
+------------
+
+##### Proceso para actualizar master desde nuestro pruyecto instalado en local
+    Luego de hacer git pull:
+    De la carpeta public se debe revisar rev-manifest y solucionar conflictos en tal caso. Se solucionan los incidentes de todos los otros archivos fuera de public, si lo hay.
+	Se ejecutan los siguientes comandos Git:
+    rm -rf composer.lock
+    rm -rf boostrap/cache/*
+    composer install
+    php artisan config:cache
+    composer dump-autoload
+    php artisan cache:clear
+    gulp --production
+    sudo chmod -R 777 storage/*
+    Probar el proyecto, login, logout, algunas funcionalidades.
+    
