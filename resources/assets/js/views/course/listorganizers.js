@@ -96,7 +96,7 @@ app || (app = {});
             e.stopPropagation();
             var _this = this;
             window.Misc.setSpinner( this.$el );        
-            //let codigo_patrocinador = e.target.value;
+            var codigo_patrocinador = e.target.value;
             this.organizer = new app.OrganizerModel({ codigo_patrocinador: codigo_patrocinador });
             
             this.organizer.destroy({
