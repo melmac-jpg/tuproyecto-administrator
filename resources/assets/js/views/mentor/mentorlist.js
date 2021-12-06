@@ -70,7 +70,7 @@ app || (app = {});
                     },
                 },
                 columns: [
-                    { data: 'descripcion_asesoria', name: 'descripcion_asesoria'},
+                    { data: 'codigo_asesoria', name: 'codigo_asesoria'},
                     { data: 'nombre_mentor',        name: 'nombre_mentor' },
                     { data: 'nombre_emprendedor',   name: 'nombre_emprendedor' },
                     { data: 'nombre_emprendimiento',   name: 'nombre_emprendimiento' },
@@ -85,7 +85,7 @@ app || (app = {});
                     {
                         targets: 0,
                         render: function ( data, type, full, row ) {
-                            var ucFirst = full.descripcion_asesoria.charAt(0).toUpperCase() + full.descripcion_asesoria.slice(1);
+                            var ucFirst = full.codigo_asesoria;
                             return '<a href="' + window.Misc.urlFull(Route.route('mentoria.show', {mentorium: full.codigo_asesoria}) ) + '" title="Ver mentoría" style="color:#3FC1A5">'+ucFirst+'</a>';
                         }
                     }

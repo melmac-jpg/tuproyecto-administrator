@@ -88,7 +88,7 @@
 					<table id="mentor-list-search-table" class="table table-striped table-bordered" data-page-length="15">
 						<thead>
 						<tr class="headings">
-							<th class="column-title">Pregunta</th>
+							<th class="column-title">Id</th>
 							<th class="column-title">Mentor</th>
 							<th class="column-title">Emprendedor</th>
 							<th class="column-title">Proyecto</th>
