@@ -104,7 +104,8 @@ class Mentorias extends Command
             'Cédula emprendedor',
             'Nombre emprendedor',
             'Correo emprendedor',
-            'Estado proceso'
+            'Estado proceso',
+            'Archivos adjuntos'
           );
 
           $sheet->rows(array(
@@ -112,6 +113,29 @@ class Mentorias extends Command
           ));
 
           foreach ($dataQuery as $value) {
+
+            $mentor = Asesoria::getMentor($value->codigo_asesoria);
+ 
+
+            if( $mentor instanceof Asesoria){
+              $attached = $mentor->attachedAdvice()->get();
+
+              if ( $attached->count() > 0) {
+                foreach ($attached as $value) {
+    
+                  $output[] = trim($value->direccion_adjunto);
+                }
+
+                $attached = implode(" , \n", $output);
+
+              }else {
+                $attached = 'Sin adjuntos';
+              }
+
+            }else{
+              $attached = 'Sin adjuntos';
+            }
+            
             $sheet->appendRow([
               $value->fecha_asesoria,
               $value->hora_asesoria,
@@ -124,7 +148,8 @@ class Mentorias extends Command
               $value->identificacion_mentorizado,
               $value->nombre_mentorizado,
               $value->correo_mentorizado,
-              $value->nombre_estado
+              $value->nombre_estado,
+              $attached
             ]);
           }
         });
