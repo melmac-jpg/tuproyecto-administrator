@@ -95,6 +95,7 @@
 							<th class="column-title">Fecha</th>
 							<th class="column-title">Hora</th>
 							<th class="column-title">Estado</th>
+							<th class="column-title">Acciones</th>
 						</tr>
 						</thead>
 						<tbody >
@@ -105,6 +106,22 @@
 			</div>
 		</div>
 	</div>
+
+	{{-- buttons templateButtonsRemoveOrganizer --}}
+	<script type="text/template" id="button-StateMentoring-tpl">
+		<% if(full.codigo_estado == 9 || full.codigo_estado == 16 ){ %>
+		<button class="btn btn-info btn-sm ActivateMentoring" value="<%- full.codigo_asesoria %>">Activar mentoría</button>
+		<% } %>
+		
+		<!--button class="btn btn-danger btn-sm RemoveOrganizer" value="<%- full.id %>">Desactivar mentoría</!--button>-->
+
+	</script>
+
+	{{-- confirms messages templates --}}
+	<script type="text/template" id="confirm-content-confirm-activate-mentoring-tpl">
+		<div>¿Estás seguro de <strong><%- action %></strong> la mentoría <strong><%- article_name %></strong>?</div>
+		<!--<div>¿Estás seguro de <strong>activar la mentoría </strong>?</div>-->
+	</script>
 
 	{{-- Template section option channel users --}}
 	<script type="text/template" id="form-users-modal-tpl">
