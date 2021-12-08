@@ -135,7 +135,7 @@ class Mentorias extends Command
             }else{
               $attached = 'Sin adjuntos';
             }
-            
+
             $sheet->appendRow([
               $value->fecha_asesoria,
               $value->hora_asesoria,
@@ -152,6 +152,14 @@ class Mentorias extends Command
               $attached
             ]);
           }
+
+          $abc = 'A';
+          for ($n=0; $n<26; $n++) {
+              $sheet->setWidth(array(
+                $abc++ => 20,
+              ));
+          }
+
         });
       })->string('xlsx');
 
