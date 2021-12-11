@@ -208,7 +208,7 @@ class AsesoriaController extends Controller
 			abort(404,'menor no encontrado');
 		}
 
-    $attached = $mentor->attachedAdvice()->get();
+    	$attached = $mentor->attachedAdvice()->get();
 		$evaluationAdviser = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('adviser')]);
 		$evaluationEntrepreneur = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('entrepreneur')]);
 
