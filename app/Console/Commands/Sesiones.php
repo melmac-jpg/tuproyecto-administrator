@@ -147,6 +147,12 @@ class Sesiones extends Command
       $file = Excel::create($filename, function($excel) use ($dataQuery) {
         $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
           $sheet->setAllBorders('thin');
+          $abc = 'A';
+          for ($n=0; $n<26; $n++) {
+              $sheet->setWidth(array(
+                $abc++ => 20,
+              ));
+          }
           $array = array(
             'Codigo Sesión',
             'Nombre del mentor',
