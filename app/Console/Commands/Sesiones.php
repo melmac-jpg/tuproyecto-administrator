@@ -2,13 +2,15 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Core\Asesoria;
-use App\Models\Aprende\Mentoria;
-use App\Models\Param\Institucion;
-use App\Models\Seguridad\Usuario;
-use Illuminate\Console\Command;
+use App\Models\Core\Asesoria,
+    App\Models\Aprende\Mentoria,
+    App\Models\Param\Institucion,
+    App\Models\Seguridad\Usuario,
+    App\Models\Core\Estado,
+    App\Models\Aprende\TareaMentoria,
+    App\Models\Aprende\TagSesionMentoria,
+    Illuminate\Console\Command;
 use Log, DB, Excel, Storage, SendEmail;
-use App\Models\Core\Estado;
 
 class Sesiones extends Command
 {
@@ -69,7 +71,6 @@ class Sesiones extends Command
           'evento.hora_inicio_evento as hora_inicio',
           'evento.hora_fin_evento as hora_fin',
           'om.descripcion_objetivo_mentoria as tema_sesion',
-          DB::raw("CONCAT( ts.nombre_tag_sesion_mentoria, ': ', ts.valor_tag_sesion_mentoria ) as informacion_emprendimiento"),
           'mentoria.objetivo_mentor as observaciones',
           'mentoria.fecha_finalizo_mentoria as aceptacion_sesion',
           'mentoria.fecha_finalizo_mentoria',
@@ -78,7 +79,7 @@ class Sesiones extends Command
           'mentoria.descripcion_mentoria'
       );
       $query->join('aprende.mentoria_institucion as mi', 'mentoria.codigo_mentoria', '=', 'mi.codigo_mentoria');
-      $query->join('core.asesoria', 'mentoria.codigo_asesoria', '=', 'asesoria.codigo_asesoria');
+      $query->join('core.asesoria as asesoria', 'mentoria.codigo_asesoria', '=', 'asesoria.codigo_asesoria');
       //Emprendedor
       $query->join('seguridad.usuario as usuario', 'mentoria.codigo_usuario', '=', 'usuario.codigo_usuario');
       $query->join('core.persona as p_usuario', 'usuario.codigo_usuario', '=', 'p_usuario.codigo_usuario');
@@ -88,7 +89,6 @@ class Sesiones extends Command
       //Proyecto
       $query->join('core.entidad', 'asesoria.codigo_entidad', '=', 'entidad.codigo_entidad');
       $query->join('seguridad.usuario as proyecto', 'entidad.codigo_usuario', '=', 'proyecto.codigo_usuario');
-      //$query->join('core.persona as p_mentor', 'mentor.codigo_usuario', '=', 'p_mentor.codigo_usuario');
 
       //datos nombre etapa proyecto
       $query->join( 'core.usuario_institucion as ui', 'proyecto.codigo_usuario', '=', 'ui.codigo_usuario' );
@@ -97,14 +97,49 @@ class Sesiones extends Command
 
       $query->leftjoin( 'core.evento as evento', 'evento.codigo_evento', '=', 'mentoria.codigo_evento' );
       $query->leftjoin( 'aprende.objetivo_mentoria as om', 'om.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
-      $query->leftjoin( 'aprende.tag_sesion_mentoria as ts', 'ts.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
+      //$query->leftjoin( 'aprende.tag_sesion_mentoria as ts', 'ts.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
+
+      $query->groupBy('nombre_mentor', 'nombre_emprendedor', 'mentoria.codigo_mentoria', 'usuario.identificacion_usuario', 'usuario.correo_electronico', 
+        'usuario.movil_usuario', 'proyecto.nombre_usuario', 'ep.nombre_etapa_proyecto', 'proyecto.biografia_usuario', 
+        'evento.hora_inicio_evento', 'evento.fecha_evento', 'evento.hora_fin_evento',
+        'om.descripcion_objetivo_mentoria');
 
       $query->where('mi.codigo_institucion', '=', $institution->codigo_institucion);
-      $query->orderBy('aprende.mentoria.fecha_mentoria', 'ASC');
+      $query->orderBy('mentoria.codigo_mentoria', 'DESC');
 
       $dataQuery = $query->get();
 
        //dd($dataQuery[0]);
+
+      foreach ($dataQuery as $key => $value) {
+        $acuerdos = TareaMentoria::select('descripcion_tarea_mentoria')
+                                  ->where('codigo_mentoria', $value->codigo_sesion )
+                                  ->get();
+        $infoEmpren = TagSesionMentoria::select(DB::raw("CONCAT( nombre_tag_sesion_mentoria, ': ', valor_tag_sesion_mentoria ) as informacion_emprendimiento"))
+                                  ->where('codigo_mentoria', $value->codigo_sesion )
+                                  ->get();
+ 
+        if (  count($acuerdos) > 0 ) {
+          $acuerdos_plan_accion = [];
+          foreach ($acuerdos as $value) {
+            $acuerdos_plan_accion[] = $value->descripcion_tarea_mentoria; 
+          }
+            $acuerdos_plan_accion1 = "- " . implode("\n- ", $acuerdos_plan_accion);
+            $dataQuery[$key]->acuerdos_plan_accion = $acuerdos_plan_accion1;
+           
+        }else $dataQuery[$key]->acuerdos_plan_accion = '';
+
+        if (  count($infoEmpren) > 0 ) {
+          $informacion_emprendimiento = [];
+          foreach ($infoEmpren as $value) {
+            $informacion_emprendimiento[] = $value->informacion_emprendimiento; 
+          }
+            $informacion_emprendimiento1 = "- " . implode("\n- ", $informacion_emprendimiento);
+            $dataQuery[$key]->informacion_emprendimiento = $informacion_emprendimiento1;
+           
+        }else $dataQuery[$key]->informacion_emprendimiento = '';
+         
+      }
 
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_sesiones', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
@@ -112,6 +147,12 @@ class Sesiones extends Command
       $file = Excel::create($filename, function($excel) use ($dataQuery) {
         $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
           $sheet->setAllBorders('thin');
+          $abc = 'A';
+          for ($n=0; $n<26; $n++) {
+              $sheet->setWidth(array(
+                $abc++ => 20,
+              ));
+          }
           $array = array(
             'Codigo Sesión',
             'Nombre del mentor',
@@ -131,6 +172,7 @@ class Sesiones extends Command
             'Observaciones',
             'Estado de la sesión',
             'Aceptación de la sesión',
+            'Acuerdos/Plan de acción'
           );
 
           $sheet->rows(array(
@@ -175,6 +217,7 @@ class Sesiones extends Command
               $value->observaciones,
               $value->codigo_estado,
               $value->aceptacion_sesion,
+              $value->acuerdos_plan_accion,
             ]);
           }
         });

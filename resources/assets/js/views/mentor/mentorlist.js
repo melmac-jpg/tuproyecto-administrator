@@ -12,11 +12,15 @@ app || (app = {});
     app.MentorListView = Backbone.View.extend({
 
         el: '#mentor-content',
+        templateButtonsStateMentoring: _.template( ($('#button-StateMentoring-tpl').html() || '') ),
+       // elModal: '#modal-form',
+       templateConfirm: _.template( ($('#confirm-content-confirm-activate-mentoring-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click .success': 'onModalConfirm',
-            'click .danger': 'onModalConfirm'
+            'click .danger': 'onModalConfirm',
+            'click .ActivateMentoring': 'onModalConfirm',
         },
         parameters: {
             dataFilter: {}
@@ -70,7 +74,7 @@ app || (app = {});
                     },
                 },
                 columns: [
-                    { data: 'descripcion_asesoria', name: 'descripcion_asesoria'},
+                    { data: 'codigo_asesoria', name: 'codigo_asesoria'},
                     { data: 'nombre_mentor',        name: 'nombre_mentor' },
                     { data: 'nombre_emprendedor',   name: 'nombre_emprendedor' },
                     { data: 'nombre_emprendimiento',   name: 'nombre_emprendimiento' },
@@ -85,9 +89,22 @@ app || (app = {});
                     {
                         targets: 0,
                         render: function ( data, type, full, row ) {
-                            var ucFirst = full.descripcion_asesoria.charAt(0).toUpperCase() + full.descripcion_asesoria.slice(1);
+                            var ucFirst = full.codigo_asesoria;
                             return '<a href="' + window.Misc.urlFull(Route.route('mentoria.show', {mentorium: full.codigo_asesoria}) ) + '" title="Ver mentoría" style="color:#3FC1A5">'+ucFirst+'</a>';
                         }
+                    },
+                    {
+
+                        targets: 7,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                           return _this.templateButtonsStateMentoring( {full: full} )
+                        }
+
+ 
+       
+                        
+
                     }
                 ],
                 fnRowCallback: function( row, data ) {
@@ -127,7 +144,73 @@ app || (app = {});
             this.$filterEntrepreneur.val('');
 
             this.mentorListSearchTable.ajax.reload();
+        },
+
+        // Modal confirm activate mentoring
+        onModalConfirm: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+                id = e.target.value
+                action = 'activar',
+                article_name = id;
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm({
+                        action : action,
+                        article_name: article_name
+                    }),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+
+                        this.mentoringModel = new app.MentoringModel({ codigo_asesoria: id });
+
+                        this.mentoringModel.save(
+                            'codigo_estado', 8,
+                            {   
+                                success: function (resp, state, jqXHR) {
+                                _this.mentorListSearchTable.ajax.reload();
+                
+                                    //complete proccess                  
+                                        if( state.success == true ){
+                                            window.Misc.showAlertBox({
+                                                text: state.message,
+                                                type: 'success',
+                                                closeTime: 5000
+                                            });
+                                
+                                        }else {
+                                        
+                                            window.Misc.showAlertBox({
+                                                text: state.errors,
+                                                type: 'alert',
+                                                closeTime: 5000
+                                            });        
+                                        }
+                        
+                                },
+                                error: function (xhr, ajaxOptions, thrownError) {
+                                    window.Misc.showAlertBox({
+                                        text: 'Error, recarge navegador',
+                                        type: 'alert',
+                                        closeTime: 5000
+                                    });
+                                }
+                            });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+
         }
+
     });
 
 })(jQuery, this, this.document);
