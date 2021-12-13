@@ -20,15 +20,17 @@
 								        	<label>Producto</label>
 								            <input type="text" id="name_product" name="name_product" class="form-control">
 								        </div>
-								        <div class="col-md-3 col-sm-6 col-xs-12 form-group">
-								            <label>Categoría</label>
-								            <select name="category" id="category" class="form-control">
-							                    <option value="">Selecciona una opción</option>
-									            @foreach( App\Models\Core\CategoriaPadreProducto::getCategoriesList() as $value)
-													<option value="{{ $value->codigo_cat_padre_producto }}">{{ ucfirst(strtolower($value->nombre_cat_padre_producto))}}</option>
-												@endforeach
-											</select>
-								        </div>
+										@if( session('institution')->codigo_institucion != 30 )
+											<div class="col-md-3 col-sm-6 col-xs-12 form-group">
+												<label>Categoría</label>
+												<select name="category" id="category" class="form-control">
+													<option value="">Selecciona una opción</option>
+													@foreach( App\Models\Core\CategoriaPadreProducto::getCategoriesList() as $value)
+														<option value="{{ $value->codigo_cat_padre_producto }}">{{ ucfirst(strtolower($value->nombre_cat_padre_producto))}}</option>
+													@endforeach
+												</select>
+											</div>
+										@endif
 								        <div class="col-md-3 col-sm-6 col-xs-12 form-group">
 								            <label>Subcategoría</label>
 								            <select name="subcategory" id="subcategory" class="form-control">
