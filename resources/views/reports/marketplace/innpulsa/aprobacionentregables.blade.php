@@ -98,12 +98,7 @@
  <p>
    {{ $name_buyer }} el {{ $date_approve_deliverables_buyer }}
  </p>
- <p>
-   <strong>REVISADO POR:</strong>
- </p>
- <p>
-  {{ $user_assign_name }} el {{ $date_approve_deliverables_asesor }}
- </p>
+
  <br>
   <p>
     Se expide la presente el día {{ date('d') }} del mes de {{ date('m') }} de {{ date('Y') }}.

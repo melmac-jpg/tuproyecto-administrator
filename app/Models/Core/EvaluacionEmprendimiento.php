@@ -222,7 +222,7 @@ class EvaluacionEmprendimiento extends Model
     $data['date_approve_deliverables_buyer'] = $purchaser->fecha_aceptacion_entregables;
     $data['date_approve_deliverables_asesor'] = $purchaser->fecha_aprobacion_entregables;
 
-    $data['user_assign_name'] = $userAssigned->nombre_usuario.' '.$userAssigned->primer_apellido_persona.' '.$userAssigned->primer_apellido_persona;
+   // $data['user_assign_name'] = $userAssigned->nombre_usuario.' '.$userAssigned->primer_apellido_persona.' '.$userAssigned->primer_apellido_persona;
 
     $data['name_company'] = $buyer->nombre_empresa;
     $data['name_buyer'] = $buyer->nombre_representante_legal.' '.$buyer->apellidos_representante_legal;

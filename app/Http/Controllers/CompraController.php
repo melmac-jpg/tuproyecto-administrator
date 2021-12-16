@@ -192,18 +192,18 @@ class CompraController extends Controller
 					$queryUserAssigned->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
 					$dataUserAssigned = $queryUserAssigned->first();
 
-					if ($dataUserAssigned instanceof AcuerdoCompra) {
+				/*	if ($dataUserAssigned instanceof AcuerdoCompra) {*/
 						$purchaseAgreement->fecha_aprobacion_entregables = date('Y-m-d');
 						$purchase->codigo_estado = Estado::getState('finalized');
 						$purchaseAgreement->codigo_estado = Estado::getState('finalized');
 
 						$purchaseAgreement->save();
 						$encryptPurchase = TuProyecto::encryptSrcParams([$id]);
-
+			 
 						$data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
 
 						$fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);
-
+						
 						$pdf = App::make('dompdf.wrapper');
 						$pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
 
@@ -233,9 +233,9 @@ class CompraController extends Controller
 							Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result, null);
 						}
 
-					} else {
+					/*} else {
 						return response()->json(['success' => false, 'errors' => transtp('marketplace.exception_assign')]);
-					}
+					}*/
 				}
 
 				if ($request->has('num_factura')) {
@@ -252,7 +252,7 @@ class CompraController extends Controller
 
 				$purchase->save();
 				$purchaseAgreement->save();
-
+				
 				// Commit Transaction
 				DB::commit();
 				return response()->json(['success' => true, 'message' => $message, 'codigo_estado' => $purchase->codigo_estado, 'state_agreement' => $purchaseAgreement->codigo_estado]);
