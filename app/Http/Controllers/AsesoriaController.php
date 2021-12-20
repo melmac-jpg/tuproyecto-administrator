@@ -208,7 +208,7 @@ class AsesoriaController extends Controller
 			abort(404,'menor no encontrado');
 		}
 
-    $attached = $mentor->attachedAdvice()->get();
+    	$attached = $mentor->attachedAdvice()->get();
 		$evaluationAdviser = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('adviser')]);
 		$evaluationEntrepreneur = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('entrepreneur')]);
 
@@ -235,7 +235,24 @@ class AsesoriaController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+
+		DB::beginTransaction();
+		try {
+
+			AsesoriaInstitucion::where('codigo_asesoria', $id)
+            					->update(['codigo_estado' => $request->codigo_estado]);
+
+			// Commit Transaction
+			DB::commit();
+			return response()->json(['success' => true, 'message' => 'Mentoría activada!']);
+
+		}catch(\Exception $e){
+			
+			DB::rollback();
+			Log::error(sprintf('%s:%s', 'AsesoriaController:update', $e->getMessage()));
+			return response()->json(['success' => false, 'errors' => 'Error al intentar activar mentoría']);
+
+		}
     }
 
     /**

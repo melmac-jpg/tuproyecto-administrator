@@ -55,7 +55,7 @@ class EmailCertificatePfcAbierto extends Command
 			DB::raw('max(inscripcion_curso.fecha_inscripcion_curso) AS fecha_inscripcion_curso'),
 			DB::raw('max(inscripcion_curso.codigo_inscripcion_curso) AS codigo_inscripcion_curso'),
 			DB::raw('count(inscripcion_curso.fecha_envio_certificado) AS envio_certificado'),
-			'pe.primer_apellido_persona',
+			'pe.primer_apellido_persona'
         )
 		->join( 'aprende.curso_institucion as ci', 'inscripcion_curso.codigo_curso', '=', 'ci.codigo_curso' )
 		->join( 'seguridad.usuario as u', 'inscripcion_curso.codigo_usuario', '=', 'u.codigo_usuario' )
