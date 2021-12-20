@@ -146,16 +146,17 @@ class EmailCertificatePfcAbierto extends Command
     }
 
 
-      	/* Certificate Total| */
+    /* Certificate Total| */
 
-      public static function certificateTotal( $user ) {
-
+    public static function certificateTotal( $user ) {
+    
             //se usa array $meses ya que no toma configuraciòn de idioma
-            $meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+        $meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 
-          $newDate = date('Y');
-					$date = strftime(" de %Y", strtotime($newDate));
-					$date = $meses[ date('n', strtotime( $newDate ) )-1] . $date ;
+        $newDate = date('Y');
+        $date = strftime(" de %Y", strtotime($newDate));
+        $day = date('d');
+        $date = $day . ' de ' .  $meses[date('n', strtotime($newDate))-1] . $date ;
 
         $data = [];
         $data['title'] = "Certificado";
