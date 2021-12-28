@@ -55,7 +55,7 @@ class EmailCertificatePfcAbierto extends Command
 			DB::raw('max(inscripcion_curso.fecha_inscripcion_curso) AS fecha_inscripcion_curso'),
 			DB::raw('max(inscripcion_curso.codigo_inscripcion_curso) AS codigo_inscripcion_curso'),
 			DB::raw('count(inscripcion_curso.fecha_envio_certificado) AS envio_certificado'),
-			'pe.primer_apellido_persona',
+			'pe.primer_apellido_persona'
         )
 		->join( 'aprende.curso_institucion as ci', 'inscripcion_curso.codigo_curso', '=', 'ci.codigo_curso' )
 		->join( 'seguridad.usuario as u', 'inscripcion_curso.codigo_usuario', '=', 'u.codigo_usuario' )
@@ -147,16 +147,17 @@ class EmailCertificatePfcAbierto extends Command
     }
 
 
-      	/* Certificate Total| */
+    /* Certificate Total| */
 
-      public static function certificateTotal( $user ) {
-
+    public static function certificateTotal( $user ) {
+    
             //se usa array $meses ya que no toma configuraciòn de idioma
-            $meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+        $meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 
-          $newDate = date('Y');
-					$date = strftime(" de %Y", strtotime($newDate));
-					$date = $meses[ date('n', strtotime( $newDate ) )-1] . $date ;
+        $newDate = date('Y');
+        $date = strftime(" de %Y", strtotime($newDate));
+        $day = date('d');
+        $date = $day . ' de ' .  $meses[date('n', strtotime($newDate))-1] . $date ;
 
         $data = [];
         $data['title'] = "Certificado";
