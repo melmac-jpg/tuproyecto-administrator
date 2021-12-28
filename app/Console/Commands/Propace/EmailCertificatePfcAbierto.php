@@ -113,6 +113,7 @@ class EmailCertificatePfcAbierto extends Command
             }else {
                 $message = "Usuario $value->codigo_usuario $value->correo_electronico no ha completado los cursos";
                 Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
+                $this->info($message);
             }
         }
  
