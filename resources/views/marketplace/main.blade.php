@@ -171,15 +171,17 @@
 												@endforeach
 											</select>
 								        </div>
-										<div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
-											<label>Estado Acuerdo</label>
-											<select name="state" id="state" class="form-control">
-												<option value="">Selecciona una opción</option>
-												@foreach( App\Models\Core\Estado::getStatelist('state_agreement') as $value)
-													<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
-												@endforeach
-											</select>
-										</div>
+										@if( session('institution')->codigo_institucion == 51 )
+											<div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
+												<label>Estado Acuerdo</label>
+												<select name="state" id="state" class="form-control">
+													<option value="">Selecciona una opción</option>
+													@foreach( App\Models\Core\Estado::getStatelist('state_agreement') as $value)
+														<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
+													@endforeach
+												</select>
+											</div>
+										@endif
 										<div class="col-md-6 col-sm-4 col-xs-12">
 											<div class="x_panel">
 												<div class="row">
