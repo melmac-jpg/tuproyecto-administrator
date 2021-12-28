@@ -45,43 +45,14 @@ class EmailCertificatePfcAbierto extends Command
      */
     public function handle()
     {
-        //usuarios registrados a la convocatoria
-        //usuarios registrados a cursos
-        //total usuario q' completaron cursos
-		$curseCompleted = InscripcionCurso::select(
-			DB::raw('count(u.correo_electronico)'),
-			'u.correo_electronico', 'u.codigo_usuario',
-			'u.nombre_usuario','u.nickname_usuario',
-			DB::raw('max(inscripcion_curso.fecha_inscripcion_curso) AS fecha_inscripcion_curso'),
-			DB::raw('max(inscripcion_curso.codigo_inscripcion_curso) AS codigo_inscripcion_curso'),
-			DB::raw('count(inscripcion_curso.fecha_envio_certificado) AS envio_certificado'),
-			'pe.primer_apellido_persona'
-        )
-		->join( 'aprende.curso_institucion as ci', 'inscripcion_curso.codigo_curso', '=', 'ci.codigo_curso' )
-		->join( 'seguridad.usuario as u', 'inscripcion_curso.codigo_usuario', '=', 'u.codigo_usuario' )
-		->join( 'core.persona as pe', 'inscripcion_curso.codigo_usuario', '=', 'pe.codigo_usuario' )
-		->join( 'core.registro_convocatoria as rc', 'rc.codigo_usuario', '=', 'inscripcion_curso.codigo_usuario' )
-		->where( 'ci.codigo_institucion', 75 )
-		->where( 'ci.codigo_estado', 8 )
-        ->whereIn('ci.codigo_curso', [263,265,266,264])
-		->where( 'inscripcion_curso.porcentaje_progreso', 100 )
-		->where( 'rc.codigo_convocatoria', 623 )
-		->groupBy('u.correo_electronico', 'u.codigo_usuario', 'u.nombre_usuario','u.nickname_usuario', 'pe.primer_apellido_persona')
-		->get();
 
-        //total cursos por institucion propace
-		$totalCurseInstitution = Curso::query();
-		$totalCurseInstitution->select();
-		$totalCurseInstitution->join('aprende.curso_institucion', function($join){
-			$join->on('curso_institucion.codigo_curso', '=', 'curso.codigo_curso')
-				->where('curso_institucion.codigo_institucion', 75)
-                ->whereIn('curso_institucion.codigo_curso', [263, 264, 265, 266])
-				->where('curso_institucion.codigo_estado', '=', Estado::getState('active'));
-		});
+        $codigosCursos = [263, 264, 265, 266]; 
+        $codigoConvocatoria = 623;
+        $curseCompleted = InscripcionCurso::getCursesCompleted($codigosCursos, $codigoConvocatoria);
 
         foreach ($curseCompleted as $key => $value) {
-            Log::error("Numero de cursos: ".$totalCurseInstitution->count()." Cursos Completos por usuario $value->codigo_usuario: ".$curseCompleted[ $key ]->count);
-            if ( $curseCompleted[ $key ]->count == $totalCurseInstitution->count() ) {
+            Log::error("Numero de cursos: ".count($codigosCursos)." Cursos Completos por usuario $value->codigo_usuario: ".$curseCompleted[ $key ]->count);
+            if ( $curseCompleted[ $key ]->count >= count($codigosCursos) ) {
                 $testCompleto = $this->getCompleteTest( $value->codigo_usuario );
                 Log::error("Test completos?  $testCompleto");
                 
@@ -120,8 +91,10 @@ class EmailCertificatePfcAbierto extends Command
        // Log::info("Total usuarios registrados a la convocatoria, registrados a cursos y que completaron cursos: $curseCompleted ");
     }
 
-    /* Function to get complete test zarit */
-
+    
+    /**
+     * Function to get complete test zarit
+     */
     public static function getCompleteTest( $userId ){
         $test1 = UsuarioEncuesta::select()
                 ->where([
@@ -147,11 +120,13 @@ class EmailCertificatePfcAbierto extends Command
     }
 
 
-    /* Certificate Total| */
+    /**
+     * Certificate Total
+     */
 
     public static function certificateTotal( $user ) {
     
-            //se usa array $meses ya que no toma configuraciòn de idioma
+        //se usa array $meses ya que no toma configuraciòn de idioma
         $meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 
         $newDate = date('Y');

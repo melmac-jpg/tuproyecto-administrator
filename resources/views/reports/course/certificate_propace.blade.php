@@ -7,7 +7,7 @@
 	{!! Lang::get('program.mail.body.certificateTitle') !!}
 	{!! Lang::get('program.mail.body.certificateTo') !!}
     <div class="name-user">
-			{{ $userName }}
+			{{ ucwords(strtolower($userName)) }}
     </div>
 	{!! Lang::get('program.mail.body.certificateSubject') !!}
 
