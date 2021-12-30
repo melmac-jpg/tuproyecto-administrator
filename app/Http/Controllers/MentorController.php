@@ -253,6 +253,18 @@ class MentorController extends Controller
 					$message = 'rechazado';
 				}
 
+                activity()
+                    ->performedOn($user)
+                    ->withProperties([
+                        'attributes' => [
+                            'mentor' => $user->nombre_usuario,
+                            //'mentor_id' => $user->codigo_usuario,
+                            // 'report' => 'general de mentorias',
+                            'message' => $message,
+                            // 'user' => Auth::user()->nombre_usuario,
+                        ]
+                    ])
+                    ->log('activitylog.user.log');
 
 				// Commit Transaction
 				DB::commit();
