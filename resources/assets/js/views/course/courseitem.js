@@ -125,8 +125,8 @@ app || (app = {});
             e.preventDefault();
 
             window.Misc.setSpinner( this.$el );
-
-            var codigo_curso = e.target.attributes['data-value'].value;
+ 
+            var codigo_curso = e.currentTarget.attributes['data-value'].value;
    
             var _this = this,
                 data = {

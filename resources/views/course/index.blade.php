@@ -142,7 +142,8 @@
 									<li>
 										<a 	href="#" 
 											class="btn-report" 
-											data-value="<%- codigo_curso %>">
+											data-value="<%- codigo_curso %>"
+											title="Crear reporte de curso">
 											<i class="fa fa-file-excel-o"></i>
 											Reporte
 										</a>

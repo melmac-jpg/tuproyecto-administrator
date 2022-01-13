@@ -10,7 +10,8 @@ use App\Models\Seguridad\Usuario,
     App\Models\Aprende\Curso, 
     App\Models\Param\Institucion, 
     App\Models\Core\Estado, 
-    App\Models\Seguridad\Rol;
+    App\Models\Seguridad\Rol,
+    App\Models\Aprende\AdjuntoTema;
 
 class CursoIndividual extends Command
 {
@@ -65,7 +66,7 @@ class CursoIndividual extends Command
             // Prepare data
             $query = Curso::query();
             $query->select(
-                'curso.codigo_curso',
+                'curso.codigo_curso', 'usuario.codigo_usuario',
                 'curso.nombre_curso as nombre_curso', 'usuario.identificacion_usuario',
                 'usuario.correo_electronico as correo_electronico', 'usuario.movil_usuario as movil_usuario',
                 'usuario.telefono_usuario as telefono_usuario','inscripcion_curso.fecha_inscripcion_curso as fecha_inscripcion',
@@ -98,7 +99,18 @@ class CursoIndividual extends Command
             $query->orderBy('hora_inscripcion','desc');
 
             $curso = $query->get();
- 
+
+            $getSectionsOfCourse = Curso::select('curso.codigo_curso', 'tema_curso.nombre_tema_curso', 'tema_curso.codigo_tema_curso')          
+                                    ->join('aprende.tema_curso as tema_curso',
+                                        'tema_curso.codigo_curso','=','curso.codigo_curso')
+                                    ->join('aprende.adjunto_tema',
+                                        'adjunto_tema.codigo_tema_curso','=','tema_curso.codigo_tema_curso')
+                                    ->where('curso.codigo_curso','=', $this->argument('codigo_curso'))
+                                    ->where('curso.codigo_estado','=', Estado::getState('active'))
+                                    ->groupBy('curso.codigo_curso', 'tema_curso.nombre_tema_curso', 'tema_curso.codigo_tema_curso')
+                                    ->get();
+
+
             // Prepare header
             $header = [];
             $header[] = 'Nombre Usuario';
@@ -109,11 +121,19 @@ class CursoIndividual extends Command
             $header[] = 'Correo Electronico';
             $header[] = 'Movil';
             $header[] = 'Telefono';
-            $header[] = 'Curso';
+          //  $header[] = 'Curso';
             $header[] = 'Ciudad';
             $header[] = 'Fecha Inscripcion';
             $header[] = 'Hora Inscripcion';
-            $header[] = 'Porcentaje completado';
+
+            if ($getSectionsOfCourse->count() > 0) {
+                foreach ($getSectionsOfCourse as $key => $value) {
+                    $header[] = $value->nombre_tema_curso;
+                }
+            }
+
+            $header[] = 'Porcentaje de avance total';
+
 
             //Prepare data
             $data = collect([]);
@@ -128,10 +148,19 @@ class CursoIndividual extends Command
                 $record[] = $register->correo_electronico;
                 $record[] = $register->movil_usuario;
                 $record[] = $register->telefono_usuario;
-                $record[] = $register->nombre_curso;
+               // $record[] = $register->nombre_curso;
                 $record[] = $register->nombre_ciudad;
                 $record[] = $register->fecha_inscripcion;
                 $record[] = $register->hora_inscripcion;
+ 
+                if ($getSectionsOfCourse->count() > 0) {
+                    foreach ($getSectionsOfCourse as $key => $value) {
+                        
+                        $porcentaje_avance = $this->getPercentageTemaOfCourse($value->codigo_tema_curso, $register->codigo_usuario);
+                        $record[] =  $porcentaje_avance . "% completado";
+                    }
+                }
+
                 $record[] = $register->porcentaje_progreso;
 
                 $data[] = $record;
@@ -225,4 +254,31 @@ class CursoIndividual extends Command
             abort(500);
         }
     }
+
+    public static function getPercentageTemaOfCourse(int $codigo_tema_curso, int $register)
+    {
+
+        $getPercentageTemaOfCourse = DB::select(
+            "SELECT ((count(estado_adjunto_usuario.codigo_estado_adjunto) * 100) / count(adjunto_tema.codigo_adjunto)) as porcentaje
+            FROM aprende.adjunto_tema 
+            LEFT JOIN aprende.estado_adjunto_usuario 
+                on adjunto_tema.codigo_tema_curso = estado_adjunto_usuario.codigo_tema_curso 
+                and adjunto_tema.codigo_adjunto = estado_adjunto_usuario.codigo_adjunto 
+                and estado_adjunto_usuario.codigo_usuario =$register
+                and estado_adjunto_usuario.codigo_estado = " . Estado::getState('active') . "
+            WHERE adjunto_tema.codigo_tema_curso=$codigo_tema_curso"
+        );
+       /* $getPercentageTemaOfCourse = AdjuntoTema::select(DB::raw('(count(estado_adjunto_usuario.codigo_estado_adjunto) * 100) / count(adjunto_tema.codigo_adjunto)'))
+            ->leftJoin('aprende.estado_adjunto_usuario', function ($join) {
+            $join->on('adjunto_tema.codigo_tema_curso', '=', 'estado_adjunto_usuario.codigo_tema_curso')
+                    ->where('adjunto_tema.codigo_adjunto', '=', 'estado_adjunto_usuario.codigo_adjunto')
+                    ->where('estado_adjunto_usuario.codigo_usuario', '=', $this->register)
+                    ->where('estado_adjunto_usuario.codigo_estado', '=', Estado::getState('active'));
+            })
+            ->where('estado_adjunto_usuario.codigo_tema_curso', '=', $codigo_tema_curso)
+            ->get();*/
+ 
+        return $getPercentageTemaOfCourse[0]->porcentaje;
+    }           
+    
 }
