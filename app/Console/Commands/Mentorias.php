@@ -84,10 +84,35 @@ class Mentorias extends Command
       $query->where('tc.tipo_terminos', '=', 4);
       $query->orderBy('asesoria.fecha_asesoria', 'ASC');
       $query->orderBy('asesoria.hora_asesoria', 'ASC');
+     // $query->limit(15);
       $dataQuery = $query->get();
 
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_mentoria', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
+
+      foreach ($dataQuery as $key => $value) {
+
+           $mentor = Asesoria::getMentor($value->codigo_asesoria);
+     
+            if ( $mentor instanceof Asesoria){
+                $attached = $mentor->attachedAdvice()->get();
+
+                if ( $attached->count() > 0) {
+
+                    foreach ($attached as $value) {
+                        $output[] = trim($value->direccion_adjunto);
+                    }
+
+                    $dataQuery[$key]->attached = implode(" , \n", $output);
+
+                } else {
+                    $dataQuery[$key]->attached = 'Sin adjuntos';
+                }
+
+            }else{
+                $dataQuery[$key]->attached = 'Sin adjuntos';
+            }
+      }
 
       $file = Excel::create($filename, function($excel) use ($dataQuery) {
         $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
@@ -114,28 +139,6 @@ class Mentorias extends Command
 
           foreach ($dataQuery as $value) {
 
-            $mentor = Asesoria::getMentor($value->codigo_asesoria);
- 
-
-            if( $mentor instanceof Asesoria){
-              $attached = $mentor->attachedAdvice()->get();
-
-              if ( $attached->count() > 0) {
-                foreach ($attached as $value) {
-    
-                  $output[] = trim($value->direccion_adjunto);
-                }
-
-                $attached = implode(" , \n", $output);
-
-              }else {
-                $attached = 'Sin adjuntos';
-              }
-
-            }else{
-              $attached = 'Sin adjuntos';
-            }
-
             $sheet->appendRow([
               $value->fecha_asesoria,
               $value->hora_asesoria,
@@ -149,7 +152,7 @@ class Mentorias extends Command
               $value->nombre_mentorizado,
               $value->correo_mentorizado,
               $value->nombre_estado,
-              $attached
+              $value->attached
             ]);
           }
 
