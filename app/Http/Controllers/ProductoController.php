@@ -82,7 +82,8 @@ class ProductoController extends Controller
         $averagePurchase = $producto->usuario->getAveragePurchase(Compra::getTypeUser('purchaser'));
         $entity = Usuario::find($producto->seg_codigo_usuario)->nombre_usuario;
         $adjuntoProducto = AdjuntoProducto::getAttached($producto->codigo_producto);
-       // dd('pro', $adjuntoProducto);
+        $img_principal = ['direccion_adjunto' => $producto->imagen_producto];
+        array_unshift($adjuntoProducto, $img_principal);
         return view('marketplace.detail', compact('producto', 'entity', 'averagePurchase', 'adjuntoProducto'));
     }
 

@@ -17,7 +17,8 @@ app || (app = {});
             titleConfirm: '',
             onConfirm: null,
             callBack: null,
-            dataFilter: {}
+            dataFilter: {},
+            elementItem: null
         },
 
         /**
@@ -53,7 +54,8 @@ app || (app = {});
 			this.undelegateEvents();
 			this.$el.off('click');
 			this.delegateEvents({
-				'click .confirm-action': 'onConfirm'
+				'click .confirm-action': 'onConfirm',
+				'click .cancel-action': 'onCancel'
 			});
 
 
@@ -73,7 +75,7 @@ app || (app = {});
         * Project Close Confirm
         */
         onConfirm: function (e) {
-console.log('en confirmWindow')
+            console.log('en confirmWindow')
             e.preventDefault();
             var _this = this,
                 type = this.parameters.type;
@@ -82,7 +84,7 @@ console.log('en confirmWindow')
 
             if( typeof this.parameters.onConfirm == 'function' ) {
                 this.parameters.onConfirm.call(this, this.parameters.dataFilter );
-    console.log('this.parameters.onConfirm: ', this.parameters.onConfirm)
+    
             }else {
                 console.log('no parameters');
                 if (type === 'delete') {
@@ -165,6 +167,14 @@ console.log('en confirmWindow')
                     });
                 }
             }
+        },
+        onCancel: function (e) {
+            e.preventDefault();
+
+            window.Misc.removeSpinner({
+                wrap: this.parameters.elementItem,
+                direct: false
+            });
         }
    });
 

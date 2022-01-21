@@ -114,7 +114,7 @@
 														@foreach ($adjuntoProducto as $adjunto)
 															<div class="mySlides fade-slide">
 																<div class="numbertext-slide">{{ $loop->iteration }} / {{ $loop->count }}</div>
-																<img src="{{ $adjunto->direccion_adjunto }}" style="width:100%">
+																<img src="{{ $adjunto['direccion_adjunto'] }}" style="width:100%">
 															</div>
 														@endforeach
 														<a class="prev-slide" onclick="plusSlides(-1)">&#10094;</a>
