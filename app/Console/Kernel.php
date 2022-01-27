@@ -33,6 +33,7 @@ class Kernel extends ConsoleKernel
         Commands\Reports\MonitoringProgram::class,
         Commands\Reports\ReportVotes::class,
         Commands\Reports\Cursos::class,
+        Commands\Reports\CursoIndividual::class,
         Commands\Reports\Formularios::class,
         Commands\Reports\ReportUniqueEmpodera::class,
         Commands\Reports\ReporteUniqueTerpel::class,
