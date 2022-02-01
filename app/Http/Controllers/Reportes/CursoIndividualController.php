@@ -9,8 +9,9 @@ use App\Http\Controllers\Controller;
 
 use App\Events\Notification;
 
-use App\Models\Seguridad\Usuario;
-use App\Models\Param\Institucion;
+use App\Models\Seguridad\Usuario,
+    App\Models\Param\Institucion,
+    App\Models\Aprende\Curso;
 
 class CursoIndividualController extends Controller
 {
@@ -33,16 +34,30 @@ class CursoIndividualController extends Controller
     public function store (Request $request)
     {
         $data = $request->all();
-        \Artisan::queue('reports:curso_individual', [
-            'user' => \Auth::user()->codigo_usuario,
-            'institution' => session('institution')->codigo_institucion,
-            'codigo_curso' => $data['codigo_curso']
-        ]);
 
         $user = Usuario::find(\Auth::user()->codigo_usuario);
 		if(!$user instanceof Usuario) {
 			throw new \Exception("Error recuperando reporte cursos ".\Auth::user()->codigo_usuario);
 		}
+
+        $institucion = Institucion::find(session('institution')->codigo_institucion);
+        if(!$institucion instanceof Institucion) {
+            $message = sprintf(' %s: %s %s', 'App\Console\Commands\Reports\Curso',
+                'Error recuperando institucion id', session('institution')->codigo_institucion);
+            throw new \Exception($message);
+        }
+
+        $curseUsers = Curso::getCourseUsers($institucion, $data['codigo_curso']);
+       
+        if ($curseUsers->count() === 0) {
+            return response()->json(['success' => false, 'errors' => 'Este curso no tiene inscritos']);
+        }
+
+        \Artisan::queue('reports:curso_individual', [
+            'user' => \Auth::user()->codigo_usuario,
+            'institution' => session('institution')->codigo_institucion,
+            'codigo_curso' => $data['codigo_curso']
+        ]);
 
 		activity()
 			->performedOn($user)
