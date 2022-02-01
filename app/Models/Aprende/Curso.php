@@ -36,7 +36,17 @@ class Curso extends Model
      *
      * @var array
      */
-	protected $fillable = ['nombre_curso', 'descripcion_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_categoria_curso', 'imagen_curso', 'codigo_orientacion_curso',  'codigo_privacidad_contenido', 'tipo_curso'];
+	protected $fillable = [
+		'nombre_curso',
+		'descripcion_curso',
+		'fecha_apertura_curso',
+		'fecha_cierre_curso',
+		'codigo_categoria_curso',
+		'imagen_curso',
+		'codigo_orientacion_curso',
+		'codigo_privacidad_contenido',
+		'tipo_curso'
+	];
 
 	/**
 	* Valid create content.
