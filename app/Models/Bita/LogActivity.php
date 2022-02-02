@@ -22,11 +22,15 @@ class LogActivity extends Activity
 		$query->where('activity_log.codigo_institucion', '=', session('institution')->codigo_institucion);
 
 		if(isset($filters['causer']) && !empty($filters['causer'])) {
-			$query->where('causer_id', '=', $filters['causer']);
-			$query->where( function($query) use($filters) {
-				$query->where('subject_type', '=', 'App\Models\Seguridad\Usuario');
-				$query->where('subject_id', '=', $filters['causer']);
-			});
+
+      $query->where(function ($query) use($filters) {
+        $query->where('causer_id', '=', $filters['causer']);
+        $query->orWhere( function($query) use($filters) {
+          $query->where('subject_type', '=', 'App\Models\Seguridad\Usuario');
+          $query->where('subject_id', '=', $filters['causer']);
+        });
+          
+      });
 		}
 
 		if(isset($filters['subject']) && !empty($filters['subject'])) {
@@ -36,7 +40,7 @@ class LogActivity extends Activity
 		if(isset($filters['subject_type']) && !empty($filters['subject_type'])) {
 			$query->where('subject_type', '=', str_replace('.', '\\', $filters['subject_type']));
 		}
-
+    
 		$total_entries = $query->count();
 
 		$query->orderBy('created_at', 'desc');
