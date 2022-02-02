@@ -138,6 +138,16 @@
 										<a href="<%= window.Misc.urlFull(Route.route('curso.edit', {curso: codigo_curso}) ) %>" title="Editar curso"><i class="fa fa-pencil"></i> Editar
 										</a>
 		                        	</li>
+									<li class="divider"></li>
+									<li>
+										<a 	href="#" 
+											class="btn-report" 
+											data-value="<%- codigo_curso %>"
+											title="Crear reporte de curso">
+											<i class="fa fa-file-excel-o"></i>
+											Reporte
+										</a>
+									</li>
 		                      	</ul>
 		                    </div>
 							<div class="tp_article-list time text-right">
