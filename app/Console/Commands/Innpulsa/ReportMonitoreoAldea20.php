@@ -906,7 +906,7 @@ class ReportMonitoreoAldea20 extends Command
         $query->select(DB::raw('COALESCE( (
             CASE 
                 WHEN respuesta_encuesta.codigo_pregunta_encuesta = 5633 AND respuesta_encuesta.codigo_opcion_encuesta = 10760 
-                THEN 10
+                THEN -80
                 ELSE 0
             END
         ), 0) as response'));
@@ -956,8 +956,8 @@ class ReportMonitoreoAldea20 extends Command
             $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT BETWEEN 300000000 AND 2000000000');
         }
         else if($user > 39350){
-            \Log::info("Se evalua mayor a 300 \n");
-            $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT >= 300000000');
+            \Log::info("Se evalua mayor O igual a 100M \n");
+            $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT >= 100000000');
         }	    
         else if($user <= 36618){
             \Log::info("Se evalua mayor a 100 \n");
