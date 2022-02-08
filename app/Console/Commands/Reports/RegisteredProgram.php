@@ -5,15 +5,20 @@ namespace App\Console\Commands\Reports;
 use App\Custom\Compensar;
 use App\Custom\Terpel;
 use Illuminate\Console\Command;
-
 use Custom\Innpulsa;
-
-use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\PreguntaEncuesta;
-
+use App\Models\Core\Convocatoria,
+    App\Models\Core\OrientacionConvocatoria,
+    App\Models\Core\RespuestaEncuesta,
+    App\Models\Core\SectorInteres,
+    App\Models\Core\RegistroFaseUsuario,
+    App\Models\Core\Estado,
+    App\Models\Core\Fase,
+    App\Models\Core\Encuesta,
+    App\Models\Core\Ciudad,
+    App\Models\Core\NivelEducacion,
+    App\Models\Core\PreguntaEncuesta;
 use App\Models\Seguridad\Usuario;
-
 use App\Models\Param\Institucion;
-
 use Log, Storage, Excel, DB, SendEmail;
 
 class RegisteredProgram extends Command

@@ -7,13 +7,31 @@ use App\Models\Core\EtapaContenido;
 use App\Models\Core\UsuarioEvento;
 use Illuminate\Http\Request;
 use Arturgrigio\GoogleCalendar\Event;
-
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
-
 use Datatables, Log, DB, Queue, Auth, App, AWS, Carbon;
-
-use App\Models\Seguridad\Usuario, App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo, App\Models\Core\NivelEducacion, App\Models\Core\ListaOcupacion, App\Models\Core\LocalidadCiudad, App\Models\Core\BarrioLocalidad, App\Models\Core\Estrato, App\Models\Core\TipoVivienda, App\Models\Core\SectorTrabajo, App\Models\Core\Autodenominacion, App\Models\Core\GrupoPoblacional, App\Models\Core\GrupoComunitario, App\Models\Core\GrupoSocial;
+use App\Models\Seguridad\Usuario,
+    App\Models\Core\Evento,
+    App\Models\Core\EventoInstitucion,
+    App\Models\Core\Estado,
+    App\Models\Core\PrivacidadContenido,
+    App\Models\Core\Calendario,
+    App\Models\Core\TipoEvento,
+    App\Models\Core\ClaseTipoEvento,
+    App\Models\Core\Tag,
+    App\Models\Core\Seo,
+    App\Models\Seguridad\Modulo,
+    App\Models\Core\NivelEducacion,
+    App\Models\Core\ListaOcupacion,
+    App\Models\Core\LocalidadCiudad,
+    App\Models\Core\BarrioLocalidad,
+    App\Models\Core\Estrato,
+    App\Models\Core\TipoVivienda,
+    App\Models\Core\SectorTrabajo,
+    App\Models\Core\Autodenominacion,
+    App\Models\Core\GrupoPoblacional,
+    App\Models\Core\GrupoComunitario,
+    App\Models\Core\GrupoSocial;
 use SendEmail;
 
 class EventoController extends Controller

@@ -172,8 +172,8 @@ class CategoriaProyectoController extends Controller
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['
-            success' => true, 
+				return response()->json([
+            'success' => true, 
             'message' => 'La industria ha sido editada correctamente!!', 
             'codigo_categoria_proyecto' => $industry->codigo_categoria_proyecto, 
             'codigo_estado' => $codigo_estado

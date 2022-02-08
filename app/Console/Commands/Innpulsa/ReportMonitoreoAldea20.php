@@ -7,7 +7,15 @@ use App\Models\Core\PreguntaEncuesta, App\Models\Core\RespuestaEncuesta;
 use App\Models\Core\TipoCampoPregunta;
 use Illuminate\Console\Command;
 use Custom\Innpulsa;
-use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\ResultadoEvaluation, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Fase, App\Models\Core\PuntajeRegistroFase, App\Models\Core\AsignacionJurado, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
+use App\Models\Seguridad\Usuario,
+    App\Models\Param\Institucion,
+    App\Models\Core\ResultadoEvaluation,
+    App\Models\Core\RegistroFaseUsuario,
+    App\Models\Core\Fase,
+    App\Models\Core\PuntajeRegistroFase,
+    App\Models\Core\AsignacionJurado,
+    App\Models\Core\RegistroConvocatoria,
+    App\Models\Core\Estado;
 use DB, Log, Excel, Storage, SendEmail, DateTime;
 
 class ReportMonitoreoAldea20 extends Command

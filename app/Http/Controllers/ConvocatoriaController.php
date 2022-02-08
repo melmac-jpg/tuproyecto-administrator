@@ -8,13 +8,24 @@ use App\Models\Core\Eje;
 use App\Models\Core\EtapaProyecto;
 use App\Models\Core\TipoRecursoFase;
 use Illuminate\Http\Request;
-
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
-
 use DB, Lang, App, Log, Auth, TuProyecto;
-
-use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\RegistroFaseUsuario, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\CategoriaProceso, App\Models\Core\PrivacidadContenido, App\Models\Core\ConvocatoriaInstitucion, App\Models\Core\Encuesta, App\Models\Core\EvaluacionEmprendimiento, App\Models\Core\LugarAplicacion, App\Models\Core\EncuestaInstitucion, App\Models\Seguridad\Usuario, App\Models\Param\Institucion;
+use App\Models\Core\Convocatoria,
+	App\Models\Core\Estado,
+	App\Models\Core\RegistroFaseUsuario,
+	App\Models\Core\OrientacionConvocatoria,
+	App\Models\Core\RespuestaEncuesta,
+	App\Models\Core\SectorInteres,
+	App\Models\Core\CategoriaProceso,
+	App\Models\Core\PrivacidadContenido,
+	App\Models\Core\ConvocatoriaInstitucion,
+	App\Models\Core\Encuesta,
+	App\Models\Core\EvaluacionEmprendimiento,
+	App\Models\Core\LugarAplicacion,
+	App\Models\Core\EncuestaInstitucion,
+	App\Models\Seguridad\Usuario,
+	App\Models\Param\Institucion;
 
 
 class ConvocatoriaController extends Controller
