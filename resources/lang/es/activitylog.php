@@ -30,7 +30,8 @@ return [
 		'session' => [
 			'platform' => '<a class="blue" href="/usuario/:user_id">:user</a> ingresó a la plataforma'
 		],
-    	'modifications' => 'Se editaron los siguiente campos <strong> :modification </strong>'
+    	'modifications' => 'Se editaron los siguiente campos <strong> :modification </strong>',
+		'log' => 'Se ha <strong>:message</strong> al mentor <strong>:mentor</strong>'
 	],
 
 	'mentor' => [
