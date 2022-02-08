@@ -55,7 +55,9 @@ return [
 		'unsuscribe' => '<a class="blue" href="/usuario/:user_id">:user</a> ha cancelado la inscripción al evento <strong>:title</strong>',
 		'attended' => 'Se ha confirmado la asistencia de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
 		'attended_user' => 'Se ha confirmado tu asistencia al evento <strong>:title</strong>',
-		'removed' => 'Se ha eliminado la confirmación de asistencia de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>'
+		'removed' => 'Se ha eliminado la confirmación de asistencia de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
+		'activated' => 'Se ha activado el evento <strong>:event</strong>',
+		'deactivated' => 'Se ha desactivado el evento <strong>:event</strong>',
 	],
 
 	'product' => [

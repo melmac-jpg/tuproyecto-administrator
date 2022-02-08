@@ -385,7 +385,20 @@ class EventoController extends Controller
 							}
 						}
 					}
-				}		
+				}
+        			
+				$user = Usuario::find(\Auth::user()->codigo_usuario);
+		
+				activity()
+				->performedOn($user)
+				->withProperties([
+					'attributes' => [
+					'user' => $user->nombre_usuario,
+					'user_id' => $user->codigo_usuario,
+					'event' => $event->nombre_evento
+					]
+				])
+				->log($codigo_estado == Estado::getState('inactive') ? 'activitylog.event.deactivated' : 'activitylog.event.activated');		
 
 				// Commit Transaction
 				DB::commit();
