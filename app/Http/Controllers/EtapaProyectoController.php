@@ -6,10 +6,10 @@ use Illuminate\Http\Request;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
-
 use Datatables, Log, DB;
-
-use App\Models\Core\EtapaProyecto, App\Models\Core\Estado;
+use App\Models\Core\EtapaProyecto, 
+    App\Models\Core\Estado,
+    App\Models\Seguridad\Usuario;
 
 class EtapaProyectoController extends Controller
 {
@@ -149,6 +149,23 @@ class EtapaProyectoController extends Controller
 				}
 
 				$stage->save();
+
+        if ($codigo_estado == Estado::getState('inactive')) {
+          $log = 'activitylog.etapa.deactivated';
+        } elseif ($codigo_estado == Estado::getState('active')) {
+          $log = 'activitylog.etapa.activated';
+        }
+
+        $user = Usuario::find(\Auth::user()->codigo_usuario);
+		
+				activity()
+				    ->performedOn($user)
+				    ->withProperties([
+					      'attributes' => [
+					          'etapa' => $stage->nombre_etapa_proyecto
+					      ]
+				    ])
+				    ->log($log);
 
 				// Commit Transaction
 				DB::commit();
