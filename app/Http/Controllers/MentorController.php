@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use Datatables, Log, DB, SendEmail;
+use Datatables, Log, DB, SendEmail, Auth;
 
 use App\Models\Seguridad\Usuario, App\Models\Seguridad\RolUsuario, App\Models\Core\Estado;
 
@@ -182,7 +182,8 @@ class MentorController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
-    {  if($request->ajax()){
+    {  
+        if($request->ajax()){
 
 
 			$message = 'activado';
@@ -205,23 +206,23 @@ class MentorController extends Controller
 					$codigo_estado = $userRole->codigo_estado == Estado::getState('inactive') || $userRole->codigo_estado == Estado::getState('review') ? Estado::getState('active') : Estado::getState('inactive');
 
 					RolUsuario::where('user_id', $request->codigo_usuario)
-            ->where('role_id', $request->role)
-            ->where('codigo_institucion', session('institution')->codigo_institucion)
-						->update([
-							'codigo_estado' => $codigo_estado
+                    ->where('role_id', $request->role)
+                    ->where('codigo_institucion', session('institution')->codigo_institucion)
+                                ->update([
+                                    'codigo_estado' => $codigo_estado
 						]);
 
 					if($codigo_estado == Estado::getState('inactive')){
-              $message = 'inactivado';
-              $user->sync_algolia = 1;	
-              $user->save();
-              $user->syncIndex();
-          }elseif($codigo_estado == Estado::getState('active')){
-              $message = 'activado';
-              $user->sync_algolia = 1;	
-              $user->save();
-              $user->syncIndex();
-          }
+                        $message = 'inactivado';
+                        $user->sync_algolia = 1;	
+                        $user->save();
+                        $user->syncIndex();
+                    }elseif($codigo_estado == Estado::getState('active')){
+                        $message = 'activado';
+                        $user->sync_algolia = 1;	
+                        $user->save();
+                        $user->syncIndex();
+                    }
 
 					if($request->codigo_estado == Estado::getState('review')){
 						// Send notification
@@ -237,9 +238,9 @@ class MentorController extends Controller
 				}else{
 					// Delete role user
 					$user->detachRole($userRole->role_id);
-          $user->sync_algolia = 1;	
-          $user->save();
-          $user->syncIndex();
+                    $user->sync_algolia = 1;	
+                    $user->save();
+                    $user->syncIndex();
 
 					// Send notification
 					$data = [];
@@ -251,6 +252,19 @@ class MentorController extends Controller
 					SendEmail::notification($data);
 					$message = 'rechazado';
 				}
+
+                activity()
+                    ->performedOn($user)
+                    ->withProperties([
+                        'attributes' => [
+                            'mentor' => $user->nombre_usuario,
+                            //'mentor_id' => $user->codigo_usuario,
+                            // 'report' => 'general de mentorias',
+                            'message' => $message,
+                            // 'user' => Auth::user()->nombre_usuario,
+                        ]
+                    ])
+                    ->log('activitylog.user.log');
 
 				// Commit Transaction
 				DB::commit();

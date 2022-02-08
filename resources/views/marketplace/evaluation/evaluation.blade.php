@@ -106,7 +106,7 @@
                             </div>
                           </div>
                           <br>
-                          @if($agreement->codigo_estado != \App\Models\Core\Estado::getState('confirmed'))
+                          @if(isset($agreement->codigo_estado) && $agreement->codigo_estado != \App\Models\Core\Estado::getState('confirmed'))
                             <div class="row">
                               <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
                                 <div class="table-responsive">

@@ -3,14 +3,12 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-
 use DB, Log;
-
-use App\Models\Seguridad\Usuario, App\Models\Seguridad\RolUsuario, App\Models\Seguridad\Rol;
-
+use App\Models\Seguridad\Usuario,
+	App\Models\Seguridad\RolUsuario,
+	App\Models\Seguridad\Rol;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
-
 use App\Models\Bita\LogActivity;
 
 class RolUsuarioController extends Controller

@@ -7,7 +7,15 @@ use App\Models\Core\PreguntaEncuesta, App\Models\Core\RespuestaEncuesta;
 use App\Models\Core\TipoCampoPregunta;
 use Illuminate\Console\Command;
 use Custom\Innpulsa;
-use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\ResultadoEvaluation, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Fase, App\Models\Core\PuntajeRegistroFase, App\Models\Core\AsignacionJurado, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
+use App\Models\Seguridad\Usuario,
+    App\Models\Param\Institucion,
+    App\Models\Core\ResultadoEvaluation,
+    App\Models\Core\RegistroFaseUsuario,
+    App\Models\Core\Fase,
+    App\Models\Core\PuntajeRegistroFase,
+    App\Models\Core\AsignacionJurado,
+    App\Models\Core\RegistroConvocatoria,
+    App\Models\Core\Estado;
 use DB, Log, Excel, Storage, SendEmail, DateTime;
 
 class ReportMonitoreoAldea20 extends Command
@@ -956,7 +964,15 @@ class ReportMonitoreoAldea20 extends Command
             $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT BETWEEN 300000000 AND 2000000000');
         }
         else if($user > 39350){
+<<<<<<< HEAD
             \Log::info("Se evalua mayor O igual a 100M \n");
+=======
+            \Log::info("Se evalua mayor a 300 \n");
+            $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT >= 300000000');
+        }
+        else if($user > 40209){
+            \Log::info("Se evalua mayor a 100 ultimo \n");
+>>>>>>> dev-admin-innpulsa
             $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT >= 100000000');
         }	    
         else if($user <= 36618){

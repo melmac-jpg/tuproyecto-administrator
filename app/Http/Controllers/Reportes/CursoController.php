@@ -32,7 +32,6 @@ class CursoController extends Controller
      */
     public function store(Request $request)
     {
-
         \Artisan::queue('reports:cursos', [
             'user' => \Auth::user()->codigo_usuario,
             'institution' => session('institution')->codigo_institucion
@@ -57,6 +56,5 @@ class CursoController extends Controller
 
         return redirect()->route('reportes.cursos.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
     }
-
     
 }
