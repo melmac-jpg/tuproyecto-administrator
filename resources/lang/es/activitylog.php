@@ -59,8 +59,8 @@ return [
 	],
 
 	'product' => [
-		'sync' => 'El usuario :user - :user_id ha sincronizado el indice de algolia  al producto <strong>:producto</strong>',
-		'desync' => 'El usuario :user - :user_id  ha eliminado el indice de algolia al producto <strong>:producto</strong>',
+		'sync' => 'El usuario :user ha activado el producto <strong>:producto</strong>',
+		'desync' => 'El usuario :user ha inactivado el producto <strong>:producto</strong>',
 	],
 
 	'promotion' => [

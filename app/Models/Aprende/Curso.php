@@ -7,9 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 
 use DB, Auth, Validator, AWS, TuProyecto, Datatables;
 
-use App\Models\Core\Estado,  App\Models\Core\Formulario, App\Models\Core\PrivacidadContenido, App\Models\Core\TipoAdjunto, App\Models\Seguridad\Modulo, App\Models\Core\Adjunto, App\Models\Aprende\AdjuntoCurso, App\Models\Aprende\CursoInstitucion;
-use App\Models\Param\Institucion;
-use App\Models\Bita\RegistroSesion;
+use App\Models\Core\Estado,  
+	App\Models\Core\Formulario,
+	App\Models\Core\PrivacidadContenido,
+	App\Models\Core\TipoAdjunto,
+	App\Models\Seguridad\Modulo,
+	App\Models\Core\Adjunto,
+	App\Models\Aprende\AdjuntoCurso,
+	App\Models\Aprende\CursoInstitucion,
+	App\Models\Param\Institucion,
+	App\Models\Bita\RegistroSesion;
+
 class Curso extends Model
 {
 	/**
@@ -28,7 +36,17 @@ class Curso extends Model
      *
      * @var array
      */
-	protected $fillable = ['nombre_curso', 'descripcion_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_categoria_curso', 'imagen_curso', 'codigo_orientacion_curso',  'codigo_privacidad_contenido', 'tipo_curso'];
+	protected $fillable = [
+		'nombre_curso',
+		'descripcion_curso',
+		'fecha_apertura_curso',
+		'fecha_cierre_curso',
+		'codigo_categoria_curso',
+		'imagen_curso',
+		'codigo_orientacion_curso',
+		'codigo_privacidad_contenido',
+		'tipo_curso'
+	];
 
 	/**
 	* Valid create content.
@@ -394,7 +412,44 @@ class Curso extends Model
 		}
 	}
 
-
+	//reporte de curso individual
+	public static function getCourseUsers(Institucion $institucion, int $codigo_curso) 
+	{
+		$query = Curso::query();
+		$query->select(
+			'curso.codigo_curso', 'usuario.codigo_usuario',
+			'curso.nombre_curso as nombre_curso', 'usuario.identificacion_usuario',
+			'usuario.correo_electronico as correo_electronico', 'usuario.movil_usuario as movil_usuario',
+			'usuario.telefono_usuario as telefono_usuario','inscripcion_curso.fecha_inscripcion_curso as fecha_inscripcion',
+			'inscripcion_curso.hora_inscripcion_curso as hora_inscripcion',
+			DB::raw('tipo_identificacion.nombre_tipo_identificacion as tipo_identificacion_usuario'),
+			DB::raw('initcap(usuario.nombre_usuario) as nombre_persona'),
+			DB::raw('initcap(persona.primer_apellido_persona) as primer_apellido'),
+			DB::raw('initcap(persona.segundo_apellido_persona) as segundo_apellido'),
+			DB::raw('initcap(ciudad.nombre_ciudad) as nombre_ciudad'),
+			DB::raw('COALESCE(inscripcion_curso.porcentaje_progreso, 0) AS porcentaje_progreso')
+		);
+		$query->join('seguridad.usuario as creador','creador.codigo_usuario','=','curso.codigo_usuario');
+		$query->join('aprende.curso_institucion as curso_institucion', function($join) use($institucion){
+			$join->on('curso_institucion.codigo_curso','=','curso.codigo_curso')
+				->where('curso_institucion.codigo_institucion','=',  $institucion->codigo_institucion );
+				//->where('curso_institucion.codigo_estado','=',  Estado::getState('active') );
+		});
+		$query->join('aprende.inscripcion_curso as inscripcion_curso', function($join) use($institucion) {
+			$join->on('inscripcion_curso.codigo_curso','=','curso.codigo_curso')
+				->where('inscripcion_curso.codigo_institucion','=',$institucion->codigo_institucion)
+				->where('inscripcion_curso.codigo_estado','=',  Estado::getState('active') );
+		});
+		$query->join('seguridad.usuario','usuario.codigo_usuario','=','inscripcion_curso.codigo_usuario');
+			  $query->join('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+		$query->leftJoin('core.tipo_identificacion','tipo_identificacion.codigo_tipo_identificacion','=','usuario.tipo_identificacion_usuario');
+		$query->leftJoin('core.ciudad','ciudad.codigo_ciudad','=','usuario.codigo_ciudad');
+		$query->where('curso.codigo_estado','=', Estado::getState('active'));
+		$query->where('curso.codigo_curso','=', $codigo_curso);
+		$query->orderBy('fecha_inscripcion','desc');
+		$query->orderBy('hora_inscripcion','desc');
+		return $query->get();
+	}
 
 
 
