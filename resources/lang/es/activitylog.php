@@ -112,7 +112,7 @@ return [
 	  'deactivated' => 'Se ha desactivado la Industria <strong>:industry</strong>',
   ],
   'etapa' => [
-	'activated' => 'Se ha activado el la Etapa <strong>:etapa</strong>',
-	'deactivated' => 'Se ha desactivado el Etapa <strong>:etapa</strong>',
+	'activated' => 'Se ha activado la Etapa <strong>:etapa</strong>',
+	'deactivated' => 'Se ha desactivado la Etapa <strong>:etapa</strong>',
 ],
 ];
