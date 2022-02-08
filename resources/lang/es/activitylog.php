@@ -79,7 +79,9 @@ return [
   'call' => [
 	'inscription' => 'Se ha inscrito la entidad <a class="blue" href="/usuario/:user_id">:user</a> a la convocatoria <strong>:title</strong>',
 	'sync' => 'El usuario :user - :user_id ha sincronizado el indice de algolia a la convocatoria <strong>:convocatoria</strong>',
-	'desync' => 'El usuario :user - :user_id ha eliminado el indice de algolia  a la convocatoria <strong>:convocatoria</strong>'
+	'desync' => 'El usuario :user - :user_id ha eliminado el indice de algolia  a la convocatoria <strong>:convocatoria</strong>',
+	'activated' => 'La convocatoria <strong>:convocatoria</strong> fue activada',
+	'deactivated' => 'La convocatoria <strong>:convocatoria</strong> fue desactivada',
   ],
 
   'curse' => [

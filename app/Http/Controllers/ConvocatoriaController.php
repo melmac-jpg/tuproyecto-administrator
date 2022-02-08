@@ -398,10 +398,25 @@ class ConvocatoriaController extends Controller
 						$program->sync_algolia = 3;
 						$program->save();
 						$program->desyncIndex();
+						$log = 'activitylog.call.deactivated';
 					}elseif($codigo_estado == Estado::getState('active')){
 						$program->sync_algolia = 1;
 						$program->save();
+						$log = 'activitylog.call.activated';
 					}
+				
+				$user = Usuario::find(\Auth::user()->codigo_usuario);
+		
+				activity()
+				->performedOn($user)
+				->withProperties([
+					'attributes' => [
+				'user' => $user->nombre_usuario,
+					'user_id' => $user->codigo_usuario,
+					'convocatoria' => $program->nombre_convocatoria
+					]
+				])
+				->log($log);
 
 				// Commit Transaction
 				DB::commit();
