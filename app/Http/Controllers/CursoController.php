@@ -11,7 +11,7 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Core\Contenido, App\Models\Aprende\CategoriaCurso, App\Models\Aprende\CursoInstitucion, App\Models\Aprende\OrientacionCurso, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo;
-
+use App\Models\Seguridad\Usuario;
 class CursoController extends Controller
 {
 	/**
@@ -261,6 +261,25 @@ class CursoController extends Controller
 						}
 					}
 				}
+
+				if ($codigo_estado == Estado::getState('inactive')) {
+					$log = 'activitylog.course.deactivated';
+				} elseif ($codigo_estado == Estado::getState('active')) {
+					$log = 'activitylog.course.activated';
+				}
+			
+				$user = Usuario::find(\Auth::user()->codigo_usuario);
+		
+				activity()
+				->performedOn($user)
+				->withProperties([
+					'attributes' => [
+					'user' => $user->nombre_usuario,
+					'user_id' => $user->codigo_usuario,
+					'course' => $course->nombre_curso
+					]
+				])
+				->log($log);
 
                 // Commit Transaction
                 DB::commit();

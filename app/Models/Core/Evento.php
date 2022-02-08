@@ -293,7 +293,7 @@ class Evento extends BaseModel
       Log::error(['error'=> $errormsg]);
       throw new \Exception($errormsg);
     }
-    activity()
+    /*activity()
       ->performedOn($user)
       ->withProperties([
         'attributes' => [
@@ -302,7 +302,7 @@ class Evento extends BaseModel
           'evento' => $this->nombre_evento
         ]
       ])
-      ->log('activitylog.event.sync');
+      ->log('activitylog.event.sync');*/
   }
 
    /**
@@ -321,7 +321,7 @@ class Evento extends BaseModel
       Log::error(['error'=> $errormsg]);
       throw new \Exception($errormsg);
     }
-    activity()
+    /*activity()
       ->performedOn($user)
       ->withProperties([
         'attributes' => [
@@ -330,7 +330,7 @@ class Evento extends BaseModel
           'evento' => $this->nombre_evento
         ]
       ])
-      ->log('activitylog.event.desync');
+      ->log('activitylog.event.desync');*/
   }
 
 	public static function createMeet($data) {
