@@ -88,6 +88,10 @@ return [
     'inscription' => '<a class="blue" href="/usuario/:user_id">:user</a> se ha inscrito al curso <strong>:title</strong>',
     'unsuscribe' => '<a class="blue" href="/usuario/:user_id">:user</a> ha cancelado la inscripción al curso <strong>:title</strong>',
   ],
+  'course' => [
+      'activated' => 'Se ha activado el curso <strong>:course</strong>',
+      'deactivated' => 'Se ha desactivado el curso <strong>:course</strong>',
+  ],
 
   'assign' => [
     'evaluator' => 'Se asigno el evaluador <a class="blue" href="/usuario/:user_id">:user</a> al proyecto <strong>:proyect</strong>',
