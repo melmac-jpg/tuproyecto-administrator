@@ -106,5 +106,9 @@ return [
   'certificate' => [
 	  'notification' =>  'Se genero el certificado del evento <b> :event_name </b> para el usuario <a class="blue" href="/usuario/:user_id"> :user </a> con el codigo de certificado <b> :code_certificate </b>',
 	  'notification_user' =>  'Se te genero el certificado del evento <b> :event_name </b> con el codigo de certificado <b> :code_certificate </b>' 
-  ]
+  ],
+  'industry' => [
+	  'activated' => 'Se ha activado el la Industria <strong>:industry</strong>',
+	  'deactivated' => 'Se ha desactivado el Industria <strong>:industry</strong>',
+  ],
 ];
