@@ -72,7 +72,12 @@ class CategoriaProyectoController extends Controller
 
 					// Commit Transaction
 					DB::commit();
-					return response()->json(['success' => true, 'message' => 'La industria ha sido creada correctamente!!', 'codigo_categoria_proyecto' => $industry->codigo_categoria_proyecto, 'redirect' => true]);
+					return response()->json([
+              'success' => true, 
+              'message' => 'La industria ha sido creada correctamente!!', 
+              'codigo_categoria_proyecto' => $industry->codigo_categoria_proyecto, 
+              'redirect' => true
+          ]);
 
 				}catch(\Exception $e){
 					DB::rollback();
