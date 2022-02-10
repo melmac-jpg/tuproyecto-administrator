@@ -3,10 +3,12 @@
 namespace App\Models\Param;
 
 use Illuminate\Database\Eloquent\Model;
-
 use Request, DB, Config;
-
-use App\Models\Core\Estado, App\Models\Param\Parametro, App\Models\Param\VersionTerminos, App\Models\Param\TerminosCondiciones,  App\Models\Seguridad\Modulo;
+use App\Models\Core\Estado,
+	App\Models\Param\Parametro,
+	App\Models\Param\VersionTerminos,
+	App\Models\Param\TerminosCondiciones, 
+	App\Models\Seguridad\Modulo;
 
 class Institucion extends Model
 {

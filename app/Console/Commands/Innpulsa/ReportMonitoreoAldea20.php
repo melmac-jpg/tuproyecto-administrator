@@ -7,7 +7,15 @@ use App\Models\Core\PreguntaEncuesta, App\Models\Core\RespuestaEncuesta;
 use App\Models\Core\TipoCampoPregunta;
 use Illuminate\Console\Command;
 use Custom\Innpulsa;
-use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\ResultadoEvaluation, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Fase, App\Models\Core\PuntajeRegistroFase, App\Models\Core\AsignacionJurado, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
+use App\Models\Seguridad\Usuario,
+    App\Models\Param\Institucion,
+    App\Models\Core\ResultadoEvaluation,
+    App\Models\Core\RegistroFaseUsuario,
+    App\Models\Core\Fase,
+    App\Models\Core\PuntajeRegistroFase,
+    App\Models\Core\AsignacionJurado,
+    App\Models\Core\RegistroConvocatoria,
+    App\Models\Core\Estado;
 use DB, Log, Excel, Storage, SendEmail, DateTime;
 
 class ReportMonitoreoAldea20 extends Command
@@ -67,6 +75,7 @@ class ReportMonitoreoAldea20 extends Command
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1254 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as estado_desarrollo_producto"),
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4263 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4282 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as personeria_juridica"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 5633 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as emprendimiento_femenino"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4269 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
             DB::raw("(SELECT nivel_educacion.nombre_nivel_educacion FROM core.respuesta_encuesta as pgencu LEFT JOIN core.nivel_educacion ON nivel_educacion.codigo_nivel_educacion = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 4271 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta ) as nivel_estudio_usuario"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4272 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
@@ -360,6 +369,8 @@ class ReportMonitoreoAldea20 extends Command
                 'Score_PersoneriaJuridica',
                 'Menos7años',
                 'Score_Menos7años',
+                'Emprendimiento_Femenino',
+                'Score_Emprendimiento_Femenino',
                 'VENTAS_AÑO_ANT',
                 'VENTAS_AÑO_ACT',
                 'VENTAS_AÑO_ACT_PROY',
@@ -684,6 +695,8 @@ class ReportMonitoreoAldea20 extends Command
                     isset($this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response) ? $this->getPersonaJuridica__4282($value->codigo_usuario_encuesta)->response : 0, //ScorePersoneriaJuridica
                     $value->menos_anos,
                     $this->getDifferenceYears($value->codigo_usuario_encuesta), //ScoreAñosVentas
+                    $value->emprendimiento_femenino,
+                    isset($this->getEmprendimientoFemenino__5633($value->codigo_usuario_encuesta)->response) ? $this->getEmprendimientoFemenino__5633($value->codigo_usuario_encuesta)->response : 0,
                     money_format("%i", $this->getSoldLastYear($value->codigo_usuario_encuesta)),
                     // $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual)." - 4" : money_format("%i", $value->total_ano_anterior)." - 4",
                     $value->total_ano_anterior,
@@ -891,6 +904,27 @@ class ReportMonitoreoAldea20 extends Command
         return $query->first();
     }
 
+        /**
+     * Obtener puntos para pregunta 5633
+     */
+
+    public function getEmprendimientoFemenino__5633(int $user)
+    {
+        $query = RespuestaEncuesta::query();
+        $query->select(DB::raw('COALESCE( (
+            CASE 
+                WHEN respuesta_encuesta.codigo_pregunta_encuesta = 5633 AND respuesta_encuesta.codigo_opcion_encuesta = 10760 
+                THEN -80
+                ELSE 0
+            END
+        ), 0) as response'));
+        $query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'respuesta_encuesta.codigo_pregunta_encuesta');
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', '=', 5633);
+        $query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $user);
+
+        return $query->first();
+    }
+
     /**
      * Get Persona Juridica
      */
@@ -930,11 +964,7 @@ class ReportMonitoreoAldea20 extends Command
             $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT BETWEEN 300000000 AND 2000000000');
         }
         else if($user > 39350){
-            \Log::info("Se evalua mayor a 300 \n");
-            $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT >= 300000000');
-        }
-        else if($user > 40209){
-            \Log::info("Se evalua mayor a 100 ultimo \n");
+            \Log::info("Se evalua mayor O igual a 100M \n");
             $query->whereRaw('respuesta_encuesta.texto_respuesta_encuesta::BIGINT >= 100000000');
         }	    
         else if($user <= 36618){

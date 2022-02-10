@@ -1135,7 +1135,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
       throw new \Exception($errormsg);
     }
 
-    activity()
+    /*activity()
       ->performedOn($user)
       ->withProperties([
         'attributes' => [
@@ -1144,7 +1144,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
           'convocatoria' => $this->nombre_convocatoria
         ]
       ])
-      ->log('activitylog.call.sync');
+      ->log('activitylog.call.sync');*/
   }
 
    /**
@@ -1170,7 +1170,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
       throw new \Exception($errormsg);
     }
 
-    activity()
+    /*activity()
       ->performedOn($user)
       ->withProperties([
         'attributes' => [
@@ -1179,6 +1179,6 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
           'convocatoria' => $this->nombre_convocatoria
         ]
       ])
-      ->log('activitylog.call.desync');
+      ->log('activitylog.call.desync');*/
   }
 }

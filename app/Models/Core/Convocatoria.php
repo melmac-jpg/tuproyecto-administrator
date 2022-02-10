@@ -283,7 +283,7 @@ class Convocatoria extends Model
       throw new \Exception($errormsg);
     }
 
-    activity()
+    /*activity()
       ->performedOn($user)
       ->withProperties([
         'attributes' => [
@@ -292,7 +292,7 @@ class Convocatoria extends Model
           'convocatoria' => $this->nombre_convocatoria
         ]
       ])
-      ->log('activitylog.call.sync');
+      ->log('activitylog.call.sync');*/
   }
 
    /**
@@ -312,7 +312,7 @@ class Convocatoria extends Model
       throw new \Exception($errormsg);
     }
 
-    activity()
+    /*activity()
       ->performedOn($user)
       ->withProperties([
         'attributes' => [
@@ -321,7 +321,7 @@ class Convocatoria extends Model
           'convocatoria' => $this->nombre_convocatoria
         ]
       ])
-      ->log('activitylog.call.desync');
+      ->log('activitylog.call.desync');*/
   }
 
 }
