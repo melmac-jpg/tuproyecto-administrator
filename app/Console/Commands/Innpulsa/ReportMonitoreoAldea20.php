@@ -95,6 +95,7 @@ class ReportMonitoreoAldea20 extends Command
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4263 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 4282 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as personeria_juridica"),
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 5633 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as emprendimiento_femenino"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 5693 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as cantidad_clientes_actual"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4269 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 4325 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as descripcion_emprendimiento"),
             DB::raw("(SELECT nivel_educacion.nombre_nivel_educacion FROM core.respuesta_encuesta as pgencu LEFT JOIN core.nivel_educacion ON nivel_educacion.codigo_nivel_educacion = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 4271 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta ) as nivel_estudio_usuario"),
@@ -391,6 +392,7 @@ class ReportMonitoreoAldea20 extends Command
                 'Score_Menos7años',
                 'Emprendimiento_Femenino',
                 'Score_Emprendimiento_Femenino',
+                'Cantidad clientes actualmente',
                 'VENTAS_AÑO_ANT',
                 'VENTAS_AÑO_ACT',
                 'VENTAS_AÑO_ACT_PROY',
@@ -717,6 +719,7 @@ class ReportMonitoreoAldea20 extends Command
                     $this->getDifferenceYears($value->codigo_usuario_encuesta), //ScoreAñosVentas
                     $value->emprendimiento_femenino,
                     isset($this->getEmprendimientoFemenino__5633($value->codigo_usuario_encuesta)->response) ? $this->getEmprendimientoFemenino__5633($value->codigo_usuario_encuesta)->response : 0,
+                    isset($value->cantidad_clientes_actual) ? $value->cantidad_clientes_actual : 0,
                     money_format("%i", $this->getSoldLastYear($value->codigo_usuario_encuesta)),
                     // $value->total_ano_actual > 100000000 ? money_format("%i", $value->total_ano_actual)." - 4" : money_format("%i", $value->total_ano_anterior)." - 4",
                     $value->total_ano_anterior,
