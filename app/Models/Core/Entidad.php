@@ -71,7 +71,11 @@ class Entidad extends Model
 	public static function entities(array $filters = [])
 	{
 		$query = Usuario::query();
-		$query->select('usuario.codigo_usuario', 'usuario.nickname_usuario', 'usuario.codigo_estado',
+		$query->select(
+			'usuario.codigo_usuario', 
+			'usuario.nickname_usuario', 
+			'usuario.codigo_estado',
+			'usuario.identificacion_usuario',
 			DB::raw("initcap(CASE WHEN usuario.tipo_usuario = ".Usuario::typeUser('person')." THEN ( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) ELSE usuario.nombre_usuario END) AS nombre_usuario"), 'founder.codigo_usuario as codigo_founder', 'founder.nickname_usuario as nickname_founder', 'founder.imagen_usuario as imagen_founder',
 			DB::raw('initcap(etapa_proyecto.nombre_etapa_proyecto) as nombre_etapa_proyecto'),
 			DB::raw('initcap(categoria_proyecto.nombre_categoria_proyecto) as nombre_categoria_proyecto'),
@@ -114,6 +118,10 @@ class Entidad extends Model
 
 		if(isset($filters['correo_electronico_emprendedor']) && !empty($filters['correo_electronico_emprendedor'])){
 			$query->where("founder.correo_electronico", '=', $filters['correo_electronico_emprendedor']);
+		}
+
+		if(isset($filters['identificacion_usuario']) && !empty($filters['identificacion_usuario'])){
+			$query->where("usuario.identificacion_usuario", 'like', $filters['identificacion_usuario'].'%');
 		}
 
 		$query->whereIn('usuario.codigo_estado', [Estado::getState('active'), Estado::getState('inactive')]);

@@ -1014,8 +1014,8 @@ class ReportMonitoreoAldea20 extends Command
         \Log::info("Va aca -------------------------------------- \n");
 		if (self::getMasDe100__4336($user) != null) {
             \Log::info("Anterior: ".(int)self::getMasDe100__4336($user)->texto_respuesta_encuesta." nueva: ".(int)$query->first()->texto_respuesta_encuesta." \n");
-			$expected__response = (int)self::getMasDe100__4336($user)->texto_respuesta_encuesta + 100000000;
-			if((int)$query->first()->texto_respuesta_encuesta >= $expected__response) {
+			$expected__response = (int)self::getMasDe100__4336($user)->texto_respuesta_encuesta;
+			if((int)$query->first()->texto_respuesta_encuesta > $expected__response) {
 				$total__score = 10;
 			}
 		}

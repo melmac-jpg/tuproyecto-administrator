@@ -42286,6 +42286,7 @@ app || (app = {});
 
             // Initialize attributes
             this.$searchState   = this.$('#codigo_estado');
+            this.$searchIdentificacion  = this.$('#numero_identificacion');
             this.$searchNombre  = this.$('#nombre_proyecto');
             this.$formFilters   = this.$('#form-projects-filter');
             this.$searchStageProyect  = this.$('#codigo_etapa_proyecto');
@@ -42314,6 +42315,7 @@ app || (app = {});
                     url: window.Misc.urlFull( Route.route('entidad.index') ),
                     data: function( data ) {
                         console.log(data);
+                        data.identificacion_usuario   = _this.$searchIdentificacion.val();
                         data.nombre_usuario   = _this.$searchNombre.val();
                         data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
                         data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
@@ -42321,6 +42323,7 @@ app || (app = {});
                     },
                 },
                 columns: [
+                    { data: 'identificacion_usuario', name: 'identificacion_usuario' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'nombre_founder', name: 'nombre_founder' },
                     { data: 'nombre_etapa_proyecto', name: 'nombre_etapa_proyecto' },
@@ -42331,13 +42334,13 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
-                        targets: 0,
+                        targets: 1,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlFull( Route.route('entidad.show', {entidad: full.nickname_usuario})) + '" title="Ver proyecto">'+full.nombre_usuario+'</a>';
                         }
                     },
                     {
-                        targets: 4,
+                        targets: 5,
                        // width: '10%',
                         orderable: false,
                         className: 'text-center',
@@ -42364,7 +42367,7 @@ app || (app = {});
 
         clear: function(e) {
             e.preventDefault();
-
+            this.$searchIdentificacion.val('');
             this.$searchNombre.val('');
             this.$searchEntrepreneur.val('');
             this.$searchStageProyect.select2('val', '');

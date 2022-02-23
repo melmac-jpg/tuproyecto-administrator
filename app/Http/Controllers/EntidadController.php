@@ -12,7 +12,16 @@ use App\Http\Controllers\Controller;
 
 use DB, Log, TuProyecto, Response, Lang,  Config, Auth;
 
-use App\Models\Core\Entidad, App\Models\Core\EtapaProyecto, App\Models\Seguridad\Usuario, App\Models\Seguridad\Rol, App\Models\Core\UsuarioInstitucion, App\Models\Core\DatoEntidad, App\Models\Core\Ciudad, App\Models\Core\Estado, App\Models\Core\TemaMentoria,  App\Models\Core\TipoIdentificacion;
+use App\Models\Core\Entidad, 
+    App\Models\Core\EtapaProyecto, 
+    App\Models\Seguridad\Usuario, 
+    App\Models\Seguridad\Rol, 
+    App\Models\Core\UsuarioInstitucion, 
+    App\Models\Core\DatoEntidad, 
+    App\Models\Core\Ciudad, 
+    App\Models\Core\Estado, 
+    App\Models\Core\TemaMentoria,  
+    App\Models\Core\TipoIdentificacion;
 
 class EntidadController extends Controller
 {

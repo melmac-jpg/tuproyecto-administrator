@@ -15,6 +15,10 @@
 						{!! Form::open(array('route' => null, 'id' => 'form-projects-filter', 'class' =>'')) !!}
 						<div class="row">
 							<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+								<label>Número identificación</label>
+								<input type="text" name="numero_identificacion" id="numero_identificacion" class="form-control">
+							</div>
+							<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 								<label>Nombre</label>
 								<input type="text" name="nombre_proyecto" id="nombre_proyecto" class="form-control">
 							</div>
@@ -66,9 +70,10 @@
                         <table id="projects-list-search-table" class="table table-striped table-bordered" data-page-length="15">
                             <thead>
                             <tr class="headings">
+                                <th class="column-title">Número de documento</th>
                                 <th class="column-title">Nombre</th>
                                 <th class="column-title">Creador</th>
-								                <th class="column-title">Etapa</th>
+								<th class="column-title">Etapa</th>
                                 <th class="column-title">Categoría</th>
                                 <th class="column-title"></th>
                             </tr>
