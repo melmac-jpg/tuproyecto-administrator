@@ -47,7 +47,7 @@ class EmailCertificatePfcAbierto extends Command
     {
 
         $codigosCursos = [263, 264, 265, 266]; 
-        $codigoConvocatoria = 623;
+        $codigoConvocatoria = 628;
         $curseCompleted = InscripcionCurso::getCursesCompleted($codigosCursos, $codigoConvocatoria);
 
         foreach ($curseCompleted as $key => $value) {
@@ -98,7 +98,7 @@ class EmailCertificatePfcAbierto extends Command
     public static function getCompleteTest( $userId ){
         $test1 = UsuarioEncuesta::select()
                 ->where([
-                    ['usuario_encuesta.codigo_encuesta', '=', 220],
+                    ['usuario_encuesta.codigo_encuesta', '=', 240],
                     ['usuario_encuesta.codigo_usuario', '=', $userId],
                     ['usuario_encuesta.codigo_estado', '=', Estado::getState('complete')],
                 ]);
@@ -106,12 +106,12 @@ class EmailCertificatePfcAbierto extends Command
         $encuesta1 = $test1->get();
         $test2 = UsuarioEncuesta::select()
                 ->where([
-                    ['usuario_encuesta.codigo_encuesta', '=', 221],
+                    ['usuario_encuesta.codigo_encuesta', '=', 241],
                     ['usuario_encuesta.codigo_usuario', '=', $userId],
                     ['usuario_encuesta.codigo_estado', '=', Estado::getState('complete')],
                 ]);
                
-        $encuesta2 = $test2->get();
+        $encuesta2 = $test2->get(); 
         if ( $encuesta1->count() > 0 && $encuesta2->count() > 0 )
             $encuesta = true;
         else
