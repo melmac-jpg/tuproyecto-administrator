@@ -59,6 +59,9 @@ class FaseUsuarioController extends Controller
 							case Convocatoria::getProgram('propace_pfc_abierto'):
 								$respuesta =  Propace::getProgramPFC($program, $request->all());
 							break;
+							case Convocatoria::getProgram('propace_pfc_abierta_particulares'):
+								$respuesta =  Propace::getProgramPFC($program, $request->all());
+							break;
 							default :
 								$respuesta = RegistroFaseUsuario::getProgramUser($program, $request->all());
 							break;
