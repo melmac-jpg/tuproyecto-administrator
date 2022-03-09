@@ -12,6 +12,11 @@
                     <div class="clearfix"></div>
                 </div>
                 <div class="x_content">
+					@if (session('message'))
+						<div class="alert alert-info">
+							{{ session('message') }}
+						</div>
+					@endif
 					<div class="well">
 						{!! Form::open(array('route' => null, 'id' => 'form-role-filter', 'class' =>'')) !!}
 						<div class="row">
@@ -32,6 +37,11 @@
 								<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 								<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 								<a href="{{ route('rol.create') }}" class="btn btn-success btn-create">Crear</a>
+
+								@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/rol']) )
+									<button type="button" class="btn btn-info data-export-rols"> Exportar</button>
+								@endif
+					 
 							</div>
 						</div>
 						{!! Form::close() !!}
