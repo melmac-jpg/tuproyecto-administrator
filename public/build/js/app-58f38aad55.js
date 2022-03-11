@@ -22840,7 +22840,9 @@ app || (app = {});
             'click .btn-certificate' : 'onCertificate',
             'change .slc-calendar': 'onChangeCalendar',
             'submit #form-guest-event': 'sendUserInvitationAll',
-            'change .select-program': 'onProgram'
+            'change .select-program': 'onProgram',
+            'change #inpMeet': 'selectUrlMeeting',
+
         },
         parameters: {
             haveBenefits: 0
@@ -24272,6 +24274,18 @@ app || (app = {});
                         });
                     }
                 });
+            }
+        },
+
+        selectUrlMeeting: function (e) {
+            e.preventDefault();
+
+            console.log($(e.currentTarget).val());
+
+            if ($(e.currentTarget).val() == 0) {
+                $( ".others_urls_meeting" ).show( "slow");
+            } else {
+                $( ".others_urls_meeting" ).hide( "slow");
             }
         }
     });

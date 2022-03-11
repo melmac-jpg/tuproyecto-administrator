@@ -127,7 +127,37 @@ class Evento extends BaseModel
 	public static function getEvent($event_code)
 	{
 		$query = Evento::query();
-		$query->select('evento.codigo_evento', 'evento.factura_evento', 'evento.costo_factura_evento', 'evento.url_meet_evento', 'nombre_evento', 'descripcion_evento', 'fecha_evento', 'privacidad_evento', 'evento.cantidad_horas', 'sync_algolia','pago_evento', 'registro_interes_evento', 'lugar_evento', 'asistencia_evento', 'hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'evento.codigo_calendario', 'url_evento', 'codigo_privacidad_contenido', 'resumen_evento', 'evento.imagen_evento', 'evento.codigo_ciudad', 'evento_institucion.codigo_estado', 'url_evento_organizador', 'codigo_tipo_evento', 'tipo_evento_calendario.codigo_tipo_evento_calendario', 'seo.*');
+		$query->select(
+			'evento.codigo_evento', 
+			'evento.factura_evento',
+			'evento.costo_factura_evento',
+			'evento.url_meet_evento',
+			'evento.others_urls_meeting',
+			'nombre_evento',
+			'descripcion_evento',
+			'fecha_evento',
+			'privacidad_evento',
+			'evento.cantidad_horas',
+			'sync_algolia',
+			'pago_evento',
+			'registro_interes_evento',
+			'lugar_evento',
+			'asistencia_evento',
+			'hora_inicio_evento',
+			'hora_fin_evento',
+			'fecha_fin_evento',
+			'evento.codigo_calendario',
+			'url_evento',
+			'codigo_privacidad_contenido',
+			'resumen_evento',
+			'evento.imagen_evento',
+			'evento.codigo_ciudad',
+			'evento_institucion.codigo_estado',
+			'url_evento_organizador',
+			'codigo_tipo_evento',
+			'tipo_evento_calendario.codigo_tipo_evento_calendario',
+			'seo.*'
+		);
 		$query->join('core.evento_institucion', function ($join){
 			$join->on('evento.codigo_evento', '=', 'evento_institucion.codigo_evento')
 				->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -196,6 +226,7 @@ class Evento extends BaseModel
 		$object->codigo_privacidad_contenido = $event->codigo_privacidad_contenido;
 		$object->codigo_tipo_evento_calendario = $event->codigo_tipo_evento_calendario;
 		$object->meet = $event->url_meet_evento;
+		$object->others_urls_meeting = $event->others_urls_meeting;
 		$object->factura = $event->factura_evento;
 		$object->costo_factura = $event->costo_factura_evento;
 

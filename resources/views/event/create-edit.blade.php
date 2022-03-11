@@ -179,6 +179,19 @@
 							@endif
 						</select>
 					</div>
+					<div
+						class="col-md-6 col-sm-4 col-xs-2 others_urls_meeting">
+						<label>Url de la reunión</label>
+						<smal class=""> - Zoom, Teams, etc.</smal>
+						<input 
+							type="text" 
+							name="others_urls_meeting" 
+							id="others_urls_meeting" 
+							class="form-control" 
+							value="{{ (isset($event)) ? $event->others_urls_meeting : '' }}" 
+						>
+						<p class="green">Si la reunión no será por meet puede ingresar la url que desee aquí</p>
+					</div>
 					@if (isset($event))
 						<div class="col-md-4 col-sm-4 col-xs-2">
 							<label> Url del Evento </label>
