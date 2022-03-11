@@ -113,14 +113,8 @@
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-md-1 col-sm-1 col-xs-12">
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-												<input type="checkbox" name="pago_evento" class="flat" {{ isset($event) ? $event->pago_evento ? 'checked' : '' : '' }}> <strong>Evento Pago</strong>
-												</label>
-											</div>
-										</div>
-										<div class="col-md-3 col-sm-4 col-xs-12">
+										
+										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Tipo <span class="required">*</span></label>
 											<select type="text" name="codigo_tipo_evento_calendario" id="codigo_tipo_evento_calendario" class="form-control" required>
 												<option value="">Seleccione...</option>
@@ -129,12 +123,12 @@
 												@endforeach
 											</select>
 										</div>
-										<div class="col-md-4 col-sm-4 col-xs-12">
+										<div class="col-xs-12 col-sm-4 col-md-4">
 											<label>Ciudad <span class="required">*</span></label>
 											<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="{{ (isset($event)) ? $event->codigo_ciudad : '' }}" required>
 											</select>
 										</div>
-										<div class="col-md-4 col-sm-4 col-xs-12">
+										<div class="col-xs-12 col-sm-4 col-md-4">
 											<label>Privacidad contenido <span class="required">*</span></label>
 											<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control" required>
 												<option value="">Seleccione...</option>
@@ -145,22 +139,31 @@
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-md-2 col-sm-2 col-xs-12">
+										<div class="col-xs-3 col-sm-3 col-md-2 ">
 											<div class="checkbox-inline">
 												<label class="checkbox-inline">
-												<input type="checkbox" name="participacion_evento" class="flat" {{ isset($event) ? $event->registro_interes_evento ? 'checked' : '' : 'checked' }}> <strong>Participacion evento</strong>
+													<input type="checkbox" name="pago_evento" class="flat" {{ isset($event) ? $event->pago_evento ? 'checked' : '' : '' }}> <strong>Evento Pago</strong>
 												</label>
 											</div>
 										</div>
-										<div class="col-md-6 col-xs-6">
+										<div class="col-xs-3 col-sm-3 col-md-2 ">
+											<div class="checkbox-inline">
+												<label class="checkbox-inline">
+													<input type="checkbox" name="participacion_evento" class="flat" {{ isset($event) ? $event->registro_interes_evento ? 'checked' : '' : 'checked' }}> <strong>Participacion evento</strong>
+												</label>
+											</div>
+										</div>
+										<div class="col-xs-12 col-md-8 ">
 											<label>Descripción <span class="required">*</span></label>
 											<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
 										</div>
-										<div class="col-md-4 col-sm-4 col-xs-2">
+									</div>
+									<div class="row">
+										<div class="col-xs-6 col-sm-4 col-md-2">
 											<label>Cantidad de horas</label>
 											<input type="number" name="cantidad_horas" id="cantidad_horas" class="form-control" value="{{ isset($event) ? $event->cantidad_horas : '' }}">
 										</div>
-										<div class="col-md-4 col-sm-4 col-xs-2">
+										<div class="col-xs-6 col-sm-4 col-md-4">
 											<label>Meet</label>
 											<select name="inpMeet" id="inpMeet" class="form-control">
 												@if (isset($event))
@@ -179,8 +182,7 @@
 												@endif
 											</select>
 										</div>
-										<div
-											class="col-md-6 col-sm-4 col-xs-2 others_urls_meeting">
+										<div class="col-xs-12 col-sm-8 col-md-6 others_urls_meeting">
 											<label>Url de la reunión</label>
 											<smal class=""> - Zoom, Teams, etc.</smal>
 											<input 
@@ -192,6 +194,8 @@
 											>
 											<p class="green">Si la reunión no será por meet puede ingresar la url que desee aquí</p>
 										</div>
+									</div>
+									<div class="row">
 										@if (isset($event))
 											<div class="col-md-4 col-sm-4 col-xs-2">
 												<label> Url del Evento </label>
@@ -662,7 +666,6 @@
 				</div>
 			</div>
 		</div>
-	</div>
 	</div>
 
 	{{-- Render template participants grid --}}
