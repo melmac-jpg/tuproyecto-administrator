@@ -43,6 +43,7 @@ class Kernel extends ConsoleKernel
         Commands\Proyectos\ReportProyect::class,
         Commands\Innpulsa\TestCommand::class,
         Commands\Sesiones::class,
+        Commands\Reports\RolsModule::class,    
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,

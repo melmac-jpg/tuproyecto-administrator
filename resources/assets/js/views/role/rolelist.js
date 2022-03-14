@@ -19,7 +19,8 @@ app || (app = {});
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click .success': 'onModalConfirm',
-            'click .danger': 'onModalConfirm'
+            'click .danger': 'onModalConfirm',
+            'click .data-export-rols': 'onRolsExport',
         },
         parameters: {
             dataFilter: {}
@@ -198,7 +199,17 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
-        }
+        },
+
+        /**
+         * on Rols export
+         */
+        onRolsExport: function (e) {
+            e.preventDefault();
+            data = window.Misc.formToJson(this.$formFilters);
+            console.log(data);
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'rol.show', data) ) );
+        },
     });
 
 })(jQuery, this, this.document);
