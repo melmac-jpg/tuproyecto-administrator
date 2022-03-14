@@ -105,7 +105,21 @@ class Entidad extends Model
 		$query->leftjoin('core.etapa_proyecto', 'dato_entidad.codigo_etapa_proyecto', '=', 'etapa_proyecto.codigo_etapa_proyecto');
 
 		if(isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario'])){
-			$query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['nombre_usuario'])."%'");
+
+			$cadena = trim($filters['nombre_usuario']);
+
+			$patrones = [];
+			$patrones[0] = '/\"/';
+			$patrones[1] = '/\'/';
+
+			$cadena = preg_replace($patrones, "", $cadena);
+			
+			$query->whereRaw(
+				"(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || 
+				  COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || 
+				  COALESCE(trim(persona.segundo_apellido_persona), '')) 
+				  ilike '%". $cadena ."%'"
+			);
 		}
 
 		if(isset($filters['codigo_etapa_proyecto']) && !empty($filters['codigo_etapa_proyecto'])){
