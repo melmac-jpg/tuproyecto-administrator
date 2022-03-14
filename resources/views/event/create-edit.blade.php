@@ -7,41 +7,41 @@
 			<div class="x_content" id="section-content">
 				<div class="" role="tabpanel" data-example-id="togglable-tabs">
 					@if(isset($event))
-					<div class="x_title title">
-						<h2><small>Evento</small></h2>
-						<ul class="nav navbar-right panel_toolbox">
-							<li>
-								<a href="{{ route('evento.index') }}"><i class="fa fa-chevron-left"></i> Atrás</a>
+						<div class="x_title title">
+							<h2><small>Evento</small></h2>
+							<ul class="nav navbar-right panel_toolbox">
+								<li>
+									<a href="{{ route('evento.index') }}"><i class="fa fa-chevron-left"></i> Atrás</a>
+								</li>
+							</ul>
+							<div class="clearfix"></div>
+						</div>
+						<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+							<li role="presentation" class="active"><a href="#tab_event" id="event-tab" role="tab" data-toggle="tab" aria-expanded="true">Evento</a>
+							</li>
+							<li role="presentation"><a href="#tab_organizers" role="tab" id="organizers-tab" data-toggle="tab" aria-expanded="false">Organizadores</a>
+							</li>
+							<li role="presentation"><a href="#tab_paticipants" role="tab" id="paticipants-tab" data-toggle="tab" aria-expanded="false">Participantes</a>
+							</li>
+							<li role="presentation"><a href="#tab_assist-control" role="tab" id="assist-control-tab" data-toggle="tab" aria-expanded="false">Control asistencia</a>
+							</li>
+							<li role="presentation"><a href="#tab_sessions" role="tab" id="sessions-tab" data-toggle="tab" aria-expanded="false">Sesiones</a>
+							</li>
+							<li role="presentation"><a href="#tab_benefits" role="tab" id="benefits-tab" data-toggle="tab" aria-expanded="false">Beneficios</a>
+							</li>
+							<li role="presentation"><a href="#tab_guests" role="tab" id="guests-tab" data-toggle="tab" aria-expanded="false">Invitados</a>
+							</li>
+							@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
+								<li role="channel"><a href="#tab_channels" role="tab" id="channels-tab" data-toggle="tab" aria-expanded="false">Canales</a>
+								</li>
+							@endif
+							<li role="seo"><a href="#tab_seo" id="seo-tab" role="tab" data-toggle="tab" aria-expanded="true">SEO</a>
+							</li>
+							<li role="category_stages"><a href="#tab_category_stages" id="category-stages-tab" role="tab" data-toggle="tab" aria-expanded="true">Categorías y Etapas</a>
+							</li>
+							<li role="responsable"><a href="#responsable" id="responsable-tab" role="tab" data-toggle="tab" aria-expanded="true">Encargado</a>
 							</li>
 						</ul>
-						<div class="clearfix"></div>
-					</div>
-                    <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-                    	<li role="presentation" class="active"><a href="#tab_event" id="event-tab" role="tab" data-toggle="tab" aria-expanded="true">Evento</a>
-                        </li>
-                        <li role="presentation"><a href="#tab_organizers" role="tab" id="organizers-tab" data-toggle="tab" aria-expanded="false">Organizadores</a>
-                        </li>
-                        <li role="presentation"><a href="#tab_paticipants" role="tab" id="paticipants-tab" data-toggle="tab" aria-expanded="false">Participantes</a>
-                        </li>
-                        <li role="presentation"><a href="#tab_assist-control" role="tab" id="assist-control-tab" data-toggle="tab" aria-expanded="false">Control asistencia</a>
-                        </li>
-                        <li role="presentation"><a href="#tab_sessions" role="tab" id="sessions-tab" data-toggle="tab" aria-expanded="false">Sesiones</a>
-                        </li>
-                        <li role="presentation"><a href="#tab_benefits" role="tab" id="benefits-tab" data-toggle="tab" aria-expanded="false">Beneficios</a>
-                        </li>
-                        <li role="presentation"><a href="#tab_guests" role="tab" id="guests-tab" data-toggle="tab" aria-expanded="false">Invitados</a>
-                        </li>
-						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
-	                        <li role="channel"><a href="#tab_channels" role="tab" id="channels-tab" data-toggle="tab" aria-expanded="false">Canales</a>
-	                        </li>
-						@endif
-						<li role="seo"><a href="#tab_seo" id="seo-tab" role="tab" data-toggle="tab" aria-expanded="true">SEO</a>
-						</li>
-            <li role="category_stages"><a href="#tab_category_stages" id="category-stages-tab" role="tab" data-toggle="tab" aria-expanded="true">Categorías y Etapas</a>
-            </li>
-            <li role="responsable"><a href="#responsable" id="responsable-tab" role="tab" data-toggle="tab" aria-expanded="true">Encargado</a>
-            </li>
-          </ul>
 					@else
 						<div class="x_title">
 							<h2>Evento</h2>
@@ -113,14 +113,8 @@
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-md-1 col-sm-1 col-xs-12">
-										<div class="checkbox-inline">
-											<label class="checkbox-inline">
-											<input type="checkbox" name="pago_evento" class="flat" {{ isset($event) ? $event->pago_evento ? 'checked' : '' : '' }}> <strong>Evento Pago</strong>
-											</label>
-										</div>
-										</div>
-										<div class="col-md-3 col-sm-4 col-xs-12">
+										
+										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Tipo <span class="required">*</span></label>
 											<select type="text" name="codigo_tipo_evento_calendario" id="codigo_tipo_evento_calendario" class="form-control" required>
 												<option value="">Seleccione...</option>
@@ -129,12 +123,12 @@
 												@endforeach
 											</select>
 										</div>
-										<div class="col-md-4 col-sm-4 col-xs-12">
+										<div class="col-xs-12 col-sm-4 col-md-4">
 											<label>Ciudad <span class="required">*</span></label>
 											<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="{{ (isset($event)) ? $event->codigo_ciudad : '' }}" required>
 											</select>
 										</div>
-										<div class="col-md-4 col-sm-4 col-xs-12">
+										<div class="col-xs-12 col-sm-4 col-md-4">
 											<label>Privacidad contenido <span class="required">*</span></label>
 											<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control" required>
 												<option value="">Seleccione...</option>
@@ -145,56 +139,79 @@
 										</div>
 									</div>
 									<div class="row">
-                    <div class="col-md-2 col-sm-2 col-xs-12">
-                      <div class="checkbox-inline">
-                        <label class="checkbox-inline">
-                          <input type="checkbox" name="participacion_evento" class="flat" {{ isset($event) ? $event->registro_interes_evento ? 'checked' : '' : 'checked' }}> <strong>Participacion evento</strong>
-                        </label>
-                      </div>
-                    </div>
-					<div class="col-md-6 col-xs-6">
-						<label>Descripción <span class="required">*</span></label>
-						<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
-					</div>
-                    <div class="col-md-4 col-sm-4 col-xs-2">
-                      <label>Cantidad de horas</label>
-                      <input type="number" name="cantidad_horas" id="cantidad_horas" class="form-control" value="{{ isset($event) ? $event->cantidad_horas : '' }}">
-					</div>
-					<div class="col-md-4 col-sm-4 col-xs-2">
-						<label>Meet</label>
-						<select name="inpMeet" id="inpMeet" class="form-control">
-							@if (isset($event))
-								@if (isset($event->meet))
-									<option value="1" selected> Si </option>
-									<option value="0"> No </option>
-								@else
-									<option value=""> Seleccione </option>
-									<option value="1"> Si </option>
-									<option value="0"> No </option>
-								@endif
-							@else
-								<option value=""> Seleccione </option>
-								<option value="1"> Si </option>
-								<option value="0"> No </option>
-							@endif
-						</select>
-					</div>
-					@if (isset($event))
-						<div class="col-md-4 col-sm-4 col-xs-2">
-							<label> Url del Evento </label>
-							<input type="text" class="form-control" name="" id="" value="{{ session('institution')->url_institucion.'/calendario/evento/'.$event->url_evento }}" readonly>
-						</div>
-						@if (session('institution')->eventos_facturables)
-							<div class="col-md-4 col-sm-4 col-xs-2">
-								<label for="numero_factura"> Numero de Factura </label>
-								<input type="text" name="numero_factura" id="numero_factura" class="form-control" value="{{ $event->factura }}">
-							</div>
-							<div class="col-md-4 col-sm-4 col-xs-2">
-								<label for=""> Precio de Factura </label>
-								<input type="number" name="precio_factura" id="precio_factura" class="form-control" value="{{ $event->costo_factura }}">
-							</div>
-						@endif
-					@endif
+										<div class="col-xs-3 col-sm-3 col-md-2 ">
+											<div class="checkbox-inline">
+												<label class="checkbox-inline">
+													<input type="checkbox" name="pago_evento" class="flat" {{ isset($event) ? $event->pago_evento ? 'checked' : '' : '' }}> <strong>Evento Pago</strong>
+												</label>
+											</div>
+										</div>
+										<div class="col-xs-3 col-sm-3 col-md-2 ">
+											<div class="checkbox-inline">
+												<label class="checkbox-inline">
+													<input type="checkbox" name="participacion_evento" class="flat" {{ isset($event) ? $event->registro_interes_evento ? 'checked' : '' : 'checked' }}> <strong>Participacion evento</strong>
+												</label>
+											</div>
+										</div>
+										<div class="col-xs-12 col-md-8 ">
+											<label>Descripción <span class="required">*</span></label>
+											<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-xs-6 col-sm-4 col-md-2">
+											<label>Cantidad de horas</label>
+											<input type="number" name="cantidad_horas" id="cantidad_horas" class="form-control" value="{{ isset($event) ? $event->cantidad_horas : '' }}">
+										</div>
+										<div class="col-xs-6 col-sm-4 col-md-4">
+											<label>Meet</label>
+											<select name="inpMeet" id="inpMeet" class="form-control">
+												@if (isset($event))
+													@if (isset($event->meet))
+														<option value="1" selected> Si </option>
+														<option value="0"> No </option>
+													@else
+														<option value=""> Seleccione </option>
+														<option value="1"> Si </option>
+														<option value="0"> No </option>
+													@endif
+												@else
+													<option value=""> Seleccione </option>
+													<option value="1"> Si </option>
+													<option value="0"> No </option>
+												@endif
+											</select>
+										</div>
+										<div class="col-xs-12 col-sm-8 col-md-6 others_urls_meeting">
+											<label>Url de la reunión</label>
+											<smal class=""> - Zoom, Teams, etc.</smal>
+											<input 
+												type="text" 
+												name="others_urls_meeting" 
+												id="others_urls_meeting" 
+												class="form-control" 
+												value="{{ (isset($event)) ? $event->others_urls_meeting : '' }}" 
+											>
+											<p class="green">Si la reunión no será por meet puede ingresar la url que desee aquí</p>
+										</div>
+									</div>
+									<div class="row">
+										@if (isset($event))
+											<div class="col-md-4 col-sm-4 col-xs-2">
+												<label> Url del Evento </label>
+												<input type="text" class="form-control" name="" id="" value="{{ session('institution')->url_institucion.'/calendario/evento/'.$event->url_evento }}" readonly>
+											</div>
+											@if (session('institution')->eventos_facturables)
+												<div class="col-md-4 col-sm-4 col-xs-2">
+													<label for="numero_factura"> Numero de Factura </label>
+													<input type="text" name="numero_factura" id="numero_factura" class="form-control" value="{{ $event->factura }}">
+												</div>
+												<div class="col-md-4 col-sm-4 col-xs-2">
+													<label for=""> Precio de Factura </label>
+													<input type="number" name="precio_factura" id="precio_factura" class="form-control" value="{{ $event->costo_factura }}">
+												</div>
+											@endif
+										@endif
 									</div>
 									<div class="row">
 										<div class="col-md-12">
@@ -247,249 +264,249 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
-            <div role="tabpanel" class="tab-pane fade" id="responsable" aria-labelledby="home-tab">
-              <div class="row">
-                <div class="col-xs-12">
-                  <div class="form-group">
-                    <fieldset class="well panel-section-form" name="field_responsable_event" id="field_responsable_event">
-                      <div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
-                        <div class="control-group">
-                          <div class="controls">
-                            <label>Usuario</label>
-                            <div class="input-prepend input-group">
-                              <span class="add-on input-group-addon tp_input-search_user_responsable" data-title="Buscador de usuarios" data-field="usuario_responsable_filter_data"><i class="fa fa-search"></i></span>
-                              <input type="text" name="nombre_entidad" id="usuario_responsable_filter_data" class="form-control" data-name="id_usuario_responsable_filter_data"/>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-6 col-sm-7 col-xs-10">
-                        <label>Identificacion usuario</label>
-                        <input type="text" name="id_usuario_responsable" id="id_usuario_responsable_filter_data" class="form-control" readonly>
-                      </div>
-                      <div class="row">
-                        <div class="col-md-12 col-sm-12 col-xs-12 text-center">
-                          {{--                            <button type="button" class="btn btn-primary btn-search-user-entity"> Buscar </button>--}}
-                          <button type="button" class="btn btn-success btn-add-user-responsable"> Añadir </button>
-                          <button type="button" class="btn btn-default btn-clear-user-responsable"> Limpiar </button>
-                        </div>
-                      </div>
-                    </fieldset>
-                  </div>
-                </div>
-              </div>
-              <div class="table-responsive">
-                <table id="user-responsable-search-table" class="table table-striped table-bordered" data-page-length="15">
-                  <thead>
-                  <tr class="headings">
-                    <th class="column-title">Nombre</th>
-                    <th class="column-title">Nick Name</th>
-                    <th class="column-title">Ciudad</th>
-                    <th class="column-title">Codigo</th>
-                  </tr>
-                  </thead>
-                  <tbody >
-                  <!-- Render view  -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div role="tabpanel" class="tab-pane fade" id="tab_category_stages" aria-labelledby="home-tab">
-              <div class="row">
-                <div class="col-md-12 form-group">
-                  <div class="x_panel">
-                    <div class="row">
-                      <div class="col-md-9 col-sm-9 col-sm-offset-1 col-xs-12">
-                        <label>Categorías</label>
-                        <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="evento.eventocategoria" data-params='{"categoria":0}' data-id="{{ isset($event) ? $event->codigo_evento : ''}}">
-                          @if (isset($eventCategories))
-                            @foreach ($eventCategories as $category)
-                              <option value="{{ $category->codigo_categoria_contenido  }}" {{ $category->comparator === true ? 'selected' : '' }}>{{ $category->nombre_categoria_contenido }}</option>
-                            @endforeach
-                          @endif
-                        </select>
-                      </div>
-                    </div>
-                    <br>
-                    <div class="row">
-                      <div class="col-md-9 col-sm-9 col-sm-offset-1 col-xs-12">
-                        <label>Etapas</label>
-                        <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="evento.eventoetapa" data-params='{"etapa":0}' data-id="{{ isset($event) ? $event->codigo_evento : ''}}">
-                          @if (isset($eventStages))
-                            @foreach($eventStages  as $stage)
-                              <option value="{{ $stage->codigo_etapa_contenido  }}" {{ $stage->comparator === true ? 'selected' : '' }}>{{ $stage->nombre_etapa_contenido }}</option>
-                            @endforeach
-                          @endif
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_organizers" aria-labelledby="organizers-tab">
-							<div id="wrapper-render-organizers">
-								{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-organizers-event', 'data-parsley-validate' => '') ) !!}
+						<div role="tabpanel" class="tab-pane fade" id="responsable" aria-labelledby="home-tab">
+							<div class="row">
+								<div class="col-xs-12">
+								<div class="form-group">
+									<fieldset class="well panel-section-form" name="field_responsable_event" id="field_responsable_event">
+									<div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
+										<div class="control-group">
+										<div class="controls">
+											<label>Usuario</label>
+											<div class="input-prepend input-group">
+											<span class="add-on input-group-addon tp_input-search_user_responsable" data-title="Buscador de usuarios" data-field="usuario_responsable_filter_data"><i class="fa fa-search"></i></span>
+											<input type="text" name="nombre_entidad" id="usuario_responsable_filter_data" class="form-control" data-name="id_usuario_responsable_filter_data"/>
+											</div>
+										</div>
+										</div>
+									</div>
+									<div class="col-md-6 col-sm-7 col-xs-10">
+										<label>Identificacion usuario</label>
+										<input type="text" name="id_usuario_responsable" id="id_usuario_responsable_filter_data" class="form-control" readonly>
+									</div>
 									<div class="row">
-										<div class="col-xs-12">
-											<div class="form-group">
-												<!-- Table themes course -->
-												<fieldset class="well panel-section-form" name="fields_organizers-event" id="fields_organizers-event">
-                          <div>
-                            <div class="x_panel">
-                              <div class="row">
-                                <div class="col-xs-12">
-                                  <div class="form-group">
-                                    <div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
-                                      <div class="control-group">
-                                        <div class="controls">
-                                          <label>Organizador</label>
-                                          <div class="input-prepend input-group">
-                                            <span class="add-on input-group-addon tp_input-search_organizer" data-title="Buscador de organizadores" data-field="organizador_filter_data"><i class="fa fa-search"></i></span>
-                                            <input type="email" name="nombre_organizador" id="organizador_filter_data" class="form-control" data-name="id_organizador_filter_data"/>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div class="col-md-6 col-sm-7 col-xs-10">
-                                      <label>Identificacion organizador</label>
-                                      <input type="text" name="id_organizador" id="id_organizador_filter_data" class="form-control" readonly>
-                                    </div>
-                                    <div class="row">
-                                      <div class="col-md-12 col-sm-12 col-xs-12 text-center">
-                                        <button type="button" class="btn btn-default btn-clear-user-organizer"> Limpiar </button>
-                                        <button type="button" class="btn btn-success btn-add-user-organizer"> Añadir </button>
-                                      </div>
-                                    </div>
-                                    <br>
-                                    <div class="table-responsive">
-                                      <table id="organizer-search-table" class="table table-striped table-bordered" data-page-length="15">
-                                        <thead>
-                                        <tr class="headings">
-                                          <th class="column-title">Nombre</th>
-                                          <th class="column-title">Nick Name</th>
-                                          <th class="column-title">Ciudad</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody >
-                                        <!-- Render view  -->
-                                        </tbody>
-                                      </table>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-													<div class="form-group">
+										<div class="col-md-12 col-sm-12 col-xs-12 text-center">
+										{{--                            <button type="button" class="btn btn-primary btn-search-user-entity"> Buscar </button>--}}
+										<button type="button" class="btn btn-success btn-add-user-responsable"> Añadir </button>
+										<button type="button" class="btn btn-default btn-clear-user-responsable"> Limpiar </button>
+										</div>
+									</div>
+									</fieldset>
+								</div>
+								</div>
+							</div>
+							<div class="table-responsive">
+								<table id="user-responsable-search-table" class="table table-striped table-bordered" data-page-length="15">
+								<thead>
+								<tr class="headings">
+									<th class="column-title">Nombre</th>
+									<th class="column-title">Nick Name</th>
+									<th class="column-title">Ciudad</th>
+									<th class="column-title">Codigo</th>
+								</tr>
+								</thead>
+								<tbody >
+								<!-- Render view  -->
+								</tbody>
+								</table>
+							</div>
+						</div>
+            			<div role="tabpanel" class="tab-pane fade" id="tab_category_stages" aria-labelledby="home-tab">
+						<div class="row">
+							<div class="col-md-12 form-group">
+							<div class="x_panel">
+								<div class="row">
+								<div class="col-md-9 col-sm-9 col-sm-offset-1 col-xs-12">
+									<label>Categorías</label>
+									<select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="evento.eventocategoria" data-params='{"categoria":0}' data-id="{{ isset($event) ? $event->codigo_evento : ''}}">
+									@if (isset($eventCategories))
+										@foreach ($eventCategories as $category)
+										<option value="{{ $category->codigo_categoria_contenido  }}" {{ $category->comparator === true ? 'selected' : '' }}>{{ $category->nombre_categoria_contenido }}</option>
+										@endforeach
+									@endif
+									</select>
+								</div>
+								</div>
+								<br>
+								<div class="row">
+								<div class="col-md-9 col-sm-9 col-sm-offset-1 col-xs-12">
+									<label>Etapas</label>
+									<select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="evento.eventoetapa" data-params='{"etapa":0}' data-id="{{ isset($event) ? $event->codigo_evento : ''}}">
+									@if (isset($eventStages))
+										@foreach($eventStages  as $stage)
+										<option value="{{ $stage->codigo_etapa_contenido  }}" {{ $stage->comparator === true ? 'selected' : '' }}>{{ $stage->nombre_etapa_contenido }}</option>
+										@endforeach
+									@endif
+									</select>
+								</div>
+								</div>
+							</div>
+							</div>
+						</div>
+            		</div>
+					<div role="tabpanel" class="tab-pane fade" id="tab_organizers" aria-labelledby="organizers-tab">
+						<div id="wrapper-render-organizers">
+							{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-organizers-event', 'data-parsley-validate' => '') ) !!}
+								<div class="row">
+									<div class="col-xs-12">
+										<div class="form-group">
+											<!-- Table themes course -->
+											<fieldset class="well panel-section-form" name="fields_organizers-event" id="fields_organizers-event">
+												<div>
+													<div class="x_panel">
 														<div class="row">
-															<div class="col-md-12 col-xs-12" >
-																<div class="x_panel">
-																	<div class="row">
-																		<div class="col-md-4 col-md-offset-4 col-sm-11 col-xs-9">
-																			<label>Organizadores <span class="required">*</span></label>
-																			<select name="codigo_patrocinador" id="codigo_patrocinador" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('patrocinador.index') }}"  data-placeholder="Seleccione..." placeholder="Seleccione..." data-param="list" style="width: 100%">
-																			</select>
-																		</div>
-																		<div class="col-md-1 col-sm-1 col-xs-2">
-																			<div class="round-button">
-																				<div class="round-button-circle">
-																					<a href="" title="Crear organizador" class="round-button">
-																						<i class="fa fa-plus"></i>
-																					</a>
+															<div class="col-xs-12">
+																<div class="form-group">
+																	<div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
+																		<div class="control-group">
+																			<div class="controls">
+																				<label>Organizador</label>
+																				<div class="input-prepend input-group">
+																					<span class="add-on input-group-addon tp_input-search_organizer" data-title="Buscador de organizadores" data-field="organizador_filter_data"><i class="fa fa-search"></i></span>
+																					<input type="email" name="nombre_organizador" id="organizador_filter_data" class="form-control" data-name="id_organizador_filter_data"/>
 																				</div>
 																			</div>
+																		</div>
+																	</div>
+																	<div class="col-md-6 col-sm-7 col-xs-10">
+																		<label>Identificacion organizador</label>
+																		<input type="text" name="id_organizador" id="id_organizador_filter_data" class="form-control" readonly>
+																	</div>
+																	<div class="row">
+																		<div class="col-md-12 col-sm-12 col-xs-12 text-center">
+																			<button type="button" class="btn btn-default btn-clear-user-organizer"> Limpiar </button>
+																			<button type="button" class="btn btn-success btn-add-user-organizer"> Añadir </button>
 																		</div>
 																	</div>
 																	<br>
-																	<div class="text-center">
-																		<button type="submit" class="btn btn-success" title="Agregar organizador"><i class="fa fa-plus"></i> Agregar</button>
-																	</div>
-																</div>
-															</div>
-														</div>
-														<div class="row">
-															<div class="col-md-12 col-xs-12" >
-																<div class="x_panel">
-																	<div class="row">
-																		<div class="col-md-6 col-md-offset-3 col-xs-12" >
-																			<div class="x_panel">
-																				<div class="row">
-																					<div class="col-md-10 col-sm-10 col-xs-9">
-																						<h4 class="panel-title">
-																							<strong>Nombre</strong>
-																						</h4>
-																					</div>
-																					<div class="col-md-2 col-sm-2 col-xs-3">
-																						<h4 class="panel-title text-center">
-																							<strong>Acción</strong>
-																						</h4>
-																					</div>
-																				</div>
-																			</div>
-																			<div class="">
-																			  	<ul class="to_do">
-																					{{-- Render item them course id:item-organizers-tpl --}}
-																				</ul>
-																			</div>
-																		</div>
+																	<div class="table-responsive">
+																		<table id="organizer-search-table" class="table table-striped table-bordered" data-page-length="15">
+																			<thead>
+																			<tr class="headings">
+																			<th class="column-title">Nombre</th>
+																			<th class="column-title">Nick Name</th>
+																			<th class="column-title">Ciudad</th>
+																			</tr>
+																			</thead>
+																			<tbody >
+																			<!-- Render view  -->
+																			</tbody>
+																		</table>
 																	</div>
 																</div>
 															</div>
 														</div>
 													</div>
-												</fieldset>
-												<!-- end Table themes coruse-->
-											</div>
-										</div>
-									</div>
-								{!! Form::close() !!}
-							</div>
-						</div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_paticipants" aria-labelledby="paticipants-tab">
-							<div id="participants-event-grid">
-								{{-- Render template id="participants-event-grid-tpl" --}}
-							</div>
-						</div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_assist-control" aria-labelledby="assist-control-tab">
-							<div id="assist-control-event-grid">
-								{{-- Render template id="assist-control-event-grid-tpl" --}}
-							</div>
-						</div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_sessions" aria-labelledby="sessions-tab">
-							<div id="wrapper-render-sessions">
-								<div class="row">
-									<div class="col-xs-12">
-										<div class="form-group">
-											<!-- Table event sessions -->
-											<fieldset class="well panel-section-form" name="fields_themes_course" id="fields_themes_course">
+												</div>
 												<div class="form-group">
 													<div class="row">
 														<div class="col-md-12 col-xs-12" >
 															<div class="x_panel">
-																<div class="text-left">
-																	<button id="add-event-session" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Agregar</button>
+																<div class="row">
+																	<div class="col-md-4 col-md-offset-4 col-sm-11 col-xs-9">
+																		<label>Organizadores <span class="required">*</span></label>
+																		<select name="codigo_patrocinador" id="codigo_patrocinador" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('patrocinador.index') }}"  data-placeholder="Seleccione..." placeholder="Seleccione..." data-param="list" style="width: 100%">
+																		</select>
+																	</div>
+																	<div class="col-md-1 col-sm-1 col-xs-2">
+																		<div class="round-button">
+																			<div class="round-button-circle">
+																				<a href="" title="Crear organizador" class="round-button">
+																					<i class="fa fa-plus"></i>
+																				</a>
+																			</div>
+																		</div>
+																	</div>
 																</div>
 																<br>
-																<div class="dd" id="nestable">
-																	<ol class="dd-list">
-																		{{-- Render list sessions id::item-sessions-tpl --}}
-																	</ol>
+																<div class="text-center">
+																	<button type="submit" class="btn btn-success" title="Agregar organizador"><i class="fa fa-plus"></i> Agregar</button>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div class="row">
+														<div class="col-md-12 col-xs-12" >
+															<div class="x_panel">
+																<div class="row">
+																	<div class="col-md-6 col-md-offset-3 col-xs-12" >
+																		<div class="x_panel">
+																			<div class="row">
+																				<div class="col-md-10 col-sm-10 col-xs-9">
+																					<h4 class="panel-title">
+																						<strong>Nombre</strong>
+																					</h4>
+																				</div>
+																				<div class="col-md-2 col-sm-2 col-xs-3">
+																					<h4 class="panel-title text-center">
+																						<strong>Acción</strong>
+																					</h4>
+																				</div>
+																			</div>
+																		</div>
+																		<div class="">
+																			<ul class="to_do">
+																				{{-- Render item them course id:item-organizers-tpl --}}
+																			</ul>
+																		</div>
+																	</div>
 																</div>
 															</div>
 														</div>
 													</div>
 												</div>
 											</fieldset>
-											<!-- end Table event sessions -->
+											<!-- end Table themes coruse-->
 										</div>
+									</div>
+								</div>
+							{!! Form::close() !!}
+						</div>
+					</div>
+					<div role="tabpanel" class="tab-pane fade" id="tab_paticipants" aria-labelledby="paticipants-tab">
+						<div id="participants-event-grid">
+							{{-- Render template id="participants-event-grid-tpl" --}}
+						</div>
+					</div>
+					<div role="tabpanel" class="tab-pane fade" id="tab_assist-control" aria-labelledby="assist-control-tab">
+						<div id="assist-control-event-grid">
+							{{-- Render template id="assist-control-event-grid-tpl" --}}
+						</div>
+					</div>
+					<div role="tabpanel" class="tab-pane fade" id="tab_sessions" aria-labelledby="sessions-tab">
+						<div id="wrapper-render-sessions">
+							<div class="row">
+								<div class="col-xs-12">
+									<div class="form-group">
+										<!-- Table event sessions -->
+										<fieldset class="well panel-section-form" name="fields_themes_course" id="fields_themes_course">
+											<div class="form-group">
+												<div class="row">
+													<div class="col-md-12 col-xs-12" >
+														<div class="x_panel">
+															<div class="text-left">
+																<button id="add-event-session" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Agregar</button>
+															</div>
+															<br>
+															<div class="dd" id="nestable">
+																<ol class="dd-list">
+																	{{-- Render list sessions id::item-sessions-tpl --}}
+																</ol>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+										</fieldset>
+										<!-- end Table event sessions -->
 									</div>
 								</div>
 							</div>
 						</div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_benefits" aria-labelledby="benefits-tab">
-							<div id="wrapper-render-benefits">
-								{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-benefits-event', 'data-parsley-validate' => '') ) !!}
+					</div>
+					<div role="tabpanel" class="tab-pane fade" id="tab_benefits" aria-labelledby="benefits-tab">
+						<div id="wrapper-render-benefits">
+							{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-benefits-event', 'data-parsley-validate' => '') ) !!}
 								<div class="row">
 									<div class="col-xs-12">
 										<div class="form-group">
@@ -548,102 +565,101 @@
 										</div>
 									</div>
 								</div>
-								{!! Form::close() !!}
-							</div>
+							{!! Form::close() !!}
 						</div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_guests" aria-labelledby="guests-tab">
-							<div id="guest-event-grid">
-								{{-- Render template id="guest-event-grid-tpl" --}}
-							</div>
+					</div>
+					<div role="tabpanel" class="tab-pane fade" id="tab_guests" aria-labelledby="guests-tab">
+						<div id="guest-event-grid">
+							{{-- Render template id="guest-event-grid-tpl" --}}
 						</div>
-						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
+					</div>
+					@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
 						<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="channels-tab">
 							<div id="section-channel-content">
 								{{-- Tempalete id=multiselect-channel-content-tpl --}}
 							</div>
+						</div>
+					@endif
+					<div role="seo" class="tab-pane fade" id="tab_seo" aria-labelledby="seo-tab">
+						<div class="well">
+							<div class="row">
+								<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
+									<label>Título</label>
+									<input type="text" class="form-control" value="{{ (isset($event)) ? $event->nombre_evento : '' }}" readonly>
+								</div>
 							</div>
-						@endif
-						<div role="seo" class="tab-pane fade" id="tab_seo" aria-labelledby="seo-tab">
-							<div class="well">
-								<div class="row">
-									<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
-										<label>Título</label>
-										<input type="text" class="form-control" value="{{ (isset($event)) ? $event->nombre_evento : '' }}" readonly>
+							<div class="row">
+								<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
+									<label>Contenido</label>
+									<textarea class="form-control" data-parsley-maxlength="200" value="{{ (isset($event)) ? $event->resumen_evento : '' }}" readonly>{{ (isset($event)) ? strip_tags($event->resumen_evento) : '' }}</textarea>
+								</div>
+							</div>
+							<ul id="seo_social" class="nav nav-tabs bar_tabs" data="tabs" role="tablist">
+								<li role="general" class="active"><a href="#tab_general" id="general-tab" role="tab" data-toggle="tab" aria-expanded="true">General</a>
+								</li>
+								<li role="facebook"><a href="#tab_facebook" id="facebook-tab" role="tab" data-toggle="tab" aria-expanded="true">Facebook</a>
+								</li>
+								<li role="twitter"><a href="#tab_twitter" id="twitter-tab" role="tab" data-toggle="tab" aria-expanded="true">Twitter</a>
+								</li>
+							</ul>
+							<div id="seo_social_content" class="tab-content">
+								<div role="general" class="tab-pane fade active in" id="tab_general" aria-labelledby="general-tab">
+									<div class="x_panel">
+										{!! Form::open(array('route' => null, 'id' => 'form-event-seo-general', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+											<div class="row">
+												<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
+													<label>Slug</label>
+													<input type="text" name="url_evento" id="url_evento" class="form-control" value="{{ (isset($event)) ? $event->url_evento : '' }}" required>
+												</div>
+												<div class="col-md-1 col-sm-12 col-xs-12 tp_align-btn">
+													<button type="button" class="btn btn-default" data-toggle="tooltip" data-placement="right" title="" data-original-title="Recuerda que al modificar esta propiedad de contenido puedes perder los enlaces que hayas publicado antes del cambio."><i class="fa fa-exclamation"></i></button>
+												</div>
+											</div>
+											<div class="row">
+												<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
+													<label>Url canonical</label>
+													<input type="text" name="url_canonica" id="url_canonica" class="form-control" value="{{ (isset($event)) ? $event->url_canonica : '' }}">
+												</div>
+											</div>
+											<div class="row">
+												<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
+													<label>Input Tags</label>
+													<input name="tags_evento" id="tags_evento" value="{{ (isset($event)) ? $event->tags : '' }}" class="form-control ui-autocomplete-input"/>
+												</div>
+											</div>
+											<div class="row">
+												<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
+													<div class="checkbox-inline">
+														<label class="checkbox-inline">
+															<input type="checkbox" name="enlaces_motores_busqueda" {{ isset($event) ? $event->enlaces_motores_busqueda ? 'checked' : '' : '' }} class="flat"> <strong>Enlaces motores de busqueda</strong>
+														</label>
+													</div>
+												</div>
+												<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
+													<div class="checkbox-inline">
+														<label class="checkbox-inline">
+															<input type="checkbox" name="indexar_motores" class="flat" {{ isset($event) ? $event->indexar_motores ? 'checked' : '' : '' }}> <strong>Indexar motores</strong>
+														</label>
+													</div>
+												</div>
+											</div>
+											<br>
+											<div class="row">
+												<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
+													<button type="submit" class="btn btn-success btn-block">{{ (isset($event)) ? 'Editar' : 'Guardar' }}</button>
+												</div>
+											</div>
+										{!! Form::close() !!}
 									</div>
 								</div>
-								<div class="row">
-									<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
-										<label>Contenido</label>
-										<textarea class="form-control" data-parsley-maxlength="200" value="{{ (isset($event)) ? $event->resumen_evento : '' }}" readonly>{{ (isset($event)) ? strip_tags($event->resumen_evento) : '' }}</textarea>
+								@if(isset($event))
+									<div role="facebook" class="tab-pane fade" id="tab_facebook" aria-labelledby="facebook-tab">
+										{{-- Render template id="seo-social-tpl" facebook --}}
 									</div>
-								</div>
-								<ul id="seo_social" class="nav nav-tabs bar_tabs" data="tabs" role="tablist">
-									<li role="general" class="active"><a href="#tab_general" id="general-tab" role="tab" data-toggle="tab" aria-expanded="true">General</a>
-									</li>
-									<li role="facebook"><a href="#tab_facebook" id="facebook-tab" role="tab" data-toggle="tab" aria-expanded="true">Facebook</a>
-									</li>
-									<li role="twitter"><a href="#tab_twitter" id="twitter-tab" role="tab" data-toggle="tab" aria-expanded="true">Twitter</a>
-									</li>
-								</ul>
-								<div id="seo_social_content" class="tab-content">
-									<div role="general" class="tab-pane fade active in" id="tab_general" aria-labelledby="general-tab">
-										<div class="x_panel">
-											{!! Form::open(array('route' => null, 'id' => 'form-event-seo-general', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
-												<div class="row">
-													<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
-														<label>Slug</label>
-														<input type="text" name="url_evento" id="url_evento" class="form-control" value="{{ (isset($event)) ? $event->url_evento : '' }}" required>
-													</div>
-													<div class="col-md-1 col-sm-12 col-xs-12 tp_align-btn">
-														<button type="button" class="btn btn-default" data-toggle="tooltip" data-placement="right" title="" data-original-title="Recuerda que al modificar esta propiedad de contenido puedes perder los enlaces que hayas publicado antes del cambio."><i class="fa fa-exclamation"></i></button>
-													</div>
-												</div>
-												<div class="row">
-													<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
-														<label>Url canonical</label>
-														<input type="text" name="url_canonica" id="url_canonica" class="form-control" value="{{ (isset($event)) ? $event->url_canonica : '' }}">
-													</div>
-												</div>
-												<div class="row">
-													<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
-														<label>Input Tags</label>
-														<input name="tags_evento" id="tags_evento" value="{{ (isset($event)) ? $event->tags : '' }}" class="form-control ui-autocomplete-input"/>
-													</div>
-												</div>
-												<div class="row">
-													<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
-														<div class="checkbox-inline">
-															<label class="checkbox-inline">
-																<input type="checkbox" name="enlaces_motores_busqueda" {{ isset($event) ? $event->enlaces_motores_busqueda ? 'checked' : '' : '' }} class="flat"> <strong>Enlaces motores de busqueda</strong>
-															</label>
-														</div>
-													</div>
-													<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
-														<div class="checkbox-inline">
-															<label class="checkbox-inline">
-																<input type="checkbox" name="indexar_motores" class="flat" {{ isset($event) ? $event->indexar_motores ? 'checked' : '' : '' }}> <strong>Indexar motores</strong>
-															</label>
-														</div>
-													</div>
-												</div>
-												<br>
-											  	<div class="row">
-												  	<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
-													  	<button type="submit" class="btn btn-success btn-block">{{ (isset($event)) ? 'Editar' : 'Guardar' }}</button>
-												  	</div>
-											  	</div>
-											{!! Form::close() !!}
-										</div>
+									<div role="twitter" class="tab-pane fade" id="tab_twitter" aria-labelledby="twitter-tab">
+										{{-- Render template id="seo-social-tpl" twitter --}}
 									</div>
-									@if(isset($event))
-										<div role="facebook" class="tab-pane fade" id="tab_facebook" aria-labelledby="facebook-tab">
-											{{-- Render template id="seo-social-tpl" facebook --}}
-										</div>
-										<div role="twitter" class="tab-pane fade" id="tab_twitter" aria-labelledby="twitter-tab">
-											{{-- Render template id="seo-social-tpl" twitter --}}
-										</div>
-									@endif
-								</div>
+								@endif
 							</div>
 						</div>
 					</div>

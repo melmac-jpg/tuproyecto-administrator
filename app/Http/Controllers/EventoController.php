@@ -135,6 +135,9 @@ class EventoController extends Controller
                   if ($request->inpMeet == '1') {
                     Evento::createMeet(['event' => $event->codigo_evento, 'user' => Auth::user()->codigo_usuario]);
                     // Queue::push('App\Models\Core\Evento@createMeet', ['event' => $event->codigo_evento, 'user' => Auth::user()->codigo_usuario]);
+                  } elseif ($request->others_urls_meeting) {
+                    Evento::where('codigo_evento', $event->codigo_evento)
+                            ->update(['others_urls_meeting' => $request->others_urls_meeting]);
                   }
                 }
               }
