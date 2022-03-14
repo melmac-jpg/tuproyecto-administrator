@@ -89,7 +89,9 @@ class Fase extends BaseModel
 			case 'propace_certificacion': return 331;
 			case 'registro_pfc_abierto': return 335;
 			case 'registro_pfc_formacion': return 336;
-		default: return 'Not phase identified';
+			case 'registro_pfc_abierta_particulares': return 338;
+			case 'formacion_pfc_abierta_particulares': return 339;
+			default: return 'Not phase identified';
 		endswitch;
     }
 

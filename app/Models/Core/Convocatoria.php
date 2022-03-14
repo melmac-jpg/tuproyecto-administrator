@@ -104,7 +104,7 @@ class Convocatoria extends Model
 			case 'propace__course': return  579;
 			case 'propace_pfc': return  617;
 			case 'propace_pfc_abierto': return  623;
-
+			case 'propace_pfc_abierta_particulares': return  628;
 			default: return 'Not program identified';
 		endswitch;
 	}
