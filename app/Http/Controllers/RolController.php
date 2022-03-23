@@ -101,7 +101,7 @@ class RolController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request)
-    {   
+    {   dd(session('institution')->codigo_institucion);
         \Artisan::queue('reports:rolsmodule', [
             'user' => \Auth::user()->codigo_usuario,
             'institution' => session('institution')->codigo_institucion,
