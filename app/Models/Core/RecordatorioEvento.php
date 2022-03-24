@@ -13,7 +13,7 @@ class RecordatorioEvento extends Model
 	 */
     protected $table = 'core.recordatorios_eventos';
 
-   	protected $primaryKey = 'id';
+   	//protected $primaryKey = 'id';
 
    //	public $timestamps = false;
 
@@ -23,7 +23,7 @@ class RecordatorioEvento extends Model
      * @var array
      */
 	protected $fillable = [
-		'id',
+		//'id',
 		'codigo_evento',
 		'enviar',
 		'enviado'

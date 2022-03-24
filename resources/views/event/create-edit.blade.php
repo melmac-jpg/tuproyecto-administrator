@@ -214,6 +214,25 @@
 										@endif
 									</div>
 									<div class="row">
+										<div class="col-xs-12 col-sm-6 col-md-6 ">
+											<div class="checkbox-inline">
+												<input 
+                                                    type="checkbox" 
+                                                    name="activar_recordatorio" 
+                                                    id="activar_recordatorio" 
+                                                    class="flat" 
+                                                    {{ isset($recordatorio[0]->enviar) ? $recordatorio[0]->enviar ? 'checked' : '' : '' }}
+                                                >
+												<label 
+                                                    for="activar_recordatorio" 
+                                                    class="checkbox-inline">
+                                                    <strong>Activar recordatorio</strong>
+                                                </label>
+											</div>
+										</div>
+									</div>
+									<br>
+									<div class="row">
 										<div class="col-md-12">
 											<label>Imagen</label>
 											<div class="x_panel">

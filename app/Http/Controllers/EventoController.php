@@ -31,7 +31,8 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\Autodenominacion,
     App\Models\Core\GrupoPoblacional,
     App\Models\Core\GrupoComunitario,
-    App\Models\Core\GrupoSocial;
+    App\Models\Core\GrupoSocial,
+    App\Models\Core\RecordatorioEvento;
 use SendEmail;
 
 class EventoController extends Controller
@@ -130,6 +131,14 @@ class EventoController extends Controller
                 $event->desyncIndex();
               }
 
+              //crear recordatorio
+             if ($request->activar_recordatorio) {
+                  $recordatorio = RecordatorioEvento::create([
+                    'codigo_evento' => $event->codigo_evento,
+                    'enviar' => true
+                  ]);
+              }
+
               if ($event instanceof Evento) {
                 if ($request->has('inpMeet')) {
                   if ($request->inpMeet == '1') {
@@ -215,7 +224,27 @@ class EventoController extends Controller
       $eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
       $eventCategories = CategoriaContenido::getCategories($event->codigo_evento);
       $eventStages = EtapaContenido::getStages($event->codigo_evento);
-      return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup', 'eventCategories', 'eventStages'));
+      $recordatorio = RecordatorioEvento::where('codigo_evento', $id)->get();
+      return view('event.create-edit', compact(
+                                          'event',
+                                          'privacyContent',
+                                          'calendars',
+                                          'eventType',
+                                          'levels',
+                                          'employment',
+                                          'zone',
+                                          'stratum',
+                                          'locations',
+                                          'housingType',
+                                          'workSector',
+                                          'selfDomination',
+                                          'populationGroup',
+                                          'communityGroup',
+                                          'socialGroup',
+                                          'eventCategories',
+                                          'eventStages',
+                                          'recordatorio'
+                                        ));
     }
 
     /*
@@ -262,7 +291,7 @@ class EventoController extends Controller
     public function update(Request $request, $id)
     {
 		if($request->ajax()){
-      $data = $request->all();
+            $data = $request->all();
 			$event = Evento::getEvent($id);
 			if(!$event instanceof Evento){
 				throw new \Exception("Evento no encontrado {$id}");
@@ -279,6 +308,23 @@ class EventoController extends Controller
 
 			DB::beginTransaction();
 			try {
+                    //edit recordtorio
+                    $recordatorio = RecordatorioEvento::where('codigo_evento', $request->codigo_evento)
+                                                    ->get();
+                    if ($recordatorio->count() > 0) {
+                        $recordatorio = RecordatorioEvento::find($recordatorio[0]->id);
+                        if ($recordatorio->enviar != $request->activar_recordatorio) {
+                        $recordatorio->enviar = !$recordatorio->enviar;
+                        $recordatorio->save();  
+                        }                    
+                    } elseif ($request->activar_recordatorio) {
+                        $recordatorio = RecordatorioEvento::create([
+                            'codigo_evento' => $request->codigo_evento,
+                            'enviar' => true
+                        ]);
+                    }
+                    //end edit recordatorios
+                
           if ($request->has('codigo_evento') && $request->has('codigo_organizador')) {
             if (!empty($request->codigo_evento) && !empty($request->codigo_organizador)) {
               Evento::where('codigo_evento', $request->codigo_evento)
