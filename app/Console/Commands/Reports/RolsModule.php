@@ -131,7 +131,7 @@ class RolsModule extends Command
 
             
             $usuarios = $query->get();
-  
+            dd($usuarios);
 
             // Prepare header
             $header = [];
