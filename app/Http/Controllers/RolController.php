@@ -101,7 +101,7 @@ class RolController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request)
-    {
+    {   
         \Artisan::queue('reports:rolsmodule', [
             'user' => \Auth::user()->codigo_usuario,
             'institution' => session('institution')->codigo_institucion,
@@ -112,7 +112,7 @@ class RolController extends Controller
 		if(!$user instanceof Usuario) {
 			throw new \Exception("Error recuperando Usuario módulo roles ".\Auth::user()->codigo_usuario);
 		}
-        dd(session('institution')->codigo_institucion, \Auth::user()->codigo_usuario);
+
 		activity()
 			->performedOn($user)
 			->withProperties([
