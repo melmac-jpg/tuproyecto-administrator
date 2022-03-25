@@ -45,7 +45,7 @@ class RolsModule extends Command
      * @return mixed
      */
     public function handle()
-    {
+    {dd('en rutina');
         try {
             $header = $data = [];
 
@@ -130,8 +130,8 @@ class RolsModule extends Command
 
 
             
-            $usuarios = $query->get()->toArray();
-            dd('PROBANDO' , $usuarios[0]['correo_electronico']);
+            $usuarios = $query->get();
+  
 
             // Prepare header
             $header = [];
