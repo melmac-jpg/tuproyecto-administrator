@@ -130,8 +130,8 @@ class RolsModule extends Command
 
 
             
-            $usuarios = $query->get();
-            dd($usuarios);
+            $usuarios = $query->get()->toArray();
+            dd('PROBANDO' , $usuarios[0]['correo_electronico']);
 
             // Prepare header
             $header = [];
