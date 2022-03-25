@@ -45,7 +45,7 @@ class RolsModule extends Command
      * @return mixed
      */
     public function handle()
-    {dd('en rutina');
+    {
         try {
             $header = $data = [];
 
