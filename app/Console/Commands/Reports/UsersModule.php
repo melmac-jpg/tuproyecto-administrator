@@ -40,7 +40,7 @@ class UsersModule extends Command
      * @return mixed
      */
     public function handle()
-    {
+    {dd('reporte usuarios');
         try {
             $header = $data = [];
 
