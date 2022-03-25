@@ -3,6 +3,7 @@
 namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
+use DB, Log, Lang;
 
 class RecordatorioEvento extends Model
 {
@@ -28,5 +29,30 @@ class RecordatorioEvento extends Model
 		'enviar',
 		'enviado'
 	];
+
+
+	/**
+     * actualiza en tabla recordatorio eventos, colum enviado
+     * @param int $id
+     */
+    public static function set_recordatorio_enviado(int $id) {
+        
+		DB::beginTransaction();
+		try {	
+			
+			$recordatorio = RecordatorioEvento::find($id);
+			$recordatorio->enviado = date('Y-m-d H:i:s');
+			$recordatorio->save();
+			
+			DB::commit();
+			Log::error(sprintf('%s:%s - id %s', 'Recordatorio actualizado -', $id, $e->getMessage()));
+			//return response()->json($response);
+		}catch(\Exception $e){
+			DB::rollback();
+			Log::error(sprintf('%s:%s - id %s', 'Error al actualizar Recordatorio -', $id , $e->getMessage()));
+			//return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+		}
+
+	}
 
 }
