@@ -41,6 +41,8 @@ class Mentorias extends Command
      */
     public function handle()
     {
+      \Log::info("codigo de usuario: " . $this->argument('user'));
+      \Log::info("codigo de institucion: " . $this->argument('institution'));
 
       // Valid user
       $user = Usuario::find($this->argument('user'));
@@ -87,8 +89,13 @@ class Mentorias extends Command
      // $query->limit(15);
       $dataQuery = $query->get();
 
+      
+
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_mentoria', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
+
+      \Log::info('codigo institucion: ' . $institution->codigo_institucion);
+      \Log::info('codigo usuario: ' . $user->codigo_usuario);
 
       foreach ($dataQuery as $key => $value) {
 
@@ -112,7 +119,11 @@ class Mentorias extends Command
             }else{
                 $dataQuery[$key]->attached = 'Sin adjuntos';
             }
+
+        \Log::info('adjuntos?: ' . $key . ' ' . $dataQuery[$key]->attached);
+
       }
+
 
       $file = Excel::create($filename, function($excel) use ($dataQuery) {
         $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
