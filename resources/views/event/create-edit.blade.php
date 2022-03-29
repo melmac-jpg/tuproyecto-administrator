@@ -20,7 +20,7 @@
 							</ul>
 							<div class="clearfix"></div>
 						</div>
-						<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+						<ul id="myTab" class="nav nav-tabs" role="tablist">
 							<li role="presentation" class="active">
 								<a 
 									href="#tab_event"
