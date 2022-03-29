@@ -118,7 +118,11 @@ class Kernel extends ConsoleKernel
         Commands\GoogleApi\TestMakeMeetConference::class,
 
         // FNJ
-        Commands\FNJ\LoadUsers::class
+        Commands\FNJ\LoadUsers::class,
+
+        //RECORDATORIOS DE EVENTOS
+        Commands\RecordatorioEvento::class,
+
     ];
 
     /**
@@ -168,6 +172,13 @@ class Kernel extends ConsoleKernel
         //Propace pfc ibague
         $filePathPromotion = storage_path('cron/scheduled_certificate_ibague-inactive.txt');
         $schedule->command('propace:emailCerfiticatePfcIbague')->dailyAt('13:00')
+                 ->appendOutputTo($filePathPromotion)
+                 ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+
+
+        //recordatorio de eventos
+        $filePathPromotion = storage_path('cron/scheduled_recordatorios_eventos.txt');
+        $schedule->command('recordatorios:recordatorioevento')->twiceDaily(6, 12)
                  ->appendOutputTo($filePathPromotion)
                  ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
                         

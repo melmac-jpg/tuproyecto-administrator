@@ -23304,6 +23304,13 @@ app || (app = {});
                 data.participacion_evento = false;
             }
 
+            if (data.activar_recordatorio == null) {
+                data.activar_recordatorio = false;
+            } else {
+                data.activar_recordatorio = true;
+            }
+
+
             this.model.save( data, { wait: true });
         },
 
