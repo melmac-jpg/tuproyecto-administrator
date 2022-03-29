@@ -841,12 +841,12 @@
             <div class="table-responsive">
 				<table id="participants-event-search-table" class="table table-striped table-bordered" data-page-length="15">
 					<thead>
-						<tr>
-							<th>Nombre</th>
-							<th>Correo electrónico</th>
-							<th>Número de documento</th>
-							<th>Número de celular</th>
-              <th>Acciones</th>
+						<tr class="headings">
+							<th class="column-title">Nombre</th>
+							<th class="column-title">Correo electrónico</th>
+							<th class="column-title">Número de documento</th>
+							<th class="column-title">Número de celular</th>
+							<th class="column-title text-center" style="width: 10px">Acciones</th>
 						</tr>
 					</thead>
 					<tbody>
