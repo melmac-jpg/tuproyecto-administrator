@@ -11,35 +11,127 @@
 							<h2><small>Evento</small></h2>
 							<ul class="nav navbar-right panel_toolbox">
 								<li>
-									<a href="{{ route('evento.index') }}"><i class="fa fa-chevron-left"></i> Atrás</a>
+									<a 
+										href="{{ route('evento.index') }}">
+										<i class="fa fa-chevron-left"></i> 
+										Atrás
+									</a>
 								</li>
 							</ul>
 							<div class="clearfix"></div>
 						</div>
 						<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-							<li role="presentation" class="active"><a href="#tab_event" id="event-tab" role="tab" data-toggle="tab" aria-expanded="true">Evento</a>
+							<li role="presentation" class="active">
+								<a 
+									href="#tab_event"
+									id="event-tab"
+									role="tab"
+									data-toggle="tab"
+									aria-expanded="true">
+									Evento
+								</a>
 							</li>
-							<li role="presentation"><a href="#tab_organizers" role="tab" id="organizers-tab" data-toggle="tab" aria-expanded="false">Organizadores</a>
+							<li role="presentation">
+								<a 
+									href="#tab_organizers" 
+									role="tab"
+									id="organizers-tab"
+									data-toggle="tab"
+									aria-expanded="false">
+									Organizadores
+								</a>
 							</li>
-							<li role="presentation"><a href="#tab_paticipants" role="tab" id="paticipants-tab" data-toggle="tab" aria-expanded="false">Participantes</a>
+							<li role="presentation">
+								<a 
+									href="#tab_paticipants" 
+									role="tab" 
+									id="paticipants-tab"
+									data-toggle="tab"
+									aria-expanded="false">
+									Participantes
+								</a>
 							</li>
-							<li role="presentation"><a href="#tab_assist-control" role="tab" id="assist-control-tab" data-toggle="tab" aria-expanded="false">Control asistencia</a>
+							<li role="presentation">
+								<a 
+									href="#tab_assist-control" 
+									role="tab" 
+									id="assist-control-tab" 
+									data-toggle="tab" 
+									aria-expanded="false">
+									Control asistencia
+								</a>
 							</li>
-							<li role="presentation"><a href="#tab_sessions" role="tab" id="sessions-tab" data-toggle="tab" aria-expanded="false">Sesiones</a>
+							<li role="presentation">
+								<a 
+									href="#tab_sessions" 
+									role="tab" 
+									id="sessions-tab" 
+									data-toggle="tab" 
+									aria-expanded="false">
+									Sesiones
+								</a>
 							</li>
-							<li role="presentation"><a href="#tab_benefits" role="tab" id="benefits-tab" data-toggle="tab" aria-expanded="false">Beneficios</a>
+							<li role="presentation">
+								<a 
+									href="#tab_benefits" 
+									role="tab" 
+									id="benefits-tab" 
+									data-toggle="tab" 
+									aria-expanded="false">
+									Beneficios
+								</a>
 							</li>
-							<li role="presentation"><a href="#tab_guests" role="tab" id="guests-tab" data-toggle="tab" aria-expanded="false">Invitados</a>
+							<li role="presentation">
+								<a 
+									href="#tab_guests" 
+									role="tab" 
+									id="guests-tab" 
+									data-toggle="tab" 
+									aria-expanded="false">
+									Invitados
+								</a>
 							</li>
 							@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
-								<li role="channel"><a href="#tab_channels" role="tab" id="channels-tab" data-toggle="tab" aria-expanded="false">Canales</a>
+								<li role="channel">
+									<a 
+										href="#tab_channels" 
+										role="tab" 
+										id="channels-tab" 
+										data-toggle="tab" 
+										aria-expanded="false">
+										Canales
+									</a>
 								</li>
 							@endif
-							<li role="seo"><a href="#tab_seo" id="seo-tab" role="tab" data-toggle="tab" aria-expanded="true">SEO</a>
+							<li role="seo">
+								<a 
+									href="#tab_seo" 
+									id="seo-tab" 
+									role="tab" 
+									data-toggle="tab" 
+									aria-expanded="true">
+									SEO
+								</a>
 							</li>
-							<li role="category_stages"><a href="#tab_category_stages" id="category-stages-tab" role="tab" data-toggle="tab" aria-expanded="true">Categorías y Etapas</a>
+							<li role="category_stages">
+								<a 
+									href="#tab_category_stages" 
+									id="category-stages-tab" 
+									role="tab" 
+									data-toggle="tab" 
+									aria-expanded="true">
+									Categorías y Etapas
+								</a>
 							</li>
-							<li role="responsable"><a href="#responsable" id="responsable-tab" role="tab" data-toggle="tab" aria-expanded="true">Encargado</a>
+							<li role="responsable">
+								<a 
+									href="#responsable" 
+									id="responsable-tab" 
+									role="tab" 
+									data-toggle="tab" 
+									aria-expanded="true">
+									Encargado
+								</a>
 							</li>
 						</ul>
 					@else
@@ -60,17 +152,39 @@
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Nombre <span class="required">*</span></label>
-											<input type="text" name="nombre_evento" id="nombre_evento" class="form-control" value="{{ (isset($event)) ? $event->nombre_evento : '' }}" required data-parsley-maxlength="100">
+											<input 
+												type="text"
+												name="nombre_evento"
+												id="nombre_evento"
+												class="form-control"
+												value="{{ (isset($event)) ? $event->nombre_evento : '' }}"
+												required
+												data-parsley-maxlength="100"
+											>
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
 											<label>Fecha inicio <span class="required">*</span></label>
-											<input type="text" name="fecha_evento" id="fecha_evento" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ (isset($event)) ? $event->fecha_evento : '' }}" required>
+											<input
+												type="text"
+												name="fecha_evento"
+												id="fecha_evento"
+												class="form-control datepicker" 
+												data-inputmask="'mask':'9999-99-99'"
+												value="{{ (isset($event)) ? $event->fecha_evento : '' }}"
+												required
+											>
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
 											<label>Hora inicio</label>
 											<div class="form-group">
 								                <div class='input-group date datetimepicker'>
-								                    <input type='text' class="form-control" name="hora_inicio_evento" id="hora_inicio_evento" value="{{ (isset($event)) ? $event->hora_inicio_evento : '' }}"/>
+								                    <input
+														type='text'
+														class="form-control"
+														name="hora_inicio_evento"
+														id="hora_inicio_evento"
+														value="{{ (isset($event)) ? $event->hora_inicio_evento : '' }}"
+													>
 								                    <span class="input-group-addon">
 								                        <i class="glyphicon glyphicon-time"></i>
 								                    </span>
@@ -79,13 +193,26 @@
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
 											<label>Fecha fin</label>
-											<input type="text" name="fecha_fin_evento" id="fecha_fin_evento" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ (isset($event)) ? $event->fecha_fin_evento : '' }}" >
+											<input 
+												type="text"
+												name="fecha_fin_evento"
+												id="fecha_fin_evento"
+												class="form-control datepicker" 
+												data-inputmask="'mask':'9999-99-99'"
+												value="{{ (isset($event)) ? $event->fecha_fin_evento : '' }}"
+											>
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
 											<label>Hora fin</label>
 											<div class="form-group">
 												<div class='input-group date datetimepicker'>
-													<input type='text' class="form-control" name="hora_fin_evento" id="hora_fin_evento" value="{{ (isset($event)) ? $event->hora_fin_evento : '' }}"/>
+													<input
+														type='text'
+														class="form-control"
+														name="hora_fin_evento"
+														id="hora_fin_evento"
+														value="{{ (isset($event)) ? $event->hora_fin_evento : '' }}"
+													>
 													<span class="input-group-addon">
 														<i class="glyphicon glyphicon-time"></i>
 													</span>
