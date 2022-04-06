@@ -132,12 +132,12 @@ class EventoController extends Controller
               }
 
               //crear recordatorio
-             if ($request->activar_recordatorio) {
+             /*if ($request->activar_recordatorio) {
                   $recordatorio = RecordatorioEvento::create([
                     'codigo_evento' => $event->codigo_evento,
                     'enviar' => true
                   ]);
-              }
+              }*/
 
               if ($event instanceof Evento) {
                 if ($request->has('inpMeet')) {
@@ -309,7 +309,7 @@ class EventoController extends Controller
 			DB::beginTransaction();
 			try {
                     //edit recordtorio
-                    $recordatorio = RecordatorioEvento::where('codigo_evento', $request->codigo_evento)
+                   /* $recordatorio = RecordatorioEvento::where('codigo_evento', $request->codigo_evento)
                                                     ->get();
                     if ($recordatorio->count() > 0) {
                         $recordatorio = RecordatorioEvento::find($recordatorio[0]->id);
@@ -322,7 +322,7 @@ class EventoController extends Controller
                             'codigo_evento' => $request->codigo_evento,
                             'enviar' => true
                         ]);
-                    }
+                    }*/
                     //end edit recordatorios
                 
           if ($request->has('codigo_evento') && $request->has('codigo_organizador')) {
