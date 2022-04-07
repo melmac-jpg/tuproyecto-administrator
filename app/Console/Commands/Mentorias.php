@@ -57,7 +57,7 @@ class Mentorias extends Command
 
       $query = Asesoria::query();
       $query->select(
-        //  'asesoria.codigo_asesoria',
+          'asesoria.codigo_asesoria',
           'asesoria.fecha_asesoria',
           'asesoria.hora_asesoria',
           DB::raw("CONCAT( mentor.nombre_usuario, ' ', p_mentor.primer_apellido_persona ) as nombre_mentor"),
