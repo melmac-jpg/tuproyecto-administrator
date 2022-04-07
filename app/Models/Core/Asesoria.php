@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Datatables, DB;
+use Datatables, DB, Log;
 
 use App\Models\Seguridad\Usuario;
 
@@ -165,6 +165,8 @@ class Asesoria extends Model
 
 	public static function getMentor($codigo_asesoria)
 	{
+		\Log::info('codigo asesoria en Asesoria: ' . $codigo_asesoria);
+		\Log::info('Sesión: ' . session('institution'));
 		$query = Asesoria::query();
 		$query->select('asesoria.codigo_asesoria', 'descripcion_asesoria', 'fecha_asesoria', DB::raw("initcap(nombre_estado) as nombre_estado"), 'mentor.nickname_usuario as nickname_mentor', 'emprendedor.nickname_usuario as nickname_emprendedor', 'mentor.imagen_usuario as imagen_mentor', 'emprendedor.imagen_usuario as imagen_emprendedor', 'mentor.correo_electronico as correo_electronico_mentor', 'emprendedor.correo_electronico as correo_electronico_emprendedor',
 			DB::raw("initcap( (CASE mentor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN mentor.nombre_usuario || ' ' || COALESCE(pmentor.primer_apellido_persona, '') || ' ' || COALESCE(pmentor.segundo_apellido_persona, '') ELSE mentor.nombre_usuario END) ) as nombre_mentor"),
