@@ -9,7 +9,11 @@ use Datatables, Log, DB;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App\Models\Seguridad\Rol, App\Models\Seguridad\Permiso, App\Models\Seguridad\RolInstitucion, App\Models\Core\Estado;
+use App\Models\Seguridad\Rol,
+    App\Models\Seguridad\Permiso,
+    App\Models\Seguridad\RolInstitucion,
+    App\Models\Core\Estado,
+    App\Models\Seguridad\Usuario;
 
 class RolController extends Controller
 {
@@ -96,9 +100,31 @@ class RolController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
-    {
-        //
+    public function show(Request $request)
+    {   
+        \Artisan::queue('reports:rolsmodule', [
+            'user' => \Auth::user()->codigo_usuario,
+            'institution' => session('institution')->codigo_institucion,
+            'filters' => $request->all()
+        ]);
+
+        $user = Usuario::find(\Auth::user()->codigo_usuario);
+		if(!$user instanceof Usuario) {
+			throw new \Exception("Error recuperando Usuario módulo roles ".\Auth::user()->codigo_usuario);
+		}
+
+		activity()
+			->performedOn($user)
+			->withProperties([
+				'attributes' => [
+					'user' => $user->nombre_usuario,
+					'user_id' => $user->codigo_usuario,
+					'report' => 'módulo roles'
+				]
+			])
+		->log('activitylog.reports');
+
+        return redirect()->route('rol.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
     }
 
     /**
