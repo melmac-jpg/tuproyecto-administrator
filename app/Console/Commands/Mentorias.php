@@ -94,12 +94,12 @@ class Mentorias extends Command
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_mentoria', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
-      \Log::info('codigo institucion: ' . $institution->codigo_institucion);
+      
       \Log::info('codigo usuario: ' . $user->codigo_usuario);      
 
       foreach ($dataQuery as $key => $value) {
         \Log::info('codigo asesoria: ' . $value->codigo_asesoria);
-
+        \Log::info('codigo institucion: ' . $institution->codigo_institucion);
            $mentor = $this->getMentor($value->codigo_asesoria, $institution->codigo_institucion);
      
             if ( $mentor instanceof Asesoria){
@@ -203,13 +203,13 @@ class Mentorias extends Command
     public function getMentor($codigo_asesoria, $codigo_institucion)
     {
       \Log::info('codigo asesoria en Asesoria: ' . $codigo_asesoria);
-      \Log::info('Sesión: ' . session('institution'));
+      \Log::info('Sesión: ' . $codigo_institucion);
       $query = Asesoria::query();
       $query->select('asesoria.codigo_asesoria', 'descripcion_asesoria', 'fecha_asesoria', DB::raw("initcap(nombre_estado) as nombre_estado"), 'mentor.nickname_usuario as nickname_mentor', 'emprendedor.nickname_usuario as nickname_emprendedor', 'mentor.imagen_usuario as imagen_mentor', 'emprendedor.imagen_usuario as imagen_emprendedor', 'mentor.correo_electronico as correo_electronico_mentor', 'emprendedor.correo_electronico as correo_electronico_emprendedor',
         DB::raw("initcap( (CASE mentor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN mentor.nombre_usuario || ' ' || COALESCE(pmentor.primer_apellido_persona, '') || ' ' || COALESCE(pmentor.segundo_apellido_persona, '') ELSE mentor.nombre_usuario END) ) as nombre_mentor"),
         DB::raw("initcap( (CASE emprendedor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN emprendedor.nombre_usuario || ' ' || COALESCE(pemprendedor.primer_apellido_persona, '') || ' ' || COALESCE(pemprendedor.segundo_apellido_persona, '') ELSE emprendedor.nombre_usuario END) ) as nombre_emprendedor"), 'mentor_institution.promedio_evaluacion_mentor', 'entrepreneur_institution.promedio_evaluacion_emprendedor', 'emprendimiento.nombre_usuario as nombre_emprendimiento'
       );
-      $query->join('aprende.asesoria_institucion', function($join) {
+      $query->join('aprende.asesoria_institucion', function($join) use($codigo_institucion){
         $join->on('asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
           ->where('asesoria_institucion.codigo_institucion', '=', $codigo_institucion);
       });
@@ -222,7 +222,7 @@ class Mentorias extends Command
       $query->join('seguridad.usuario as mentor', 'asesoria.seg_codigo_usuario', '=', 'mentor.codigo_usuario');
 
       // Mentor institution
-      $query->join('core.usuario_institucion AS mentor_institution', function($join) {
+      $query->join('core.usuario_institucion AS mentor_institution', function($join) use($codigo_institucion){
         $join->on('mentor_institution.codigo_usuario', '=', 'mentor.codigo_usuario')
           ->where('mentor_institution.codigo_institucion', '=', $codigo_institucion);
       });
@@ -232,7 +232,7 @@ class Mentorias extends Command
       $query->join('seguridad.usuario as emprendedor', 'asesoria.codigo_usuario', '=', 'emprendedor.codigo_usuario');
 
       // Emprendedor institution
-      $query->join('core.usuario_institucion AS entrepreneur_institution', function($join) {
+      $query->join('core.usuario_institucion AS entrepreneur_institution', function($join) use($codigo_institucion){
         $join->on('entrepreneur_institution.codigo_usuario', '=', 'emprendedor.codigo_usuario')
           ->where('entrepreneur_institution.codigo_institucion', '=', $codigo_institucion);
       });
