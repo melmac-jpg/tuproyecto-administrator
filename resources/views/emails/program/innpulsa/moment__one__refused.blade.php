@@ -14,7 +14,10 @@
         En esta ocasión, la Vicepresidencia de Aceleración y Emprendimiento de iNNpulsa Colombia, te informa que no has sido seleccionado(a) para participar en el segundo reto "Conversa con expertos”.
     </p>
     <p>
-        Sin embargo, te recomendamos validar el cumplimiento, en su totalidad de los requisitos establecidos en el numeral 2, de nuestros términos de referencia Aldea e implementar acciones de mejora, para una próxima postulación.
+        Sin embargo, te recomendamos validar el cumplimiento, en su totalidad 
+        de los requisitos establecidos en el numeral 3.1, de nuestros términos 
+        de referencia Aldea e implementar acciones de mejora, para una próxima 
+        postulación.
     </p>
     <p>
         Gracias por mostrar interés en ser parte de ALDEA. ¡Recuerda que eres el motor de nuestra organización!

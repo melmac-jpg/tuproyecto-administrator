@@ -16,7 +16,9 @@
 			</ol>
 		</li>
 		<li>Contratar un servicio por cada categoría habilitada previamente.</li>
-		<li>Tienes 15 días calendario, a partir de esta comunicación, para definir y comprar todos los servicios con la llave de acceso otorgada.</li>
+		<li>
+			A partir de esta comunicación EL EMPRENDEDOR, debe definir y comprar todos los servicios con la llave de acceso otorgada.
+		</li>
 	</ul>	
 	En la ejecución de los servicios:
 	<br>
