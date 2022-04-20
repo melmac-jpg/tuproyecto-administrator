@@ -769,9 +769,12 @@ class FaseUsuarioController extends Controller
 											$data['_entity_name'] = $dataUser->entity_name;
 											$data['_inst'] = session('institution')->codigo_institucion;
 											SendEmail::notification($data);*/
+											$messageFase = 'No se cuenta con los recursos suficientes para ' . $dataUser->entity_name;
+
 										}
 
 										$register->save();
+
 									} else {
 										$registerPhase->codigo_estado = Estado::getState('rejected');
 										$registerPhase->visualizacion_usuario = true;
@@ -1732,9 +1735,13 @@ class FaseUsuarioController extends Controller
 											$data['_entity_name'] = $dataUser->entity_name;
 											$data['_inst'] = session('institution')->codigo_institucion;
 											SendEmail::notification($data);*/
+
+											$messageFase = 'No se cuenta con los recursos suficientes';
+
 										}
 
 										$register->save();
+
 									} else {
 										$registerPhase->codigo_estado = Estado::getState('rejected');
 										$registerPhase->visualizacion_usuario = true;
