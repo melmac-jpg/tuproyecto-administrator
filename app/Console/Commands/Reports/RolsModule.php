@@ -11,7 +11,8 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\Estado,
     App\Models\Param\TerminosCondiciones,
     App\Models\Seguridad\Rol,
-    App\Models\Seguridad\RolUsuario;
+    App\Models\Seguridad\RolUsuario,
+    App\Models\Bita\LogActivity;
 
 class RolsModule extends Command
 {
@@ -141,14 +142,17 @@ class RolsModule extends Command
             $header[] = 'Celular';
             $header[] = 'Correo Electrónico';
             $header[] = 'Rol';
-           // $header[] = 'Fecha asignación del rol ';
+            $header[] = 'Histórico';
             $header[] = 'Fecha de aceptación de términos y condiciones de usuario';
             $header[] = 'Fecha de aceptación de términos y condiciones de mentoría';
 
             $data = collect([]);
             foreach ($usuarios as $usuario)
             {
-               
+                //$usuario->historico_log_rol =  'vacio';
+                
+                $historico_log_rol = $this->getLogRol($usuario->codigo_usuario);
+
                 unset($record);
                 $record[] = $usuario->nombre_usuario;
                 $record[] = $usuario->identificacion_usuario;
@@ -156,6 +160,7 @@ class RolsModule extends Command
                 $record[] = $usuario->movil_usuario;
                 $record[] = $usuario->correo_electronico;
                 $record[] = $usuario->rol;
+                $record[] = $historico_log_rol;
                 $record[] = $usuario->fecha_aceptacion_privacidad;
                 $record[] = $usuario->fecha_aceptacion_terminos;
                 //$record[] = $usuario->telefono_usuario;
@@ -202,4 +207,44 @@ class RolsModule extends Command
             abort(500);
         }
     }
+
+    public function getLogRol( int $user_id) {
+        $getLogRol = LogActivity::select('id', 'description', 'properties', 'created_at')
+                        ->where('subject_id', $user_id)
+                        ->where('codigo_institucion', 30)
+                        ->where('description', 'like', '%activitylog.user.role.%')
+                        ->orderBy('id', 'desc')
+                        ->limit(5)
+                        ->get();
+
+        if(count($getLogRol) > 0) {
+            $historico_log_rol = '';
+                foreach ($getLogRol as $key => $value) {
+
+                    if ($value->properties) {
+                        $historico_log_rol .=  "\n";
+                        $historico_log_rol .= '- ';
+                        $historico_log_rol .= $value->properties['attributes']['title'];
+                    }
+
+                    if ($value->description) {
+                        $mystring = $value->description;
+                        $findstring   = 'created';
+                        $result = strpos($mystring, $findstring);
+
+                        if ($result === false) {
+                            $historico_log_rol .=  ' Eliminado ';
+                        } else {
+                            $historico_log_rol .= ' Asignado ';
+                        }
+                    }
+
+                    if ($value->created_at) {
+                        $historico_log_rol .= $value->created_at ;
+                    }
+                }
+            return $historico_log_rol;
+        }
+    }
+
 }
