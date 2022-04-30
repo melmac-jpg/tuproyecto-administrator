@@ -18,6 +18,17 @@
                         </li>
                         <li role="presentation"><a href="#tab_mentors" role="tab" id="mentors-tab" data-toggle="tab" aria-expanded="false">Mentores</a>
                         </li>
+						<li role="presentation">
+							<a
+								href="#tab_records"
+								role="tab"
+								id="records-tab"
+								data-toggle="tab"
+								aria-expanded="false"
+							>
+								Archivos
+							</a>
+                        </li>
                   	</ul>
 					<div id="myTabContent" class="tab-content">
 				  		<div role="tabpanel" class="tab-pane fade active in" id="tab_project" aria-labelledby="home-tab">
@@ -132,6 +143,8 @@
 									</div>
 								</div>
                         	</div>
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_records" aria-labelledby="records-tab">
 						</div>
 					</div>
 				</div>

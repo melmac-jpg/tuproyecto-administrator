@@ -750,28 +750,31 @@ class FaseUsuarioController extends Controller
 										if($balance->saldo_voucher >= 60000000) {
 											$register->codigo_estado = Estado::getState('active');
 
-											$data = [];
+											/*$data = [];
 											$data['_template'] = 'emails.program.innpulsa.moment__three';
 											$data['_subject'] = 'Notificacion Momento 3';
 											$data['_to'] = $dataUser->correo_electronico;
 											$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 											$data['_entity_name'] = $dataUser->entity_name;
 											$data['_inst'] = session('institution')->codigo_institucion;
-											SendEmail::notification($data);
+											SendEmail::notification($data);*/
 										} else {
 											$register->codigo_estado = Estado::getState('pendinginstitution');
 
-											$data = [];
+											/*$data = [];
 											$data['_template'] = 'emails.program.innpulsa.moment__three_refused';
 											$data['_subject'] = 'Notificacion Momento 3';
 											$data['_to'] = $dataUser->correo_electronico;
 											$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 											$data['_entity_name'] = $dataUser->entity_name;
 											$data['_inst'] = session('institution')->codigo_institucion;
-											SendEmail::notification($data);
+											SendEmail::notification($data);*/
+											$messageFase = 'No se cuenta con los recursos suficientes para ' . $dataUser->entity_name;
+
 										}
 
 										$register->save();
+
 									} else {
 										$registerPhase->codigo_estado = Estado::getState('rejected');
 										$registerPhase->visualizacion_usuario = true;
@@ -1713,28 +1716,32 @@ class FaseUsuarioController extends Controller
 										if($balance->saldo_voucher >= 60000000) {
 											$register->codigo_estado = Estado::getState('active');
 
-											$data = [];
+											/*$data = [];
 											$data['_template'] = 'emails.program.innpulsa.moment__three';
 											$data['_subject'] = 'Notificacion Momento 3';
 											$data['_to'] = $dataUser->correo_electronico;
 											$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 											$data['_entity_name'] = $dataUser->entity_name;
 											$data['_inst'] = session('institution')->codigo_institucion;
-											SendEmail::notification($data);
+											SendEmail::notification($data);*/
 										} else {
 											$register->codigo_estado = Estado::getState('pendinginstitution');
 
-											$data = [];
+											/*$data = [];
 											$data['_template'] = 'emails.program.innpulsa.moment__three_refused';
 											$data['_subject'] = 'Notificacion Momento 3';
 											$data['_to'] = $dataUser->correo_electronico;
 											$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 											$data['_entity_name'] = $dataUser->entity_name;
 											$data['_inst'] = session('institution')->codigo_institucion;
-											SendEmail::notification($data);
+											SendEmail::notification($data);*/
+
+											$messageFase = 'No se cuenta con los recursos suficientes';
+
 										}
 
 										$register->save();
+
 									} else {
 										$registerPhase->codigo_estado = Estado::getState('rejected');
 										$registerPhase->visualizacion_usuario = true;
