@@ -145,12 +145,187 @@
                         	</div>
 						</div>
 						<div role="tabpanel" class="tab-pane fade" id="tab_records" aria-labelledby="records-tab">
+
+							{{-- Content project documents --}}
+							<div class="content <%- tab=='documentos' ? 'active' : '' %>" id="project-document">
+								<div class="row">
+									<div class="small-12 col-md-12 columns">
+										<div class="panel-info with-title <%- owner ? '' : '' %>">
+											<div id="project-documents-container" class="editable-item">
+												<h5 class="title-panel text-left">
+													<i class="mdi mdi-paperclip"></i> <span class="field-text">Documentos</span>
+												</h5>
+												<input type="hidden" id="codigo_usuario" value="{{ $entityBuild->codigo_usuario }}">
+												<section id="wrap-documents" class="">
+													{{-- Render  Documents --}}
+													
+												</section>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
 	</div>
+
+	<script type="text/template" id="edit-project-documents-form-tpl">
+
+		{!! Form::open(array('route' => 'adjunto.proyecto.index', 'data-abide' => '', 'id' => 'form-edit-project-documents')) !!}
+			<div class="row">
+				<div 
+					class="col-xs-12 col-sm-4 col-md-12  text-center"
+					style=""
+				>
+					<h4>Archivos adjuntos</h4>
+			 
+						<p class="">
+							En esta sección debes adjuntar los siguientes 
+							documentos del emprendimiento: Cámara de Comercio <br>
+							con una vigencia no mayor a 3 meses, RUT y cédula del 
+							representante legal.
+						</p>
+		 
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-xs-12 col-sm-4 col-md-12 columns">
+					<div id="fnuploader-attach-file" class="uploader-attachments"></div>
+				</div>
+			</div>
+		 
+				<div
+					class="row save-section"
+					style="justify-content: center;margin-top: 5px;"
+				>
+					<div class="">
+						{!! Form::submit('Cargar archivos', array('class' => 'btn btn-success btn-block sky-blue btn-shadow radius')) !!}
+					</div>
+				</div>
+	 
+		{!! Form::close() !!}
+
+	</script>
+
+	{{-- Template attachments file uploader --}}
+<script type="text/template" id="qq-attachments-template">
+
+	<div class="qq-uploader-selector qq-uploader qq-uploader-attachments" qq-drop-area-text="Documentos">
+		<div
+			class="row"
+			style="justify-content: center;"
+		>
+			<div class="clases borradas">
+				<div id="button-upload" class="qq-upload-button-selector qq-upload-btn-file btn btn-success btn-block">
+					<div>Selecciona tu archivo</div>
+				</div>
+			</div>
+		</div>
+		<div id="bar-progress" class="qq-total-progress-bar-container-selector qq-total-progress-bar-container">
+			<div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="qq-total-progress-bar-selector qq-progress-bar qq-total-progress-bar"></div>
+		</div>
+		<div class="qq-upload-drop-area-selector qq-upload-drop-area" qq-hide-dropzone>
+			<span class="qq-upload-drop-area-text-selector"></span>
+		</div>
+		<span class="qq-drop-processing-selector qq-drop-processing">
+			<span>Processing dropped files...</span>
+			<span class="qq-drop-processing-spinner-selector qq-drop-processing-spinner"></span>
+		</span>
+		<div class="content-list-attachments scroll-general-v">
+			<ul
+				class="qq-upload-list-selector qq-upload-list-attachments"
+				aria-live="polite"
+				aria-relevant="additions removals"
+				style="list-style: none;padding: 0;"
+			>
+				<li
+					style="padding: 5px;
+						   border-style: dotted;
+						   border-width: 1px;"
+				>
+					<div class="qq-progress-bar-container-selector">
+						<div
+							role="progressbar"
+							aria-valuenow="0"
+							aria-valuemin="0"
+							aria-valuemax="100"
+							class="qq-progress-bar-selector qq-progress-bar"
+						>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-6 columns">
+							<span class="qq-upload-spinner-selector qq-upload-spinner-circle"></span>
+							<img class="qq-thumbnail-selector" qq-max-size="50" qq-server-scale>
+							<a class="preview-link" target="_blank">
+								<span class="qq-upload-file-selector qq-upload-file"></span>
+							</a>
+							<span class="qq-upload-size-selector qq-upload-size"></span>
+
+							<span class="qq-edit-filename-icon-selector qq-edit-filename-icon" aria-label="Edit filename"></span>
+							<input class="qq-edit-filename-selector qq-edit-filename" tabindex="0" type="text">
+							<button class="qq-btn qq-upload-cancel-selector qq-upload-cancel">Cancelar</button>
+							<button class="qq-btn qq-upload-retry-selector qq-upload-retry">Procesar de nuevo</button>
+							<button id="clean-upload" class="qq-btn qq-upload-delete-selector qq-upload-delete">Borrar</button>
+							<span role="status" class="qq-upload-status-text-selector qq-upload-status-text"></span>
+						</div>
+						<div class="col-md-6 columns">
+							<div
+								class="row"
+								style="font-size: 10px;"
+							>
+								<div class="col-xs-12  col-sm-4 col-md-6">
+									<label class="label-codigo-documento dark-text" for="codigo_documento">
+										Tipo de documento
+									</label>
+									<select
+										name="codigo_documento"
+										id="codigo_documento"
+										class="browser-default valid  form-control parsley-success"
+										required
+										data-placeholder="Tipo"
+										placeholder="Tipo">
+										@foreach( App\Models\Param\Documento::getDocuments('entity') as $document)
+											<option
+												value="{{ $document->codigo_documento }}">
+												{{ $document->nombre_documento }}
+											</option>
+										@endforeach
+									</select>
+								</div>
+								<div class="col-xs-12  col-sm-4 col-md-6">
+									<label class="label-codigo_privacidad dark-text">
+										Privacidad
+										<select
+											name="codigo_privacidad_contenido"
+											id="codigo_privacidad_contenido"
+											class="browser-default valid form-control parsley-success"
+											required
+											data-placeholder="Privacidad"
+											placeholder="Privacidad">
+											@foreach( App\Models\Core\PrivacidadContenido::getPrivacyContent() as $item)
+												<option
+													value="{{ $item->codigo_privacidad_contenido }}"
+													{{ App\Models\Core\PrivacidadContenido::getPrivacy('public') == $item->codigo_privacidad_contenido ? 'selected' : '' }}>
+													{{ $item->nombre_privacidad_contenido }}
+												</option>
+											@endforeach
+										</select>
+									</label>
+								</div>
+							</div>
+						</div>
+					</div>
+				</li>
+			</ul>
+		</div>
+	</div>
+</script>
 
 	{{-- Template search users toggle --}}
 	<script type="text/template" id="search-users-toggle-tpl">

@@ -8348,6 +8348,8 @@ module.exports={
 (function (global){
 'use strict';
 
+var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol" ? function (obj) { return typeof obj; } : function (obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; };
+
 /**
  * Utilities for seg component
  *
@@ -8356,7 +8358,7 @@ module.exports={
     if (typeof define === 'function' && define.amd) {
         // AMD. Register as an anonymous module.
         define(['jquery', window, window.document], factory);
-    } else if (typeof module === 'object' && module.exports) {
+    } else if ((typeof module === 'undefined' ? 'undefined' : _typeof(module)) === 'object' && module.exports) {
         // Node/CommonJS
         if (window) {
             module.exports = exports.default = factory(window.jQuery || (typeof window !== "undefined" ? window['jQuery'] : typeof global !== "undefined" ? global['jQuery'] : null), window, window.document);
@@ -8748,7 +8750,9 @@ module.exports={
 
             var interval_id = window.setInterval("", 9999);
             // Get a reference to the last interval +1
-            for (var i = 1; i < interval_id; i++) window.clearInterval(i);
+            for (var i = 1; i < interval_id; i++) {
+                window.clearInterval(i);
+            }
         }
 
         /**
@@ -8770,7 +8774,7 @@ module.exports={
 
             var modalHtml = '<div class="modal-over-screen"></div><div class="box-modal-single">';
             modalHtml += '<a href="../images" class="close-modal-button"></a>';
-            if (typeof config.title != undefined) {
+            if (_typeof(config.title) != undefined) {
                 modalHtml += '<h4 class="title-modal-single">' + config.title + '</h4>';
             }
             modalHtml += '<div class="content-modal-single">' + config.content + '</div>';
@@ -8903,7 +8907,7 @@ module.exports={
 
             var object = JSON.parse(text, function (key, value) {
                 var type;
-                if (value && typeof value === 'object') {
+                if (value && (typeof value === 'undefined' ? 'undefined' : _typeof(value)) === 'object') {
                     type = value.type;
                     if (typeof type === 'string' && typeof window[type] === 'function') {
                         return new window[type](value);
@@ -9938,14 +9942,14 @@ function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { de
 
 // socket.io client
 // const ioNotify = io.connect(`${window.location.host}:${config.port}/nsp-notify`, { 'forceNew': true });
-const ioNotify = _socket2.default.connect(`${window.document.platform}:${_config2.default.port}/nsp-notify`, { 'forceNew': true });
+var ioNotify = _socket2.default.connect(window.document.platform + ':' + _config2.default.port + '/nsp-notify', { 'forceNew': true });
 
 // Initialize attributes
 // file: realtime/main.js
-const userid = _misc2.default.getCookie('_user_id');
+var userid = _misc2.default.getCookie('_user_id');
 
 // Listen connect client
-ioNotify.on('connect', () => {
+ioNotify.on('connect', function () {
 	ioNotify.emit('checkuser', { id: userid });
 });
 

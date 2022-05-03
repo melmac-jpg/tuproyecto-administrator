@@ -15,7 +15,8 @@ app || (app = {});
         templateUsersSearch: _.template( ($('#search-users-toggle-tpl').html() || '') ),
         events: {
             'click .btn-add': 'onUserSearchToggle',
-            'submit #form-user': 'onAddUser'
+            'submit #form-user': 'onAddUser',
+            'click #records-tab': 'onArchives',
         },
         parameters: {
             entity: '',
@@ -293,7 +294,22 @@ app || (app = {});
 			this.trigger('getdata', {
 				orderBy: orderBy
 			});
-		}
+		},
+        onArchives: function () {
+            console.log('EPA')
+
+            this.$wrapperDocuments = this.$('#wrap-documents');
+            this.modelo = new app.ProjectAttachedModel();
+            console.log('contenido modelo ', this.modelo);
+            // Instance of Documents of Project
+			this.projectEditDocuments = new app.ProjectEditDocuments({
+				el: this.$wrapperDocuments,
+				model: this.modelo,
+				parameters: {
+					//
+				}
+			});
+        },
     });
 
 })(jQuery, this, this.document);

@@ -150,6 +150,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('industria', 'CategoriaProyectoController', ['except' => ['destroy']]);
 	});
 	Route::resource('entidad', 'EntidadController', ['except' => ['destroy']]);
+	Route::resource('proyecto', 'ProyectoController', ['only' => ['index']]);
 
 	/*
 	| Prefix evaluacion
@@ -224,6 +225,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::resource('documentador', 'AdjuntoDocumentadorController', ['only' => ['index', 'store']]);
 		Route::resource('usuario', 'AdjuntoUsuarioController', ['only' => ['index', 'store', 'update', 'destroy']]);
+		Route::resource('proyecto', 'AdjuntoProyectoController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('cursos', 'AdjuntoCursosController', ['only' => ['index', 'store', 'update', 'destroy']]);
 	});
 	Route::resource('adjuntos', 'AdjuntoConvocatoriaController', ['only' => ['index', 'store', 'update', 'destroy']]);
