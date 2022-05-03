@@ -25,8 +25,6 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
-            console.log('en ProjectEditDocuments');
-            console.log('el modelo es :', this.model);
             _.bindAll(
                         this,
                         'beforeRender',
@@ -77,7 +75,6 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-            console.log('en render', this.model.toJSON());
             //var attributes = this.model.toJSON();
             //this.$el.html( this.template(attributes) );
             this.$el.html( this.template() );
@@ -99,7 +96,6 @@ app || (app = {});
         * Fires after of run render function
         */
         afterRender: function () {
-            console.log('en afterRender');
             //trigger functions
             this.renderUploaderFile();
             //if(!this.model.get('owner')){
@@ -114,7 +110,6 @@ app || (app = {});
 		* execute with already
         */
         ready: function () {
-            console.log('en ready');
         	// trigger functions
             if( _.has($.fn, 'foundation') ){
 				$(document).foundation('abide', 'reflow');
@@ -135,7 +130,6 @@ app || (app = {});
         * Remove View Element
         */
         remove: function(){
-            console.log('remove');
             var _this = this;
             this.$el.fadeOut('normal', function (){
                 _this.$el.remove();
@@ -153,7 +147,6 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
-            console.log('responseServer');
             // response success or error
             var text = resp.success ? '' : resp.errors,
             type = resp.success ? 'success' : 'alert';
@@ -194,7 +187,6 @@ app || (app = {});
         * render files uploader
         */
         renderUploaderFile: function () {
-            console.log('en renderUploaderFile');
             var _this = this;
             this.$uploaderFile.fineUploader({
                 debug: false,
@@ -272,8 +264,6 @@ app || (app = {});
                 },
                 showConfirm: function (message) {
                     var promise = new qq.Promise();
-                    console.log('message ', message);
-                    console.log('promise ', promise);
 
                   /* alertify.confirm(message, function(result) {
 
@@ -294,7 +284,6 @@ app || (app = {});
                             template: '<p>' + message +'</p>',
                             titleConfirm: "Confirmación",
                             onConfirm: function (result) {
-                                console.log('adentro ', result)
                                 if (result) {
                                     return promise.success(result);
                                 } else {
@@ -328,10 +317,7 @@ app || (app = {});
 		* upload files
 		*/
 		onUploadFiles: function (e) {
-            console.log('onUploadFiles');
 			e.preventDefault();
-            console.log('2 en onUploadFiles');
-            console.log('cargando archivo');
 			this.$uploaderFile.fineUploader('uploadStoredFiles');
 		},
 
@@ -341,7 +327,6 @@ app || (app = {});
         * @param String name
         */
         onReadyFile: function (id, name) {
-            console.log('onReadyFile');
             this.ready();
         },
 
@@ -349,7 +334,6 @@ app || (app = {});
 		* prepare files params for upload
 		*/
 		onPrepareUpload: function (id, name) {
-            console.log('onPrepareUpload',  $('#codigo_usuario').val());
 			var $itemFile = this.$uploaderFile.fineUploader('getItemByFileId', id);
 
 			var params = {
@@ -370,7 +354,6 @@ app || (app = {});
         * @param Object resp
         */
         onCompleteLoadFile: function (id, name, resp) {
-            console.log('onCompleteLoadFile');
             var $itemFile = this.$uploaderFile.fineUploader('getItemByFileId', id);
             this.$uploaderFile.fineUploader('setUuid', id, resp.uuid);
             this.itemWasLoaded($itemFile, resp);
@@ -398,7 +381,6 @@ app || (app = {});
         * @param Boolean succcess
         */
         onCompleteFetchFiles: function (resp, success) {
-            console.log('onCompleteFetchFiles');
             var _this = this,
                 count = 0;
 
@@ -420,7 +402,6 @@ app || (app = {});
         *
         */
         itemWasLoaded: function ($itemFile, fileObj) {
-            console.log('itemWasLoaded');
             $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
 
             /*if(!this.model.get('owner') ){

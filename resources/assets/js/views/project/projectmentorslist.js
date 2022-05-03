@@ -296,15 +296,12 @@ app || (app = {});
 			});
 		},
         onArchives: function () {
-            console.log('EPA')
-
             this.$wrapperDocuments = this.$('#wrap-documents');
-            this.modelo = new app.ProjectAttachedModel();
-            console.log('contenido modelo ', this.modelo);
+            //this.modelo = new app.ProjectAttachedModel();
             // Instance of Documents of Project
 			this.projectEditDocuments = new app.ProjectEditDocuments({
 				el: this.$wrapperDocuments,
-				model: this.modelo,
+				//model: this.modelo,
 				parameters: {
 					//
 				}
