@@ -192,7 +192,7 @@
 		 
 				</div>
 			</div>
-
+			<input type="hidden" id="name_project" name="name_project" value="{{ $entityBuild->nombre_usuario }}">
 			<div class="row">
 				<div class="col-xs-12 col-sm-4 col-md-12 columns">
 					<div id="fnuploader-attach-file" class="uploader-attachments"></div>

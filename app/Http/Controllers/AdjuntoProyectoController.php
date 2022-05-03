@@ -65,7 +65,7 @@ class AdjuntoProyectoController extends Controller {
 	 * @return Response
 	 */
 	public function store()
-	{//dd('store ', Input::get('qqfilename'));
+	{
 		if (Request::ajax()) {
 			$data = Input::all();
 			// Decrypt src-params
@@ -196,6 +196,18 @@ class AdjuntoProyectoController extends Controller {
 						//if ($totalDocuments->count() === 3 ) {
 							//Innpulsa::sendEmailsDocumentsToResponsables($codigo_usuario);
 						//}
+
+						//Log
+						$user = Usuario::find(\Auth::user()->codigo_usuario);
+						$log = 'activitylog.archives.add';
+						activity()
+							->performedOn($user)
+							->withProperties([
+									'attributes' => [
+										'project' => Input::get('name_project')
+									]
+							])
+							->log($log);
 
 						// Commit Transaction
 						DB::commit();
@@ -338,6 +350,18 @@ class AdjuntoProyectoController extends Controller {
 					AdjuntoUsuario::where('codigo_adjunto', '=', $attachedUser->codigo_adjunto)->where('codigo_usuario', '=', $attachedUser->codigo_usuario)
 						->update(['codigo_estado' => Estado::getState('removed')]);
 
+						//Log
+					$user = Usuario::find(\Auth::user()->codigo_usuario);
+					$log = 'activitylog.archives.delete';
+					activity()
+						->performedOn($user)
+						->withProperties([
+								'attributes' => [
+									'project' => Input::get('name_project')
+								]
+						])
+						->log($log);
+						
 					DB::commit();
 					return Response::json(array('success' => true, 'msg' => 'Archivo borrado'));
 				//}

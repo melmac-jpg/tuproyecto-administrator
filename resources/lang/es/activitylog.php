@@ -112,7 +112,11 @@ return [
 	  'deactivated' => 'Se ha desactivado la Industria <strong>:industry</strong>',
   ],
   'etapa' => [
-	'activated' => 'Se ha activado la Etapa <strong>:etapa</strong>',
-	'deactivated' => 'Se ha desactivado la Etapa <strong>:etapa</strong>',
-],
+		'activated' => 'Se ha activado la Etapa <strong>:etapa</strong>',
+		'deactivated' => 'Se ha desactivado la Etapa <strong>:etapa</strong>',
+	],
+	'archives' => [
+		'add'		=> 'Se agregaron archivos al proyecto <strong>:project</strong>',
+		'delete' 	=> 'Se han eliminado archivos al proyecto <strong>:project</strong>'
+	],
 ];

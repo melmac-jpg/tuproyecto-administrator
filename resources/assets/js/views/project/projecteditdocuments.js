@@ -220,7 +220,8 @@ app || (app = {});
                     },
                     params: {
                         '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_usuario': $('#codigo_usuario').val()
+                        'codigo_usuario': $('#codigo_usuario').val(),
+                        'name_project': $('#name_project').val()
                     },
                     forceConfirm: true,
                     confirmMessage: window._tp.confirmMessage
@@ -338,7 +339,7 @@ app || (app = {});
 
 			var params = {
 				'_token': $('meta[name="csrf-token"]').attr('content'),
-				//'codigo_usuario': this.model.get('codigo_usuario'),
+				'name_project': $('#name_project').val(),
 				'codigo_usuario': $('#codigo_usuario').val(),
 				'codigo_documento': $itemFile.find('select[name="codigo_documento"]').val(),
 				'codigo_privacidad_contenido': $itemFile.find('select[name="codigo_privacidad_contenido"]').val()
