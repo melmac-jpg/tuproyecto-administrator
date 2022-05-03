@@ -3,6 +3,7 @@
 namespace App\Models\Param;
 
 use Illuminate\Database\Eloquent\Model;
+use Cache;
 
 class Documento extends Model
 {
@@ -33,7 +34,26 @@ class Documento extends Model
 		    case 'document': return 6;
 		    case 'summary': return 6;
 		    case 'curriculum': return 10;
+			case 'photocopy': return 11;
 			default: return 'Not document identified';
 		endswitch;
     }
+
+	public static function getDocuments($class)
+	{
+		//$cache = sprintf('_%s_%s_%s', 'documents', $class, session('institution')->codigo_institucion);
+		//if (Cache::has($cache)) {
+		//	return Cache::get($cache);
+		//}
+
+		//return Cache::rememberForever($cache, function() use($class) {
+			$query = Documento::query();
+			$query->join('param.institucion_documento', 'documento.codigo_documento', '=', 'institucion_documento.codigo_documento');
+			$query->where('codigo_institucion', session('institution')->codigo_institucion);
+			$query->where('clasificacion_documento_institucion', Documento::getClass($class));
+			$query->where('codigo_estado', 8);
+			$query->orderby('nombre_documento','asc');
+			return $query->get();
+		//});
+	}
 }

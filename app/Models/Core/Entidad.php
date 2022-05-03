@@ -60,6 +60,37 @@ class Entidad extends Model
 		return $query->first();
 	}
 
+	public static function getEntitys($entity)
+	{
+		$query = Entidad::query();
+        $query->select('entidad.*', 'usuario.*');
+		$query->join('seguridad.usuario', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->join('core.usuario_institucion', function($join){
+        $join->on('entidad.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
+            ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+        });
+		$query->join('core.clase_emprendimiento_insti', function($join) {
+            $join->on('entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti')
+                ->where('clase_emprendimiento_insti.codigo_institucion', '=',session('institution')->codigo_institucion)
+                ->where('clase_emprendimiento_insti.codigo_estado', '=', Estado::getState('active'));
+        });
+        $query->join('param.institucion', 'institucion.codigo_institucion', '=', 'usuario_institucion.codigo_institucion');
+        $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
+
+        // Founder City / Country
+        $query->join('seguridad.usuario as founder', 'entidad.seg_codigo_usuario', '=', 'founder.codigo_usuario');
+
+        // User City / Country
+		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
+		//$query->where('entidad.codigo_usuario', '=', $entity);
+		$query->where('usuario.nickname_usuario', '=', $entity);
+        $query->where('usuario.codigo_estado', '=', Estado::getState('active'));
+
+		return $query->first();
+	}
+
 	/**
 	 * Type user list
 	 *

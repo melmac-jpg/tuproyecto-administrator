@@ -5,7 +5,7 @@ namespace App\Models\Core;
 use Input;
 
 use Illuminate\Database\Eloquent\Model;
-
+use Cache;
 class PrivacidadContenido extends Model
 {
 	/**
@@ -61,4 +61,18 @@ class PrivacidadContenido extends Model
 		}
 		return $data;
 	}
+
+	public static function getPrivacyContent()
+    {
+        $cache = sprintf('_%s', 'privacy_content');
+        if (Cache::has($cache)) {
+            return Cache::get($cache);
+        }
+
+        return Cache::rememberForever($cache, function() {
+            $query = PrivacidadContenido::query();
+            $query->orderby('codigo_privacidad_contenido','asc');
+            return $query->get();
+        });
+    }
 }
