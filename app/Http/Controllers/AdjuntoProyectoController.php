@@ -65,7 +65,7 @@ class AdjuntoProyectoController extends Controller {
 	 * @return Response
 	 */
 	public function store()
-	{
+	{//dd('store ', Input::get('qqfilename'));
 		if (Request::ajax()) {
 			$data = Input::all();
 			// Decrypt src-params
@@ -115,7 +115,7 @@ class AdjuntoProyectoController extends Controller {
 				}
 
 				$attached = null;
-
+			//	dd(Input::file('file')->getClientOriginalName());
 
 	        		if(Request::has('codigo_tipo_adjunto') && Request::get('codigo_tipo_adjunto') == TipoAdjunto::getTypeAttached('gallery')) {
 
@@ -129,13 +129,13 @@ class AdjuntoProyectoController extends Controller {
 
 	        		}elseif (Request::hasFile('file')) {
 						$file = Input::file('file');
-						$result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'document');
+						$result = Adjunto::upload($file->getRealPath(), Input::get('qqfilename'), 'document');
 						if(is_object($result) && $result->success === true) {
 				   			// Adjunto
 				   			$attached = new Adjunto();
 							$attached->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('document');
 				   			$attached->direccion_adjunto = $result->file_path;
-							$attached->nombre_adjunto = $file->getClientOriginalName();
+							$attached->nombre_adjunto = Input::get('qqfilename');
                             $attached->fecha_adjunto = date('Y-m-d H:i:s');
 				   			$attached->save();
 						}
