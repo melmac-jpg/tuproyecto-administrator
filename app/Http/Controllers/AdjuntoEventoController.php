@@ -24,7 +24,8 @@ use Request,
     App\Models\Param\Institucion,
     App\RegistroFaseUsuario,
     Custom\Innpulsa,
-    stdClass;
+    stdClass,
+	App\Http\Requests\StoreArchivesAttendance;
 
 class AdjuntoEventoController extends Controller {
 
@@ -67,8 +68,10 @@ class AdjuntoEventoController extends Controller {
 	 *
 	 * @return Response
 	 */
-	public function store()
+	public function store(StoreArchivesAttendance $request)
 	{
+		$validated = $request->validated();
+
 		if (Request::ajax()) {
 			$data = Input::all();
 			// Decrypt src-params
@@ -146,7 +149,7 @@ class AdjuntoEventoController extends Controller {
 
 
 				if($attached instanceof Adjunto) {
-
+					$data['codigo_documento'] = $codigo_documento;
 					// Adjunto Evento
 					$attachedEvent = new AdjuntoEvento;
 					$attachedEvent->fill($data);
