@@ -933,7 +933,7 @@
 		{!! Form::open(array('route' => 'adjunto.evento.index', 'data-abide' => '', 'id' => 'form-edit-project-documents')) !!}
 			<div class="row">
 				<div 
-					class="col-xs-12 col-sm-4 col-md-12  text-center"
+					class="col-xs-12 col-sm-12 col-md-12  text-center"
 					style=""
 				>
 					<h4>
@@ -949,7 +949,7 @@
 				</div>
 			</div>
 			<div class="row">
-				<div class="col-xs-12 col-sm-4 col-md-12 columns">
+				<div class="col-xs-12 col-sm-12 col-md-12">
 					<div id="fnuploader-attach-file" class="uploader-attachments"></div>
 				</div>
 			</div>
@@ -1014,7 +1014,7 @@
 						</div>
 					</div>
 					<div class="row">
-						<div class="col-md-12 columns">
+						<div class="col-sm-12 col-md-12 columns">
 							<span class="qq-upload-spinner-selector qq-upload-spinner-circle"></span>
 							<img class="qq-thumbnail-selector" qq-max-size="50" qq-server-scale>
 							<a class="preview-link" target="_blank">
@@ -1029,52 +1029,7 @@
 							<button id="clean-upload" class="qq-btn qq-upload-delete-selector qq-upload-delete">Borrar</button>
 							<span role="status" class="qq-upload-status-text-selector qq-upload-status-text"></span>
 						</div>
-						<div class="col-md-6 columns qq-hide">
-							<div
-								class="row"
-								style="font-size: 10px;"
-							>
-								<div class="col-xs-12  col-sm-4 col-md-6">
-									<label class="label-codigo-documento dark-text" for="codigo_documento">
-										Tipo de documento
-									</label>
-									<select
-										name="codigo_documento"
-										id="codigo_documento"
-										class="browser-default valid  form-control parsley-success"
-										required
-										data-placeholder="Tipo"
-										placeholder="Tipo">
-										@foreach( App\Models\Param\Documento::getDocuments('entity') as $document)
-											<option
-												value="{{ $document->codigo_documento }}">
-												{{ $document->nombre_documento }}
-											</option>
-										@endforeach
-									</select>
-								</div>
-								<div class="col-xs-12  col-sm-4 col-md-6">
-									<label class="label-codigo_privacidad dark-text">
-										Privacidad
-										<select
-											name="codigo_privacidad_contenido"
-											id="codigo_privacidad_contenido"
-											class="browser-default valid form-control parsley-success"
-											required
-											data-placeholder="Privacidad"
-											placeholder="Privacidad">
-											@foreach( App\Models\Core\PrivacidadContenido::getPrivacyContent() as $item)
-												<option
-													value="{{ $item->codigo_privacidad_contenido }}"
-													{{ App\Models\Core\PrivacidadContenido::getPrivacy('public') == $item->codigo_privacidad_contenido ? 'selected' : '' }}>
-													{{ $item->nombre_privacidad_contenido }}
-												</option>
-											@endforeach
-										</select>
-									</label>
-								</div>
-							</div>
-						</div>
+				 
 					</div>
 				</li>
 			</ul>
