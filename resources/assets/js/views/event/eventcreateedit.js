@@ -265,6 +265,17 @@ app || (app = {});
                 this.$sendInvitationAll.hide();
 
                 this.renderGuests();
+                
+                //renderizar carga de archivo evidencias
+                this.$wrapperDocuments = this.$('#wrap-documents');
+                this.EventAttachedDocuments = new app.EventAttachedDocuments({
+                    el: this.$wrapperDocuments,
+                    parameters: {
+                        //
+                    }
+                });
+                //end renderizar carga de archivo evidencias
+
             }
         },
 
