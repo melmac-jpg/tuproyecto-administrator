@@ -264,55 +264,8 @@ class AdjuntoEventoController extends Controller {
 	 * @return Response
 	 */
 	public function update($id)
-	{
-		// if (Request::ajax()) {
-			DB::beginTransaction();
-			try {
-				if(!Request::has('codigo_usuario')) {
-					throw new \Exception("Error recuperando codigo de usuario");
-				}
+	{dd('en update');
 
-				// Decrypt src-params
-				list($codigo_usuario) = TuProyecto::decryptSrcParams(Input::get('codigo_usuario'));
-				if(!$codigo_usuario || !is_numeric($codigo_usuario)) {
-					abort(403);
-				}
-
-				$user = Usuario::find($codigo_usuario);
-				if(!$user instanceof Usuario) {
-		            abort(404);
-				}
-
-				// Validate users update attach
-				if(in_array(Auth::user()->codigo_usuario, $user->getAllowedUsers())) {
-
-					// Decrypt src-params
-					list($codigo_adjunto) = TuProyecto::decryptSrcParams($id);
-					if(!$codigo_adjunto || !is_numeric($codigo_adjunto)) {
-						abort(403);
-					}
-
-					$attached = Adjunto::find($codigo_adjunto);
-					if(!$attached instanceof Adjunto) {
-						abort(404);
-					}
-
-					$attached->direccion_adjunto = Request::get('direccion_adjunto');
-					$attached->save();
-
-					DB::commit();
-					return Response::json(['success' => true]);
-				}
-
-				DB::rollback();
-				abort(403);
-			}catch(\Exception $e){
-				DB::rollback();
-				Log::error($e->getMessage());
-				return Response::json(['success' => false, 'errors' => trans('app.exception')]);
-			}
-		// }
-    	// abort(404);
 	}
 
 
