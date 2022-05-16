@@ -119,4 +119,8 @@ return [
 		'add'		=> 'Se agregaron archivos al proyecto <strong>:project</strong>',
 		'delete' 	=> 'Se han eliminado archivos al proyecto <strong>:project</strong>'
 	],
+	'attendance' => [
+		'add'		=> 'Se agregó archivo de asistencia al evento <strong>:event</strong>',
+		'delete' 	=> 'Se ha eliminado un archivo de asistencia del evento <strong>:event</strong>'
+	],
 ];

@@ -192,28 +192,17 @@ class AdjuntoEventoController extends Controller {
 						}
 					}
 
-					/*$totalDocuments = AdjuntoUsuario::query();
-					$totalDocuments->where('codigo_usuario', $user->codigo_usuario);
-					$totalDocuments->whereIn('codigo_documento', [
-																	Documento::getTypeDocument('rut'),
-																	Documento::getTypeDocument('photocopy'),
-																	Documento::getTypeDocument('chamberCommerce')
-																]);*/
-					//if ($totalDocuments->count() === 3 ) {
-						//Innpulsa::sendEmailsDocumentsToResponsables($codigo_usuario);
-					//}
-
 					//Log
 					$user = Usuario::find(\Auth::user()->codigo_usuario);
-					$log = 'activitylog.archives.add';
-					/*activity()
+					$log = 'activitylog.attendance.add';
+					activity()
 						->performedOn($user)
 						->withProperties([
 								'attributes' => [
-									'project' => Input::get('name_project')
+									'event' => $evento->nombre_evento
 								]
 						])
-						->log($log);*/
+						->log($log);
 
 					// Commit Transaction
 					DB::commit();
@@ -276,7 +265,7 @@ class AdjuntoEventoController extends Controller {
 	 * @return Response
 	 */
 	public function destroy($id)
-	{//dd('destroy ', Input::all(),  $id);
+	{
 		if (Request::ajax()) {
 			DB::beginTransaction();
 			try {
@@ -310,16 +299,16 @@ class AdjuntoEventoController extends Controller {
 						->update(['codigo_estado' => Estado::getState('removed')]);
 
 						//Log
-				/*	$user = Usuario::find(\Auth::user()->codigo_usuario);
-					$log = 'activitylog.archives.delete';
+					$user = Usuario::find(\Auth::user()->codigo_usuario);
+					$log = 'activitylog.attendance.delete';
 					activity()
 						->performedOn($user)
 						->withProperties([
 								'attributes' => [
-									'project' => Input::get('name_project')
+									'event' => $evento->nombre_evento
 								]
 						])
-						->log($log);*/
+						->log($log);
 						
 					DB::commit();
 					return Response::json(array('success' => true, 'msg' => 'Archivo borrado'));
