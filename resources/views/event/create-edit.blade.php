@@ -888,6 +888,26 @@
 			    {!! Form::close() !!}
 		   	</div>
 			<br/>
+			<!-- file upload -->
+			<div class="content well" id="project-document">
+				<div class="row">
+					<div class="small-12 col-md-12 columns">
+						<div class="panel-info with-title">
+							<div id="project-documents-container" class="editable-item">
+								<!--<h5 class="title-panel text-left">
+									<i class="fa fa-paperclip"></i> <span class="field-text">Documentos</span>
+								</h5>-->
+								<input type="hidden" id="codigo_evento" value="{{ $event->codigo_evento }}">
+								<section id="wrap-documents" class="">
+									{{-- Render  Documents --}}
+								</section>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!--end file upload-->
+
             <!-- start user assist control -->
             <div class="table-responsive">
 				<table id="assist-control-event-search-table" class="table table-striped table-bordered" data-page-length="15">
@@ -907,6 +927,116 @@
 			</div>
       	</div>
 	</script>
+
+	<script type="text/template" id="edit-project-documents-form-tpl">
+
+		{!! Form::open(array('route' => 'adjunto.evento.index', 'data-abide' => '', 'id' => 'form-edit-project-documents')) !!}
+			<div class="row">
+				<div 
+					class="col-xs-12 col-sm-12 col-md-12  text-center"
+					style=""
+				>
+					<h4>
+						<i class="fa fa-paperclip"></i>
+						Archivos adjuntos
+					</h4>
+			 
+					<p class="">
+						En esta sección puedes adjuntar la evidencia de asistencia, 
+						editar el nombre del archivo o borrar el achivo previamente cargado.
+					</p>
+		 
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-xs-12 col-sm-12 col-md-12">
+					<div id="fnuploader-attach-file" class="uploader-attachments"></div>
+				</div>
+			</div>
+		 
+				<div
+					class="row save-section"
+					style="justify-content: center;margin-top: 5px;"
+				>
+					<div class="">
+						{!! Form::submit('Cargar archivos', array('class' => 'btn btn-success btn-block sky-blue btn-shadow radius')) !!}
+					</div>
+				</div>
+	 
+		{!! Form::close() !!}
+
+	</script>
+
+	{{-- Template attachments file uploader --}}
+<script type="text/template" id="qq-attachments-template">
+
+	<div class="qq-uploader-selector qq-uploader qq-uploader-attachments" qq-drop-area-text="Documentos">
+		<div
+			class="row"
+			style="justify-content: center;"
+		>
+			<div class="clases borradas">
+				<div id="button-upload" class="qq-upload-button-selector qq-upload-btn-file btn btn-success btn-block">
+					<div>Selecciona tu archivo</div>
+				</div>
+			</div>
+		</div>
+		<div id="bar-progress" class="qq-total-progress-bar-container-selector qq-total-progress-bar-container">
+			<div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="qq-total-progress-bar-selector qq-progress-bar qq-total-progress-bar"></div>
+		</div>
+		<div class="qq-upload-drop-area-selector qq-upload-drop-area" qq-hide-dropzone>
+			<span class="qq-upload-drop-area-text-selector"></span>
+		</div>
+		<span class="qq-drop-processing-selector qq-drop-processing">
+			<span>Processing dropped files...</span>
+			<span class="qq-drop-processing-spinner-selector qq-drop-processing-spinner"></span>
+		</span>
+		<div class="content-list-attachments scroll-general-v">
+			<ul
+				class="qq-upload-list-selector qq-upload-list-attachments"
+				aria-live="polite"
+				aria-relevant="additions removals"
+				style="list-style: none;padding: 0;"
+			>
+				<li
+					style="padding: 5px;
+						   border-style: dotted;
+						   border-width: 1px;"
+				>
+					<div class="qq-progress-bar-container-selector">
+						<div
+							role="progressbar"
+							aria-valuenow="0"
+							aria-valuemin="0"
+							aria-valuemax="100"
+							class="qq-progress-bar-selector qq-progress-bar"
+						>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-sm-12 col-md-12 columns">
+							<span class="qq-upload-spinner-selector qq-upload-spinner-circle"></span>
+							<img class="qq-thumbnail-selector" qq-max-size="50" qq-server-scale>
+							<a class="preview-link" target="_blank">
+								<span class="qq-upload-file-selector qq-upload-file"></span>
+							</a>
+							<span class="qq-upload-size-selector qq-upload-size"></span>
+
+							<span class="qq-edit-filename-icon-selector qq-edit-filename-icon" aria-label="Edit filename"></span>
+							<input class="qq-edit-filename-selector qq-edit-filename" tabindex="0" type="text">
+							<button class="qq-btn qq-upload-cancel-selector qq-upload-cancel">Cancelar</button>
+							<button class="qq-btn qq-upload-retry-selector qq-upload-retry">Procesar de nuevo</button>
+							<button id="clean-upload" class="qq-btn qq-upload-delete-selector qq-upload-delete">Borrar</button>
+							<span role="status" class="qq-upload-status-text-selector qq-upload-status-text"></span>
+						</div>
+				 
+					</div>
+				</li>
+			</ul>
+		</div>
+	</div>
+</script>
+
 
 	{{-- Render template guest grid --}}
 	<script type="text/template" id="guest-event-grid-tpl">

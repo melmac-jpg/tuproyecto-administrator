@@ -226,6 +226,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('documentador', 'AdjuntoDocumentadorController', ['only' => ['index', 'store']]);
 		Route::resource('usuario', 'AdjuntoUsuarioController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('proyecto', 'AdjuntoProyectoController', ['only' => ['index', 'store', 'update', 'destroy']]);
+		Route::resource('evento', 'AdjuntoEventoController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('cursos', 'AdjuntoCursosController', ['only' => ['index', 'store', 'update', 'destroy']]);
 	});
 	Route::resource('adjuntos', 'AdjuntoConvocatoriaController', ['only' => ['index', 'store', 'update', 'destroy']]);
