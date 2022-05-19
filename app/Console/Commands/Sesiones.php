@@ -76,7 +76,8 @@ class Sesiones extends Command
           'mentoria.fecha_finalizo_mentoria',
           'mentoria.codigo_mentoria as codigo_sesion',
           'mentoria.codigo_estado',
-          'mentoria.descripcion_mentoria'
+          'mentoria.descripcion_mentoria',
+          'mentoria.duration_mentoring'
       );
       $query->join('aprende.mentoria_institucion as mi', 'mentoria.codigo_mentoria', '=', 'mi.codigo_mentoria');
       $query->join('core.asesoria as asesoria', 'mentoria.codigo_asesoria', '=', 'asesoria.codigo_asesoria');
@@ -172,7 +173,8 @@ class Sesiones extends Command
             'Observaciones',
             'Estado de la sesión',
             'Aceptación de la sesión',
-            'Acuerdos/Plan de acción'
+            'Acuerdos/Plan de acción',
+            'Horas de la sesión',
           );
 
           $sheet->rows(array(
@@ -197,6 +199,16 @@ class Sesiones extends Command
               $value->codigo_estado = 'Pendiente';
             }
 
+            if ($value->duration_mentoring != '') {
+                $cadena = explode(',', trim($value->duration_mentoring));
+                if ($cadena[0] == '') {
+                    $cadena[0] = 0;
+                }
+                if ($cadena[1] == '') {
+                    $cadena[1] = 1;
+                }
+                $value->duration_mentoring = "$cadena[0] horas y $cadena[1] minutos";
+            };
 
             $sheet->appendRow([
               $value->codigo_sesion,
@@ -218,6 +230,7 @@ class Sesiones extends Command
               $value->codigo_estado,
               $value->aceptacion_sesion,
               $value->acuerdos_plan_accion,
+              $value->duration_mentoring,
             ]);
           }
         });
