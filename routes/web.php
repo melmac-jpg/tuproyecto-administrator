@@ -81,7 +81,7 @@ Route::group(['middleware' => 'auth'], function()
     	Route::get('enviarterminosmentor/{usuario}', ['as' => 'terminos.enviar', 'uses' => 'ProfileMentorController@sendMentorTerms']);
 	});
 	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'store', 'show', 'destroy', 'update']]);
-
+	Route::get('mentoriasesiones', ['as' => 'mentoriasesiones', 'uses' => 'AsesoriaController@getSessionMentorings']);
 	/*
 		| Prefix convocatoria
 	*/
