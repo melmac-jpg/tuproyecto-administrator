@@ -12,7 +12,7 @@ app || (app = {});
     app.MentorDetailView = Backbone.View.extend({
         el: '#mentor-content',
         events: {
-            //
+            'click #sessions-tab': 'renderTableListSessions',
         },
         parameters: {
             codigo_asesoria: null
@@ -28,6 +28,8 @@ app || (app = {});
 
             //Init Attribute
             this.discussionList = new app.DiscussionMentoringList();
+
+            this.sessionsListView = new app.SessionsListView();
         },
 
         /*
@@ -48,7 +50,14 @@ app || (app = {});
                     }
                 }
             });
-        }
+        },
+
+        /**
+         * reference to views
+         */
+        renderTableListSessions: function () {
+            this.sessionsListView.render();
+        },
     });
 
 })(jQuery, this, this.document);

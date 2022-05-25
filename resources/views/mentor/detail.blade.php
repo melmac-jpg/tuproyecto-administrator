@@ -21,6 +21,18 @@
 						</li>
 						<li role="presentation"><a href="#tab_entrepreneur" id="mentors-tab" role="tab" data-toggle="tab" aria-expanded="false">Emprendedor</a>
 						</li>
+						<li
+							role="presentation">
+							<a
+								href="#tab_sessions"
+								id="sessions-tab"
+								role="tab"
+								data-toggle="tab"
+								aria-expanded="false"
+							>
+								Sesiones
+							</a>
+						</li>
 					</ul>
 					<div id="myTabContent" class="tab-content">
 				  		<div role="tabpanel" class="tab-pane fade active in" id="tab_mentoring" aria-labelledby="mentoring-tab">
@@ -197,6 +209,33 @@
 									</div>
 								</div>
 							@endif
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_sessions" aria-labelledby="mentors-tab">
+	
+									<div class="row" id="sessions-content">
+										<div class="col-md-12 col-sm-12 col-xs-12">
+											<div class="table-responsive">
+												<input id="codigo_asesoria" type="hidden" value="{{ $mentor->codigo_asesoria }}"/>
+												<table id="sessions-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+													<thead>
+													<tr class="headings">
+														<th class="column-title">Codigo sesión</th>
+														<th class="column-title">Titulo de la sesión</th>
+														<th class="column-title">Fecha programada de sesión</th>
+														<th class="column-title">Fecha de finalización</th>
+														<th class="column-title">Fecha de aceptación</th>
+														<th class="column-title">Estado</th>
+														<th class="column-title">Horas de duración</th>
+													</tr>
+													</thead>
+													<tbody >
+													<!-- Render view  -->
+													</tbody>
+												</table>
+											</div>
+										</div>
+									</div>
+								 
 						</div>
 					</div>
                 </div>

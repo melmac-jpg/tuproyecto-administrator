@@ -8,9 +8,16 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use SendEmail, TuProyecto, Log, DB, Auth;
+use SendEmail, TuProyecto, Log, DB, Auth, Datatables;
 
-use App\Models\Core\Asesoria, App\Models\Core\TemaMentoria, App\Models\Core\Estado , App\Models\Seguridad\Usuario, App\Models\Aprende\AsesoriaInstitucion, App\Models\Core\Entidad, App\Models\Aprende\EvaluacionAsesoria;
+use App\Models\Core\Asesoria,
+	App\Models\Core\TemaMentoria,
+	App\Models\Core\Estado ,
+	App\Models\Seguridad\Usuario,
+	App\Models\Aprende\AsesoriaInstitucion,
+	App\Models\Core\Entidad,
+	App\Models\Aprende\EvaluacionAsesoria,
+	App\Models\Aprende\Mentoria;
 
 use App\Models\Bita\LogActivity;
 use App\Models\Param\TerminosCondiciones;
@@ -307,4 +314,18 @@ class AsesoriaController extends Controller
 
 		return response()->json(['success' => true, 'message' => 'Se ha removido correctamente el mentor !!']);
     }
+
+	public function getSessionMentorings(Request $request)
+	{//dd('sesion ' ,$request->ajax());
+ 
+		if($request->ajax()){
+			//if($request->has('entity') && !empty($request->entity)){
+			$sesiones = Mentoria::getSessions($request->codigo_asesoria);
+
+		    return Datatables::of($sesiones)->make(true);
+
+			//}
+
+		}
+	}
 }
