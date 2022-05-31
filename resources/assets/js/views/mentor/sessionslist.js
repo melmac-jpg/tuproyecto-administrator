@@ -93,13 +93,12 @@ app || (app = {});
                             [ 0, 'asc' ]
                         ],
                         columnDefs: [
-                        /* {
-                                targets: 0,
+                            {
+                                targets: 5,
                                 render: function ( data, type, full, row ) {
-                                    var ucFirst = full.codigo_asesoria;
-                                    return '<a href="' + window.Misc.urlFull(Route.route('mentoria.show', {mentorium: full.codigo_asesoria}) ) + '" title="Ver mentoría" style="color:#3FC1A5">'+ucFirst+'</a>';
+                                    return window._tp.getStateName[data];
                                 }
-                            },*/
+                            },
                             {
                                 targets: 6,
                                 className: 'text-center',
