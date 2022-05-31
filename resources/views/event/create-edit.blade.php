@@ -897,10 +897,12 @@
 								<!--<h5 class="title-panel text-left">
 									<i class="fa fa-paperclip"></i> <span class="field-text">Documentos</span>
 								</h5>-->
-								<input type="hidden" id="codigo_evento" value="{{ $event->codigo_evento }}">
-								<section id="wrap-documents" class="">
-									{{-- Render  Documents --}}
-								</section>
+								@if(isset($event))
+									<input type="hidden" id="codigo_evento" value="{{ $event->codigo_evento }}">
+									<section id="wrap-documents" class="">
+										{{-- Render  Documents --}}
+									</section>
+								@endif
 							</div>
 						</div>
 					</div>
