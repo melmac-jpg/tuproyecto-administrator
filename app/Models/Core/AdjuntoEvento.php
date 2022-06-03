@@ -73,7 +73,7 @@ class AdjuntoEvento extends Model {
             'privacidad_contenido.codigo_privacidad_contenido',
             'privacidad_contenido.nombre_privacidad_contenido',
             'documento.codigo_documento',
-            'documento.nombre_documento',
+            'documento.nombre_documento'
             //'usuario.codigo_usuario',
             //DB::raw('(CASE WHEN entidad.codigo_usuario IS NOT NULL THEN true ELSE false END) AS entity')
         );
