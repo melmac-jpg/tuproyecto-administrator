@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Models\BaseModel;
 
-use Log, Validator;
+use Log, Validator, DB;
 
 class Persona extends BaseModel
 {
@@ -85,5 +85,23 @@ class Persona extends BaseModel
 		$this->errors = $validator->errors();
 		return false;
 	}
+
+  public static function getLastName(int $codigo_usuario): String
+  {
+    $query = Persona::query();
+    $query->select(
+      DB::raw("COALESCE(primer_apellido_persona, '')
+        || ' ' || COALESCE(segundo_apellido_persona, '') as apellido")
+    );
+    $query->where('codigo_usuario', $codigo_usuario);
+    $query->orderBy('codigo_persona', 'desc');
+    $data = $query->first();
+
+    if (isset($data->apellido)) {
+      return $data->apellido;
+    }
+    
+    return $data = "";
+  }
 
 }
