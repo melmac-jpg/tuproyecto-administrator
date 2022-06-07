@@ -18,7 +18,8 @@ use App\Models\Core\Producto,
     App\Models\Core\Compra, 
     App\Models\Core\Estado, 
     App\Models\Seguridad\Usuario,
-    App\Models\Core\AdjuntoProducto;
+    App\Models\Core\AdjuntoProducto,
+    App\Models\Core\Persona;
 
 class ProductoController extends Controller
 {
@@ -212,21 +213,35 @@ class ProductoController extends Controller
         }
 
         $query = Producto::query();
-        $query->select('producto.*', 'nombre_estado', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'nombre_clase_producto', 'usuario.correo_electronico', DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"), 'entity.nombre_usuario as nombre_entidad');
+        $query->select(
+            'producto.*',
+            'nombre_estado',
+            'nombre_categoria_producto',
+            'nombre_cat_padre_producto',
+            'nombre_clase_producto',
+            'usuario.correo_electronico',
+            'usuario.nombre_usuario',
+            /*DB::raw("(usuario.nombre_usuario || ' '
+                || COALESCE(persona.primer_apellido_persona, '')
+                || ' ' || COALESCE(persona.segundo_apellido_persona, ''))
+                as nombre_usuario"),*/
+            'entity.nombre_usuario as nombre_entidad'
+        );
+        $query->join('seguridad.usuario as entity', 'producto.seg_codigo_usuario', '=', 'entity.codigo_usuario');
+        $query->join('seguridad.usuario', 'producto.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->join('core.clase_producto', 'producto.codigo_clase_producto', '=', 'clase_producto.codigo_clase_producto');
 
-        $query->join('core.categoria_producto_insti', function($join) {
+        $query->leftJoin('core.categoria_producto_insti', function($join) {
             $join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
                 ->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
                 ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
         });
 
-		$query->join('seguridad.usuario as entity', 'producto.seg_codigo_usuario', '=', 'entity.codigo_usuario');
-		$query->join('seguridad.usuario', 'producto.codigo_usuario', '=', 'usuario.codigo_usuario');
-		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
-        $query->join('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
+        $query->leftJoin('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
         $query->leftJoin('core.cat_padre_producto', 'cat_padre_producto.codigo_cat_padre_producto', '=', 'categoria_producto_insti.codigo_cat_padre_producto');
-        $query->join('core.clase_producto', 'producto.codigo_clase_producto', '=', 'clase_producto.codigo_clase_producto');
         $query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
+		
+       // $query->join('core.persona','producto.codigo_usuario','=','persona.codigo_usuario');
 
         if($request->has('name_product') && !empty($request->name_product)){
             $query->whereRaw("nombre_producto ilike '%".$request->name_product."%'");
@@ -255,6 +270,7 @@ class ProductoController extends Controller
 		$query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
         $query->orderBy('producto.codigo_producto', 'asc');
         $productos = $query->get();
+ 
 
         // Prepare header
         $header = [];
@@ -273,10 +289,12 @@ class ProductoController extends Controller
         $data = collect([]);
         foreach ($productos as $producto)
         {
+            $apellido = Persona::getLastName($producto->codigo_usuario);
+            
             unset($record);
             $record[] = $item;
             $record[] = $producto->nombre_entidad;
-            $record[] = $producto->nombre_usuario;
+            $record[] = $producto->nombre_usuario ." $apellido";
             $record[] = $producto->correo_electronico;
             $record[] = $producto->nombre_producto;
             $record[] = $producto->nombre_cat_padre_producto;
