@@ -132,12 +132,12 @@ class EventoController extends Controller
               }
 
               //crear recordatorio
-             /*if ($request->activar_recordatorio) {
-                  $recordatorio = RecordatorioEvento::create([
-                    'codigo_evento' => $event->codigo_evento,
-                    'enviar' => true
-                  ]);
-              }*/
+             if ($request->activar_recordatorio) {
+                  $recordatorio = new RecordatorioEvento;
+				  $recordatorio->codigo_evento = $event->codigo_evento;
+                  $recordatorio->enviar = true;
+				  $recordatorio->save();
+              }
 
               if ($event instanceof Evento) {
                 if ($request->has('inpMeet')) {
@@ -308,22 +308,22 @@ class EventoController extends Controller
 
 			DB::beginTransaction();
 			try {
-                    //edit recordtorio
-                   /* $recordatorio = RecordatorioEvento::where('codigo_evento', $request->codigo_evento)
-                                                    ->get();
-                    if ($recordatorio->count() > 0) {
-                        $recordatorio = RecordatorioEvento::find($recordatorio[0]->id);
-                        if ($recordatorio->enviar != $request->activar_recordatorio) {
-                        $recordatorio->enviar = !$recordatorio->enviar;
-                        $recordatorio->save();  
-                        }                    
-                    } elseif ($request->activar_recordatorio) {
-                        $recordatorio = RecordatorioEvento::create([
-                            'codigo_evento' => $request->codigo_evento,
-                            'enviar' => true
-                        ]);
-                    }*/
-                    //end edit recordatorios
+				//edit recordtorio
+				$recordatorio = RecordatorioEvento::where('codigo_evento', $request->codigo_evento)
+														->get();
+				if ($recordatorio->count() > 0) {
+					$recordatorio = RecordatorioEvento::find($recordatorio[0]->id);
+					if ($recordatorio->enviar != $request->activar_recordatorio) {
+						$recordatorio->enviar = !$recordatorio->enviar;
+						$recordatorio->save();
+					}
+				} elseif ($request->activar_recordatorio) {
+					$recordatorio = RecordatorioEvento::create([
+						'codigo_evento' => $request->codigo_evento,
+						'enviar' => true
+					]);
+				}
+				//end edit recordatorios
                 
           if ($request->has('codigo_evento') && $request->has('codigo_organizador')) {
             if (!empty($request->codigo_evento) && !empty($request->codigo_organizador)) {
@@ -614,12 +614,13 @@ class EventoController extends Controller
   }
 
   public function getEventType(Request $request) {
-    $typeEventCalendar = Evento::getTypeEvent($request->calendar);
-    if (!count($typeEventCalendar) > 0) {
-      abort(404);
-    }
-
-    return response()->json($typeEventCalendar);
+	if (is_numeric($request->calendar)) {
+		$typeEventCalendar = Evento::getTypeEvent($request->calendar);
+		if (!count($typeEventCalendar) > 0) {
+		abort(404);
+		}
+		return response()->json($typeEventCalendar);
+	}
   }
 
 }
