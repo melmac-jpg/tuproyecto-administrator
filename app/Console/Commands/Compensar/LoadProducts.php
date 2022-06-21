@@ -254,8 +254,8 @@ class LoadProducts extends Command
                             $nueva_persona->primer_apellido_persona = $primer_apellido;
                         if($segundo_apellido!="")
                             $nueva_persona->segundo_apellido_persona = $segundo_apellido;
-                        //if($codigo_ciudad_expedicion!="")
-                        //    $nueva_persona->codigo_ciudad = $codigo_ciudad_expedicion;
+                        if($codigo_ciudad_expedicion!="")
+                            $nueva_persona->codigo_ciudad = $codigo_ciudad_expedicion;
                         $nueva_persona->genero_persona = $codigo_genero;
                         $nueva_persona->save();
                     }
