@@ -164,8 +164,8 @@ class Evento extends BaseModel
 		});
 
 		$query->join('core.tipo_evento_calendario', function($join){
-			$join->on('evento_institucion.codigo_tipo_evento_calendario', '=', 'tipo_evento_calendario.codigo_tipo_evento_calendario')
-				->where('tipo_evento_calendario.codigo_clase_tipo_evento', '=', ClaseTipoEvento::getClass('platform'));
+			$join->on('evento_institucion.codigo_tipo_evento_calendario', '=', 'tipo_evento_calendario.codigo_tipo_evento_calendario');
+				//->where('tipo_evento_calendario.codigo_clase_tipo_evento', '=', ClaseTipoEvento::getClass('platform'));
 		});
 
 		$query->leftJoin('core.seo', function($join){
