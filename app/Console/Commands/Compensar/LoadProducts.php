@@ -104,7 +104,7 @@ class LoadProducts extends Command
 
                 $datos_ciudad = $this->getCityByName($ciudad_expedicion_rep_legal);
 		    	if($datos_ciudad instanceof Ciudad){
-                    $codigo_ciudad_exfecha_nacimientopedicion = $datos_ciudad->codigo_ciudad;                    
+                    $codigo_ciudad_expedicion = $datos_ciudad->codigo_ciudad;                    
 		    	}
 		    	else{                    
                     \Log::info("La ciudad ".$ciudad_expedicion_rep_legal." No existe \n");
