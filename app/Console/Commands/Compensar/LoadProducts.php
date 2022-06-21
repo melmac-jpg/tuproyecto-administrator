@@ -58,7 +58,6 @@ class LoadProducts extends Command
         Excel::load('products.xlsx', function($reader) use($history){
             $results = $reader->get()->toArray();
             foreach($results as $resul){
-                
                 $codigo_institucion = 30;                                                
                 
                 $nit = trim($resul['nit']);
@@ -76,7 +75,7 @@ class LoadProducts extends Command
                 // $departamento = trim($resul['departamento']);
                 
                 $respresentante_legal = trim($resul['respresentante_legal']);
-                $correo_representante_legal = trim($resul['correo_representante_legal']);                
+                $correo_representante_legal = trim($resul['correo_representante_legal']); 
                 $porciones = explode(" ", $respresentante_legal);
                 $nombre = "";
                 $primer_apellido = "";
@@ -166,8 +165,11 @@ class LoadProducts extends Command
                 
                 $usuario = $this->getEmailUsuario($correo_representante_legal);
                 
+                if (isset($correo_representante_legal) && empty($correo_representante_legal)) {
+                    Log::info('salto iteracion');
+                    continue;
+                }
                 if(!$usuario instanceof Usuario){
-                    
                     $data_user = [];
                     $data_user['nombre_usuario'] = $nombre;
                     $data_user['correo_electronico'] = $correo_representante_legal;
@@ -238,7 +240,6 @@ class LoadProducts extends Command
                     array_push($history, "Creo el usuario: ".$correo_representante_legal."\n");                
                 } else{                  
                     $codigo_usuario = $usuario->codigo_usuario;                    
-
                     if($cedula)
                         $usuario->identificacion_usuario = $cedula;
                     $usuario->nombre_usuario = $nombre;
