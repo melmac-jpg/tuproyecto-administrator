@@ -77,7 +77,7 @@ app || (app = {});
                     { data: 'fecha_evento',    name: 'fecha_evento'  }
                 ],
                 order: [
-                    [ 1, 'desc' ]
+                    [ 0, 'desc' ]
                 ],
                 columnDefs: [
                     {
