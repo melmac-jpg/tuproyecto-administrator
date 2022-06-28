@@ -15,7 +15,7 @@
       <b>
         MARÍA ISABEL CARRASCAL ENRIQUEZ<br>
         Gerente<br>
-        Agencia de Empleo y Emprendimiento
+        Agencia de Empleo y Fomento Empresarial
       </b>
     </p>
     <p>
