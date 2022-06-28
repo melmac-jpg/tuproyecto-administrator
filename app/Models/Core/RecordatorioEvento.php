@@ -45,7 +45,7 @@ class RecordatorioEvento extends Model
 			$recordatorio->save();
 			
 			DB::commit();
-			Log::error(sprintf('%s:%s - id %s', 'Recordatorio actualizado -', $id, $e->getMessage()));
+			Log::info(sprintf('%s id %s', 'Recordatorio actualizado -', $id));
 			//return response()->json($response);
 		}catch(\Exception $e){
 			DB::rollback();
