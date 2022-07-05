@@ -90,9 +90,9 @@ class ReportEvents extends Command
 						'Numero de Documento',
 						'Tipo de identificacion',
 						'Ciudad',
-            'Fecha entrega certificado',
-            'Certificado entregado',
-            'Codigo certificado'
+            			'Fecha entrega certificado',
+						'Certificado entregado',
+            			'Codigo certificado'
 					);
 					// Validate if exist Sessions
 
@@ -121,9 +121,9 @@ class ReportEvents extends Command
 								$value->identificacion_usuario,
 								$value->nombre_tipo_identificacion,
 								$value->nombre_ciudad,
-                isset($value->fecha_certificado) ? $value->fecha_certificado : '',
-                isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
-                isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : ''
+                				isset($value->fecha_certificado) ? $value->fecha_certificado : '',
+                				isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
+                				isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : ''
 							);
 
 							// Obtain sessions of Users with Explode
@@ -136,20 +136,20 @@ class ReportEvents extends Command
 								  Init counter in 0 and validate value of Explode ( Session User ), If the index in array exist, and is equal to Session of Event show response if Assist of did not Assist, and increment the counter.
 								*/
 
-                $countSession = 0;
-                foreach ($num_sesion_ev as $itemSession) {
-                  if (isset($num_sesions[$countSession])) {
-                    if ($num_sesions[$countSession] == $itemSession) {
-                      array_push($arrayData, 'Asistio');
+                				$countSession = 0;
+								foreach ($num_sesion_ev as $itemSession) {
+									if (isset($num_sesions[$countSession])) {
+										if ($num_sesions[$countSession] == $itemSession) {
+											array_push($arrayData, 'Asistio');
 
-                      $countSession++;
-                    } else {
-                      array_push($arrayData, 'Sin asistencia');
-                    }
-                  } else {
-                    array_push($arrayData, 'Sin asistencia');
-                  }
-                }
+											$countSession++;
+										} else {
+											array_push($arrayData, 'Sin asistencia');
+										}
+									} else {
+										array_push($arrayData, 'Sin asistencia');
+									}
+								}
 							}
 							$sheet->rows(array(
 								$arrayData
@@ -166,7 +166,7 @@ class ReportEvents extends Command
 						foreach ($data as $value) {
 							$sheet->appendRow([
 								$value->nombre_usuario,
-                $value->primer_apellido_persona.' '.$value->segundo_apellido_persona,
+                				$value->primer_apellido_persona.' '.$value->segundo_apellido_persona,
 								$value->movil_usuario,
 								$value->correo_electronico,
 								$value->identificacion_usuario,
@@ -174,7 +174,7 @@ class ReportEvents extends Command
 								$value->nombre_ciudad,
 								isset($value->fecha_certificado) ? $value->fecha_certificado : '',
 								isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
-                isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : '',
+                				isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : '',
 								'No hay sesiones asignadas para el evento'
 							]);
 						}
