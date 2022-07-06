@@ -51,6 +51,7 @@ class Institucion extends Model
 			case 'muy': return 47;
 			case 'ninojesus': return 59;
 			case 'atrevetemipyme': return 60;
+			case 'rutan': return 61;
 			default: return 'Not institution identified';
 		endswitch;
     }
@@ -111,6 +112,8 @@ class Institucion extends Model
 			$institution = self::institution('ninojesus');
 		}elseif (strpos(Request::getHost(), 'atrevetemipyme') !== false) {
 			$institution = self::institution('atrevetemipyme');
+		}elseif (strpos(Request::getHost(), 'rutan') !== false) {
+			$institution = self::institution('rutan');
 		}
 
 		$institution = self::findOrFail($institution);
