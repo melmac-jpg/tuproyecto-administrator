@@ -7,7 +7,12 @@ namespace App\Console\Commands\Innpulsa;
 use App\Models\Core\Ciudad;
 use App\Models\Core\UsuarioEvento;
 use Illuminate\Console\Command;
-use App\Models\Seguridad\Usuario, App\Models\Core\Evento, App\Models\Core\SesionEvento,  App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
+use App\Models\Seguridad\Usuario,
+	App\Models\Core\Evento,
+	App\Models\Core\SesionEvento,
+	App\Models\Param\Institucion,
+	App\Models\Core\RegistroConvocatoria,
+	App\Models\Core\Estado;
 use DB, Excel, Storage, SendEmail;
 
 class ReportEvents extends Command
@@ -52,7 +57,7 @@ class ReportEvents extends Command
 			$query->select('usuario.nombre_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'usuario.identificacion_usuario', 'usuario.correo_electronico', 'usuario.movil_usuario','tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.asistencia_evento', 'usuario_evento.codigo_evento', 'usuario_institucion.codigo_institucion', 'usuario_institucion.codigo_usuario_institucion',
 				DB::raw("string_agg(asistencia_sesion.codigo_sesion_evento::text, ',') as sesiones_usuario"),
 				DB::raw("string_agg(sesion_evento.numero_sesion::text, ',' ORDER BY sesion_evento.numero_sesion ASC) as num_sesiones"),
-        'usuario_evento.certificado_evento', 'usuario_evento.fecha_certificado', 'usuario_evento.codigo_usuario_evento'
+        		'usuario_evento.certificado_evento', 'usuario_evento.fecha_certificado', 'usuario_evento.codigo_usuario_evento'
 			);
 			$query->leftJoin('core.asistencia_sesion', 'usuario_evento.codigo_usuario_evento', 'asistencia_sesion.codigo_usuario_evento');
 			$query->join('core.usuario_institucion', 'usuario_evento.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
@@ -64,7 +69,7 @@ class ReportEvents extends Command
 			$query->where('usuario_evento.codigo_evento', '=', $this->argument('event'));
 			$query->groupBy('usuario_evento.codigo_usuario_evento','usuario.nombre_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'usuario.identificacion_usuario', 'usuario.correo_electronico', 'usuario.movil_usuario','tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.asistencia_evento', 'usuario_evento.codigo_evento', 'usuario_institucion.codigo_institucion', 'usuario_institucion.codigo_usuario_institucion', 'usuario_evento.certificado_evento', 'usuario_evento.fecha_certificado');
 			$data = $query->get();
-//			dd($data);
+
 			$querySesionOfEvent->select('sesion_evento.codigo_evento',
 				DB::raw("sesion_evento.numero_sesion::text"),
 				DB::raw("sesion_evento.codigo_sesion_evento::text"),
@@ -78,22 +83,37 @@ class ReportEvents extends Command
 			$querySesionOfEvent->orderBy('sesion_evento.numero_sesion', 'asc');
 			$querySesionOfEvent->groupBy('sesion_evento.numero_sesion', 'sesion_evento.codigo_sesion_evento');
 			$dataSessionOfEvent = $querySesionOfEvent->get();
+
+			//facilitator
+			$query = Evento::query();
+			$query->select('facilitator');
+			$query->where('codigo_evento', $this->argument('event'));
+			$facilitator = $query->get()->toArray();
+			$facilitator = $facilitator[0]['facilitator'] ? $facilitator[0]['facilitator'] : '';
+
 			$filename = sprintf('%s_%s.xlsx', 'reporte_evento', date('YmdHms'));
 			$filepath = sprintf('reports/%s/%s/%s', $institution, $user->codigo_usuario, $filename);
-			$file = Excel::create($filename, function($excel) use($data, $dataSessionOfEvent) {
-				$excel->sheet('Reporte evento', function($sheet)  use($data, $dataSessionOfEvent) {
+			$file = Excel::create($filename, function($excel) use($data, $dataSessionOfEvent, $facilitator) {
+				$excel->sheet('Reporte evento', function($sheet)  use($data, $dataSessionOfEvent, $facilitator) {
+					//borders
 					$sheet->setAllBorders('thin');
-					$array = array('Nombres',
+
+					$array = array(
+						'Nombres',
 						'Apellidos',
 						'Celular',
 						'Correo Electronico',
 						'Numero de Documento',
 						'Tipo de identificacion',
 						'Ciudad',
-            'Fecha entrega certificado',
-            'Certificado entregado',
-            'Codigo certificado'
+            			'Fecha entrega certificado',
+						'Certificado entregado',
+            			'Codigo certificado'
 					);
+
+					// Add First Row with title
+					$sheet->prependRow(1,["Facilitador: $facilitator"]);
+
 					// Validate if exist Sessions
 
 					if(count($dataSessionOfEvent) >= 1) {
@@ -121,10 +141,12 @@ class ReportEvents extends Command
 								$value->identificacion_usuario,
 								$value->nombre_tipo_identificacion,
 								$value->nombre_ciudad,
-                isset($value->fecha_certificado) ? $value->fecha_certificado : '',
-                isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
-                isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : ''
+                				isset($value->fecha_certificado) ? $value->fecha_certificado : '',
+                				isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
+                				isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : ''
 							);
+
+							$facilitator = isset($value->facilitator) ? $value->facilitator : '';
 
 							// Obtain sessions of Users with Explode
 
@@ -136,20 +158,20 @@ class ReportEvents extends Command
 								  Init counter in 0 and validate value of Explode ( Session User ), If the index in array exist, and is equal to Session of Event show response if Assist of did not Assist, and increment the counter.
 								*/
 
-                $countSession = 0;
-                foreach ($num_sesion_ev as $itemSession) {
-                  if (isset($num_sesions[$countSession])) {
-                    if ($num_sesions[$countSession] == $itemSession) {
-                      array_push($arrayData, 'Asistio');
+                				$countSession = 0;
+								foreach ($num_sesion_ev as $itemSession) {
+									if (isset($num_sesions[$countSession])) {
+										if ($num_sesions[$countSession] == $itemSession) {
+											array_push($arrayData, 'Asistio');
 
-                      $countSession++;
-                    } else {
-                      array_push($arrayData, 'Sin asistencia');
-                    }
-                  } else {
-                    array_push($arrayData, 'Sin asistencia');
-                  }
-                }
+											$countSession++;
+										} else {
+											array_push($arrayData, 'Sin asistencia');
+										}
+									} else {
+										array_push($arrayData, 'Sin asistencia');
+									}
+								}
 							}
 							$sheet->rows(array(
 								$arrayData
@@ -166,7 +188,7 @@ class ReportEvents extends Command
 						foreach ($data as $value) {
 							$sheet->appendRow([
 								$value->nombre_usuario,
-                $value->primer_apellido_persona.' '.$value->segundo_apellido_persona,
+                				$value->primer_apellido_persona.' '.$value->segundo_apellido_persona,
 								$value->movil_usuario,
 								$value->correo_electronico,
 								$value->identificacion_usuario,
@@ -174,11 +196,12 @@ class ReportEvents extends Command
 								$value->nombre_ciudad,
 								isset($value->fecha_certificado) ? $value->fecha_certificado : '',
 								isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
-                isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : '',
+                				isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : '',
 								'No hay sesiones asignadas para el evento'
 							]);
 						}
 					}
+
 				});
 			})->string('xlsx');
 			// Store file to s3
