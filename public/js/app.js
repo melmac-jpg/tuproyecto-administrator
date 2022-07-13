@@ -23480,10 +23480,6 @@ app || (app = {});
                 'speedClose': 500
             };
 
-            this.$assist_to_event = {
-                'state': false
-            };
-
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
 
@@ -23511,15 +23507,10 @@ app || (app = {});
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
 
-            this.listenTo( this.$assist_to_event, 'change', this.prueba() );
-
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
 
-        },
-        prueba: function () {
-            console.log('prueba');  
         },
         /*
         * Render View Element
@@ -23574,7 +23565,6 @@ app || (app = {});
 
         readyButtonAssist: function () {
             var button;
-            console.log('readyButtonAssist');
             var _this = this;
             $.ajax({
                 url: window.Misc.urlFull( Route.route('evento.participante.index') ),
@@ -23585,7 +23575,6 @@ app || (app = {});
                 },
                 type: 'get',
                 success: function (data) {
-                    console.log(data.data);
                     var assist_to_event;
                     var codigo_asistencia_sesion = [];
                     for (let index = 0; index < data.data.length; index++) {
@@ -23595,15 +23584,11 @@ app || (app = {});
                     }
 
                     for (let index = 0; index < data.data.length; index++) {
-                        console.log(data.data[index].codigo_asistencia_sesion)
-                        console.log(data.data[index])
 
                         if (data.data[index].codigo_asistencia_sesion != null)
                             codigo_asistencia_sesion.push(data.data[index].codigo_asistencia_sesion);
 
                     }
-
-                    console.log(codigo_asistencia_sesion);
                     if (assist_to_event) {
                         button = '<label for="">Desmarcar asistencia de todos</label> <a href="" title="Desmarcar asistencia" class="btn btn-default btn-xs confirm-all-turn" data-turn="false" data-identifier="'+codigo_asistencia_sesion+'"> <i class="fa fa-toggle-on"></i></a>';
                     } else {
@@ -23739,7 +23724,6 @@ app || (app = {});
                 });
                 //end renderizar carga de archivo evidencias
 
-                console.log(this.$assist_to_event);
                 this.readyButtonAssist();
             }
         },
@@ -23853,7 +23837,6 @@ app || (app = {});
                         $('#codigo_tipo_evento_calendario').append($('<option></option>').text('Seleccione...').val(0));
                         //recorremos con el metodo each el objeto
                         $.each(data, function(i) {
-                            console.log('data', data[i]);
                             //Con los parametros que recibimos en nuestro objeto convocatoria creamos las opciones
                             $('#codigo_tipo_evento_calendario').append("<option value=\""+data[i].codigo_tipo_evento_calendario+"\">"+data[i].nombre_tipo_evento+"<\/option>");
                         });
@@ -24280,12 +24263,9 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log(full);
                             if( full.assist_to_event ) {
-                                _this.$assist_to_event.state = true;
                                 return '<a href="" title="Desmarcar asistencia" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-name="'+full.nombre_usuario+'" data-register="'+full.codigo_usuario_evento+'" data-identifier="'+full.codigo_asistencia_sesion+'"> <i class="fa fa-toggle-on"></i></a>';
                             }else {
-                                _this.$assist_to_event.state = false;
                                 return '<a href="" title="Marcar asisencia" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-name="'+full.nombre_usuario+'" data-register="'+full.codigo_usuario_evento+'"> <i class="fa fa-toggle-off"></i></a>';
                             }
                         }
@@ -24524,7 +24504,6 @@ app || (app = {});
          */
         onConfirmAllAssist: function (e){
             e.preventDefault();
-            console.log('confirm todo');
             this.eventAssistControlModel = new app.EventAssistControlModel();
             var dataAssist = [];
             var _this = this;
@@ -24538,13 +24517,11 @@ app || (app = {});
                 },
                 type: 'get',
                 success: function (data) {
-                    console.log(data.data);
                     for (let index = 0; index < data.data.length; index++) {
                         dataAssist.push( data.data[index].codigo_usuario_evento )
                     }
                 }
             });
-            console.log(dataAssist);
             data = {
                 turn: $(e.currentTarget).attr('data-turn'),
                 codigo_evento: this.model.get('codigo_evento'),
@@ -24565,10 +24542,9 @@ app || (app = {});
                 return;
             }
 
-            console.log('contenido ', dataAssist['length'])
             if(data.turn == 'true'){
                 data['codigo_sesion_evento'] = sessionNumber;
-                console.log('en true');
+
                 this.acceptConfirm = new app.ConfirmWindow({
                     model: this.eventAssistControlModel.set(data),
                     parameters: {
@@ -24630,8 +24606,7 @@ app || (app = {});
 
                 data['codigo_asistencia_sesion'] = $(e.currentTarget).attr('data-identifier');
                 data['dataAssist'] = $(e.currentTarget).attr('data-identifier');
-                console.log('data ', data['dataAssist']);
-                console.log('epa');
+
                 this.acceptConfirm = new app.ConfirmWindow({
                     model: this.eventAssistControlModel.set(data),
                     parameters: {
@@ -24640,7 +24615,6 @@ app || (app = {});
                         onConfirm: function () {
                             _this.eventAssistControlModel.destroy({
                                 success: function (data, resp, jqXHR) {
-                                    console.log('si bb', resp);
                                     // response success or error
                                     var text = resp.success
                                             ? (resp.message !== undefined ? resp.message : '...')
@@ -24993,8 +24967,6 @@ app || (app = {});
                             (resp.message !== undefined ? resp.message : '...')
                                 : resp.errors;
 
-                console.log(resp.errors);
-    
                 if( _.isObject( resp.errors ) ) {
     
                     var listError = '<ul>';
@@ -25144,8 +25116,6 @@ app || (app = {});
 
         selectUrlMeeting: function (e) {
             e.preventDefault();
-
-            console.log($(e.currentTarget).val());
 
             if ($(e.currentTarget).val() == 0) {
                 $( ".others_urls_meeting" ).show( "slow");
