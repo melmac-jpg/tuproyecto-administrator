@@ -29,58 +29,144 @@ class ControlAsistenciaController extends Controller
     public function store(Request $request)
     {
 		if($request->ajax()){
-			$userEvent = UsuarioEvento::find($request->codigo_usuario_evento);
-			if(!$userEvent instanceof UsuarioEvento){
-				abort(404);
-			}
-
-			$event = Evento::find($userEvent->codigo_evento);
-			if(!$event instanceof Evento){
-				abort(404);
-			}
-
-			$user = Usuario::select('usuario.codigo_usuario', 'nombre_usuario')
-				->join('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
-				->where('usuario_institucion.codigo_usuario_institucion', $userEvent->codigo_usuario_institucion)->first();
-			if(!$user instanceof Usuario){
-				abort(404);
-			}
 
 			DB::beginTransaction();
 			try {
-				$sessionAssits = new AsistenciaSesion;
-				$sessionAssits->codigo_sesion_evento = $request->codigo_sesion_evento;
-				$sessionAssits->codigo_usuario_evento = $userEvent->codigo_usuario_evento;
-				$sessionAssits->codigo_estado = Estado::getState('active');
-				$sessionAssits->save();
+					if (isset($request->dataAssist) && !empty($request->dataAssist)) {
+						//dd('ooo');
+						foreach ($request->dataAssist as $value) {
+							$request->codigo_usuario_evento = $value;
 
-				if($request->turn){
-					$message = 'Se ha registrado la asistencia correctamente!!';
-					$log = 'activitylog.event.attended';
-				}
+							$userEvent = UsuarioEvento::find($request->codigo_usuario_evento);
+							if(!$userEvent instanceof UsuarioEvento){
+								abort(404);
+							}
 
-				activity()
-					->performedOn($userEvent)
-					->withProperties([
-						'attributes' => [
-							'title' => $event->nombre_evento,
-							'user' => $user->nombre_usuario,
-							'user_id' => $user->codigo_usuario
-						] ])
-					->log($log);
+							//dd($userEvent->codigo_usuario_evento);
+							$event = Evento::find($userEvent->codigo_evento);
+							if(!$event instanceof Evento){
+								abort(404);
+							}
+							//dd($event);
+							$user = Usuario::select('usuario.codigo_usuario', 'nombre_usuario')
+										->join('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
+										->where('usuario_institucion.codigo_usuario_institucion', $userEvent->codigo_usuario_institucion)
+										->first();
+							if(!$user instanceof Usuario){
+								abort(404);
+							}
+							//dd($user);
 
-					activity()
-					->performedOn($userEvent)
-					->causedBy($user)
-					->withProperties([
-						'attributes' => [
-							'title' => $event->nombre_evento,
-						] ])
-					->log('activitylog.event.attended_user');
+							$asistenciaSesion = AsistenciaSesion::where('codigo_usuario_evento', $userEvent->codigo_usuario_evento)
+																->get();
+							//dd(!$asistenciaSesion[0] instanceof AsistenciaSesion);
+							//if($value==9721)
+							//	dd('en key', $userEvent->codigo_usuario_evento, $asistenciaSesion, count($asistenciaSesion));
 
-				// Commit Transaction
-				DB::commit();
-				return response()->json(['success' => true, 'message' => $message]);
+							if(count($asistenciaSesion) == 0){
+								//dd('hlla',$user, $asistenciaSesion[0] , $asistenciaSesion[0] instanceof AsistenciaSesion, $userEvent->codigo_usuario_evento);
+								
+								$sessionAssits = new AsistenciaSesion;
+								$sessionAssits->codigo_sesion_evento = $request->codigo_sesion_evento;
+								$sessionAssits->codigo_usuario_evento = $userEvent->codigo_usuario_evento;
+								$sessionAssits->codigo_estado = Estado::getState('active');
+								$sessionAssits->save();
+
+								//dd('esere ', $request->codigo_usuario_evento);
+
+								if($request->turn){
+									$message = 'Se ha registrado la asistencia correctamente!!';
+									$log = 'activitylog.event.attended';
+								}
+								//dd($request->turn);
+								activity()
+								->performedOn($userEvent)
+								->withProperties([
+									'attributes' => [
+										'title' => $event->nombre_evento,
+										'user' => $user->nombre_usuario,
+										'user_id' => $user->codigo_usuario
+									] ])
+								->log($log);
+
+								activity()
+								->performedOn($userEvent)
+								->causedBy($user)
+								->withProperties([
+									'attributes' => [
+										'title' => $event->nombre_evento,
+									] ])
+								->log('activitylog.event.attended_user');
+
+							} else {
+								/*if($value==9721)
+									dd('en key');
+
+								if ($value==9730) {
+									dd('do key', $userEvent->codigo_usuario_evento);
+								}*/
+							}
+
+						}
+
+					//	dd('fuera');
+						// Commit Transaction
+						DB::commit();
+						//dd('no');
+					} else {
+
+						$userEvent = UsuarioEvento::find($request->codigo_usuario_evento);
+						if(!$userEvent instanceof UsuarioEvento){
+							abort(404);
+						}
+			
+						$event = Evento::find($userEvent->codigo_evento);
+						if(!$event instanceof Evento){
+							abort(404);
+						}
+			
+						$user = Usuario::select('usuario.codigo_usuario', 'nombre_usuario')
+							->join('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
+							->where('usuario_institucion.codigo_usuario_institucion', $userEvent->codigo_usuario_institucion)->first();
+						if(!$user instanceof Usuario){
+							abort(404);
+						}
+
+						$sessionAssits = new AsistenciaSesion;
+						$sessionAssits->codigo_sesion_evento = $request->codigo_sesion_evento;
+						$sessionAssits->codigo_usuario_evento = $userEvent->codigo_usuario_evento;
+						$sessionAssits->codigo_estado = Estado::getState('active');
+						$sessionAssits->save();
+
+						if($request->turn){
+							$message = 'Se ha registrado la asistencia correctamente!!';
+							$log = 'activitylog.event.attended';
+						}
+
+						activity()
+							->performedOn($userEvent)
+							->withProperties([
+								'attributes' => [
+									'title' => $event->nombre_evento,
+									'user' => $user->nombre_usuario,
+									'user_id' => $user->codigo_usuario
+								] ])
+							->log($log);
+
+							activity()
+							->performedOn($userEvent)
+							->causedBy($user)
+							->withProperties([
+								'attributes' => [
+									'title' => $event->nombre_evento,
+								] ])
+							->log('activitylog.event.attended_user');
+
+						// Commit Transaction
+						DB::commit();
+					}
+					
+					return response()->json(['success' => true, 'message' => $message]);
 
 			}catch(\Exception $e){
 				DB::rollback();
@@ -100,52 +186,100 @@ class ControlAsistenciaController extends Controller
     public function destroy(Request $request, $id)
     {
         if($request->ajax()){
-			if(!is_numeric($id)){
-				return response()->json(['success' => false, 'errors' => 'El dato seleccionado no corresponde con la base de datos, verifique.']);
-			}
-
-			$sessionAssits = AsistenciaSesion::find($id);
-			if(!$sessionAssits instanceof AsistenciaSesion){
-				abort(404);
-			}
-
-			$userEvent = UsuarioEvento::find($sessionAssits->codigo_usuario_evento);
-			if(!$userEvent instanceof UsuarioEvento){
-				abort(404);
-			}
-
-			$event = Evento::find($userEvent->codigo_evento);
-			if(!$event instanceof Evento){
-				abort(404);
-			}
-
-			$user = Usuario::select('usuario.codigo_usuario', 'nombre_usuario')
-				->join('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
-				->where('usuario_institucion.codigo_usuario_institucion', $userEvent->codigo_usuario_institucion)->first();
-			if(!$user instanceof Usuario){
-				abort(404);
-			}
-
 			DB::beginTransaction();
 			try {
+				$id = explode(',', $id);
+				//dd($id[0]);
+				if (count($id) > 1) {
+				//	dd('es array');
+					foreach ($id as $value) {
+						if(!is_numeric($value)){
+							return response()->json(['success' => false, 'errors' => 'El dato seleccionado no corresponde con la base de datos, verifique.']);
+						}
+	
+						$sessionAssits = AsistenciaSesion::find($value);
+						if(!$sessionAssits instanceof AsistenciaSesion){
+							abort(404);
+						}
+	
+						$userEvent = UsuarioEvento::find($sessionAssits->codigo_usuario_evento);
+						if(!$userEvent instanceof UsuarioEvento){
+							abort(404);
+						}
+	
+						$event = Evento::find($userEvent->codigo_evento);
+						if(!$event instanceof Evento){
+							abort(404);
+						}
+	
+						$user = Usuario::select('usuario.codigo_usuario', 'nombre_usuario')
+							->join('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
+							->where('usuario_institucion.codigo_usuario_institucion', $userEvent->codigo_usuario_institucion)->first();
+						if(!$user instanceof Usuario){
+							abort(404);
+						}
+	
+						$sessionAssits->benefitsAssist()->delete();
+						$sessionAssits->delete();
+	
+						activity()
+							->performedOn($userEvent)
+							->withProperties([
+								'attributes' => [
+									'title' => $event->nombre_evento,
+									'user' => $user->nombre_usuario,
+									'user_id' => $user->codigo_usuario
+								] ])
+							->log('activitylog.event.removed');
+					}
+					// Commit Transaction
+					DB::commit();
 
-				$sessionAssits->benefitsAssist()->delete();
-				$sessionAssits->delete();
+				} else {
+					//dd('es id');
+					if(!is_numeric($id[0])){
+						return response()->json(['success' => false, 'errors' => 'El dato seleccionado no corresponde con la base de datos, verifique.']);
+					}
 
-				activity()
-					->performedOn($userEvent)
-					->withProperties([
-						'attributes' => [
-							'title' => $event->nombre_evento,
-							'user' => $user->nombre_usuario,
-							'user_id' => $user->codigo_usuario
-						] ])
-					->log('activitylog.event.removed');
+					$sessionAssits = AsistenciaSesion::find($id[0]);
+					if(!$sessionAssits instanceof AsistenciaSesion){
+						abort(404);
+					}
 
-				// Commit Transaction
-				DB::commit();
+					$userEvent = UsuarioEvento::find($sessionAssits->codigo_usuario_evento);
+					if(!$userEvent instanceof UsuarioEvento){
+						abort(404);
+					}
+
+					$event = Evento::find($userEvent->codigo_evento);
+					if(!$event instanceof Evento){
+						abort(404);
+					}
+
+					$user = Usuario::select('usuario.codigo_usuario', 'nombre_usuario')
+						->join('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
+						->where('usuario_institucion.codigo_usuario_institucion', $userEvent->codigo_usuario_institucion)->first();
+					if(!$user instanceof Usuario){
+						abort(404);
+					}
+
+					$sessionAssits->benefitsAssist()->delete();
+					$sessionAssits->delete();
+
+					activity()
+						->performedOn($userEvent)
+						->withProperties([
+							'attributes' => [
+								'title' => $event->nombre_evento,
+								'user' => $user->nombre_usuario,
+								'user_id' => $user->codigo_usuario
+							] ])
+						->log('activitylog.event.removed');
+
+					// Commit Transaction
+					DB::commit();
+				}
 				return response()->json(['success' => true, 'message' => 'Se ha removido la asistencia correctamente.']);
-
 			}catch(\Exception $e){
 				DB::rollback();
 				Log::error(sprintf('%s:%s', 'ControlAsistenciaController:destroy', $e->getMessage()));
