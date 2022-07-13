@@ -33,7 +33,6 @@ class ControlAsistenciaController extends Controller
 			DB::beginTransaction();
 			try {
 					if (isset($request->dataAssist) && !empty($request->dataAssist)) {
-						//dd('ooo');
 						foreach ($request->dataAssist as $value) {
 							$request->codigo_usuario_evento = $value;
 
@@ -41,13 +40,10 @@ class ControlAsistenciaController extends Controller
 							if(!$userEvent instanceof UsuarioEvento){
 								abort(404);
 							}
-
-							//dd($userEvent->codigo_usuario_evento);
 							$event = Evento::find($userEvent->codigo_evento);
 							if(!$event instanceof Evento){
 								abort(404);
 							}
-							//dd($event);
 							$user = Usuario::select('usuario.codigo_usuario', 'nombre_usuario')
 										->join('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
 										->where('usuario_institucion.codigo_usuario_institucion', $userEvent->codigo_usuario_institucion)
@@ -55,30 +51,23 @@ class ControlAsistenciaController extends Controller
 							if(!$user instanceof Usuario){
 								abort(404);
 							}
-							//dd($user);
 
 							$asistenciaSesion = AsistenciaSesion::where('codigo_usuario_evento', $userEvent->codigo_usuario_evento)
 																->get();
-							//dd(!$asistenciaSesion[0] instanceof AsistenciaSesion);
-							//if($value==9721)
-							//	dd('en key', $userEvent->codigo_usuario_evento, $asistenciaSesion, count($asistenciaSesion));
 
 							if(count($asistenciaSesion) == 0){
-								//dd('hlla',$user, $asistenciaSesion[0] , $asistenciaSesion[0] instanceof AsistenciaSesion, $userEvent->codigo_usuario_evento);
-								
+
 								$sessionAssits = new AsistenciaSesion;
 								$sessionAssits->codigo_sesion_evento = $request->codigo_sesion_evento;
 								$sessionAssits->codigo_usuario_evento = $userEvent->codigo_usuario_evento;
 								$sessionAssits->codigo_estado = Estado::getState('active');
 								$sessionAssits->save();
 
-								//dd('esere ', $request->codigo_usuario_evento);
-
 								if($request->turn){
 									$message = 'Se ha registrado la asistencia correctamente!!';
 									$log = 'activitylog.event.attended';
 								}
-								//dd($request->turn);
+
 								activity()
 								->performedOn($userEvent)
 								->withProperties([
@@ -98,21 +87,11 @@ class ControlAsistenciaController extends Controller
 									] ])
 								->log('activitylog.event.attended_user');
 
-							} else {
-								/*if($value==9721)
-									dd('en key');
-
-								if ($value==9730) {
-									dd('do key', $userEvent->codigo_usuario_evento);
-								}*/
 							}
-
 						}
 
-					//	dd('fuera');
 						// Commit Transaction
 						DB::commit();
-						//dd('no');
 					} else {
 
 						$userEvent = UsuarioEvento::find($request->codigo_usuario_evento);
@@ -189,9 +168,7 @@ class ControlAsistenciaController extends Controller
 			DB::beginTransaction();
 			try {
 				$id = explode(',', $id);
-				//dd($id[0]);
 				if (count($id) > 1) {
-				//	dd('es array');
 					foreach ($id as $value) {
 						if(!is_numeric($value)){
 							return response()->json(['success' => false, 'errors' => 'El dato seleccionado no corresponde con la base de datos, verifique.']);
@@ -236,7 +213,6 @@ class ControlAsistenciaController extends Controller
 					DB::commit();
 
 				} else {
-					//dd('es id');
 					if(!is_numeric($id[0])){
 						return response()->json(['success' => false, 'errors' => 'El dato seleccionado no corresponde con la base de datos, verifique.']);
 					}
