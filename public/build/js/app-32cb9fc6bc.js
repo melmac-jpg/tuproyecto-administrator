@@ -23535,7 +23535,7 @@ app || (app = {});
                 this.renderTableOrganizer();
                 this.renderTableUserResponsable();
             }
-            this.readyButtonAssist();
+           // this.readyButtonAssist();
             this.ready();
         },
 
