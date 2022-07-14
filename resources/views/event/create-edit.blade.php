@@ -937,7 +937,10 @@
 			<!--start all assist-->
 			<div class="well">
 					<div class="row">
-		                <div id="buttonAllAssist" class="col-sm-12 col-md-4 col-xs-12 col-sm-offset-12 col-md-offset-9 form-group">
+		                <div
+							id="buttonAllAssist"
+							class="col-sm-12 col-md-4 col-xs-12 col-sm-offset-7 col-md-offset-9 form-group"
+						>
 				        	
 				        </div>
                     </div>
