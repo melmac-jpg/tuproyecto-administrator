@@ -365,23 +365,25 @@
 										</div>
 									</div>
 									<br>
-									<div class="row">
-										<div class="col-xs-12 col-sm-6 col-md-6 ">
-											<label 
-												for="facilitator">
-												Facilidator
-												<span class="required">*</span>
-											</label>
-											<input
-												type="text"
-												name="facilitator"
-												id="facilitator"
-												class="form-control"
-												value="{{ (isset($event)) ? $event->facilitator : '' }}"
-												required
-											/>
+									@if (session('institution')->codigo_institucion == 30)
+										<div class="row">
+											<div class="col-xs-12 col-sm-6 col-md-6 ">
+												<label 
+													for="facilitator">
+													Facilidator
+													<span class="required">*</span>
+												</label>
+												<input
+													type="text"
+													name="facilitator"
+													id="facilitator"
+													class="form-control"
+													value="{{ (isset($event)) ? $event->facilitator : '' }}"
+													required
+												/>
+											</div>
 										</div>
-									</div>
+									@endif
 									<br>
 									<div class="row">
 										<div class="col-md-12">
