@@ -368,9 +368,9 @@
 									@if (session('institution')->codigo_institucion == 30)
 										<div class="row">
 											<div class="col-xs-12 col-sm-6 col-md-6 ">
-												<label 
+												<label
 													for="facilitator">
-													Facilidator
+													Facilitador
 													<span class="required">*</span>
 												</label>
 												<input
