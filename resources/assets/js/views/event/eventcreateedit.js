@@ -171,13 +171,13 @@ app || (app = {});
                 success: function (data) {
                     var assist_to_event;
                     var codigo_asistencia_sesion = [];
-                    for (let index = 0; index < data.data.length; index++) {
+                    for (var index = 0; index < data.data.length; index++) {
                         assist_to_event = data.data[index].assist_to_event;
                         if (!assist_to_event)
                             break;
                     }
 
-                    for (let index = 0; index < data.data.length; index++) {
+                    for (var index = 0; index < data.data.length; index++) {
 
                         if (data.data[index].codigo_asistencia_sesion != null)
                             codigo_asistencia_sesion.push(data.data[index].codigo_asistencia_sesion);
@@ -1111,7 +1111,7 @@ app || (app = {});
                 },
                 type: 'get',
                 success: function (data) {
-                    for (let index = 0; index < data.data.length; index++) {
+                    for (var index = 0; index < data.data.length; index++) {
                         dataAssist.push( data.data[index].codigo_usuario_evento )
                     }
                 }
