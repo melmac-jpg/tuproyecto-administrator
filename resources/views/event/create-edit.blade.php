@@ -340,7 +340,7 @@
 													<input type="text" name="numero_factura" id="numero_factura" class="form-control" value="{{ $event->factura }}">
 												</div>
 												<div class="col-md-4 col-sm-4 col-xs-2">
-													<label for=""> Precio de Factura </label>
+													<label for="">Valor de la factura</label>
 													<input type="number" name="precio_factura" id="precio_factura" class="form-control" value="{{ $event->costo_factura }}">
 												</div>
 											@endif
@@ -362,6 +362,24 @@
                                                     <strong>Activar recordatorio</strong>
                                                 </label>
 											</div>
+										</div>
+									</div>
+									<br>
+									<div class="row">
+										<div class="col-xs-12 col-sm-6 col-md-6 ">
+											<label 
+												for="facilitator">
+												Facilidator
+												<span class="required">*</span>
+											</label>
+											<input
+												type="text"
+												name="facilitator"
+												id="facilitator"
+												class="form-control"
+												value="{{ (isset($event)) ? $event->facilitator : '' }}"
+												required
+											/>
 										</div>
 									</div>
 									<br>

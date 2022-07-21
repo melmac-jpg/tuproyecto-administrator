@@ -58,6 +58,7 @@ class Events extends Command
           'usuario.movil_usuario', 'usuario.correo_electronico','usuario.identificacion_usuario',
           'tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.certificado_evento',
           'usuario_evento.fecha_certificado', 'usuario_evento.codigo_usuario_evento as codigo_certificado',
+          'evento.facilitator',
 	      DB::raw("COUNT(asistencia_sesion.codigo_sesion_evento::text) as asistencia_usuario")
           );
       $query->join('core.evento_institucion', 'evento_institucion.codigo_evento', '=', 'evento.codigo_evento');
@@ -81,7 +82,7 @@ class Events extends Command
           'usuario_evento.codigo_usuario_evento','evento.fecha_evento', 'evento.lugar_evento',
           'evento.codigo_evento'
           );
-      $query->orderBy('evento.nombre_evento', 'ASC');
+      $query->orderBy('evento.codigo_evento', 'DESC');
       $dataQuery = $query->get();
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_evento', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('compensar'), $user->codigo_usuario, $filename);
@@ -105,7 +106,8 @@ class Events extends Command
                   'Fecha entrega certificado',
                   'Certificado entregado',
                   'Código certificado',
-                  'Asistencias'
+                  'Asistencias',
+                  'Facilitador'
               );
 
               $sheet->rows(array(
@@ -129,7 +131,8 @@ class Events extends Command
                       isset($value->fecha_certificado) ? $value->fecha_certificado : '',
                       isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
                       isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_certificado : '',
-                      isset($value->asistencia_usuario) && $value->asistencia_usuario != 0 ? $value->asistencia_usuario : 'Sin asistencia'
+                      isset($value->asistencia_usuario) && $value->asistencia_usuario != 0 ? $value->asistencia_usuario : 'Sin asistencia',
+                      isset($value->facilitator) ? $value->facilitator : '',
                   ]);
               }
           });    

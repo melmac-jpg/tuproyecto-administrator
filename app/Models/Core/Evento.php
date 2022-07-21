@@ -29,9 +29,24 @@ class Evento extends BaseModel
      *
      * @var array
      */
-	protected $fillable = ['nombre_evento', 'descripcion_evento', 'fecha_evento', 'hora_inicio_evento', 'hora_fin_evento',
-    'codigo_calendario', 'fecha_fin_evento', 'codigo_ciudad', 'codigo_calendario_usuario', 'codigo_privacidad_contenido',
-    'url_evento_organizador', 'lugar_evento', 'resumen_evento', 'imagen_evento','sync_algolia'];
+	protected $fillable = [
+		'nombre_evento',
+		'descripcion_evento',
+		'fecha_evento',
+		'hora_inicio_evento',
+		'hora_fin_evento',
+    	'codigo_calendario',
+		'fecha_fin_evento',
+		'codigo_ciudad',
+		'codigo_calendario_usuario',
+		'codigo_privacidad_contenido',
+    	'url_evento_organizador',
+		'lugar_evento',
+		'resumen_evento',
+		'imagen_evento',
+		'sync_algolia',
+		'facilitator',
+	];
 
 	protected $nullable = ['hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'codigo_ciudad'];
 
@@ -47,7 +62,8 @@ class Evento extends BaseModel
 			'fecha_evento'		=> 'required',
 			'codigo_calendario'	=> 'required',
 			'codigo_privacidad_contenido'	=> 'required',
-			'codigo_tipo_evento_calendario'	=> 'required'
+			'codigo_tipo_evento_calendario'	=> 'required',
+			'facilitator' => 'required',
 		];
 
 		$validator = Validator::make($data, $rules);
@@ -134,6 +150,7 @@ class Evento extends BaseModel
 			'evento.url_meet_evento',
 			'evento.others_urls_meeting',
 			'nombre_evento',
+			'facilitator',
 			'descripcion_evento',
 			'fecha_evento',
 			'privacidad_evento',
@@ -229,6 +246,7 @@ class Evento extends BaseModel
 		$object->others_urls_meeting = $event->others_urls_meeting;
 		$object->factura = $event->factura_evento;
 		$object->costo_factura = $event->costo_factura_evento;
+		$object->facilitator = $event->facilitator;
 
 		// SEO
 		$object->nombre_facebook = $event->nombre_facebook;
