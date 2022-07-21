@@ -365,23 +365,25 @@
 										</div>
 									</div>
 									<br>
-									<div class="row">
-										<div class="col-xs-12 col-sm-6 col-md-6 ">
-											<label 
-												for="facilitator">
-												Facilidator
-												<span class="required">*</span>
-											</label>
-											<input
-												type="text"
-												name="facilitator"
-												id="facilitator"
-												class="form-control"
-												value="{{ (isset($event)) ? $event->facilitator : '' }}"
-												required
-											/>
+									@if (session('institution')->codigo_institucion == 30)
+										<div class="row">
+											<div class="col-xs-12 col-sm-6 col-md-6 ">
+												<label 
+													for="facilitator">
+													Facilidator
+													<span class="required">*</span>
+												</label>
+												<input
+													type="text"
+													name="facilitator"
+													id="facilitator"
+													class="form-control"
+													value="{{ (isset($event)) ? $event->facilitator : '' }}"
+													required
+												/>
+											</div>
 										</div>
-									</div>
+									@endif
 									<br>
 									<div class="row">
 										<div class="col-md-12">
@@ -934,6 +936,19 @@
 			</div>
 			<!--end file upload-->
 
+			<!--start all assist-->
+			<div class="well">
+					<div class="row">
+		                <div
+							id="buttonAllAssist"
+							class="col-sm-12 col-md-4 col-xs-12 col-sm-offset-7 col-md-offset-9 form-group"
+						>
+				        	
+				        </div>
+                    </div>
+		   	</div>
+            <!-- and all assist -->
+
             <!-- start user assist control -->
             <div class="table-responsive">
 				<table id="assist-control-event-search-table" class="table table-striped table-bordered" data-page-length="15">
@@ -1392,9 +1407,19 @@
 		<p>¿Estás seguro de quitar la asistencia al usuario <strong><%- nombre_usuario %></strong>?</p>
 	</script>
 
+	{{-- Template modal remove --}}
+	<script type="text/template" id="confirm-remove-all-assist-tpl">
+		<p>¿Estás seguro de quitar la asistencia a todos los usuarios?</p>
+	</script>
+
   {{-- Template modal confirm --}}
   <script type="text/template" id="confirm-assist-tpl">
     <p>¿Estás seguro de marcar la asistencia al usuario <strong><%- nombre_usuario %></strong>?</p>
+  </script>
+
+    {{-- Template modal confirm --}}
+  <script type="text/template" id="confirm-all-assist-tpl">
+    <p>¿Estás seguro de marcar la asistencia de todos usuarios?</p>
   </script>
 
   {{-- Template modal remove invitation --}}
