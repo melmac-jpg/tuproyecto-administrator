@@ -618,7 +618,7 @@ class LoadProducts extends Command
             $data['_inst'] = 30;
             $data['_to'] = 'emprendimiento@compensar.com';
             $data['to_copy'] = 'administracion@tuproyecto.com';
-            $data['_to_name'] = 'Emprendimiento Compensar';
+            $data['_to_name'] = 'Fomento Empresarial';
             $data['_subject'] = "Carga de proveedores";
             $data['_template'] = 'emails.user.notificationdata';
             $data['_history'] = $history;
