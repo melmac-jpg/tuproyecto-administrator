@@ -171,7 +171,7 @@ class Kernel extends ConsoleKernel
 
         //Propace pfc ibague
         $filePathPromotion = storage_path('cron/scheduled_certificate_ibague-inactive.txt');
-        $schedule->command('propace:emailCerfiticatePfcIbague')->dailyAt('13:00')
+        $schedule->command('propace:emailCerfiticatePfcAbiertaParticulares')->dailyAt('13:00')
                  ->appendOutputTo($filePathPromotion)
                  ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 

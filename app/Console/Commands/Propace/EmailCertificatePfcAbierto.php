@@ -19,14 +19,14 @@ class EmailCertificatePfcAbierto extends Command
      *
      * @var string
      */
-    protected $signature = 'propace:emailCerfiticatePfcIbague';
+    protected $signature = 'propace:emailCerfiticatePfcAbiertaParticulares';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Envios de certificados de cursos para convocatoria PFC Ibague particulares';
+    protected $description = 'Envios de certificados de cursos para convocatoria PFC abierta particulares';
 
     /**
      * Create a new command instance.
@@ -74,16 +74,16 @@ class EmailCertificatePfcAbierto extends Command
                     SendEmail::notification($data);
 
                     $message = "Se envió certificado  al Usuario $value->codigo_usuario $value->correo_electronico "  ;
-                    Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
+                    Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificatePfcAbierto', $message));
                     $this->info($message);
                 }else {
                     $message = "Usuario $value->codigo_usuario  $value->correo_electronico  no ha completado test zarit 2 o ya se envió certificado";
-                    Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
+                    Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificatePfcAbierto', $message));
                     $this->info($message);
                 }
             }else {
                 $message = "Usuario $value->codigo_usuario $value->correo_electronico no ha completado los cursos";
-                Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificate', $message));
+                Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificatePfcAbierto', $message));
                 $this->info($message);
             }
         }
