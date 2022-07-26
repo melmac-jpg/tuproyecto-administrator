@@ -16,7 +16,9 @@ app || (app = {});
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateButtonsActionCertificate: _.template( ($('#button-actions-certificate').html() || '') ),
         templateConfirmRemove: _.template( ($('#confirm-remove-assist-tpl').html() || '') ),
+        templateConfirmRemoveAllAssist: _.template( ($('#confirm-remove-all-assist-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-assist-tpl').html() || '') ),
+        templateConfirmAllAssist: _.template( ($('#confirm-all-assist-tpl').html() || '') ),
         templateCreateBenefit: _.template( ($('#create-benefit-event-tpl').html() || '') ),
         templateAssistControl: _.template( ($('#assist-control-event-grid-tpl').html() || '') ),
         templateConfirmInvitation: _.template( ($('#confirm-invitation-event-tpl').html() || '') ),
@@ -29,6 +31,7 @@ app || (app = {});
             'click .invitation': 'onInvitationRemove',
             'click .round-button': 'onAddOrganizer',
             'click .confirm-turn': 'onConfirmAssist',
+            'click .confirm-all-turn': 'onConfirmAllAssist', 
             'click .confirm-assist': 'onConfirmInvitation',
             'change #numero_sesion': 'searchAssistControl',
             'click #twitter-tab': 'onRenderViewTabTwitter',
@@ -101,8 +104,8 @@ app || (app = {});
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
-        },
 
+        },
         /*
         * Render View Element
         */
@@ -126,6 +129,7 @@ app || (app = {});
                 this.renderTableOrganizer();
                 this.renderTableUserResponsable();
             }
+           // this.readyButtonAssist();
             this.ready();
         },
 
@@ -151,6 +155,44 @@ app || (app = {});
 
             // input mask
             this.$(":input").inputmask();
+        },
+
+        readyButtonAssist: function () {
+            var button;
+            var _this = this;
+            $.ajax({
+                url: window.Misc.urlFull( Route.route('evento.participante.index') ),
+                data: {
+                  //  turn: $(e.currentTarget).attr('data-turn'),
+                    codigo_evento: _this.model.get('codigo_evento'),
+                    numero_sesion: _this.$searchSessionNumber.val()
+                },
+                type: 'get',
+                success: function (data) {
+                    var assist_to_event;
+                    var codigo_asistencia_sesion = [];
+                    for (var index = 0; index < data.data.length; index++) {
+                        assist_to_event = data.data[index].assist_to_event;
+                        if (!assist_to_event)
+                            break;
+                    }
+
+                    for (var index = 0; index < data.data.length; index++) {
+
+                        if (data.data[index].codigo_asistencia_sesion != null)
+                            codigo_asistencia_sesion.push(data.data[index].codigo_asistencia_sesion);
+
+                    }
+                    if (assist_to_event) {
+                        button = '<label for="">Desmarcar asistencia de todos</label> <a href="" title="Desmarcar asistencia" class="btn btn-default btn-xs confirm-all-turn" data-turn="false" data-identifier="'+codigo_asistencia_sesion+'"> <i class="fa fa-toggle-on"></i></a>';
+                    } else {
+                        button = '<label for="">Marcar asistencia de todos</label> <a href="" title="Marcar asisencia" class="btn btn-default btn-xs confirm-all-turn" data-turn="true"> <i class="fa fa-toggle-off"></i></a>';
+                    }
+
+                    $('#buttonAllAssist').html(button);
+
+                }
+            });
         },
 
         /**
@@ -276,6 +318,7 @@ app || (app = {});
                 });
                 //end renderizar carga de archivo evidencias
 
+                this.readyButtonAssist();
             }
         },
 
@@ -388,7 +431,6 @@ app || (app = {});
                         $('#codigo_tipo_evento_calendario').append($('<option></option>').text('Seleccione...').val(0));
                         //recorremos con el metodo each el objeto
                         $.each(data, function(i) {
-                            console.log('data', data[i]);
                             //Con los parametros que recibimos en nuestro objeto convocatoria creamos las opciones
                             $('#codigo_tipo_evento_calendario').append("<option value=\""+data[i].codigo_tipo_evento_calendario+"\">"+data[i].nombre_tipo_evento+"<\/option>");
                         });
@@ -504,6 +546,9 @@ app || (app = {});
                     return false;
                 }
             }
+
+            
+
         },
 
         /*
@@ -775,7 +820,6 @@ app || (app = {});
         // Render assist control
         renderAssistControl: function () {
             var _this = this;
-
             this.gridSearchTableAssistControl = this.$gridSearchTableAssistControl.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
@@ -813,7 +857,6 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-
                             if( full.assist_to_event ) {
                                 return '<a href="" title="Desmarcar asistencia" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-name="'+full.nombre_usuario+'" data-register="'+full.codigo_usuario_evento+'" data-identifier="'+full.codigo_asistencia_sesion+'"> <i class="fa fa-toggle-on"></i></a>';
                             }else {
@@ -823,6 +866,7 @@ app || (app = {});
                     }
                 ]
             });
+
         },
 
         // Render guest
@@ -963,6 +1007,7 @@ app || (app = {});
                                     if( resp.success !== undefined ){
                                         if( resp.success ){
                                             _this.gridSearchTableAssistControl.ajax.reload();
+                                            _this.readyButtonAssist();
                                             window.Misc.showAlertBox({
                                                 text: resp.message,
                                                 type: 'success',
@@ -1023,6 +1068,169 @@ app || (app = {});
                                     if( resp.success !== undefined ){
                                         if( resp.success ){
                                             _this.gridSearchTableAssistControl.ajax.reload();
+                                            _this.readyButtonAssist();
+                                            window.Misc.showAlertBox({
+                                                text: resp.message,
+                                                type: 'success',
+                                                closeTime: 5000
+                                            });
+                                        }else{
+                                            window.Misc.showAlertBox({
+                                                text: resp.error,
+                                                type: 'alert',
+                                                closeTime: 5000
+                                            });
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                    }
+                });
+                this.acceptConfirm.render();
+            }
+           
+        },
+
+        /**
+         * confirm all assist
+         * @param {*} e 
+         */
+        onConfirmAllAssist: function (e){
+            e.preventDefault();
+            this.eventAssistControlModel = new app.EventAssistControlModel();
+            var dataAssist = [];
+            var _this = this;
+            $.ajax({
+                dataAssist: dataAssist,
+                url: window.Misc.urlFull( Route.route('evento.participante.index') ),
+                data: {
+                    turn: $(e.currentTarget).attr('data-turn'),
+                    codigo_evento: _this.model.get('codigo_evento'),
+                    numero_sesion: _this.$searchSessionNumber.val()
+                },
+                type: 'get',
+                success: function (data) {
+                    for (var index = 0; index < data.data.length; index++) {
+                        dataAssist.push( data.data[index].codigo_usuario_evento )
+                    }
+                }
+            });
+            data = {
+                turn: $(e.currentTarget).attr('data-turn'),
+                codigo_evento: this.model.get('codigo_evento'),
+                //   nombre_usuario: $(e.currentTarget).attr('data-name'),
+                dataAssist: dataAssist,
+                codigo_usuario_evento: $(e.currentTarget).attr('data-register')
+            },
+            sessionNumber = $(e.currentTarget).parents().find('#numero_sesion').val();
+
+            if(_.isEmpty(sessionNumber)){
+                var config = {
+                    'text': 'Debes seleccionar una sesión',
+                    'type': 'alert'
+                };
+                _.extend( _this.configAlert, config );
+                window.Misc.showAlertBox(_this.configAlert);
+
+                return;
+            }
+
+            if(data.turn == 'true'){
+                data['codigo_sesion_evento'] = sessionNumber;
+
+                this.acceptConfirm = new app.ConfirmWindow({
+                    model: this.eventAssistControlModel.set(data),
+                    parameters: {
+                        template: this.templateConfirmAllAssist(),
+                        titleConfirm: "Confirmación",
+                        onConfirm: function () {
+                            _this.eventAssistControlModel.save(data, {
+                                success: function (model, resp) {
+
+                                    // response success or error
+                                    var type = resp.success ? 'success' : 'alert',
+                                        text = resp.success ?
+                                            (resp.message !== undefined ? resp.message : '...')
+                                            : resp.errors;
+
+                                    if( _.isObject( resp.errors ) ){
+
+                                        var listError = '<ul>';
+
+                                        $.each(resp.errors, function(field, item) {
+                                            listError += '<li>'+ item[0] +'</li>';
+                                        });
+                                        listError += '</ul>';
+
+                                        text = listError;
+                                    }
+
+                                    //complete proccess
+                                    if( resp.success !== undefined ){
+                                        if( resp.success ){
+                                            _this.gridSearchTableAssistControl.ajax.reload();
+                                            _this.readyButtonAssist();
+                                            window.Misc.showAlertBox({
+                                                text: resp.message,
+                                                type: 'success',
+                                                closeTime: 5000
+                                            });
+                                        }else{
+                                            window.Misc.showAlertBox({
+                                                text: resp.error,
+                                                type: 'alert',
+                                                closeTime: 5000
+                                            });
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                    }
+                });
+                this.acceptConfirm.render();
+            }
+
+            if(data.turn == 'false'){
+                if( this.acceptConfirm instanceof Backbone.View ) {
+                    this.acceptConfirm.stopListening();
+                    this.acceptConfirm.undelegateEvents();
+                }
+
+                data['codigo_asistencia_sesion'] = $(e.currentTarget).attr('data-identifier');
+                data['dataAssist'] = $(e.currentTarget).attr('data-identifier');
+
+                this.acceptConfirm = new app.ConfirmWindow({
+                    model: this.eventAssistControlModel.set(data),
+                    parameters: {
+                        template: this.templateConfirmRemoveAllAssist,
+                        titleConfirm: "Confirmación",
+                        onConfirm: function () {
+                            _this.eventAssistControlModel.destroy({
+                                success: function (data, resp, jqXHR) {
+                                    // response success or error
+                                    var text = resp.success
+                                            ? (resp.message !== undefined ? resp.message : '...')
+                                            : resp.errors;
+
+                                    if( _.isObject( resp.errors ) ){
+
+                                        var listError = '<ul>';
+
+                                        $.each(resp.errors, function(field, item) {
+                                             listError += '<li>'+ item[0] +'</li>';
+                                        });
+                                        listError += '</ul>';
+
+                                        text = listError;
+                                    }
+
+                                    //complete proccess
+                                    if( resp.success !== undefined ){
+                                        if( resp.success ){
+                                            _this.gridSearchTableAssistControl.ajax.reload();
+                                            _this.readyButtonAssist();
                                             window.Misc.showAlertBox({
                                                 text: resp.message,
                                                 type: 'success',
@@ -1238,6 +1446,7 @@ app || (app = {});
          */
         searchAssistControl: function (e) {
             e.preventDefault();
+            this.readyButtonAssist();
             this.gridSearchTableAssistControl.ajax.reload();
         },
 
@@ -1249,6 +1458,7 @@ app || (app = {});
             e.preventDefault();
 
             this.$searchSessionNumber.select2('val', '');
+            this.readyButtonAssist();
             this.gridSearchTableAssistControl.ajax.reload();
         },
 
@@ -1351,8 +1561,6 @@ app || (app = {});
                             (resp.message !== undefined ? resp.message : '...')
                                 : resp.errors;
 
-                console.log(resp.errors);
-    
                 if( _.isObject( resp.errors ) ) {
     
                     var listError = '<ul>';
@@ -1502,8 +1710,6 @@ app || (app = {});
 
         selectUrlMeeting: function (e) {
             e.preventDefault();
-
-            console.log($(e.currentTarget).val());
 
             if ($(e.currentTarget).val() == 0) {
                 $( ".others_urls_meeting" ).show( "slow");
