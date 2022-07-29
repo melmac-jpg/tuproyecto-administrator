@@ -33,6 +33,14 @@
 									</div>
 								</div>
 							{!! Form::close() !!}
+							{!! Form::open(['route' => 'reportes.monitoreo.store','id' => 'form-assignment-filter', 'class' =>'']) !!}
+								<div class="row">
+									<div class="col-md-3 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12  text-center">
+										<input type="hidden" name="codigo_convocatoria" value="{{ App\Models\Core\Convocatoria::getProgram('fase_modelo_negocios_programa_apps_co') }}">
+										<button type="submit" class="btn btn-block btn-success">Reporte AppsCo</button>
+									</div>
+								</div>
+							{!! Form::close() !!}
                 		</div>
 	           		</div>
         		</div>

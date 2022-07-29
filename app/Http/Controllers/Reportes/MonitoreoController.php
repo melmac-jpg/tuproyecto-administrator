@@ -81,6 +81,32 @@ class MonitoreoController extends Controller
 
 				return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
 			break;
+			case Convocatoria::getProgram('fase_modelo_negocios_programa_apps_co'):
+				\Artisan::queue('reports:reportappsco', [
+					'user' => \Auth::user()->codigo_usuario,
+					'institution' => session('institution')->codigo_institucion,
+					'program' => Convocatoria::getProgram('fase_modelo_negocios_programa_apps_co'),
+					'filters' => ['phase' => 1]
+				]);
+	
+				$user = Usuario::find(\Auth::user()->codigo_usuario);
+				if(!$user instanceof Usuario) {
+					throw new \Exception("Error recuperando reporte registros convocatoria ".\Auth::user()->codigo_usuario);
+				}
+	
+				activity()
+					->performedOn($user)
+					->withProperties([
+						'attributes' => [
+							'user' => $user->nombre_usuario,
+							'user_id' => $user->codigo_usuario,
+							'report' => 'Programa Apps.co'
+						]
+					])
+					->log('activitylog.reports');
+
+				return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+			break;
 		}
     }
 

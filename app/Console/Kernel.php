@@ -44,6 +44,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\TestCommand::class,
         Commands\Sesiones::class,
         Commands\Reports\RolsModule::class,    
+        Commands\Reports\ReportProgramAppsCoInnpulsa::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
