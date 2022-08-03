@@ -333,7 +333,7 @@ class RespuestaEncuesta extends Model
 		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
 		$query->whereIn('respuesta_encuesta.codigo_pregunta_encuesta', [5880, 5912]);
 		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $codigo_usuario_encuesta);
-		$query->where(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER'), '>', 5);
+		$query->where(DB::raw('respuesta_encuesta.texto_respuesta_encuesta::INTEGER'), '>=', 5);
 		$scoring_5880_5912 = $query->count();
 
 		if ($scoring_5880_5912 > 0) {
@@ -380,18 +380,26 @@ class RespuestaEncuesta extends Model
 	public static function getResponseUsuariosActivos($codigo_usuario_encuesta): int
 	{
 		$query = RespuestaEncuesta::query();
-		$query->select(DB::raw('(
-							CASE
-								WHEN respuesta_encuesta.codigo_opcion_encuesta=11324 THEN 1
-								WHEN respuesta_encuesta.codigo_opcion_encuesta=11325 THEN 7
-								WHEN respuesta_encuesta.codigo_opcion_encuesta=11326 THEN 14
-								ELSE 0
-							END	) AS count_5809'));
+		$query->select('texto_respuesta_encuesta');
 		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
 		$query->where('respuesta_encuesta.codigo_pregunta_encuesta', 5809);
 		$query->where('respuesta_encuesta.codigo_usuario_encuesta', '=', $codigo_usuario_encuesta);
 		$scoring_5809 = $query->first();
-		return isset($scoring_5809) ? $scoring_5809->count_5809 : 0;
+
+		if (isset($scoring_5809) && isset($scoring_5809->texto_respuesta_encuesta)) {
+			if ($scoring_5809->texto_respuesta_encuesta > 1 && $scoring_5809->texto_respuesta_encuesta <= 59) {
+				return 1;
+			} elseif ($scoring_5809->texto_respuesta_encuesta > 60 && $scoring_5809->texto_respuesta_encuesta <= 100) {
+				return 7;
+			} elseif ($scoring_5809->texto_respuesta_encuesta > 100) {
+				return 14;
+			} else {
+				return 0;
+			}
+
+		} else {
+			return 0;
+		}
 	}
 
 	public static function getResponseVentas($codigo_usuario_encuesta): int
