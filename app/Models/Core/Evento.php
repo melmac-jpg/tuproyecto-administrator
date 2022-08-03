@@ -63,7 +63,7 @@ class Evento extends BaseModel
 			'codigo_calendario'	=> 'required',
 			'codigo_privacidad_contenido'	=> 'required',
 			'codigo_tipo_evento_calendario'	=> 'required',
-			'facilitator' => 'required',
+			//'facilitator' => 'required',
 		];
 
 		$validator = Validator::make($data, $rules);
