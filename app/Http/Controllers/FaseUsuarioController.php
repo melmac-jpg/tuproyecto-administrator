@@ -13,7 +13,29 @@ use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto, AWS;
 
 use Custom\Innpulsa, Custom\Dinamiza, App\Custom\Terpel, Custom\Propace;
 
-use App\Models\Core\Convocatoria, App\Models\Core\TipoRecursoFase, App\Models\Core\RespuestaEncuesta, App\Models\Core\UsuarioInstitucion, App\Models\Core\Pago, App\Models\Core\PuntajeRegistroFase, App\Models\Core\CategoriaProducto, App\Models\Core\ComentDefDocument, App\Models\Core\RegistroFaseUsuario, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
+use App\Models\Core\Convocatoria,
+	App\Models\Core\TipoRecursoFase,
+	App\Models\Core\RespuestaEncuesta,
+	App\Models\Core\UsuarioInstitucion,
+	App\Models\Core\Pago,
+	App\Models\Core\PuntajeRegistroFase,
+	App\Models\Core\CategoriaProducto,
+	App\Models\Core\ComentDefDocument,
+	App\Models\Core\RegistroFaseUsuario,
+	App\Models\Core\EvaluacionItemEmprendimiento,
+	App\Models\Core\Estado,
+	App\Models\Seguridad\Usuario,
+	App\Models\Core\Fase,
+	App\Models\Core\AsignacionJurado,
+	App\Models\Core\ResultadoEvaluation,
+	App\Models\Core\UsuarioEncuesta,
+	App\Models\Core\OrientacionConvocatoria,
+	App\Models\Core\GrupoItemEval,
+	App\Models\Core\DetalleVoucher,
+	App\Models\Core\Voucher,
+	App\Models\Core\AdjuntoRegistroFaseUsuario,
+	App\Models\Param\Institucion,
+	App\Models\Core\RegistroConvocatoria;
 use App\Models\Aprende\Curso;
 
 class FaseUsuarioController extends Controller
@@ -61,6 +83,9 @@ class FaseUsuarioController extends Controller
 							break;
 							case Convocatoria::getProgram('propace_pfc_abierta_particulares'):
 								$respuesta =  Propace::getProgramPFC($program, $request->all());
+							break;
+							case Convocatoria::getProgram('fase_modelo_negocios_programa_apps_co'):
+								$respuesta =  Innpulsa::getParticipantsProgramAppsCo($program, $request->all());
 							break;
 							default :
 								$respuesta = RegistroFaseUsuario::getProgramUser($program, $request->all());
