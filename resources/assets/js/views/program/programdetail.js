@@ -40,6 +40,7 @@ app || (app = {});
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
+            'click .btn-clear-appsco': 'clearAppsCo',
             'click .data-export': 'onFilterExport',
             'click .confirm-turn': 'onConfirm',
             'click #history-back': 'onBack',
@@ -1360,6 +1361,17 @@ app || (app = {});
             }
 
             this.gridSearchTable.ajax.reload();
+        },
+
+        clearAppsCo: function(e) {
+            e.preventDefault();
+
+            this.$searchordenEmail.val('');
+            this.$searchordenNumber.val('');
+            this.$searchordenPhase.val('');
+            this.$searchordenCity.val('');
+            this.gridSearchTable.ajax.reload();
+
         },
 
         clearEmpodera: function(e) {

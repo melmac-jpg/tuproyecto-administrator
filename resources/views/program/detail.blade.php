@@ -811,8 +811,8 @@
 
 				<input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
 				<div class="col-md-7 col-md-offset-5">
-					<button type="button" class="btn btn-primary btn-search-aldea_20">Buscar</button>
-					<button type="button" class="btn btn-default btn-clear-aldea20">Limpiar</button>
+					<button type="button" class="btn btn-primary btn-search">Buscar</button>
+					<button type="button" class="btn btn-default btn-clear-appsco">Limpiar</button>
 					@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
 						<button type="button" class="btn btn-success data-export">Exportar</button>
 					@endif
@@ -1632,9 +1632,17 @@
 
 	<script type="text/template" id="buttons-action-program-apps-co-tpl">
 		<div class="btn-group tp_btn-group">
+			<div class="btn-group tp_btn-group">
 			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
 				<i class="fa fa-ellipsis-v"></i>
 			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<% if( typeof full.codigo_usuario_encuesta != 'undefined' && full.codigo_usuario_encuesta ) { %>
+					<li><a href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.exportar', {'usersurvey': full.codigo_usuario_encuesta})) %>" title="Ver pdf" target="_blank"><i class="fa fa-file-pdf-o"></i> PDF</a>
+					</li>
+				<% } %>
+			</ul>
+		</div>
 		</div>
 	</script>
 

@@ -2774,7 +2774,7 @@ class Innpulsa
 		//$query->whereIn('registro_fase_usuario.codigo_estado', [ Estado::getState('finalized'), Estado::getState('active')	]);
 
 		return Datatables::of($query)
-			/*->addColumn('codigo_registro_fase_usuario', function ($data) {
+			->addColumn('codigo_registro_fase_usuario', function ($data) {
 				return TuProyecto::encryptSrcParams([$data->codigo_registro_fase_usuario]);
 			})
 			->addColumn('codigo_usuario', function ($data) {
@@ -2782,7 +2782,7 @@ class Innpulsa
 			})
 			->addColumn('codigo_usuario_encuesta', function ($data) {
 				return TuProyecto::encryptSrcParams([$data->codigo_usuario_encuesta]);
-			})*/
+			})
 			->addColumn('puntaje', function($data){
 				return ReportProgramAppsCoInnpulsa::scoringProgramAppsco([$data->codigo_usuario_encuesta]);
 			})
