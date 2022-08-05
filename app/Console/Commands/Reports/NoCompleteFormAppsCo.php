@@ -2,10 +2,7 @@
 
 namespace App\Console\Commands\Reports;
 
-use App\Custom\Compensar;
-use App\Custom\Terpel;
 use Illuminate\Console\Command;
-use Custom\Innpulsa;
 use App\Models\Core\Convocatoria,
     App\Models\Core\OrientacionConvocatoria,
     App\Models\Core\RespuestaEncuesta,
@@ -102,6 +99,7 @@ class NoCompleteFormAppsCo extends Command
                             // Recuperar Usuarios
                             $query = UsuarioEncuesta::query();
                             $query->select(
+                                'usuario_encuesta.codigo_usuario_encuesta',
                                 DB::raw("trim(initcap(nombre_ciudad)) as nombre_ciudad"),
                                 DB::raw("trim(initcap(distrito_ciudad)) as distrito_ciudad"),
                                 DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')."
@@ -153,9 +151,9 @@ class NoCompleteFormAppsCo extends Command
                            // $header[] = 'Fecha postulación';
                            // $header[] = 'Fecha registro';
 
-                           /* $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
+                            $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
                             $header = $result->header;
-                            $matriz = $result->matriz;*/
+                            $matriz = $result->matriz;
 
                             // Prepare answers
                             $answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
@@ -174,10 +172,10 @@ class NoCompleteFormAppsCo extends Command
                                 $record[] = $register->telefono_usuario;
 
                                 //$record[] = $register->fecha_registro_convocatoria.' '.$register->hora_registro_convocatoria;
-                           //     $record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
+                                //$record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
 
                                 // Prepare survey answers
-                              /*  $record = RespuestaEncuesta::buildAnswers(
+                                $record = RespuestaEncuesta::buildAnswers(
                                                                             $arQuestions,
                                                                             $answers,
                                                                             $matriz,
@@ -186,11 +184,10 @@ class NoCompleteFormAppsCo extends Command
                                                                             $levels,
                                                                             $register->codigo_usuario_encuesta,
                                                                             $record
-                                                                        );*/
+                                                                        );
 
                                 $data[] = $record;
                             }
-
                         break;
                     }
                 break;
