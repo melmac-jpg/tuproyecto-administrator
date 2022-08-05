@@ -810,11 +810,12 @@
                     </div>
 
 				<input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
-				<div class="col-md-7 col-md-offset-5">
+				<div class="col-md-7 col-md-offset-3">
 					<button type="button" class="btn btn-primary btn-search">Buscar</button>
 					<button type="button" class="btn btn-default btn-clear-appsco">Limpiar</button>
 					@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
 						<button type="button" class="btn btn-success data-export">Exportar</button>
+						<button type="button" class="btn btn-success data-export-no-complete">Pendientes</button>
 					@endif
 				</div>
 			    {!! Form::close() !!}

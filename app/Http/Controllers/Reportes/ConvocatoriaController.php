@@ -26,6 +26,34 @@ class ConvocatoriaController extends Controller
 	 */
 	public function index(Request $request)
 	{
+        if($request->has('type_report'))
+		{
+	        \Artisan::queue('reports:nocompleteformappsco', [
+    	        'user' => \Auth::user()->codigo_usuario,
+    	        'institution' => session('institution')->codigo_institucion,
+    	        'program' => $request->program,
+    	        'filters' => $request->all()
+            ]);
+
+            $user = Usuario::find(\Auth::user()->codigo_usuario);
+            if(!$user instanceof Usuario) {
+                throw new \Exception("Error recuperando reporte registros convocatoria ".\Auth::user()->codigo_usuario);
+            }
+
+            activity()
+                ->performedOn($user)
+                ->withProperties([
+                    'attributes' => [
+                        'user' => $user->nombre_usuario,
+                        'user_id' => $user->codigo_usuario,
+                        'report' => 'registro convocatoria'
+                    ]
+                ])
+            ->log('activitylog.reports');
+
+        	return redirect()->route('convocatoria.show', ['convocatoria' => $request->program])
+                            ->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+		}
         if($request->has('program'))
 		{
 	        \Artisan::queue('reports:registeredprogram', [

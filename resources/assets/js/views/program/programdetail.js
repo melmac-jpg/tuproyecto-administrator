@@ -42,6 +42,7 @@ app || (app = {});
             'click .btn-clear': 'clear',
             'click .btn-clear-appsco': 'clearAppsCo',
             'click .data-export': 'onFilterExport',
+            'click .data-export-no-complete': 'onFilterExportNoComplete',
             'click .confirm-turn': 'onConfirm',
             'click #history-back': 'onBack',
             'click .btn-search-empodera': 'searchEmpodera',
@@ -610,7 +611,7 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log('Full Data', full);
+                            //console.log('Full Data', full);
                             return _this.templateButtonsActionProgramAppsCo( {full: full} );
                         }
                     }
@@ -1725,6 +1726,14 @@ app || (app = {});
             e.preventDefault();
             data = window.Misc.formToJson(this.$('#form-filter-program'));
             data.program = this.model.get('codigo_convocatoria');
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
+        },
+
+        onFilterExportNoComplete: function (e) {
+            e.preventDefault();
+            data = window.Misc.formToJson(this.$('#form-filter-program'));
+            data.program = this.model.get('codigo_convocatoria');
+            data.type_report = 'form_no_complete';
             window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
         },
 
