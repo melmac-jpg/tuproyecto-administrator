@@ -79,6 +79,7 @@ Route::group(['middleware' => 'auth'], function()
     	Route::resource('mentorprofile', 'ProfileMentorController', ['only' => ['index', 'update', 'show']]);
 		Route::resource('discusion', 'DiscusionMentoriaController', ['only' => ['index']]);
     	Route::get('enviarterminosmentor/{usuario}', ['as' => 'terminos.enviar', 'uses' => 'ProfileMentorController@sendMentorTerms']);
+		Route::resource('reporte', 'Reportes\ReporteMentoriaController', ['only' => ['index']]);
 	});
 	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'store', 'show', 'destroy', 'update']]);
 	Route::get('mentoriasesiones', ['as' => 'mentoriasesiones', 'uses' => 'AsesoriaController@getSessionMentorings']);
