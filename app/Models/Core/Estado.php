@@ -51,6 +51,46 @@ class Estado extends Model
       endswitch;
     }
 
+    public static function getNameState(int $state): string {
+    	switch ($state) :
+		    case 1: return 'Progreso';
+		    case 2: return 'Revisión';
+		    case 3: return 'Cancelado';
+		    case 4: return 'live';
+		    case 5: return 'corrección';
+		    case 6: return 'Confirmar';
+		    case 7: return 'Confirmado';
+		    case 8: return 'Activo';
+		    case 9: return 'Inactivo';
+		    case 10: return 'feedback';
+		    case 11: return 'Completo';
+ 		    case 12: return 'qualified';
+ 		    case 13: return 'removed';
+ 		    case 14: return 'Pendiente';
+ 		    case 15: return 'evaluated';
+ 		    case 16: return 'Cerrado';
+ 		    case 17: return 'Bloqueado';
+            case 18: return 'pendinginstitution';
+            case 19: return 'preinscription';
+            case 20: return 'Notificado';
+ 		    case 21: return 'forward';
+            case 22: return 'offer';
+            case 23: return 'no_linked';
+            case 24: return 'linked';
+            case 25: return 'Rechazado';
+            case 26: return 'Devuelto';
+            case 27: return 'replaced';
+            case 28: return 'Incompleto';
+            case 29: return 'Finalizado';
+            case 30: return 'Finalizar';
+            case 32: return 'Revisión entregables';
+            case 33: return 'Rechazo de los entregables';
+            case 34: return 'Pendiente aceptar sesión';
+
+			default: return 'Unidentified state';
+        endswitch;
+    }
+
     public static function getStatelist($filter)
     {
         $query = Estado::query();

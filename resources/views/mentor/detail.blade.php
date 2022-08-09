@@ -211,8 +211,11 @@
 							@endif
 						</div>
 						<div role="tabpanel" class="tab-pane fade" id="tab_sessions" aria-labelledby="mentors-tab">
-	
 									<div class="row" id="sessions-content">
+										<div class="col-md-12 col-sm-12 col-xs-12 text-center well">
+											<button type="button" class="btn btn-success data-export-sessions">Exportar</button>
+											<p>Reporte de sesiones</p>
+										</div>
 										<div class="col-md-12 col-sm-12 col-xs-12">
 											<div class="table-responsive">
 												<input id="codigo_asesoria" type="hidden" value="{{ $mentor->codigo_asesoria }}"/>
