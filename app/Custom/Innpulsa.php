@@ -6,11 +6,35 @@ use App\Models\Core\ItemOpcionEncuesta;
 use function foo\func;
 use Illuminate\Support\Collection;
 
-use App\Models\Core\Convocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\EvaluacionItemEmprendimiento, App\Models\Core\AsignacionJurado, App\Models\Core\ItemEvaluacionEmprendimiento, App\Models\Core\ResultadoEvaluation, App\Models\Core\RegistroConvocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto, App\Models\Core\UsuarioEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\Adjunto;
+use App\Models\Core\Convocatoria,
+	App\Models\Core\GrupoItemEval,
+	App\Models\Core\EvaluacionItemEmprendimiento,
+	App\Models\Core\AsignacionJurado,
+	App\Models\Core\ItemEvaluacionEmprendimiento,
+	App\Models\Core\ResultadoEvaluation,
+	App\Models\Core\RegistroConvocatoria,
+	App\Models\Core\OrientacionConvocatoria,
+	App\Models\Core\RespuestaEncuesta,
+	App\Models\Core\SectorInteres,
+	App\Models\Core\RegistroFaseUsuario,
+	App\Models\Core\Estado,
+	App\Models\Core\Fase,
+	App\Models\Core\Encuesta,
+	App\Models\Core\PreguntaEncuesta,
+	App\Models\Core\OpcionPreguntaEncuesta,
+	App\Models\Core\Ciudad,
+	App\Models\Core\NivelEducacion,
+	App\Models\Core\TipoCampoPregunta,
+	App\Models\Core\Voucher,
+	App\Models\Core\Compra,
+	App\Models\Core\Producto,
+	App\Models\Core\UsuarioEncuesta,
+	App\Models\Core\VerPregEncuesta,
+	App\Models\Core\Adjunto,
+	App\Models\Seguridad\Usuario,
+	App\Models\Param\Institucion;
 
-use App\Models\Seguridad\Usuario;
-
-use App\Models\Param\Institucion;
+use App\Console\Commands\Reports\ReportProgramAppsCoInnpulsa;
 
 use GuzzleHttp\Client, JpGraph\JpGraph, RadarGraph, RadarPlot;
 
@@ -2523,7 +2547,7 @@ class Innpulsa
 	}
 
 	public static function getParticipantsAldea20(Convocatoria $program, array $filters = []) {
-		$participants = [];
+		$participants = [];;
 		$query = RegistroFaseUsuario::query();
 		$query->select('encuesta.codigo_encuesta', 'fase.codigo_fase', 'usuario_encuesta.codigo_usuario_encuesta', 'registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'nombre_estado', 'url_encuesta',
 			DB::raw("initcap((CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END)) as nombre_usuario"), 'numero_registro_convocatoria', 'nombre_fase', 'numero_registro_convocatoria',
@@ -2671,6 +2695,98 @@ class Innpulsa
 				return TuProyecto::encryptSrcParams([$data->codigo_usuario_encuesta]);
 			})
 		->make(true);
+	}
+
+	public static function getParticipantsProgramAppsCo(Convocatoria $program, array $filters = []) {
+		$query = RegistroFaseUsuario::query();
+		$query->select(
+			"fase.codigo_evaluacion_emprendimiento",
+			"observaciones_registro_fase_usuario",
+			"registro_fase_usuario.codigo_registro_fase_usuario",
+			"registro_fase_usuario.codigo_usuario",
+			"fecha_registro_fase_usuario",
+			"hora_registro_fase_usuario",
+			"registro_fase_usuario.codigo_fase",
+			"registro_fase_usuario.visualizacion_usuario",
+			"convocatoria.codigo_convocatoria",
+			"codigo_orientacion_convocatoria",
+			"usuario.correo_electronico as correo_electronico",
+			//'url_encuesta',
+			//'encuesta.codigo_encuesta',
+			'nombre_fase',
+			'numero_registro_convocatoria',
+			'registro_convocatoria.codigo_usuario_encuesta',
+			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '')
+				|| ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
+			DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
+			DB::raw("initcap((CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." 
+				THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '')
+				|| ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END)) as nombre_usuario")
+		);
+
+		$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
+
+		// User Program
+		$query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+		$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+		$query->join('core.convocatoria_institucion', function($join) {
+			$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+
+		//$query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
+		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+
+		// City / Country
+		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
+		$query->leftjoin('core.pais_institucion', function($join) {
+			$join->on('pais.codigo_pais', '=', 'pais_institucion.codigo_pais')
+				->where('pais_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('pais_institucion.codigo_estado', '=', Estado::getState('active'));
+		});
+		$query->where('ciudad.codigo_estado', '=', Estado::getState('active'));
+		$query->whereNotNull('distrito_ciudad');
+		$query->whereRaw("distrito_ciudad != ''");
+
+		if(isset($filters['email']) && !empty($filters['email'])){
+			$email = trim($filters['email']);
+			$query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('$email'))");
+		}
+
+		if(isset($filters['number_register']) && !empty($filters['number_register'])){
+			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
+		}
+
+		if(isset($filters['phase']) && !empty($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
+			$query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
+		}
+
+		if(isset($filters['city']) && !empty($filters['city'])){
+			$query->where('usuario.codigo_ciudad', $filters['city']);
+		}
+
+		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+		$query = $query->get();
+    	// States filter
+		//$query->whereIn('registro_fase_usuario.codigo_estado', [ Estado::getState('finalized'), Estado::getState('active')	]);
+
+		return Datatables::of($query)
+			->addColumn('codigo_registro_fase_usuario', function ($data) {
+				return TuProyecto::encryptSrcParams([$data->codigo_registro_fase_usuario]);
+			})
+			->addColumn('codigo_usuario', function ($data) {
+				return TuProyecto::encryptSrcParams([$data->codigo_usuario]);
+			})
+			->addColumn('codigo_usuario_encuesta', function ($data) {
+				return TuProyecto::encryptSrcParams([$data->codigo_usuario_encuesta]);
+			})
+			->addColumn('puntaje', function($data){
+				return ReportProgramAppsCoInnpulsa::scoringProgramAppsco([$data->codigo_usuario_encuesta]);
+			})
+			->make(true);
 	}
 
 	public static function getResultExportAldeaEmpodera(Collection $arQuestions, $program, $filters = [])

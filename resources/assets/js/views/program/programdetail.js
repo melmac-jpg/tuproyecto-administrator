@@ -23,12 +23,14 @@ app || (app = {});
         templateTerpel20: _.template( ($('#program-terpel-20-tpl').html() || '') ),
         templateProgramEmpodera2020: _.template( ($('#program-empodera-2020-tpl').html() || '') ),
         templateProgramAldea20: _.template( ($('#program-aldea-20-tpl').html() || '') ),
+        templateProgramAppsCo: _.template( ($('#program-apps-co-tpl').html() || '') ),
         templateProgramRegister: _.template( ($('#program-register-tpl').html() || '') ),
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         templateError: _.template( ($('#turn-error-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateButtonsActionDefault: _.template( ($('#buttons-action-default-tpl').html() || '') ),
         templateButtonsActionAldea20: _.template( ($('#buttons-action-aldea20-tpl').html() || '') ),
+        templateButtonsActionProgramAppsCo: _.template( ($('#buttons-action-program-apps-co-tpl').html() || '') ),
         templateButtonsActionEmpodera20: _.template( ($('#buttons-action-empodera20-tpl').html() || '') ),
         templateButtonsActionEntidadProvedor: _.template( ($('#buttons-action-entidad-provedor-tpl').html() || '') ),
         templateButtonsActionDinamiza: _.template( ($('#buttons-action-dinamiza-tpl').html() || '') ),
@@ -38,7 +40,9 @@ app || (app = {});
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
+            'click .btn-clear-appsco': 'clearAppsCo',
             'click .data-export': 'onFilterExport',
+            'click .data-export-no-complete': 'onFilterExportNoComplete',
             'click .confirm-turn': 'onConfirm',
             'click #history-back': 'onBack',
             'click .btn-search-empodera': 'searchEmpodera',
@@ -164,6 +168,15 @@ app || (app = {});
                         this.$searchordenNumber = this.$('#number_register');
                         this.$searchordenCity = this.$('#city');
                         this.renderProgramCoursePropace();
+                    break;
+
+                    case window._tp.getProgram['program_apps_co']:
+                        this.$('#grid-container').html( this.templateProgramAppsCo( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderProgramAppsCO();
                     break;
 
                     default:
@@ -548,6 +561,58 @@ app || (app = {});
                         className: 'select-checkbox',
                         render: function ( data, type, full, row ) {
                             return '';
+                        }
+                    }
+                ]
+            });
+        },
+
+        renderProgramAppsCO: function () {
+            var _this = this;
+            this.$gridSearchTable = this.$('#participants-search-table-program-apps-co');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom: "<'row'<'col-sm-5'l><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" + "<'row'<'col-sm-11'i><'col-sm-1'>>",
+                "lengthMenu": [[15, 25, 50, 100], [15, 25, 50, 100]],
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.email = _this.$searchordenEmail.val();
+                        data.phase = _this.$searchordenPhase.val();
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.city = _this.$searchordenCity.val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' },
+                    { data: 'puntaje', name: 'puntaje'},
+                    { data: 'seleccion', name: 'seleccion' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 7,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            //console.log('Full Data', full);
+                            return _this.templateButtonsActionProgramAppsCo( {full: full} );
                         }
                     }
                 ]
@@ -1299,6 +1364,17 @@ app || (app = {});
             this.gridSearchTable.ajax.reload();
         },
 
+        clearAppsCo: function(e) {
+            e.preventDefault();
+
+            this.$searchordenEmail.val('');
+            this.$searchordenNumber.val('');
+            this.$searchordenPhase.val('');
+            this.$searchordenCity.val('');
+            this.gridSearchTable.ajax.reload();
+
+        },
+
         clearEmpodera: function(e) {
             e.preventDefault();
 
@@ -1650,6 +1726,14 @@ app || (app = {});
             e.preventDefault();
             data = window.Misc.formToJson(this.$('#form-filter-program'));
             data.program = this.model.get('codigo_convocatoria');
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
+        },
+
+        onFilterExportNoComplete: function (e) {
+            e.preventDefault();
+            data = window.Misc.formToJson(this.$('#form-filter-program'));
+            data.program = this.model.get('codigo_convocatoria');
+            data.type_report = 'form_no_complete';
             window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
         },
 

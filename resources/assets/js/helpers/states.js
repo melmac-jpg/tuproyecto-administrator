@@ -302,7 +302,8 @@
 				'aldea__20': 504,
 				'terpel__20': 436,
 				'courses_propace': 579,
-				'courses_propace_two': 595
+				'courses_propace_two': 595,
+				'program_apps_co': 631
 		    },
 
 		    getStateAgreement: {

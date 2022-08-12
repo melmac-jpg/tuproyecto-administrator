@@ -20,6 +20,7 @@ app || (app = {});
             'click .success': 'onModalConfirm',
             'click .danger': 'onModalConfirm',
             'click .ActivateMentoring': 'onModalConfirm',
+            'click .data-export-sessions': 'onExportSessions',
         },
         parameters: {
             dataFilter: {}
@@ -29,7 +30,12 @@ app || (app = {});
          * Constructor Method
          */
         initialize : function(opts) {
-            //
+            this.configAlert = {
+                'wrapper': '#mentoring-wrapper',
+                'closeTime': 4000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
         },
 
         /*
@@ -148,6 +154,50 @@ app || (app = {});
             this.sessionsListSearchTable.ajax.reload();
         },
 
+        onExportSessions: function (e) {
+            e.preventDefault();
+
+            var data = {codigo_asesoria: this.$codigo_asesoria.val()}
+
+            _this = this;
+            if(data.codigo_asesoria != null && data.codigo_asesoria != ''){
+                $.ajax({
+                    data: data,
+                    url: window.Misc.urlFull( Route.route('mentoria.reporte.index')),
+                    type: 'get',
+                    success: function (data, textStatus, jqXHR ) {
+                        const text = data.success ? data.message : data.errors;
+                        const type = data.success ? 'success' : 'alert';
+                
+                        var config = {
+                            'text': text,
+                            'type': type
+                        };
+                
+                        _.extend( _this.configAlert, config );
+                
+                        window.Misc.showAlertBox( _this.configAlert );
+         
+                    },
+                    error: function ( XMLHttpRequest, textStatus, errorThrown ) {
+
+                        const text = 'Contacte con el administrador';
+                        const type = 'alert';
+                
+                        var config = {
+                            'text': text,
+                            'type': type
+                        };
+                
+                        _.extend( _this.configAlert, config );
+                
+                        window.Misc.showAlertBox( _this.configAlert );
+                    }
+
+                });
+            }
+ 
+        },
 
 
     });
