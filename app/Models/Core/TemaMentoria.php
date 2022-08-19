@@ -28,6 +28,7 @@ class TemaMentoria extends Model
 	{
 	    $query = TemaMentoria::query();
         $query->where('codigo_estado', Estado::getState('active'));
+		$query->where('codigo_institucion', session('institution')->codigo_institucion);
         $query->orderby('nombre_tipo_asesoria', 'asc');
         return $query->get();
    	}
