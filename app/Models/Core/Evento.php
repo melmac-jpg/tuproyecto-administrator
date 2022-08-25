@@ -101,6 +101,7 @@ class Evento extends BaseModel
 		$data_certificate['correo_electronico'] = $user->correo_electronico;
 		$data_certificate['nombre_evento'] = $event->nombre_evento;
 		$data_certificate['fecha_evento'] = $event->fecha_evento;
+		$data_certificate['fecha_fin_evento'] = $event->fecha_fin_evento;
 		$data_certificate['resumen_evento'] = $event->resumen_evento;
 		$data_certificate['cantidad_horas'] = $event->cantidad_horas;
 		$data_certificate['nombre_mes'] = $monthName[1];
