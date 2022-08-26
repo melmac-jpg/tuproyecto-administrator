@@ -94,7 +94,9 @@ class Evento extends BaseModel
 		$monthName = explode(" ", $month);
 
 
-		$data_certificate['title'] = 'LA AGENCIA DE EMPLEO Y FOMENTO EMPRESARIAL COMPENSAR';
+		$data_certificate['title'] = session('institution')->nombre_institucion;
+		$data_certificate['nombre_gerente'] = session('institution')->nombre_gerente;
+		$data_certificate['firma_gerente'] = session('institution')->firma_gerente;
 		$data_certificate['nombre_usuario_completo'] = $user->nombre_usuario.' '.$user->primer_apellido_persona.' '.$user->segundo_apellido_persona;
 		$data_certificate['nombre_usuario'] = $user->nombre_usuario.' '.$user->primer_apellido_persona;
 		$data_certificate['identificacion_usuario'] = $user->identificacion_usuario;

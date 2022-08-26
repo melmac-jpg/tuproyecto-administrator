@@ -25,14 +25,14 @@
       Se expide en Bogotá, a los ({{ date("d") }}) días del mes de {{ $nombre_mes }} de {{ date('Y') }}. 
     </p>
     <img
-      src="http://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/compensar/firma_digital.png"
+      src="{{ $firma_gerente }}"
       alt="Firma Digital"
     />
     <p>
       <b>
-        MARÍA ISABEL CARRASCAL ENRIQUEZ<br>
+        {{ strtoupper($nombre_gerente) }}<br>
         Gerente<br>
-        Agencia de Empleo y Fomento Empresarial
+        {{ $title }}
       </b>
     </p>
     <p>

@@ -58,7 +58,11 @@ class Institucion extends Model
 
     public static function getInstitution()
     {
+<<<<<<< HEAD
    		$institution = self::institution('innpulsa');
+=======
+   		$institution = self::institution('rutan');
+>>>>>>> 65b20a67 (Parametrización certificado Evento)
 		// if (strpos(Request::getHost(), 'terpel') !== falses) {
 		// 	$institution = self::institution('terpel');
   		// }else
