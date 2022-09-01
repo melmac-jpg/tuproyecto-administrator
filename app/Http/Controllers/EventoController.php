@@ -507,7 +507,7 @@ class EventoController extends Controller
       $data['usuario_evento'] = $request->codigo_usuario_evento;
 
       $pdf = App::make('dompdf.wrapper');
-      $pdf->loadHTML(view('reports.event.compensar.certificado', $data))->setPaper('a4', 'landscape');
+      $pdf->loadHTML(view('reports.event.certificado', $data))->setPaper('a4', 'landscape');
       $pdf->setEncryption($data['identificacion_usuario']);
 
       $user_event = UsuarioEvento::find($request->codigo_usuario_evento);
@@ -536,9 +536,12 @@ class EventoController extends Controller
       $dataMail['_inst'] = session('institution')->codigo_institucion;
       $dataMail['_subject'] = 'Certificación';
       $dataMail['_to'] = $data['correo_electronico'];
-      $dataMail['comment'] = trans('program.mail.body.certificate',
-        ['name_user' => $data['nombre_usuario'],
-        'name_event' => $data['nombre_evento']]);
+      $dataMail['comment'] = trans('program.mail.body.certificate', [
+              'name_user' => $data['nombre_usuario'],
+              'name_event' => $data['nombre_evento'],
+              'email_contact' => session('institution')->correo_envio_notificaciones,
+              'name_institution' => session('institution')->nombre_institucion
+          ]);
       $dataMail['_url_action'] = $result['ObjectURL'];
       SendEmail::notification($dataMail);
 
