@@ -318,14 +318,14 @@ class LoadProducts extends Command
                     }
                 }
 
-                $rol_usuario_institucion = RolUsuario::getRolUsuarioInstitucion($codigo_institucion,$codigo_usuario,14);
+                /*$rol_usuario_institucion = RolUsuario::getRolUsuarioInstitucion($codigo_institucion,$codigo_usuario,14);
                 if(!$rol_usuario_institucion instanceof RolUsuario){	    			
                     $rol_usuario = new RolUsuario;
                     $rol_usuario->role_id = 14;
                     $rol_usuario->user_id = $codigo_usuario;
                     $rol_usuario->codigo_institucion = $codigo_institucion;
                     $rol_usuario->save();
-                }
+                }*/
 
                 $telefono_empresa = trim($resul['telefono_empresa']);
                 $direccion_empresa = trim($resul['direccion_empresa']);
@@ -548,7 +548,7 @@ class LoadProducts extends Command
                 
                 $precio_total_servicio = round($precio);                
 
-                $producto = Producto::where('nombre_producto',$nombre_servicio)->where('codigo_institucion',$codigo_institucion)->where('seg_codigo_usuario',$codigo_empresa)->where('codigo_usuario',$codigo_usuario)->first();
+                /*$producto = Producto::where('nombre_producto',$nombre_servicio)->where('codigo_institucion',$codigo_institucion)->where('seg_codigo_usuario',$codigo_empresa)->where('codigo_usuario',$codigo_usuario)->first();
                 if(!$producto instanceof Producto){
                     $newurl_producto = $this->seoUrl($nombre_servicio);
                     $url_producto = $this->validateProductUrl($newurl_producto);                
@@ -609,7 +609,7 @@ class LoadProducts extends Command
                     $producto->save();
                     \Log::info("Ya existe producto: ".$nombre_servicio."\n");
                     array_push($history, "Ya existe producto: ".$nombre_servicio."\n");
-                }
+                }*/
             }
             array_push($history, "Finalizo");
 
