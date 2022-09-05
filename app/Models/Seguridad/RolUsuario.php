@@ -33,6 +33,8 @@ class RolUsuario extends Model
 			$query->where('role_id', '=', $filters['role']);
 		}
 
+		$query->where('codigo_institucion', session('institution')->codigo_institucion);
+
 		return $query->first();
 	}
 
