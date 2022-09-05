@@ -57,8 +57,23 @@ class UsersModule extends Command
 
             $query = Usuario::query();
             $query->select(
-                'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'aceptacion_terminos.direccion_ip',  'usuario.identificacion_usuario', 'aceptacion_terminos.fecha_aceptacion_terminos', 'nivel_educacion.nombre_nivel_educacion',
-                'usuario.fecha_nacimiento_usuario', 'tipo_identificacion.nombre_tipo_identificacion', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento'),
+                'usuario.codigo_usuario',
+                DB::raw('lower(usuario.correo_electronico) as correo_electronico'),
+                'telefono_usuario',
+                'direccion_usuario',
+                'movil_usuario',
+                'usuario.nickname_usuario',
+                'persona.genero_persona',
+                'ocupacion_persona.nombre_ocupacion_persona',
+                'aceptacion_terminos.direccion_ip',
+                'usuario.identificacion_usuario',
+                'aceptacion_terminos.fecha_aceptacion_terminos',
+                'nivel_educacion.nombre_nivel_educacion',
+                'usuario.fecha_nacimiento_usuario',
+                'tipo_identificacion.nombre_tipo_identificacion',
+                DB::raw('initcap(nombre_ciudad) as nombre_ciudad'),
+                'usuario_institucion.promedio_evaluacion_mentor',
+                DB::raw('initcap(distrito_ciudad) nombre_departamento'),
                 DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
                 DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"),
                 DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
@@ -88,6 +103,11 @@ class UsersModule extends Command
             $query->join('seguridad.aceptacion_terminos', 'aceptacion_terminos.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
             $query->join('param.version_terminos', 'version_terminos.codigo_version_terminos', '=', 'aceptacion_terminos.codigo_version_terminos');
             $query->join('param.terminos_condiciones', 'terminos_condiciones.codigo_terminos_condiciones', '=', 'version_terminos.codigo_terminos_condiciones');
+
+            $query->leftJoin('core.ocupacion_persona', function($join){
+                $join->on('persona.codigo_ocupacion_persona', '=', 'ocupacion_persona.codigo_ocupacion_persona')
+                    ->where('ocupacion_persona.codigo_estado', '=', Estado::getState('active'));
+            });
 
             if( isset($this->argument('filters')['nombre_usuario']) && !empty($this->argument('filters')['nombre_usuario']) ) {
                 $query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($this->argument('filters')['nombre_usuario'])."%'");
@@ -137,6 +157,7 @@ class UsersModule extends Command
             $header[] = 'Nick Name';
             $header[] = 'Fecha de Nacimiento';
             $header[] = 'Nivel de educación';
+            $header[] = 'Ocupación';
             $header[] = 'Departamento';
             $header[] = 'Municipio';
             $header[] = 'Fecha Aceptación de Términos';
@@ -158,6 +179,7 @@ class UsersModule extends Command
                 $record[] = $usuario->nickname_usuario;
                 $record[] = $usuario->fecha_nacimiento_usuario;
                 $record[] = $usuario->nombre_nivel_educacion;
+                $record[] = $usuario->nombre_ocupacion_persona;
                 $record[] = $usuario->nombre_departamento;
                 $record[] = $usuario->nombre_ciudad;
                 $record[] = $usuario->fecha_aceptacion_terminos;
