@@ -63,6 +63,7 @@ class UsersModule extends Command
                 'direccion_usuario',
                 'movil_usuario',
                 'usuario.nickname_usuario',
+                'usuario.profesion_usuario',
                 'persona.genero_persona',
                 'ocupacion_persona.nombre_ocupacion_persona',
                 'aceptacion_terminos.direccion_ip',
@@ -158,6 +159,7 @@ class UsersModule extends Command
             $header[] = 'Fecha de Nacimiento';
             $header[] = 'Nivel de educación';
             $header[] = 'Ocupación';
+            $header[] = 'Profesión';
             $header[] = 'Departamento';
             $header[] = 'Municipio';
             $header[] = 'Fecha Aceptación de Términos';
@@ -180,6 +182,7 @@ class UsersModule extends Command
                 $record[] = $usuario->fecha_nacimiento_usuario;
                 $record[] = $usuario->nombre_nivel_educacion;
                 $record[] = $usuario->nombre_ocupacion_persona;
+                $record[] = $usuario->profesion_usuario;
                 $record[] = $usuario->nombre_departamento;
                 $record[] = $usuario->nombre_ciudad;
                 $record[] = $usuario->fecha_aceptacion_terminos;
