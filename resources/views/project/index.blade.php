@@ -62,6 +62,7 @@
 							<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 							<a href="{{ route('entidad.create') }}" class="btn btn-success btn-create">Crear</a>
+							<button type="button" class="btn btn-info btn-export">Exportar</button>
 						</div>
 						{!! Form::close() !!}
 					</div>
@@ -120,6 +121,11 @@
 	{{-- confirms messages templates --}}
 	<script type="text/template" id="confirm-project-tpl">
 		<div>¿Estás seguro de <strong><%- action %></strong> la entidad <strong><%- project_name %></strong>?</div>
+	</script>
+
+	{{-- confirms messages templates --}}
+	<script type="text/template" id="confirm-export-data-tpl">
+		<div>¿Estás seguro de exportar reporte de <strong>entidad</strong>?</div>
 	</script>
 
 	{{-- Template section option channel users --}}

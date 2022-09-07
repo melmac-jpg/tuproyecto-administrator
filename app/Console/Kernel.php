@@ -47,6 +47,7 @@ class Kernel extends ConsoleKernel
         Commands\Reports\ReportProgramAppsCoInnpulsa::class,
         Commands\Reports\NoCompleteFormAppsCo::class,
         Commands\Reports\ReportSessionsOfMentoring::class,
+        Commands\Reports\ReportEntities::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,

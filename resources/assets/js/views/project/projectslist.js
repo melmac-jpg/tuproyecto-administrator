@@ -14,10 +14,12 @@ app || (app = {});
         el: '#entity-content',
         template: _.template( ($('#projects-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-project-tpl').html() || '') ),
+        templateConfirmExportData: _.template( ($('#confirm-export-data-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
+            'click .btn-export': 'export_report',
             'click .success': 'onModalConfirm',
             'click .danger': 'onModalConfirm'
         },
@@ -33,6 +35,13 @@ app || (app = {});
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
+
+            this.configAlert = {
+                'wrapper': '#mentoring-wrapper',
+                'closeTime': 4000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
 
         },
 
@@ -134,6 +143,70 @@ app || (app = {});
             this.$searchCategoryProyect.select2('val', '');
 
             this.projectsListSearchTable.ajax.reload();
+        },
+
+        export_report: function(e) {
+            e.preventDefault();
+            //window.Misc.setSpinner( this.$el );
+
+            var _this = this;
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirmExportData(),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        console.log('on confirm');
+                        $.ajax({
+                          //  data: data,
+                            url: window.Misc.urlFull( Route.route('entidad.reporte.index')),
+                            type: 'get',
+                            success: function (data, textStatus, jqXHR ) {
+                                // complete proccess
+                                /*window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });*/
+                                
+                                const text = data.success ? data.message : data.errors;
+                                const type = data.success ? 'success' : 'alert';
+                        
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                };
+                        
+                                _.extend( _this.configAlert, config );
+                        
+                                window.Misc.showAlertBox( _this.configAlert );
+                 
+                            },
+                            error: function ( XMLHttpRequest, textStatus, errorThrown ) {
+        
+                                const text = 'Contacte con el administrador';
+                                const type = 'alert';
+                        
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                };
+                        
+                                _.extend( _this.configAlert, config );
+                        
+                                window.Misc.showAlertBox( _this.configAlert );
+                            }
+        
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
         },
 
         // Modal confirm

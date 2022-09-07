@@ -35,6 +35,8 @@ class Entidad extends Model
                         'cubrimiento', 'fecha_inicio_operacion', 'codigo_sector_interes', 'cubrimiento_entidad',
                         'codigo_tipo_identificacion'];
 
+	public static $cover = [1 => 'Local', 2 => 'Regional', 3 => 'Nacional', 4 => 'Internacional'];
+
 	public static function getEntity($entity)
 	{
 		$query = Entidad::query();

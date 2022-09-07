@@ -149,6 +149,7 @@ Route::group(['middleware' => 'auth'], function()
     	Route::get('searchDataTable', ['as' => 'searchDatatable', 'uses' => 'EntidadController@searchDataTable']);
 		Route::resource('etapa', 'EtapaProyectoController', ['except' => ['destroy']]);
 		Route::resource('industria', 'CategoriaProyectoController', ['except' => ['destroy']]);
+		Route::resource('reporte', 'Reportes\ReporteEntidadController', ['only' => ['index']]);
 	});
 	Route::resource('entidad', 'EntidadController', ['except' => ['destroy']]);
 	Route::resource('proyecto', 'ProyectoController', ['only' => ['index']]);
