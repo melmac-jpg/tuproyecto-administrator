@@ -147,7 +147,7 @@ app || (app = {});
 
         export_report: function(e) {
             e.preventDefault();
-            //window.Misc.setSpinner( this.$el );
+            window.Misc.setSpinner( '.well' );
 
             var _this = this;
 
@@ -168,10 +168,10 @@ app || (app = {});
                             type: 'get',
                             success: function (data, textStatus, jqXHR ) {
                                 // complete proccess
-                                /*window.Misc.removeSpinner({
-                                    'wrap': _this.$el,
+                                window.Misc.removeSpinner({
+                                    'wrap': '.well',
                                     'direct': false
-                                });*/
+                                });
                                 
                                 const text = data.success ? data.message : data.errors;
                                 const type = data.success ? 'success' : 'alert';
