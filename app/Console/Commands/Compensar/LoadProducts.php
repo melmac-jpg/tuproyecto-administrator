@@ -126,7 +126,7 @@ class LoadProducts extends Command
                         $fecha_nacimiento = null;
                     }            
                 }
-                
+
                 $genero = trim($resul['sexo']);
                 $codigo_genero = "";
                 if($genero == 'M'){
@@ -167,7 +167,7 @@ class LoadProducts extends Command
                 
                 if (isset($correo_representante_legal) && empty($correo_representante_legal)) {
                     Log::info('salto iteracion');
-                    continue;
+                    break;
                 }
                 if(!$usuario instanceof Usuario){
                     $data_user = [];
@@ -625,7 +625,7 @@ class LoadProducts extends Command
 
             SendEmail::notification($data);         
         });
-        \Log::info("Finalizo");
+        \Log::info("Finalizo rutina");
     }
 
     public static function getCityByName($city_name)
