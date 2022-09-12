@@ -33,7 +33,7 @@ class ReporteEntidadController extends Controller
                 'attributes' => [
                     'user' => $user->nombre_usuario,
                     'user_id' => $user->codigo_usuario,
-                    'report' => 'registro convocatoria'
+                    'report' => 'Entidades'
                 ]
             ])
             ->log('activitylog.reports');
