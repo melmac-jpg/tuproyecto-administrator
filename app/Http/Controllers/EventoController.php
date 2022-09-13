@@ -32,7 +32,8 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\GrupoPoblacional,
     App\Models\Core\GrupoComunitario,
     App\Models\Core\GrupoSocial,
-    App\Models\Core\RecordatorioEvento;
+    App\Models\Core\RecordatorioEvento,
+    App\Models\Param\Institucion;
 use SendEmail;
 
 class EventoController extends Controller
@@ -505,9 +506,11 @@ class EventoController extends Controller
     try {
       $data = Evento::getDatesCertificate($request->all());
       $data['usuario_evento'] = $request->codigo_usuario_evento;
+      $name_institution = Institucion::getNameInstitution(session('institution')->codigo_institucion);
+      $ubication_template = 'reports.event.' . $name_institution . '.certificado';
 
       $pdf = App::make('dompdf.wrapper');
-      $pdf->loadHTML(view('reports.event.certificado', $data))->setPaper('a4', 'landscape');
+      $pdf->loadHTML(view($ubication_template, $data))->setPaper('a4', 'landscape');
       $pdf->setEncryption($data['identificacion_usuario']);
 
       $user_event = UsuarioEvento::find($request->codigo_usuario_evento);

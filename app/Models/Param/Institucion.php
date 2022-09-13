@@ -56,6 +56,40 @@ class Institucion extends Model
 		endswitch;
     }
 
+	public static function getNameInstitution(int $institution): string
+	{
+    	switch ($institution) :
+			case 17: return 'andi';
+			case 20: return 'unisabana';
+			case 29: return 'redcoo';
+			case 30: return 'compensar';
+			case 37: return 'terpel';
+			case 38: return 'bolivar';
+			case 46: return 'cenisoft';
+			case 48: return 'demo';
+			case 51: return 'innpulsa';
+			case 53: return 'ecopetrol';
+			case 64: return 'creame';
+			case 66: return 'medellinstartupcity';
+			case 68: return 'copo';
+			case 69: return 'dinamiza';
+			case 70: return 'sacudete';
+			case 74: return 'serviu';
+			case 57: return 'sja';
+			case 75: return 'propace';
+			case 23: return 'hilandoempresa';
+			case 73: return 'bwee';
+			case 79: return 'colabora';
+			case 77: return 'tureto';
+			case 58: return 'hogarescomunidad';
+			case 47: return 'muy';
+			case 59: return 'ninojesus';
+			case 60: return 'atrevetemipyme';
+			case 61: return 'rutan';
+			default: return 'not_institution';
+		endswitch;
+    }
+
     public static function getInstitution()
     {
    		$institution = self::institution('rutan');
