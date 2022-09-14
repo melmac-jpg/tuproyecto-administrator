@@ -1,4 +1,5 @@
 @extends('reports.layout', ['title' => $title, 'type' => 'PDF'])
+
 @section('content')
   <br>
   <p>

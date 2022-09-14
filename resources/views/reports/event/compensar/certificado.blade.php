@@ -1,4 +1,8 @@
-@extends('reports.layout', ['title' => $title, 'type' => 'PDF'])
+@extends('reports.layout', [
+                                'title' => 'LA AGENCIA DE EMPLEO Y FOMENTO EMPRESARIAL COMPENSAR',
+                                'type' => 'PDF'
+                            ])
+
 @section('content')
   <br>
   <p>
