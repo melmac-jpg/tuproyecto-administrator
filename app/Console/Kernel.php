@@ -127,6 +127,9 @@ class Kernel extends ConsoleKernel
         //RECORDATORIOS DE EVENTOS
         Commands\RecordatorioEvento::class,
 
+        //RutaN
+        Commands\Rutan\ReportConvocatorias::class,
+
     ];
 
     /**
