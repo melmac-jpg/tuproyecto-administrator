@@ -61,7 +61,7 @@ class LoadInstitution extends Command
      */
     public function handle()
     {
-        $codigo_institucion_i = 61;
+        $codigo_institucion_i = 62;
         
         $permiso_rol = array();
         $permiso_rol ['25'] = array(8,2,9,16,19,18,20); // Marketplace
