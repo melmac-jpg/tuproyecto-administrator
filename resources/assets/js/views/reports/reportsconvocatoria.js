@@ -17,11 +17,7 @@ app || (app = {});
         templateConfirmExportData: _.template( ($('#confirm-export-data-tpl').html() || '') ),
         //templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
-            //'click .btn-search': 'search',
-            //'click .btn-clear': 'clear',
             'click #report_convocatoria_rutan': 'export_report',
-            //'click .success': 'onModalConfirm',
-            //'click .danger': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}

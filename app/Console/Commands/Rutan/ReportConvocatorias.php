@@ -56,7 +56,7 @@ class ReportConvocatorias extends Command
     public function handle()
     {
         try {
-            $header = $data = $matriz = [];
+            $header = $data = [];
 
             // Valid arguments
             $user = Usuario::find($this->argument('user'));
@@ -74,31 +74,11 @@ class ReportConvocatorias extends Command
                 throw new \Exception("Error recuperando programa {$this->argument('program')}.");
             }
 
-            $survey = Encuesta::find($program->codigo_encuesta);
-            if(!$survey instanceof Encuesta){
-                throw new \Exception("Error recuperando encuesta {$program->codigo_encuesta}.");
-            }
-
-            // Preparar preguntas
-            $cities = [];
-            $citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
-            foreach ($citys as $city) {
-              $cities["{$city->codigo_ciudad}"] = $city;
-            }
-            // Preparar sectores
-            $sectors = SectorInteres::pluck('nombre_sector_interes', 'codigo_sector_interes')->toArray();
-
-            // Preparar Nivel de educación
-            $levels = NivelEducacion::pluck('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
-
             \Log::info("Inicia Consulta \n");
             // Recuperar preguntas
-            $arQuestions = $survey->getSurveyQuestions();
-            $arQuestions = $this->filtered_arQuestions($arQuestions);
-            //$arQuestions = collect($filtered_arQuestions);
-           // dd($arQuestions);
             switch ($program->codigo_orientacion_convocatoria) {
                 case OrientacionConvocatoria::getOrientation('entity'):
+
                     switch ($program->codigo_convocatoria) {
                         default :
                             // Recuperar Usuarios
@@ -114,14 +94,38 @@ class ReportConvocatorias extends Command
                                 'convocatoria.codigo_convocatoria',
                                 'codigo_orientacion_convocatoria',
                                 'numero_registro_convocatoria',
-                                DB::raw("trim(initcap(nombre_ciudad)) as nombre_ciudad"),
-                                DB::raw("trim(initcap(distrito_ciudad)) as distrito_ciudad"),
-                                // Person data
-                                DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')."
-                                    THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '')
-                                        || ' ' || COALESCE(persona.segundo_apellido_persona, '')
-                                    ELSE usuario.nombre_usuario END) as nombre_usuario"),
-                                DB::raw("usuario.correo_electronico")
+                                DB::raw("usuario.correo_electronico"),
+                                'founder.codigo_usuario as codigo_founder',
+                                'founder.nickname_usuario as nickname_founder',
+                                'founder.telefono_usuario as telefono_founder',
+                                'founder.movil_usuario as movil_founder',
+                                'founder.correo_electronico as correo_founder',
+
+                                'tipo_identificacion.nombre_tipo_identificacion as tipo_identificacion_founder',
+                                'founder.identificacion_usuario as identificacion_founder',
+
+                                DB::raw(
+                                    "initcap(
+                                        CASE
+                                            WHEN founder.tipo_usuario = ".Usuario::typeUser('person')." THEN (trim(founder.nombre_usuario)) 
+                                            ELSE founder.nombre_usuario
+                                        END
+                                        ) as nombre_founder"
+                                    ),
+                                DB::raw("initcap(trim(personafounder.primer_apellido_persona)) as primer_apellido_persona"),
+                                DB::raw("initcap(trim(personafounder.segundo_apellido_persona)) as segundo_apellido_persona"),
+                                'founder.fecha_nacimiento_usuario as fecha_nacimiento_founder',
+                                'personafounder.genero_persona as sexo',
+                                'nivel_educacion.nombre_nivel_educacion',
+                                'usuario.identificacion_usuario as identificacion_empresa',
+                                'usuario.nombre_usuario as nombre_empresa',
+                                'cp.nombre_categoria_proyecto',
+                                'etapa_proyecto.nombre_etapa_proyecto as tipo_empresa',
+                                //'clase_emprendimiento_insti.nombre_clase_empre_insti',
+                                'usuario.telefono_usuario as telefono_empresa',
+                                'usuario.movil_usuario as movil_empresa',
+                                'usuario.correo_electronico as correo_empresa',
+                                'usuario.biografia_usuario as idea_negocio'
                             );
 
                             $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
@@ -129,6 +133,16 @@ class ReportConvocatorias extends Command
                             // User Program
                             $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
                             $query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+
+                            //
+                            $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
+                            $query->join('core.dato_entidad', 'dato_entidad.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
+
+                            //macrosector-microsector
+                            $query->join('core.categoria_proyecto as cp', 'cp.codigo_categoria_proyecto', '=', 'dato_entidad.codigo_categoria_proyecto');
+
+                            //tipo empresa
+                            $query->join('core.etapa_proyecto', 'dato_entidad.codigo_etapa_proyecto', '=', 'etapa_proyecto.codigo_etapa_proyecto');
 
                             $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 
@@ -138,87 +152,179 @@ class ReportConvocatorias extends Command
                             });
                             $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
-                            // City / Country
-                            $query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
-                            $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+                            $query->join('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
 
+                            //tipo proyecto: empresa/proyecto
+                            //$query->join('core.clase_emprendimiento_insti', 'clase_emprendimiento_insti.codigo_clase_empre_insti', '=', 'entidad.codigo_clase_empre_insti');
 
-                            $query->leftjoin('core.pais_institucion', function($join) use($institution) {
-                             $join->on('pais.codigo_pais', '=', 'pais_institucion.codigo_pais')
-                                 ->where('pais_institucion.codigo_institucion', '=', $institution->codigo_institucion)
-                                 ->where('pais_institucion.codigo_estado', '=', Estado::getState('active'));
-                            });
-                            $query->where('ciudad.codigo_estado', '=', Estado::getState('active'));
-                            $query->whereNotNull('distrito_ciudad');
-                            $query->whereRaw("distrito_ciudad != ''");
-                            $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+                            //founder
+                            $query->join('seguridad.usuario as founder', 'entidad.seg_codigo_usuario', '=', 'founder.codigo_usuario');
+                            $query->leftjoin('core.persona as personafounder', 'personafounder.codigo_usuario', '=', 'founder.codigo_usuario');
+
+                            //type identification
+                            $query->join('core.tipo_identificacion', 'founder.tipo_identificacion_usuario', '=', 'tipo_identificacion.codigo_tipo_identificacion');
+
+                            $query->join('core.nivel_educacion', 'nivel_educacion.codigo_nivel_educacion', '=', 'personafounder.codigo_nivel_educacion');
+                            $query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 
                             if( isset($filters['phase']) && !empty($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
                                 $query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
                             }
 
-                            $query->orderBy('numero_registro_convocatoria','asc');
+                            $query->orderBy('nombre_founder','asc');
                             $usuarios = $query->get();
-
+                            //dd($usuarios[0]);
                             // Prepare header
                             $header = [];
-                            /*$header[] = 'Número';
-                            $header[] = 'Email';
-                            $header[] = 'Usuario';
-                            $header[] = 'Ciudad';
-                            $header[] = 'Departamento';
-                            $header[] = 'Fecha postulación';
-                            $header[] = 'Fecha registro';
-                            */
+                            $header[] = 'Tipo identificación';
+                            $header[] = 'Número documento';
+                            $header[] = 'Primer nombre';
+                            $header[] = 'Segundo nombre';
+                            $header[] = 'Primer apellido';
+                            $header[] = 'Segundo apellido';
+                            $header[] = 'Fecha nacimiento DÍA';
+                            $header[] = 'Fecha nacimiento MES';
+                            $header[] = 'Fecha nacimiento AÑO';
+                            $header[] = 'Sexo';
+                            $header[] = 'Etnia';
+                            $header[] = 'Discapacidad';
+                            $header[] = 'Victima';
+                            $header[] = 'Población campesina';
+                            $header[] = 'Estado civíl';
+                            $header[] = 'Nivel escolaridad';
+                            $header[] = 'Cabeza de hogar';
+                            $header[] = 'Orienzación sexual';
+                            $header[] = 'Caracterización ciudadano';
+                            $header[] = '¿Se encuentra empleado actualmente?';
+                            $header[] = 'Nombre de la empresa donde labora';
+                            //$header[] = 'Macrosector';
+                            //$header[] = 'Subsector';
+                            $header[] = 'Dirección ciudadano';
+                            $header[] = 'Nomenclatura ciudadano';
+                            $header[] = 'Estrato';
+                            $header[] = 'Barrio/vereda ciudadano';
+                            $header[] = 'Comuna ciudadano';
+                            $header[] = 'Zona ciudadano';
+                            $header[] = 'Teléfono ciudadano';
+                            $header[] = 'Móvil ciudadano';
+                            $header[] = 'Correo ciudadano';
 
-                            $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
-                            $header = $result->header;
-                            $matriz = $result->matriz;
+                            $header[] = 'Nit';
+                            $header[] = 'Nombre de la empresa';
 
-                            // Prepare answers
-                            $answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
-                            
-                            //scoring responses
-                            /*$header[] = 'Nivel de educación';
-                            $header[] = 'Experiencia laboral';
-                            $header[] = 'Dedicación';
-                            $header[] = 'Empleos';
-                            $header[] = 'Usuarios';
-                            $header[] = 'Ventas';
-                            $header[] = 'Financiación';
-                            $header[] = 'Tipo mercado';
-                            $header[] = 'Scoring total';
-                            */
+                            $header[] = 'Naturaleza jurídica';
+                            $header[] = 'Tamaño';
+
+                            $header[] = 'Macrosector';
+                            $header[] = 'Subsector';
+                            $header[] = 'Tipo empresa/emprendimiento';
+                            $header[] = 'Idea de negocio';
+
+                            $header[] = 'Productos/Servicios que ofrece';
+                            $header[] = 'Número de empleados';
+                            $header[] = 'Esta formalizada';
+                            $header[] = '¿Importa actualmente?';
+                            $header[] = '¿Exporta actualmente?';
+                            $header[] = '¿Asociada a RED?';
+                            $header[] = '¿Está asociada a UPA?';
+                            $header[] = '¿Pertenece a un CLÚSTER?';
+                            $header[] = 'Promedio de ventas anual';
+                            $header[] = 'Dirección empresa';
+                            $header[] = 'Nomenclatura empresa';
+                            $header[] = 'Barrio/Vereda empresa';
+                            $header[] = 'Comuna empresa';
+                            $header[] = 'Zona de empresa';
+                            $header[] = 'Fijo empresa';
+                            $header[] = 'Movil empresa';
+                            $header[] = 'Correo empresa';
+                            $header[] = 'RUT';
+                            $header[] = 'IYC';
+                            $header[] = 'RPM';
+                            $header[] = 'RNT';
 
                             //Prepare data
                             $data = collect([]);
                             foreach ($usuarios as $register)
                             {
+                                $nombre_founder = explode(" ", $register->nombre_founder);
+                                $fecha_nacimiento = explode("-", $register->fecha_nacimiento_founder);
+                                $nombre_categoria_proyecto = explode("-", $register->nombre_categoria_proyecto);
+ 
                                 unset($record);
                                 $record = [];
-                               /* $record[] = $register->numero_registro_convocatoria;
-                                $record[] = $register->correo_electronico;
-                                $record[] = $register->nombre_usuario;
-                                $record[] = $register->nombre_ciudad;
-                                $record[] = $register->distrito_ciudad;
-                                $record[] = $register->fecha_registro_convocatoria.' '.$register->hora_registro_convocatoria;
-                                $record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
-                                */
+                                $record[] = $register->tipo_identificacion_founder;
+                                $record[] = $register->identificacion_founder;
+                                $record[] = empty($nombre_founder[0]) ? "" : $nombre_founder[0];
+                                $record[] = empty($nombre_founder[1]) ? "" : $nombre_founder[1];
+                                $record[] = $register->primer_apellido_persona;
+                                $record[] = $register->segundo_apellido_persona;
+                                $record[] = empty($fecha_nacimiento[2]) ? '' : (int) $fecha_nacimiento[2];
+                                $record[] = empty($fecha_nacimiento[1]) ? '' : (int) $fecha_nacimiento[1];
+                                $record[] = empty($fecha_nacimiento[0]) ? '' : (int) $fecha_nacimiento[0];
+                                $record[] = Usuario::$gender[$register->sexo];
+                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [          //para etnia:
+                                                                                                                        12255, //afrocolombiano
+                                                                                                                        12254, //indigena
+                                                                                                                    ]);
+                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12249]); //discapacidad
+                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12252]); //victima
+                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12253]); //pobracion campesina
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6040); //estado civil
+                                $record[] = $register->nombre_nivel_educacion; //nivel escolaridad
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6041); //cabeza hogar
+                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12250]); //lgtbi oriendation sexual
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6037); //caracterizacion ciudadano
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6038); //empleado ?
+                                $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6039); //nombre empresa donde labora
 
-                                // Prepare survey answers
-                                $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
+                                $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6033); //6033 direccion ciudadano
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6032); //6032
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6035); //6035
+                                $barrio = $this->answer_select_sigle_divided($register->codigo_usuario_encuesta, 6027, 3); //barrio-comuna-zona ciudadano
+                                foreach ($barrio as $key => $value) {
+                                    $record[] = $value;
+                                }
+                                //unset($barrio);
+                                $record[] = $register->telefono_founder;
+                                $record[] = $register->movil_founder;
+                                $record[] = $register->correo_founder;
 
-                                //scoring responses
-                                /*$record[] = RespuestaEncuesta::getResponseNivelEducacion($register->codigo_usuario_encuesta);
-                                $record[] = RespuestaEncuesta::getResponseExperienciaLaboral($register->codigo_usuario_encuesta);
-                                $record[] = RespuestaEncuesta::getResponseDedicacion($register->codigo_usuario_encuesta);
-                                $record[] = RespuestaEncuesta::getResponseEmpleos($register->codigo_usuario_encuesta);
-                                $record[] = RespuestaEncuesta::getResponseUsuariosActivos($register->codigo_usuario_encuesta);
-                                $record[] = RespuestaEncuesta::getResponseVentas($register->codigo_usuario_encuesta);
-                                $record[] = RespuestaEncuesta::getResponseFinanciacion($register->codigo_usuario_encuesta);
-                                $record[] = RespuestaEncuesta::getResponseTipoMercado($register->codigo_usuario_encuesta);
-                                $record[] = $this->scoringProgramAppsco($register->codigo_usuario_encuesta);
-                                */
+                                $record[] = $register->identificacion_empresa; //nit
+                                $record[] = $register->nombre_empresa; //nombre empresa
+
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6046); //naturaleza juridica
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6047); //tamaño
+
+                                $record[] = empty($nombre_categoria_proyecto[0]) ? '' : $nombre_categoria_proyecto[0]; //macrosector
+                                $record[] = empty($nombre_categoria_proyecto[1]) ? '' : $nombre_categoria_proyecto[1]; //subsector
+                                $record[] = $register->tipo_empresa; //Tipo empresa/emprendimiento
+                                $record[] = trim($register->idea_negocio); //idea_negocio
+
+                                $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6048); // Productos/Servicios
+                                $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6049); // numero empleados
+                                //$record[] = $register->clase_emprendimiento_insti; // esta formalizada
+                                $record[] = empty($register->identificacion_empresa) ? '' : 'RPM - LyC - RUT';//está formamlizada ? - si tiene nit entonces está formalizada
+
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6051); //
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6052); //
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6053); //
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6054); //
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6055); //
+                                $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6056); //Promedio de ventas anual
+                                $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6058); //direccion empresa
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6057); //nomenclatura empresa
+                                $barrio = $this->answer_select_sigle_divided($register->codigo_usuario_encuesta, 6059, 3); //barrio-comuna-zona empresa
+                                foreach ($barrio as $value) {
+                                    $record[] = $value;
+                                }
+
+                                $record[] = $register->telefono_empresa;
+                                $record[] = $register->movil_empresa;
+                                $record[] = $register->correo_empresa;
+                                $record[] = empty($register->identificacion_empresa) ? 'No' : 'Si';
+                                $record[] = empty($register->identificacion_empresa) ? 'No' : 'Si';
+                                $record[] = empty($register->identificacion_empresa) ? 'No' : 'Si';
+                                $record[] = empty($register->identificacion_empresa) ? 'No' : 'Si';
 
                                 $data[] = $record;
                             }
@@ -271,67 +377,86 @@ class ReportConvocatorias extends Command
         }
     }
 
-    public function filtered_arQuestions(Collection $arQuestions): Collection
+    public function caracteristicas_diferenciales(int $codigo_usuario_encuesta, array $codigo_opcion_encuesta): string
     {
-        $filtered = $arQuestions->whereNotIn('codigo_pregunta_encuesta', [
-                                                                            6026,
-                                                                            6034,
-                                                                            6044,
-                                                                            6173,
-                                                                            6045,
-                                                                            6046,
-                                                                            6060,
-                                                                            6061,
-                                                                            6062,
-                                                                            6063,
-                                                                            6064,
-                                                                            6065,
-                                                                            6066,
-                                                                            6067,
-                                                                            6068,
-                                                                            6069,
-                                                                            6070,
-                                                                            6071,
-                                                                            6072,
-                                                                            6073,
-                                                                            6074,
-                                                                            6075,
-                                                                            6076,
-                                                                            6077,
-                                                                            6078,
-                                                                            6079,
-                                                                            6080,
-                                                                            6081,
-                                                                            6082,
-                                                                            6083,
-                                                                            6084,
-                                                                            6085,
-                                                                            6086,
-                                                                            6087,
-                                                                            6088,
-                                                                            6089,
-                                                                            6090,
-                                                                            6091,
-                                                                            6092,
-                                                                            6093,
-                                                                            6094,
-                                                                            6095,
-                                                                            6096,
-                                                                            6097,
-                                                                            6098,
-                                                                            6099,
-                                                                            6100,
-                                                                            6101,
-                                                                            6103,
-                                                                            6104,
-                                                                            6105,
-                                                                            6106,
-                                                                            6107,
-                                                                            6170,
-                                                                            6171,
-                                                                            6172,
-                                                                        ]);
-        return $filtered;
+        $query = RespuestaEncuesta::query();
+        
+		$query->select('texto_opcion_encuesta');
+        $query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
+		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', 6043);
+        $query->where('codigo_usuario_encuesta', $codigo_usuario_encuesta);
+
+        $query->whereIn('opcion_encuesta.codigo_opcion_encuesta', $codigo_opcion_encuesta);
+        $query = $query->get();
+        $count = $query->count();
+
+        if ($count == 1) {
+            $texto = $query[0]->texto_opcion_encuesta;
+        } elseif ($count == 2) {
+                $texto = '';
+            foreach ($query as $key => $value) {
+                $texto .= $value->texto_opcion_encuesta;
+                if ($key == 1) {
+                    $texto .= "\n";
+                }
+            }
+
+        } else {
+            $texto = 'No';
+        }
+
+        return $texto;
+
     }
 
+    public function answer_select_sigle(int $codigo_usuario_encuesta, $codigo_pregunta_encuesta): string
+    {
+        $query = RespuestaEncuesta::query();
+        
+		$query->select('texto_opcion_encuesta');
+        $query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
+		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', $codigo_pregunta_encuesta);
+        $query->where('codigo_usuario_encuesta', $codigo_usuario_encuesta);
+        $query = $query->get();
+        $count = $query->count();
+        
+        return $count > 0 ? $query[0]->texto_opcion_encuesta : '';
+    }
+
+    public function answer_written(int $codigo_usuario_encuesta, $codigo_pregunta_encuesta): string
+    {
+        $query = RespuestaEncuesta::query();
+        
+		$query->select('texto_respuesta_encuesta');
+		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', $codigo_pregunta_encuesta);
+        $query->where('codigo_usuario_encuesta', $codigo_usuario_encuesta);
+        $query = $query->get();
+        $count = $query->count();
+        return $count > 0 ? $query[0]->texto_respuesta_encuesta : '';
+    }
+
+    public function answer_select_sigle_divided(int $codigo_usuario_encuesta, int $codigo_pregunta_encuesta, $total_elements): array
+    {
+        $query = RespuestaEncuesta::query();
+        
+		$query->select('texto_opcion_encuesta');
+        $query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
+		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', $codigo_pregunta_encuesta);
+        $query->where('codigo_usuario_encuesta', $codigo_usuario_encuesta);
+        $query = $query->get();
+        $count = $query->count();
+        $explode = [];
+        if ($count > 0) {
+            $explode = explode("-", $query[0]->texto_opcion_encuesta);
+        } else {
+            for ($total_elements; $total_elements > 0 ; $total_elements--) {
+                $explode[] = '';
+            }
+        }
+        return $explode;
+    }
 }
