@@ -62,6 +62,7 @@ app || (app = {});
             'rol(/)' : 'getRoleMain',
             'rol/create': 'getRoleCreate',
             'rol/:rol/edit': 'getRoleEdit',
+            'reportes/rutan/convocatorias' : 'export_report_convocatoria_rutan',
             'comunidad/canal(/)' : 'getChannelMain',
             'comunidad/canal/create': 'getChannelCreate',
             'comunidad/canal/:canal/edit(?*queryString)': 'getChannelEdit',
@@ -1579,6 +1580,19 @@ app || (app = {});
 
             // Render list ProjectStages
             this.projectsView.render();
+        },
+
+        export_report_convocatoria_rutan : function() {
+
+            if ( this.reportConvocatoria instanceof Backbone.View ){
+                this.reportConvocatoria.stopListening();
+                this.reportConvocatoria.undelegateEvents();
+            }
+
+            this.reportConvocatoria = new app.ReportConvocatoriaView();
+
+            // Render
+            this.reportConvocatoria.render();
         },
 
         /**
