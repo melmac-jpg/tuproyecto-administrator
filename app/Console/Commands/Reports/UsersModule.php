@@ -153,7 +153,7 @@ class UsersModule extends Command
             $header[] = 'Nombre';
             $header[] = 'Número de identificación';
             $header[] = 'Tipo de identificación';
-            $header[] = 'Género';
+            $header[] = 'Sexo';
             $header[] = 'Correo Electrónico';
             $header[] = 'Nick Name';
             $header[] = 'Fecha de Nacimiento';
