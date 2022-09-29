@@ -151,11 +151,11 @@ class ReportEntities extends Command
             $header[] = 'Teléfono';
             $header[] = 'Número whatsapp';
             $header[] = 'Fecha inicio';
-            $header[] = 'Microsector';
-            $header[] = 'Macrosector';
+            $header[] = transtp('entities.report.microsector', [], $institution->slug_institucion);
+            $header[] = transtp('entities.report.macrosector', [], $institution->slug_institucion);
             $header[] = 'Actividad económica';
-            $header[] = 'Tipo sociedad';
-            $header[] = 'Cubrimiento';
+            $header[] = transtp('entities.report.tiposociedad', [], $institution->slug_institucion);
+            $header[] = transtp('entities.report.cubrimiento', [], $institution->slug_institucion);
             $header[] = 'Correo contácto';
             $header[] = 'Descripción empresa/proyecto';
             $header[] = 'Facebook';

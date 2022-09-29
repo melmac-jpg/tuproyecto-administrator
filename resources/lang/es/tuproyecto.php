@@ -6,7 +6,13 @@ return [
 		'project' => [
 			'stage' => 'Etapa',
 			'industry' => 'Industria'
-		]
+		],
+        'report' => [
+            'microsector' => 'Microsector',
+            'macrosector' => 'Macrosector',
+            'tiposociedad'=> 'Tipo sociedad',
+            'cubrimiento' => 'Cubrimiento'
+        ]
 	],
 
 	'fields' => [
