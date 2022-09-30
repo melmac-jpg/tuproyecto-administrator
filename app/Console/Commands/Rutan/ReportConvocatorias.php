@@ -171,11 +171,12 @@ class ReportConvocatorias extends Command
                                 $query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
                             }
 
-                            $query->orderBy('nombre_founder','asc');
+                            $query->orderBy('numero_registro_convocatoria','desc');
                             $usuarios = $query->get();
                             //dd($usuarios[0]);
                             // Prepare header
                             $header = [];
+                            $header[] = 'Nº';
                             $header[] = 'Tipo identificación';
                             $header[] = 'Número documento';
                             $header[] = 'Primer nombre';
@@ -252,37 +253,40 @@ class ReportConvocatorias extends Command
  
                                 unset($record);
                                 $record = [];
+                                $record[] = $register->numero_registro_convocatoria;
                                 $record[] = $register->tipo_identificacion_founder;
                                 $record[] = $register->identificacion_founder;
-                                $record[] = empty($nombre_founder[0]) ? "" : $nombre_founder[0];
-                                $record[] = empty($nombre_founder[1]) ? "" : $nombre_founder[1];
-                                $record[] = $register->primer_apellido_persona;
-                                $record[] = $register->segundo_apellido_persona;
+                                $record[] = empty($nombre_founder[0]) ? "" : strtoupper($nombre_founder[0]);
+                                $record[] = empty($nombre_founder[1]) ? "" : strtoupper($nombre_founder[1]);
+                                $record[] = strtoupper($register->primer_apellido_persona);
+                                $record[] = strtoupper($register->segundo_apellido_persona);
                                 $record[] = empty($fecha_nacimiento[2]) ? '' : (int) $fecha_nacimiento[2];
                                 $record[] = empty($fecha_nacimiento[1]) ? '' : (int) $fecha_nacimiento[1];
                                 $record[] = empty($fecha_nacimiento[0]) ? '' : (int) $fecha_nacimiento[0];
                                 $record[] = Usuario::$gender[$register->sexo];
-                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [          //para etnia:
-                                                                                                                        12255, //afrocolombiano
-                                                                                                                        12254, //indigena
-                                                                                                                    ]);
-                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12249]); //discapacidad
-                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12252]); //victima
-                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12253]); //pobracion campesina
+                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12255, 12254])?: 'OTROS'; //para etnia:afrocolombiano, indigena
+                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12249]) ? 'SI' : 'NO'; //discapacidad
+                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12252]) ? 'SI' : 'NO'; //victima
+                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12253]) ? 'SI' : 'NO'; //pobracion campesina
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6040); //estado civil
                                 $record[] = $register->nombre_nivel_educacion; //nivel escolaridad
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6041); //cabeza hogar
-                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12250]); //lgtbi oriendation sexual
+                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12250]) ? 'SI' : 'NO'; //lgtbi oriendation sexual
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6037); //caracterizacion ciudadano
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6038); //empleado ?
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6039); //nombre empresa donde labora
 
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6033); //6033 direccion ciudadano
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6032); //6032
-                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6035); //6035
+                                $record[] = str_replace('ESTRATO', "", $this->answer_select_sigle($register->codigo_usuario_encuesta, 6035)); //6035 ESTRATO
                                 $barrio = $this->answer_select_sigle_divided($register->codigo_usuario_encuesta, 6027, 3); //barrio-comuna-zona ciudadano
                                 foreach ($barrio as $key => $value) {
-                                    $record[] = $value;
+                                    if ($key == 1) {
+                                        $count =  1;
+                                        $record[] = substr_replace($value, '-', 2, $count);
+                                    } else {
+                                        $record[] = $value;
+                                    }
                                 }
                                 //unset($barrio);
                                 $record[] = $register->telefono_founder;
@@ -303,13 +307,13 @@ class ReportConvocatorias extends Command
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6048); // Productos/Servicios
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6049); // numero empleados
                                 //$record[] = $register->clase_emprendimiento_insti; // esta formalizada
-                                $record[] = empty($register->identificacion_empresa) ? '' : 'RPM - LyC - RUT';//está formamlizada ? - si tiene nit entonces está formalizada
+                                $record[] = empty($register->identificacion_empresa) ? 'NO' : 'SI';//está formamlizada ? - si tiene nit entonces está formalizada
 
-                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6051); //
-                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6052); //
-                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6053); //
-                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6054); //
-                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6055); //
+                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6051)) ? 'NO' : 'SI'; //
+                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6052)) ? 'NO' : 'SI'; //exporta actualmente
+                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6053)) ? 'NO' : 'SI'; //asociada a red
+                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6054)) ? 'NO' : 'SI'; // asociada a upa
+                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6055)) ? 'NO' : 'SI'; //cluster
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6056); //Promedio de ventas anual
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6058); //direccion empresa
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6057); //nomenclatura empresa
@@ -321,10 +325,10 @@ class ReportConvocatorias extends Command
                                 $record[] = $register->telefono_empresa;
                                 $record[] = $register->movil_empresa;
                                 $record[] = $register->correo_empresa;
-                                $record[] = empty($register->identificacion_empresa) ? 'No' : 'Si';
-                                $record[] = empty($register->identificacion_empresa) ? 'No' : 'Si';
-                                $record[] = empty($register->identificacion_empresa) ? 'No' : 'Si';
-                                $record[] = empty($register->identificacion_empresa) ? 'No' : 'Si';
+                                $record[] = empty($register->identificacion_empresa) ? 'NO' : 'SI';
+                                $record[] = empty($register->identificacion_empresa) ? 'NO' : 'SI';
+                                $record[] = empty($register->identificacion_empresa) ? 'NO' : 'SI';
+                                $record[] = empty($register->identificacion_empresa) ? 'NO' : 'SI';
 
                                 $data[] = $record;
                             }
@@ -380,7 +384,7 @@ class ReportConvocatorias extends Command
     public function caracteristicas_diferenciales(int $codigo_usuario_encuesta, array $codigo_opcion_encuesta): string
     {
         $query = RespuestaEncuesta::query();
-        
+
 		$query->select('texto_opcion_encuesta');
         $query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_opcion_encuesta', '=', 'respuesta_encuesta.codigo_opcion_encuesta');
 		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
@@ -397,16 +401,16 @@ class ReportConvocatorias extends Command
                 $texto = '';
             foreach ($query as $key => $value) {
                 $texto .= $value->texto_opcion_encuesta;
-                if ($key == 1) {
+                if ($key == 0) {
                     $texto .= "\n";
                 }
             }
 
         } else {
-            $texto = 'No';
+                $texto = false;
         }
 
-        return $texto;
+        return strtoupper($texto);
 
     }
 
@@ -422,7 +426,7 @@ class ReportConvocatorias extends Command
         $query = $query->get();
         $count = $query->count();
         
-        return $count > 0 ? $query[0]->texto_opcion_encuesta : '';
+        return $count > 0 ? strtoupper($query[0]->texto_opcion_encuesta) : '';
     }
 
     public function answer_written(int $codigo_usuario_encuesta, $codigo_pregunta_encuesta): string
