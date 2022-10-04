@@ -243,6 +243,33 @@ class ReportConvocatorias extends Command
                             $header[] = 'RPM';
                             $header[] = 'RNT';
 
+                            //empty columns
+                            $header[] = 'NOMBRE DEL BENEFICIO OTORGADO';
+                            $header[] = 'FECHA DE BENEFICIO DIA';
+                            $header[] = 'FECHA DE BENEFICIO MES';
+                            $header[] = 'FECHA DE BENEFICIO AÑO';
+                            $header[] = 'SEDE QUE OTORGA EL BENEFICIO';
+                            $header[] = 'FASE DEL PROCESO';
+                            $header[] = 'FASE DEL EMPRENDIMIENTO';
+                            $header[] = 'DIÁGNOSTICO';
+                            $header[] = 'SEGUIMIENTO';
+                            $header[] = 'COMO SE ENTERÓ DEL SERVICIO?';
+                            $header[] = 'SUBSECRETARÍA/DIRECCIÓN';
+                            $header[] = 'NOMBRE DE LA UNIDAD / PROGRAMA';
+                            $header[] = 'NOMBRE DEL ALIADO';
+                            $header[] = 'FUENTE DE FINANCIACION';
+                            $header[] = 'NOMBRE DEL PROYECTO';
+                            $header[] = 'CODIGO DEL CONTRATO';
+                            $header[] = 'NOMBRE GESTOR';
+                            $header[] = 'NUMERO SOLICITUD';
+                            $header[] = 'ESTADO SOLICITUD';
+                            $header[] = 'CAUSALES NEGACION';
+                            $header[] = 'ESTADO TRAMITE';
+                            $header[] = 'OBSERVACIONES';
+                            $header[] = '¿Proviene de etapa previa de CVS 2021?';
+                            $header[] = '¿Cual etapa?';
+                            $header[] = 'Observaciones';
+
                             //Prepare data
                             $data = collect([]);
                             foreach ($usuarios as $register)
@@ -329,6 +356,33 @@ class ReportConvocatorias extends Command
                                 $record[] = empty($register->identificacion_empresa) ? 'NO' : 'SI';
                                 $record[] = empty($register->identificacion_empresa) ? 'NO' : 'SI';
                                 $record[] = empty($register->identificacion_empresa) ? 'NO' : 'SI';
+
+                                //empty columns
+                                $record[] = '2. Orientación (Ingreso al programa)'; //NOMBRE DEL BENEFICIO OTORGADO
+                                $record[] = '';
+                                $record[] = '';
+                                $record[] = '';
+                                $record[] = 'Otro';
+                                $record[] = '';
+                                $record[] = '';
+                                $record[] = ''; //DIÁGNOSTICO
+                                $record[] = ''; //SEGUIMIENTO
+                                $record[] = ''; //COMO SE ENTERÓ DEL SERVICIO?'
+                                $record[] = 'SUBSECRETARIA DE CREACION Y FORTALECIMIENTO EMPRESARIAL';
+                                $record[] = 'CTI (INNOVACION)';
+                                $record[] = 'CORPORACIÓN RUTA N';
+                                $record[] = 'TRANSFERENCIA';
+                                $record[] = 'CVS 2022';
+                                $record[] = 'NA';
+                                $record[] = '';
+                                $record[] = 'NA'; //NUMERO SOLICITUD
+                                $record[] = 'NA';
+                                $record[] = 'NA';
+                                $record[] = 'NA';
+                                $record[] = '';//OBSERVACIONES
+                                $record[] = '';
+                                $record[] = '';
+                                $record[] = '';
 
                                 $data[] = $record;
                             }
