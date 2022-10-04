@@ -418,7 +418,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('eventoetapa', 'EventoEtapaController', ['only' => ['index', 'store', 'destroy']]);
 	});
 	Route::resource('evento', 'EventoController', ['except' => ['destroy']]);
-	Route::resource('evento/usuario', 'EventosUsuarioController', ['except' => ['destroy']]);
+	Route::resource('eventos/usuario', 'EventosUsuarioController', ['except' => ['destroy']]);
 
 	/**
 	 * Beneficio

@@ -62,7 +62,7 @@ app || (app = {});
                 serverSide: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
-                    url: window.Misc.urlFull( Route.route('evento.usuario.show') ),
+                    url: window.Misc.urlFull( Route.route('eventos.usuario.show') ),
                     data: function( data ) {
                         data.identificacion_usuario   = _this.$searchIdentificacion.val();
                         data.email_usuario  = _this.$searchEmail.val();

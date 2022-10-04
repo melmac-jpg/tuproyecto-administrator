@@ -8,6 +8,15 @@
             <div class="x_panel">
                 <div class="x_title">
                     <h2>Eventos <small>Por usuario</small></h2>
+					<ul class="nav navbar-right panel_toolbox">
+						<li>
+							<a 
+								href="{{ route('evento.index') }}">
+								<i class="fa fa-chevron-left"></i> 
+								Ir a Lista Eventos
+							</a>
+						</li>
+					</ul>
                     <div class="clearfix"></div>
                 </div>
                 <div class="x_content">

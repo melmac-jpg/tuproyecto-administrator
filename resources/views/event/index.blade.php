@@ -57,6 +57,21 @@
                         </table>
                     </div>
                 </div>
+                <div class="x_content">
+					<div class="well">
+						<div class="row">
+							<div class="col-md-7 col-md-offset-4 ">
+								<a
+									href="<%- window.Misc.urlFull(Route.route('eventos.usuario.index')) %>"
+									class="btn btn-success btn-create"
+								>
+									Ir a Eventos por usuario
+								</a>
+							</div>
+						</div>
+					</div>
+                </div>
+
             </div>
         </div>
     </script>

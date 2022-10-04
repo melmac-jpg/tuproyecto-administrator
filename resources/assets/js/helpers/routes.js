@@ -129,9 +129,16 @@
             },
             {
                 "host":null,
-                "methods":["POST"],
-                "uri":"evento\/usuario\/{usuarios}",
-                "name":"evento.usuario.show",
+                "methods":["GET"],
+                "uri":"eventos\/usuario",
+                "name":"eventos.usuario.index",
+                "action":"App\Http\Controllers\EventosUsuarioController@index"
+            },
+            {
+                "host":null,
+                "methods":["GET","HEAD"],
+                "uri":"eventos\/usuario\/{usuario}",
+                "name":"eventos.usuario.show",
                 "action":"App\Http\Controllers\EventosUsuarioController@show"
             },
         ],

@@ -3,6 +3,7 @@
   "css/app.css": "css/app-4936f662f4.css",
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
   "js/app.js": "js/app-246276b2d7.js",
 =======
   "js/app.js": "js/app-7050b4ffc1.js",
@@ -10,6 +11,9 @@
 =======
   "js/app.js": "js/app-26bc15473c.js",
 >>>>>>> 5039651b (Ajuste responsive datatable)
+=======
+  "js/app.js": "js/app-a168a6da2a.js",
+>>>>>>> dd6c02bf (ajustes por conflictos de url de la vista de eventos por usuario)
   "js/component.js": "js/component-019b09e7cd.js",
   "js/realtime.js": "js/realtime-09443c5353.js",
   "js/vendor.js": "js/vendor-97b858fff1.js"

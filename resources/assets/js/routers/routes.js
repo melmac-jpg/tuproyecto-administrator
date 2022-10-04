@@ -78,7 +78,7 @@ app || (app = {});
             'formulario/:formulario/edit': 'getFormEdit',
             'formulario/:formulario': 'getForm',
             'evento(/)' : 'getEventMain',
-            'evento/usuario/:usuario' : 'getEventsForUser',
+            'eventos/usuario(/)' : 'getEventsForUser',
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
             'entidad/create(/)' : 'getProjectCreate',

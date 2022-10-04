@@ -11,6 +11,11 @@ use Illuminate\Http\Request,
 class EventosUsuarioController extends Controller
 {
 
+    public function index()
+    {
+        return view('event.eventsforuser');
+    }
+
     public function show(Request $request, $id)
     {
         if($request->ajax()){
@@ -18,6 +23,5 @@ class EventosUsuarioController extends Controller
             return Datatables::of( UsuarioEvento::getEventsForUser( $request->all() ) )->make(true);
         }
 
-        return view('event.eventsforuser');
     }
 }
