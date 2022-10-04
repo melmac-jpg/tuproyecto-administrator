@@ -11,9 +11,10 @@ use Illuminate\Http\Request,
 class EventosUsuarioController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
-        return view('event.eventsforuser');
+        $codigo_usuario = $request->codigo_usuario;
+        return view('event.eventsforuser', compact('codigo_usuario'));
     }
 
     public function show(Request $request, $id)

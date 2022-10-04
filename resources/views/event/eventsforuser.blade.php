@@ -16,6 +16,13 @@
 								Ir a Lista Eventos
 							</a>
 						</li>
+						<li>
+							<a 
+								href="{{ route('usuario.index') }}">
+								<i class="fa fa-chevron-left"></i> 
+								Ir a Usuarios
+							</a>
+						</li>
 					</ul>
                     <div class="clearfix"></div>
                 </div>
@@ -23,6 +30,7 @@
 					<div class="well">
 						{!! Form::open(array('route' => null,'id' => 'form-filter-event', 'class' =>'')) !!}
 							<div class="row">
+								<input type="hidden" id="codigo_usuario" name="codigo_usuario" value="{{ $codigo_usuario?: '' }}">
 								<div class="col-md-4 col-md-offset-2 col-sm-12 col-xs-12 form-group">
 									<label>Email</label>
 									<input type="text" id="correo_electronico" name="correo_electronico" class="form-control">

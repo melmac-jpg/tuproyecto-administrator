@@ -42,6 +42,7 @@ app || (app = {});
             this.$eventListSearchTable  = this.$('#event-list-search-table');
             this.$searchIdentificacion  = this.$('#identificacion_usuario');
             this.$searchEmail           = this.$('#correo_electronico');
+            this.$searchcodigo_usuario  = this.$('#codigo_usuario');
 
             // overwrite model id attribute
             this.referenceViews();
@@ -66,6 +67,7 @@ app || (app = {});
                     data: function( data ) {
                         data.identificacion_usuario   = _this.$searchIdentificacion.val();
                         data.email_usuario  = _this.$searchEmail.val();
+                        data.codigo_usuario  = _this.$searchcodigo_usuario.val();
                     },
                 },
                 columns: [

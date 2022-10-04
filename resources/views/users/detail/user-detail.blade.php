@@ -28,6 +28,18 @@
             <div role="events" class="tab-pane fade active in" id="tab_events" aria-labelledby="events-tab">
               <div class="well">
                 <div class="row">
+                  <div class="col-md-7 col-md-offset-4 ">
+                    <a
+                      href="{{ route('eventos.usuario.index', ['codigo_usuario' => $codigo_usuario]) }}"
+                      class="btn btn-success btn-create"
+                    >
+                      Ir a Eventos por usuario
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="well">
+                <div class="row">
                  <ul>
                    @if(isset($activity_events) && !empty($activity_events) && count($activity_events) > 0)
                      @foreach($activity_events as $events)

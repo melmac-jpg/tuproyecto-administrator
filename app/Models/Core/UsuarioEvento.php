@@ -70,6 +70,9 @@ class UsuarioEvento extends Model
 		} elseif(isset($filters['email_usuario']) && !empty($filters['email_usuario'])){
 			$query->where('correo_electronico', $filters['email_usuario']);
 			$query = $query->first();
+		} elseif(isset($filters['codigo_usuario']) && !empty($filters['codigo_usuario'])){
+			$query->where('codigo_usuario', $filters['codigo_usuario']);
+			$query = $query->first();
 		}
 		$usuario = $query;
 		if(!$usuario instanceof Usuario){
