@@ -2,11 +2,15 @@
   "css/all.css": "css/all-dca7d1ee78.css",
   "css/app.css": "css/app-4936f662f4.css",
 <<<<<<< HEAD
+<<<<<<< HEAD
   "js/app.js": "js/app-246276b2d7.js",
 =======
   "js/app.js": "js/app-7050b4ffc1.js",
 >>>>>>> 255cc60b (create view events for user)
+=======
+  "js/app.js": "js/app-26bc15473c.js",
+>>>>>>> 5039651b (Ajuste responsive datatable)
   "js/component.js": "js/component-019b09e7cd.js",
-  "js/realtime.js": "js/realtime-84209366d3.js",
+  "js/realtime.js": "js/realtime-09443c5353.js",
   "js/vendor.js": "js/vendor-97b858fff1.js"
 }

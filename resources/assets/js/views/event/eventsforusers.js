@@ -54,6 +54,7 @@ app || (app = {});
 
             var _this = this;
             this.eventListSearchTable = this.$eventListSearchTable.DataTable({
+                responsive: true,
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                 "<'row'<'col-sm-12'tr>>" +
                 "<'row'<'col-sm-5'i><'col-sm-7'p>>",
@@ -100,7 +101,6 @@ app || (app = {});
                     {
                         targets: 5,
                         render: function ( data, type, full, row ) {
-                            console.log(data, full);
                             return data ? full.fecha_certificado : 'No';
                         }
                     }

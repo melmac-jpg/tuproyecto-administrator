@@ -18,7 +18,6 @@ class EventosUsuarioController extends Controller
             return Datatables::of( UsuarioEvento::getEventsForUser( $request->all() ) )->make(true);
         }
 
-        $states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
-        return view('event.eventsforuser', compact('states'));
+        return view('event.eventsforuser');
     }
 }
