@@ -78,6 +78,7 @@ app || (app = {});
             'formulario/:formulario/edit': 'getFormEdit',
             'formulario/:formulario': 'getForm',
             'evento(/)' : 'getEventMain',
+            'evento/usuario/:usuario' : 'getEventsForUser',
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
             'entidad/create(/)' : 'getProjectCreate',
@@ -1343,6 +1344,21 @@ app || (app = {});
 
             // Render list role
             this.eventListView.render();
+        },
+
+        /**
+        * get events for user
+        */
+        getEventsForUser: function(){
+            if ( this.eventsForUsersView instanceof Backbone.View ){
+                this.eventsForUsersView.stopListening();
+                this.eventsForUsersView.undelegateEvents();
+            }
+
+            this.eventsForUsersView = new app.EventsForUsersView();
+
+            // Render list role
+            this.eventsForUsersView.render();
         },
 
         /**

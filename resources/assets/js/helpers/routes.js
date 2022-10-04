@@ -127,6 +127,13 @@
             {
                 "host":null,"methods":["DELETE"],"uri":"adjunto\/evento\/{evento}","name":"adjunto.evento.destroy","action":"App\Http\Controllers\AdjuntoEventoController@destroy"
             },
+            {
+                "host":null,
+                "methods":["POST"],
+                "uri":"evento\/usuario\/{usuarios}",
+                "name":"evento.usuario.show",
+                "action":"App\Http\Controllers\EventosUsuarioController@show"
+            },
         ],
             prefix: '',
 

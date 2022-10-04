@@ -1720,6 +1720,16 @@
             {
                 "host":null,"methods":["DELETE"],"uri":"adjunto\/evento\/{evento}","name":"adjunto.evento.destroy","action":"App\Http\Controllers\AdjuntoEventoController@destroy"
             },
+<<<<<<< HEAD
+=======
+            {
+                "host":null,
+                "methods":["POST"],
+                "uri":"evento\/usuario\/{usuarios}",
+                "name":"evento.usuario.show",
+                "action":"App\Http\Controllers\EventosUsuarioController@show"
+            },
+>>>>>>> 255cc60b (create view events for user)
         ],
             prefix: '',
 
@@ -26217,6 +26227,161 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD
+=======
+* Class EventsForUsersView extends of Backbone View
+* @author TuProyecto || Desarrollador : @ayrielnoriega
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.EventsForUsersView = Backbone.View.extend({
+
+        el: '#events-content',
+        template: _.template( ($('#events-for-user-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-event-tpl').html() || '') ),
+        //templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize : function(opts) {
+            //_.bindAll(this, 'render', 'cloneEvent');
+        },
+
+        /*
+         * Render View Element
+         */
+        render: function() {
+
+            var attributes = {};
+            this.$el.html( this.template(attributes) );
+
+            // Initialize attributes
+            this.$eventListSearchTable  = this.$('#event-list-search-table');
+            this.$searchIdentificacion  = this.$('#identificacion_usuario');
+            this.$searchEmail           = this.$('#correo_electronico');
+
+            // overwrite model id attribute
+            this.referenceViews();
+        },
+
+        /**
+         * reference to views
+         */
+        referenceViews: function () {
+
+            var _this = this;
+            this.eventListSearchTable = this.$eventListSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('evento.usuario.show') ),
+                    data: function( data ) {
+                        data.identificacion_usuario   = _this.$searchIdentificacion.val();
+                        data.email_usuario  = _this.$searchEmail.val();
+                    },
+                },
+                columns: [
+                    { data: 'codigo_evento',    name: 'codigo_evento'  },
+                    { data: 'nombre_evento',    name: 'nombre_evento'  },
+                    { data: 'fecha_evento',     name: 'fecha_evento'  },
+                    { data: 'fecha_fin_evento', name: 'fecha_fin_evento'  },
+                    { data: 'asistio',          name: 'asistio'  },
+                    { data: 'certificado_evento',      name: 'certificado_evento'  },
+
+
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '5%',
+                    },
+                    {
+                        targets: 1,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlFull(Route.route('evento.edit', {evento: full.codigo_evento}) ) + '" title="Ver evento" style="color:#3FC1A5">'+full.nombre_evento+'</a>';
+                        }
+                    },
+                    {
+                        targets: 4,
+                        render: function ( data, type, full, row ) {
+                            return data ? 'Si' : 'No';
+                        }
+                    },
+                    {
+                        targets: 5,
+                        render: function ( data, type, full, row ) {
+                            console.log(data, full);
+                            return data ? full.fecha_certificado : 'No';
+                        }
+                    }
+                   /* {
+                        targets: 3,
+                        width: '10%',
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} );
+                        }
+                    }
+                    */
+                ],
+                fnRowCallback: function( row, data ) {
+                    if ( data.codigo_estado == window._tp.getState['inactive'] ) {
+                        $(row).find('.green').attr( "class", "glyphicon glyphicon-remove red" );
+                        $(row).find('.success').attr( "title", "Activar evento" );
+                    }if(data.codigo_estado == window._tp.getState['active']){
+                        $(row).find('.red').attr( "class", "glyphicon glyphicon-ok green" );
+                    }
+                }
+            });
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$gridSearchTable );
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.eventListSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchEmail.val('');
+            this.$searchIdentificacion.val('');
+
+            this.eventListSearchTable.ajax.reload();
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+>>>>>>> 255cc60b (create view events for user)
 * Class FormCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -44750,8 +44915,12 @@ app || (app = {});
         templateConfirmExportData: _.template( ($('#confirm-export-data-tpl').html() || '') ),
         //templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
+<<<<<<< HEAD
             'submit #form-report-rutan-209': 'export_report',
             'submit #form-report-rutan-200': 'export_report'
+=======
+            'click #report_convocatoria_rutan': 'export_report',
+>>>>>>> 255cc60b (create view events for user)
         },
         parameters: {
             dataFilter: {}
@@ -44839,16 +45008,29 @@ app || (app = {});
                 this.acceptConfirm.stopListening();
                 this.acceptConfirm.undelegateEvents();
             }
+<<<<<<< HEAD
             var data = window.Misc.formToJson( e.target )
 
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
                     template: this.templateConfirmExportData({id_report: data.id_report}),
+=======
+
+            console.log('exportando')
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirmExportData(),
+>>>>>>> 255cc60b (create view events for user)
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         console.log('on confirm');
                         $.ajax({
+<<<<<<< HEAD
                             data: data,
+=======
+                          //  data: data,
+>>>>>>> 255cc60b (create view events for user)
                             url: window.Misc.urlFull( Route.route('reportes.rutan.convocatorias.store')),
                             type: 'post',
                             success: function (data, textStatus, jqXHR ) {
@@ -48131,6 +48313,10 @@ app || (app = {});
             'formulario/:formulario/edit': 'getFormEdit',
             'formulario/:formulario': 'getForm',
             'evento(/)' : 'getEventMain',
+<<<<<<< HEAD
+=======
+            'evento/usuario/:usuario' : 'getEventsForUser',
+>>>>>>> 255cc60b (create view events for user)
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
             'entidad/create(/)' : 'getProjectCreate',
@@ -49399,6 +49585,24 @@ app || (app = {});
         },
 
         /**
+<<<<<<< HEAD
+=======
+        * get events for user
+        */
+        getEventsForUser: function(){
+            if ( this.eventsForUsersView instanceof Backbone.View ){
+                this.eventsForUsersView.stopListening();
+                this.eventsForUsersView.undelegateEvents();
+            }
+
+            this.eventsForUsersView = new app.EventsForUsersView();
+
+            // Render list role
+            this.eventsForUsersView.render();
+        },
+
+        /**
+>>>>>>> 255cc60b (create view events for user)
         * event create
         */
         getEventCreate : function() {
