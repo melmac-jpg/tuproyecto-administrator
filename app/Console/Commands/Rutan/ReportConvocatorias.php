@@ -367,7 +367,7 @@ class ReportConvocatorias extends Command
                                 $record[] = '';
                                 $record[] = ''; //DIÁGNOSTICO
                                 $record[] = ''; //SEGUIMIENTO
-                                $record[] = ''; //COMO SE ENTERÓ DEL SERVICIO?'
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6172); //COMO SE ENTERÓ DEL SERVICIO?'
                                 $record[] = 'SUBSECRETARIA DE CREACION Y FORTALECIMIENTO EMPRESARIAL';
                                 $record[] = 'CTI (INNOVACION)';
                                 $record[] = 'CORPORACIÓN RUTA N';
