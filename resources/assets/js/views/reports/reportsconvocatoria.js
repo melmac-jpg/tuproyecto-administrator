@@ -17,7 +17,8 @@ app || (app = {});
         templateConfirmExportData: _.template( ($('#confirm-export-data-tpl').html() || '') ),
         //templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
-            'click #report_convocatoria_rutan': 'export_report',
+            'submit #form-report-rutan-209': 'export_report',
+            'submit #form-report-rutan-200': 'export_report'
         },
         parameters: {
             dataFilter: {}
@@ -105,17 +106,15 @@ app || (app = {});
                 this.acceptConfirm.stopListening();
                 this.acceptConfirm.undelegateEvents();
             }
-
-            console.log('exportando')
+            var data = window.Misc.formToJson( e.target )
 
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
-                    template: this.templateConfirmExportData(),
+                    template: this.templateConfirmExportData({id_report: data.id_report}),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
-                        console.log('on confirm');
                         $.ajax({
-                          //  data: data,
+                            data: data,
                             url: window.Misc.urlFull( Route.route('reportes.rutan.convocatorias.store')),
                             type: 'post',
                             success: function (data, textStatus, jqXHR ) {

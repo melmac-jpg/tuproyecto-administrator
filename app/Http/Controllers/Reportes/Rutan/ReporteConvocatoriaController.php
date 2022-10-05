@@ -38,12 +38,34 @@ class ReporteConvocatoriaController extends Controller
 	 * @return \Illuminate\Http\Response
 	 */
 	public function store(Request $request)
-	{
-		\Artisan::queue('reports:convocatoriarutan', [
-            'user' => \Auth::user()->codigo_usuario,
-            'institution' => session('institution')->codigo_institucion,
-            'program' => 634
-          ]);
+	{//dd($request->id_report);
+		Log::info("input {$request->id_report}");
+
+		switch ($request->id_report) {
+			case '209':
+				Log::info("209");
+				/*\Artisan::queue('reports:convocatoriarutan', [
+					'user' => \Auth::user()->codigo_usuario,
+					'institution' => session('institution')->codigo_institucion,
+					'program' => 634
+				  ]);*/
+				break;
+			case '200':
+				Log::info('200');
+				\Artisan::queue('reports:convocatoriarutan200', [
+					'user' => \Auth::user()->codigo_usuario,
+					'institution' => session('institution')->codigo_institucion,
+					'program' => 634
+				  ]);
+				break;
+			
+			default:
+				Log::info("DEFAUL $request->id_report");
+				$message = 'No existe el reporte';
+				return response()->json(['success' => false, 'errors' => $message]);
+				break;
+		}
+		
   
           $user = Usuario::find(\Auth::user()->codigo_usuario);
           if(!$user instanceof Usuario) {

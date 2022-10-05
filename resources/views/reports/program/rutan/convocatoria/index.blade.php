@@ -17,16 +17,31 @@
 						    </div>
 						@endif
 					  	<div class="well">
-							{!! Form::open(['route' => null,'id' => 'form-assignment-filter', 'class' =>'']) !!}
+							{!! Form::open(['route' => null,'id' => 'form-report-rutan-209', 'class' =>'']) !!}
 								<div class="row">
 									<div class="col-md-3 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12  text-center">
-										<input type="hidden" name="codigo_convocatoria" value="{{ App\Models\Core\Convocatoria::getProgram('invitation_entrepreneurs') }}">
+										<input type="hidden" name="id_report" value="209">
 										<button
 											type="submit"
 											class="btn btn-block btn-success"
 											id="report_convocatoria_rutan"
 											>
 											Reporte único 209
+										</button>
+									</div>
+								</div>
+							{!! Form::close() !!}
+		
+							{!! Form::open(['route' => null,'id' => 'form-report-rutan-200', 'class' =>'']) !!}
+								<div class="row">
+									<div class="col-md-3 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12  text-center">
+										<input type="hidden" name="id_report" value="200">
+										<button
+											type="submit"
+											class="btn btn-block btn-success"
+											id="report_convocatoria_rutan_200"
+											>
+											Reporte único 200
 										</button>
 									</div>
 								</div>
@@ -40,7 +55,7 @@
 
 	{{-- confirms messages templates --}}
 	<script type="text/template" id="confirm-export-data-tpl">
-		<div>¿Estás seguro de exportar reporte?</div>
+		<div>¿Estás seguro de exportar reporte <%= id_report %>?</div>
 	</script>
 
 @stop
