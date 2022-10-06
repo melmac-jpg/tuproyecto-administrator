@@ -5,19 +5,11 @@ namespace App\Console\Commands\Rutan;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 
-use 
-    App\Models\Core\Entidad,
-    App\Models\Core\TipoSociedad,
-    App\Models\Core\Convocatoria,
-    App\Models\Core\OrientacionConvocatoria,
+use App\Models\Core\Convocatoria,
     App\Models\Core\RespuestaEncuesta,
-    App\Models\Core\SectorInteres,
     App\Models\Core\RegistroFaseUsuario,
     App\Models\Core\Estado,
     App\Models\Core\Fase,
-    App\Models\Core\Encuesta,
-    App\Models\Core\Ciudad,
-    App\Models\Core\NivelEducacion,
     App\Models\Seguridad\Usuario,
     App\Models\Param\Institucion,
     App\Models\Core\RegistroConvocatoria;
