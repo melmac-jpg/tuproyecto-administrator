@@ -129,6 +129,7 @@ class Kernel extends ConsoleKernel
 
         //RutaN
         Commands\Rutan\ReportConvocatorias::class,
+        Commands\Rutan\ReportConvocatoria200::class,
 
     ];
 
