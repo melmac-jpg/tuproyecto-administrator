@@ -141,7 +141,7 @@ class AsesoriaController extends Controller
 				$data = [];
 				$data['_template'] = 'emails.mentoring.requestprocess';
 				$data['_inst'] = session('institution')->codigo_institucion;
-				$data['_subject'] = 'Solicitud de proceso de acompañamiento';
+				$data['_subject'] = transtp('mentoring.subjectApplicationProcess');
 				$data['_to'] = $user_mentoring->correo_electronico;
 				$data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
 				$data['_url_action'] = sprintf("/%s/%s", 'mentoria/preguntas/aceptar', TuProyecto::encryptSrcParams([$asesoria->codigo_asesoria]));
