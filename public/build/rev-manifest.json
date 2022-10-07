@@ -1,8 +1,17 @@
 {
+<<<<<<< HEAD
   "css/all.css": "css/all-5e56365349.css",
   "css/app.css": "css/app-1d72fab02d.css",
   "js/app.js": "js/app-c41801ebc0.js",
   "js/component.js": "js/component-cba0672e6b.js",
   "js/realtime.js": "js/realtime-0200a85c38.js",
   "js/vendor.js": "js/vendor-e132039c47.js"
+=======
+  "css/all.css": "css/all-dca7d1ee78.css",
+  "css/app.css": "css/app-4936f662f4.css",
+  "js/app.js": "js/app-3c1bb2b563.js",
+  "js/component.js": "js/component-019b09e7cd.js",
+  "js/realtime.js": "js/realtime-09443c5353.js",
+  "js/vendor.js": "js/vendor-97b858fff1.js"
+>>>>>>> 807bf171 (Adjust color for items in products)
 }

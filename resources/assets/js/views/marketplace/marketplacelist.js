@@ -161,6 +161,9 @@ app || (app = {});
                                 return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto" style="color:#F88B26">'+full.nombre_producto+'</a>';
                             }else if(full.codigo_estado == window._tp.getState['inactive']){
                                 return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto" style="color:#C9302C">'+full.nombre_producto+'</a>';
+                            }
+                            else if(full.codigo_estado == window._tp.getState['pending']){
+                                return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto" style="color:#807D7D">'+full.nombre_producto+'</a>';
                             }else{
                                 return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto">'+full.nombre_producto+'</a>';
                             }
@@ -201,6 +204,11 @@ app || (app = {});
                     if(data.codigo_estado == window._tp.getState['inactive']){
                         $(row).css( {"color":"#C9302C"} );
                     }
+
+                    if(data.codigo_estado == window._tp.getState['pending']){
+                        $(row).css( {"color":"#807D7D"} );
+                    }
+                    
                 }
             });
         },
