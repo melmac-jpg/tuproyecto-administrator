@@ -102,6 +102,8 @@ return [
 	'evaluated' => 'Se evaluó el proyecto <strong>:project</strong>',
 	'received' => 'Se te asigno como evaluador al proyecto <strong> :proyect </strong> por <a class="blue" href="/usuario/:user_id_responsable">:user_responsable</a>',
 	'unreceived' => 'Se te elimino como evaluador al proyecto <strong> :proyect </strong> por <a class="blue" href="/usuario/:user_id_responsable">:user_responsable</a>',
+	'notification' => 'Se ha enviado notificacion sobre la evaluación para la etapa de perfilamiento
+	 <b>:name_email</b> al proyecto <b>:project</b>'
   ],
   'certificate' => [
 	  'notification' =>  'Se genero el certificado del evento <b> :event_name </b> para el usuario <a class="blue" href="/usuario/:user_id"> :user </a> con el codigo de certificado <b> :code_certificate </b>',
