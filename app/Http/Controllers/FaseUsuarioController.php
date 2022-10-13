@@ -35,7 +35,8 @@ use App\Models\Core\Convocatoria,
 	App\Models\Core\Voucher,
 	App\Models\Core\AdjuntoRegistroFaseUsuario,
 	App\Models\Param\Institucion,
-	App\Models\Core\RegistroConvocatoria;
+	App\Models\Core\RegistroConvocatoria,
+	App\Custom\Rutan;
 use App\Models\Aprende\Curso;
 
 class FaseUsuarioController extends Controller
@@ -2082,6 +2083,9 @@ class FaseUsuarioController extends Controller
 						}
 
 						$registerPhase->save();
+					break;
+					case Institucion::institution('rutan'):
+						$messageFase = Rutan::registerToPhase($phase, $dataUser, $registerPhase, $request);
 					break;
 				}
 				// Commit Transaction
