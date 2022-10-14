@@ -20,7 +20,7 @@ use
     App\Models\Core\NivelEducacion,
     App\Models\Seguridad\Usuario,
     App\Models\Param\Institucion;
-use Log, Storage, Excel, DB, SendEmail;
+use Log, Storage, Excel, DB, SendEmail, DateTime;
 
 class ReportConvocatorias extends Command
 {
@@ -125,7 +125,8 @@ class ReportConvocatorias extends Command
                                 'usuario.telefono_usuario as telefono_empresa',
                                 'usuario.movil_usuario as movil_empresa',
                                 'usuario.correo_electronico as correo_empresa',
-                                'usuario.biografia_usuario as idea_negocio'
+                                'usuario.biografia_usuario as idea_negocio',
+                                'entidad.codigo_clase_empre_insti'
                             );
 
                             $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
@@ -186,7 +187,8 @@ class ReportConvocatorias extends Command
                             $header[] = 'Fecha nacimiento DÍA';
                             $header[] = 'Fecha nacimiento MES';
                             $header[] = 'Fecha nacimiento AÑO';
-                            $header[] = 'Sexo';
+                            $header[] = 'Edad';
+                            $header[] = 'Genero';
                             $header[] = 'Etnia';
                             $header[] = 'Discapacidad';
                             $header[] = 'Victima';
@@ -194,12 +196,15 @@ class ReportConvocatorias extends Command
                             $header[] = 'Estado civíl';
                             $header[] = 'Nivel escolaridad';
                             $header[] = 'Cabeza de hogar';
-                            $header[] = 'Orienzación sexual';
+                            $header[] = 'LGBT';
                             $header[] = 'Caracterización ciudadano';
                             $header[] = '¿Se encuentra empleado actualmente?';
                             $header[] = 'Nombre de la empresa donde labora';
-                            //$header[] = 'Macrosector';
-                            //$header[] = 'Subsector';
+                            $header[] = 'Macrosector';
+                            $header[] = 'Subsector';
+                            $header[] = 'Tipo de emprendimiento';
+                            $header[] = 'Descripción de idea de negocio';
+
                             $header[] = 'Dirección ciudadano';
                             $header[] = 'Nomenclatura ciudadano';
                             $header[] = 'Estrato';
@@ -219,7 +224,6 @@ class ReportConvocatorias extends Command
                             $header[] = 'Macrosector';
                             $header[] = 'Subsector';
                             $header[] = 'Tipo empresa/emprendimiento';
-                            $header[] = 'Idea de negocio';
 
                             $header[] = 'Productos/Servicios que ofrece';
                             $header[] = 'Número de empleados';
@@ -283,14 +287,20 @@ class ReportConvocatorias extends Command
                                 $record[] = $register->numero_registro_convocatoria;
                                 $record[] = $register->tipo_identificacion_founder;
                                 $record[] = $register->identificacion_founder;
-                                $record[] = empty($nombre_founder[0]) ? "" : strtoupper($nombre_founder[0]);
-                                $record[] = empty($nombre_founder[1]) ? "" : strtoupper($nombre_founder[1]);
-                                $record[] = strtoupper($register->primer_apellido_persona);
-                                $record[] = strtoupper($register->segundo_apellido_persona);
+                                $record[] = empty($nombre_founder[0]) ? "" : mb_strtoupper($nombre_founder[0]);
+                                $record[] = empty($nombre_founder[1]) ? "" : mb_strtoupper($nombre_founder[1]);
+                                $record[] = mb_strtoupper($register->primer_apellido_persona);
+                                $record[] = mb_strtoupper($register->segundo_apellido_persona);
                                 $record[] = empty($fecha_nacimiento[2]) ? '' : (int) $fecha_nacimiento[2];
                                 $record[] = empty($fecha_nacimiento[1]) ? '' : (int) $fecha_nacimiento[1];
                                 $record[] = empty($fecha_nacimiento[0]) ? '' : (int) $fecha_nacimiento[0];
-                                $record[] = Usuario::$gender[$register->sexo];
+
+                                $nacimiento = new DateTime($register->fecha_nacimiento_founder);
+                                $ahora = new DateTime(date("Y-m-d"));
+                                $diferencia = $ahora->diff($nacimiento);
+                                $record[] = $diferencia->format("%y"); //EDAD
+
+                                $record[] = $this->getGender($register->sexo);
                                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12255, 12254])?: 'OTROS'; //para etnia:afrocolombiano, indigena
                                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12249]) ? 'SI' : 'NO'; //discapacidad
                                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12252]) ? 'SI' : 'NO'; //victima
@@ -300,8 +310,12 @@ class ReportConvocatorias extends Command
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6041); //cabeza hogar
                                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12250]) ? 'SI' : 'NO'; //lgtbi oriendation sexual
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6037); //caracterizacion ciudadano
-                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6038); //empleado ?
+                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6038))? :'NO'; //empleado ?
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6039); //nombre empresa donde labora
+                                $record[] = $register->codigo_clase_empre_insti == 61 ? '' : $nombre_categoria_proyecto[0]; // si no es empresa trae macrosector de proyectos
+                                $record[] = $register->codigo_clase_empre_insti == 61 ? '' : $nombre_categoria_proyecto[1]; // si no es empresa trae microsector de proyectos
+                                $record[] = $register->codigo_clase_empre_insti == 61 ? '' : $register->tipo_empresa;
+                                $record[] = $register->codigo_clase_empre_insti == 61 ? '' : trim($register->idea_negocio); //idea_negocio
 
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6033); //6033 direccion ciudadano
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6032); //6032
@@ -329,7 +343,6 @@ class ReportConvocatorias extends Command
                                 $record[] = empty($nombre_categoria_proyecto[0]) ? '' : $nombre_categoria_proyecto[0]; //macrosector
                                 $record[] = empty($nombre_categoria_proyecto[1]) ? '' : $nombre_categoria_proyecto[1]; //subsector
                                 $record[] = $register->tipo_empresa; //Tipo empresa/emprendimiento
-                                $record[] = trim($register->idea_negocio); //idea_negocio
 
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6048); // Productos/Servicios
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6049); // numero empleados
@@ -346,7 +359,12 @@ class ReportConvocatorias extends Command
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6057); //nomenclatura empresa
                                 $barrio = $this->answer_select_sigle_divided($register->codigo_usuario_encuesta, 6059, 3); //barrio-comuna-zona empresa
                                 foreach ($barrio as $value) {
-                                    $record[] = $value;
+                                    if ($key == 1) {
+                                        $count =  1;
+                                        $record[] = substr_replace($value, '-', 2, $count);
+                                    } else {
+                                        $record[] = $value;
+                                    }
                                 }
 
                                 $record[] = $register->telefono_empresa;
@@ -464,7 +482,7 @@ class ReportConvocatorias extends Command
                 $texto = false;
         }
 
-        return strtoupper($texto);
+        return mb_strtoupper($texto);
 
     }
 
@@ -480,7 +498,7 @@ class ReportConvocatorias extends Command
         $query = $query->get();
         $count = $query->count();
         
-        return $count > 0 ? strtoupper($query[0]->texto_opcion_encuesta) : '';
+        return $count > 0 ? mb_strtoupper($query[0]->texto_opcion_encuesta) : '';
     }
 
     public function answer_written(int $codigo_usuario_encuesta, $codigo_pregunta_encuesta): string
@@ -516,5 +534,16 @@ class ReportConvocatorias extends Command
             }
         }
         return $explode;
+    }
+
+    private function getGender(int $sexo): string
+    {
+	    $gender = [
+            1 => 'Masculino',
+            2  => 'Femenino',
+            3 => 'Prefiero no decirlo'
+        ];
+
+        return $gender[$sexo];
     }
 }
