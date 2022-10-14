@@ -92,13 +92,12 @@ class ReportConvocatoria200 extends Command
                 'tipo_identificacion.nombre_tipo_identificacion as tipo_identificacion_founder',
                 'founder.identificacion_usuario as identificacion_founder',
 
-                DB::raw(
-                    "initcap(
+                DB::raw("
                         CASE
                             WHEN founder.tipo_usuario = ".Usuario::typeUser('person')." THEN (trim(founder.nombre_usuario)) 
                             ELSE founder.nombre_usuario
                         END
-                        ) as nombre_founder"
+                        as nombre_founder"
                     ),
                 DB::raw("initcap(trim(personafounder.primer_apellido_persona)) as primer_apellido_persona"),
                 DB::raw("initcap(trim(personafounder.segundo_apellido_persona)) as segundo_apellido_persona"),
@@ -113,7 +112,7 @@ class ReportConvocatoria200 extends Command
                 'usuario.telefono_usuario as telefono_empresa',
                 'usuario.movil_usuario as movil_empresa',
                 'usuario.correo_electronico as correo_empresa',
-                'usuario.biografia_usuario as idea_negocio'
+                'usuario.biografia_usuario'
             );
 
             $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
@@ -178,18 +177,15 @@ class ReportConvocatoria200 extends Command
             $header[] = 'Nombres';
             $header[] = 'Apellidos';
             $header[] = 'Ciudad';
-            $header[] = 'Comuna';
+            $header[] = 'Ubicación';
             $header[] = 'Correo';
             $header[] = 'Teléfono';
-            $header[] = 'Responsable del evento';
-            $header[] = 'Dirección del Lugar';
+            $header[] = 'Idea de Negocio';
 
-            $header[] = 'Fecha nacimiento DÍA';
-            $header[] = 'Fecha nacimiento MES';
-            $header[] = 'Fecha nacimiento AÑO';
+            $header[] = 'Fecha nacimiento';
 
-            $header[] = 'Edad';
-            $header[] = 'Sexo';
+            $header[] = 'Genero'; //sexo
+            $header[] = 'Comuna';
             $header[] = 'Etnia';
             $header[] = 'Discapacidad';
             $header[] = 'Victima';
@@ -220,9 +216,18 @@ class ReportConvocatoria200 extends Command
                 $record[] = 'Ruta N'; //LUGAR
                 $record[] = $register->tipo_identificacion_founder;
                 $record[] = $register->identificacion_founder;
-                $record[] = strtoupper($register->nombre_founder);
-                $record[] = strtoupper($register->primer_apellido_persona . ' ' . $register->segundo_apellido_persona);
-                $record[] = $register->nombre_ciudad;
+                $record[] = mb_strtoupper($register->nombre_founder);
+                $record[] = mb_strtoupper($register->primer_apellido_persona . ' ' . $register->segundo_apellido_persona);
+                $record[] = 'Medellín'; //ciudad
+                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6032) . ' ' . $this->answer_written($register->codigo_usuario_encuesta, 6033); //Dirección
+                
+                $record[] = $register->correo_founder;
+                $record[] = $register->telefono_founder;
+                $record[] = $register->biografia_usuario; //Descripción Empresa/Proyecto
+
+                $record[] = date("d-m-Y", strtotime($register->fecha_nacimiento_founder)); //fecha fecha_nacimiento_founder
+
+                $record[] = $this->getGender($register->sexo);
                 $barrio = $this->answer_select_sigle_divided($register->codigo_usuario_encuesta, 6027, 3); //barrio-comuna-zona ciudadano
                 foreach ($barrio as $key => $value) {
                     if ($key == 1) {
@@ -230,21 +235,6 @@ class ReportConvocatoria200 extends Command
                         $record[] = substr_replace($value, '-', 2, $count);
                     }
                 }
-                $record[] = $register->correo_founder;
-                $record[] = $register->telefono_founder;
-                $record[] = 'Ruta N - Centros del Valle de Software';
-                $record[] = 'Ruta N - Centros del Valle de Software';
-
-                $record[] = empty($fecha_nacimiento[2]) ? '' : (int) $fecha_nacimiento[2];
-                $record[] = empty($fecha_nacimiento[1]) ? '' : (int) $fecha_nacimiento[1];
-                $record[] = empty($fecha_nacimiento[0]) ? '' : (int) $fecha_nacimiento[0];
-
-                $nacimiento = new DateTime($register->fecha_nacimiento_founder);
-                $ahora = new DateTime(date("Y-m-d"));
-                $diferencia = $ahora->diff($nacimiento);
-                $record[] = $diferencia->format("%y"); //EDAD
-
-                $record[] = Usuario::$gender[$register->sexo];
                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12255, 12254])?: 'OTROS'; //para etnia:afrocolombiano, indigena
                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12249]) ? 'SI' : 'NO'; //discapacidad
                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12252]) ? 'SI' : 'NO'; //victima
@@ -331,7 +321,7 @@ class ReportConvocatoria200 extends Command
                 $texto = false;
         }
 
-        return strtoupper($texto);
+        return mb_strtoupper($texto);
 
     }
 
@@ -347,7 +337,7 @@ class ReportConvocatoria200 extends Command
         $query = $query->get();
         $count = $query->count();
         
-        return $count > 0 ? strtoupper($query[0]->texto_opcion_encuesta) : '';
+        return $count > 0 ? mb_strtoupper($query[0]->texto_opcion_encuesta) : '';
     }
 
     public function answer_select_sigle_divided(int $codigo_usuario_encuesta, int $codigo_pregunta_encuesta, $total_elements): array
@@ -370,5 +360,30 @@ class ReportConvocatoria200 extends Command
             }
         }
         return $explode;
+    }
+
+    public function answer_written(int $codigo_usuario_encuesta, $codigo_pregunta_encuesta): string
+    {
+        $query = RespuestaEncuesta::query();
+        
+		$query->select('texto_respuesta_encuesta');
+		$query->where('respuesta_encuesta.codigo_estado', '=', Estado::getState('active'));
+        $query->where('respuesta_encuesta.codigo_pregunta_encuesta', $codigo_pregunta_encuesta);
+        $query->where('codigo_usuario_encuesta', $codigo_usuario_encuesta);
+        $query = $query->get();
+        $count = $query->count();
+        return $count > 0 ? $query[0]->texto_respuesta_encuesta : '';
+    }
+
+    private function getGender(int $sexo): string
+    {
+	    $gender = [
+                        1 => 'Masculino',
+                        2  => 'Femenino',
+                        3 => 'Prefiero no decirlo'
+                    ];
+
+        return $gender[$sexo];
+
     }
 }
