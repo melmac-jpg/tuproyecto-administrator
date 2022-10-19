@@ -310,7 +310,7 @@ class ReportConvocatorias extends Command
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6041); //cabeza hogar
                                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12250]) ? 'SI' : 'NO'; //lgtbi oriendation sexual
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6037); //caracterizacion ciudadano
-                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6038))? :'NO'; //empleado ?
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6038); //empleado ?
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6039); //nombre empresa donde labora
                                 $record[] = $register->codigo_clase_empre_insti == 61 ? '' : $nombre_categoria_proyecto[0]; // si no es empresa trae macrosector de proyectos
                                 $record[] = $register->codigo_clase_empre_insti == 61 ? '' : $nombre_categoria_proyecto[1]; // si no es empresa trae microsector de proyectos
@@ -340,8 +340,8 @@ class ReportConvocatorias extends Command
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6046); //naturaleza juridica
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6047); //tamaño
 
-                                $record[] = empty($nombre_categoria_proyecto[0]) ? '' : $nombre_categoria_proyecto[0]; //macrosector
-                                $record[] = empty($nombre_categoria_proyecto[1]) ? '' : $nombre_categoria_proyecto[1]; //subsector
+                                $record[] = $register->codigo_clase_empre_insti == 60 ? '' : $nombre_categoria_proyecto[0]; //si es empresa trae macrosector empresa
+                                $record[] = $register->codigo_clase_empre_insti == 60 ? '' : $nombre_categoria_proyecto[1]; //si es empresa trae subsector de empresa
                                 $record[] = $register->tipo_empresa; //Tipo empresa/emprendimiento
 
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6048); // Productos/Servicios
