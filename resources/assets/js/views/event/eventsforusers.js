@@ -71,14 +71,13 @@ app || (app = {});
                     },
                 },
                 columns: [
-                    { data: 'codigo_evento',    name: 'codigo_evento'  },
-                    { data: 'nombre_evento',    name: 'nombre_evento'  },
-                    { data: 'fecha_evento',     name: 'fecha_evento'  },
-                    { data: 'fecha_fin_evento', name: 'fecha_fin_evento'  },
-                    { data: 'asistio',          name: 'asistio'  },
-                    { data: 'certificado_evento',      name: 'certificado_evento'  },
-
-
+                    { data: 'codigo_evento',        name: 'codigo_evento'  },
+                    { data: 'nombre_evento',        name: 'nombre_evento'  },
+                    { data: 'fecha_evento',         name: 'fecha_evento'  },
+                    { data: 'fecha_fin_evento',     name: 'fecha_fin_evento'  },
+                    { data: 'asistio',              name: 'asistio'  },
+                    { data: 'certificado_evento',   name: 'certificado_evento'  },
+                    { data: 'factura_evento',       name: 'factura_evento'  },
                 ],
                 order: [
                     [ 0, 'desc' ]
@@ -104,6 +103,12 @@ app || (app = {});
                         targets: 5,
                         render: function ( data, type, full, row ) {
                             return data ? full.fecha_certificado : 'No';
+                        }
+                    },
+                    {
+                        targets: 6,
+                        render: function ( data, type, full, row ) {
+                            return data ? full.factura_evento : 'No';
                         }
                     }
                    /* {
@@ -132,7 +137,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-             window.Misc.setSpinner( this.$gridSearchTable );
+            window.Misc.setSpinner( this.$gridSearchTable );
         },
 
         search: function(e) {
