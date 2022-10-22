@@ -26303,13 +26303,14 @@ app || (app = {});
                     },
                 },
                 columns: [
-                    { data: 'codigo_evento',        name: 'codigo_evento'  },
-                    { data: 'nombre_evento',        name: 'nombre_evento'  },
-                    { data: 'fecha_evento',         name: 'fecha_evento'  },
-                    { data: 'fecha_fin_evento',     name: 'fecha_fin_evento'  },
-                    { data: 'asistio',              name: 'asistio'  },
-                    { data: 'certificado_evento',   name: 'certificado_evento'  },
-                    { data: 'factura_evento',       name: 'factura_evento'  },
+                    { data: 'codigo_evento',           name: 'codigo_evento'  },
+                    { data: 'nombre_evento',           name: 'nombre_evento'  },
+                    { data: 'fecha_evento',            name: 'fecha_evento'  },
+                    { data: 'fecha_fin_evento',        name: 'fecha_fin_evento'  },
+                    { data: 'asistio',                 name: 'asistio'  }, //4
+                    { data: 'certificado_evento',      name: 'certificado_evento'  }, //5
+                    { data: 'codigo_usuario_evento',   name: 'codigo_usuario_evento'  }, //6
+                    { data: 'factura_evento',          name: 'factura_evento'  }, //7
                 ],
                 order: [
                     [ 0, 'desc' ]
@@ -26339,6 +26340,15 @@ app || (app = {});
                     },
                     {
                         targets: 6,
+                        render: function ( data, type, full, row ) {
+                            var certificado_evento = full.certificado_evento;
+                            if(certificado_evento == true)
+                            return full.codigo_usuario_evento;
+                            else  return 'No Certificado';
+                        }
+                    },
+                    {
+                        targets: 7,
                         render: function ( data, type, full, row ) {
                             return data ? full.factura_evento : 'No';
                         }
@@ -44932,8 +44942,12 @@ app || (app = {});
         //templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             'submit #form-report-rutan-209': 'export_report',
+<<<<<<<< HEAD:public/build/js/app-6f89445c10.js
             'submit #form-report-rutan-200': 'export_report',
             'submit #form-general_convocatoria_ruta_emprendimiento' : 'export_report',
+========
+            'submit #form-report-rutan-200': 'export_report'
+>>>>>>>> 48a0a1c4 (Se agrega columna codigo certificado):public/build/js/app-df90c97a9b.js
         },
         parameters: {
             dataFilter: {}
@@ -45013,8 +45027,12 @@ app || (app = {});
 
         export_report: function(e) {
             e.preventDefault();
+<<<<<<<< HEAD:public/build/js/app-6f89445c10.js
             var current_id = e.target.id;
             window.Misc.setSpinner( '#'+current_id );
+========
+            window.Misc.setSpinner( '.well' );
+>>>>>>>> 48a0a1c4 (Se agrega columna codigo certificado):public/build/js/app-df90c97a9b.js
 
             var _this = this;
 
@@ -45036,7 +45054,11 @@ app || (app = {});
                             success: function (data, textStatus, jqXHR ) {
                                 // complete proccess
                                 window.Misc.removeSpinner({
+<<<<<<<< HEAD:public/build/js/app-6f89445c10.js
                                     'wrap': '#'+current_id,
+========
+                                    'wrap': '.well',
+>>>>>>>> 48a0a1c4 (Se agrega columna codigo certificado):public/build/js/app-df90c97a9b.js
                                     'direct': false
                                 });
                                 

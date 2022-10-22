@@ -58,6 +58,7 @@
 								<th class="column-title text-center">Fecha fin</th>
                                 <th class="column-title text-center">Asistencia</th>
                                 <th class="column-title text-center">Cerfiticado</th>
+                                <th class="column-title text-center">Código Certificado</th>
                                 <th class="column-title text-center">Factura</th>
 
                             </tr>

@@ -71,13 +71,14 @@ app || (app = {});
                     },
                 },
                 columns: [
-                    { data: 'codigo_evento',        name: 'codigo_evento'  },
-                    { data: 'nombre_evento',        name: 'nombre_evento'  },
-                    { data: 'fecha_evento',         name: 'fecha_evento'  },
-                    { data: 'fecha_fin_evento',     name: 'fecha_fin_evento'  },
-                    { data: 'asistio',              name: 'asistio'  },
-                    { data: 'certificado_evento',   name: 'certificado_evento'  },
-                    { data: 'factura_evento',       name: 'factura_evento'  },
+                    { data: 'codigo_evento',           name: 'codigo_evento'  },
+                    { data: 'nombre_evento',           name: 'nombre_evento'  },
+                    { data: 'fecha_evento',            name: 'fecha_evento'  },
+                    { data: 'fecha_fin_evento',        name: 'fecha_fin_evento'  },
+                    { data: 'asistio',                 name: 'asistio'  }, //4
+                    { data: 'certificado_evento',      name: 'certificado_evento'  }, //5
+                    { data: 'codigo_usuario_evento',   name: 'codigo_usuario_evento'  }, //6
+                    { data: 'factura_evento',          name: 'factura_evento'  }, //7
                 ],
                 order: [
                     [ 0, 'desc' ]
@@ -107,6 +108,15 @@ app || (app = {});
                     },
                     {
                         targets: 6,
+                        render: function ( data, type, full, row ) {
+                            var certificado_evento = full.certificado_evento;
+                            if(certificado_evento == true)
+                            return full.codigo_usuario_evento;
+                            else  return 'No Certificado';
+                        }
+                    },
+                    {
+                        targets: 7,
                         render: function ( data, type, full, row ) {
                             return data ? full.factura_evento : 'No';
                         }

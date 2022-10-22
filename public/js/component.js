@@ -51210,89 +51210,18 @@ var Dropzone = /*#__PURE__*/function () {
               external_jQuery_default()(content).each(function (idx, item) {
                 _this.context.invoke('editor.insertNode', item);
               });
-            }
-          });
-        }
-      }).on('dragover', false); // prevent default dragover event
-    }
-  }, {
-    key: "destroy",
-    value: function destroy() {
-      var _this2 = this;
-
-      Object.keys(this.documentEventHandlers).forEach(function (key) {
-        _this2.$eventListener.off(key.substr(2).toLowerCase(), _this2.documentEventHandlers[key]);
-      });
-      this.documentEventHandlers = {};
-    }
-  }]);
-
-  return Dropzone;
-}();
-
-
-;// CONCATENATED MODULE: ./src/js/module/Codeview.js
-function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
-
-function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
-
-function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
-
-function Codeview_classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
-
-function Codeview_defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
-
-function Codeview_createClass(Constructor, protoProps, staticProps) { if (protoProps) Codeview_defineProperties(Constructor.prototype, protoProps); if (staticProps) Codeview_defineProperties(Constructor, staticProps); return Constructor; }
-
-
-
-/**
- * @class Codeview
- */
-
-var CodeView = /*#__PURE__*/function () {
-  function CodeView(context) {
-    Codeview_classCallCheck(this, CodeView);
-
-    this.context = context;
-    this.$editor = context.layoutInfo.editor;
-    this.$editable = context.layoutInfo.editable;
-    this.$codable = context.layoutInfo.codable;
-    this.options = context.options;
-    this.CodeMirrorConstructor = window.CodeMirror;
-
-    if (this.options.codemirror.CodeMirrorConstructor) {
-      this.CodeMirrorConstructor = this.options.codemirror.CodeMirrorConstructor;
-    }
-  }
-
-  Codeview_createClass(CodeView, [{
-    key: "sync",
-    value: function sync(html) {
-      var isCodeview = this.isActivated();
-      var CodeMirror = this.CodeMirrorConstructor;
-
-      if (isCodeview) {
-        if (html) {
-          if (CodeMirror) {
-            this.$codable.data('cmEditor').getDoc().setValue(html);
-          } else {
-            this.$codable.val(html);
-          }
-        } else {
-          if (CodeMirror) {
-            this.$codable.data('cmEditor').save();
-          }
-        }
-      }
-    }
-  }, {
-    key: "initialize",
-    value: function initialize() {
-      var _this = this;
-
-      this.$codable.on('keyup', function (event) {
-        if (event.keyCode === key.code.ESCAPE) {
+   ¸‰ûÏ¥›£G2!ç:Ëtÿ¢?ÀSñ˜tüGs×szÇw‡ád
+E@üh’I8~¡éíš^0N ö…TˆSõ#¶©Z0{vĞ¤Dª yCRš’ézAX‹–+òä‹-F2ÈíFºYWŒ‰+WIRhòÉÛÙ²	ÊJ3‰”RÎ=""½¨‡Et-}	%¾q•L,y.ÏMÜ<)OóD¢äSõW_É ü$WIõK´G†3ÅÅ”é’åôêl6#”'ÓeŠ<Ğ°I²ëmiø.Ù:È‹¾­–+'ÒåuWÔEë¶&!qØ¼/ƒóİL:Åıï0¤¡i¾‡pß…H™â"Óô?ı¢íöW¶£ŞÍp	\ı”RÌ5`ĞSªE;¢gı÷f;¬'sBed°ŞÃšaËè—ÿYŒÊ/Í/ á“|ôĞvB5íXß““·½²:l1—¦0$pmP!ä>2qá„©ªK,CGLÎ†¤‰Î,$Ïí¢®¼(Êaİ[€ÉM«I¥ŠSXQ\ÑDüÀ¨åvp7ÿ§(´Œ„8¾öà•,(¸í²˜
+ÖûàK2òcÚ)ÇÎ0(¢fjvğí6•ıƒB¹ök¡Ã²¶È9YÆŞTı)ÌZZ³Ã‡‰İ‹*X²šşKóµ¯ORkäz§½îçJÆü¼ ãh‰“ñ¬î¤YO^¶­©™Ñ¦’q!2Ì‰!SÆiAI˜a¤ÛÖ=juøªR/«xòÿE«µğèh{^g†–êÜã“¥4íÚLïİÆÇ¢G¨ƒê¼ÖJ[â@ò“x˜sœcm	ÇİÍq¢¡ùÏ>“4)"Wv—rr±×Š„qBM•.ƒƒšû+«;Ñ§ì`åŠ]^#s”\“!_%ŞTnTXsjî<UFrJ#àô»£¬ÃªÄW\atRR»J²€öÑê—iz÷¶AÉp Ôh`ÀÓ=İ:‚­]ÎÆğ=ù1¨lÔÒFüÄ‡örDrÉ¸âd;‡á+Û"ù` ¥b³™–ÏAM¯ó\É',[T„¼§f3‚[×,À|kvÇò.^áĞÀk›Ââü¹	ó5wJ-µVw!á,}§/‹¸«¦7:¬¶ï­’iw²Ÿå¦òZsŸ¡Æšîu‡gZ‰£©M]!LhöæüÄZ²~¾î.câûÖ†väp§8ËKù+k«&¦=Â}RçT
+”*Xzf¬<UQMığß¶&Šæ^y÷©iÏ±4uŞzoÁ8WÆâï@IEó:vÂQì;‚Rêò I€n¡Ã]ª÷—?ræãÒĞ.äš¥€§g3ŒãÍˆÔm®µDˆKäÿ°¿²`¦Âã„qˆæØŞÙ†l%T#5òÁlæå”½İƒ¬Ë-¿ñƒøÛ¬9œósr`g~¬õı®ûm<Â­óø(nÁŸ MO]ğJ&xha*ÓÌÿ{ÌÄ	ao© '9™şxâ§GÿwfÇOEô:S×@>‡<}¨—æ×¼±ùyø½zD{Aw¹
+&¾ÜO!…Ğ(•˜Œ\mA$š6¸²1•W=âk\	ç²ç—XÚ+•“şéìƒ„×àö§“³¹|)ø>gƒÔ,ÍÇN:€c˜£³ôgŠ’î”.üöøXß‡¢¥j:Ö¨!FBœDW/®Dê$‚0\1R‘ë&dÇÖš`†“ğËÉ?ïÂéğ>I[/î3¦¬¾é2ğËüO\Ø•¨uW·s²ê²ÄPíd[˜CƒÑÿ•ÃÊİ€ŒlÀÓÂn,&s13F¸ĞŠ{`>®,…èyŞ_û)[‰?î‚†ˆFM-^*cª(4»:{’n´¸ 06t4“®N>H¥}'VÄıtxÏA!_ÂMG26_^øVš˜mgÚ¾œ­:©8$*–cîPz4l’^1}#8ÊŞRÍ±mÊŞ,4*ã§laÂÿƒ¸'Ä,'tö´²Ü=5å]ÑreØb0€‰Y÷×#B+z‰Â Œz*/ªîãR§BÚä»ô÷r‚k‡²ãÒôiRaR×–º€äV*Ó]ò˜ÕÉ 7*züÀ æ1õÑÂ˜2Û|ÄsJ†‰Lî1j}9DÒéK—íñLƒ.—GÚ'\âëç†]E®ÏtFÉç©äA…–œ’Z#rÉ®ÁÅÎæ–ps[ä®½Úr}:ÏÒ»wÀmDµ¦6–" /ËjÔJˆWÿĞIƒ3Eêx˜°G\~ûÕó¾ŒZ+†xßÆ˜ğCº
+ù®¡(|[À5|…‹•äÀ¥8ŞvÊdzü+ˆ!¿ó¦í¸THşI?+ UÇõï… Øz!9ùh´[jùîÁ¹o™phC!/’‰6m5/®µ1dÀ¨¥«¨Ú5‰YºDš¼ùÈÔ×ò&›¾8Ì1Y­û$ÅÀz¥s£ÒZPUª.£,ÍaT.¶Íå'ü´Åbú†Î¯	Æò+Í¯i+KîM.®Ïşt—J‘#’{tEO—5IO Õ[.VfQbÀq‡âôÜºïÙSçÇOûŸ¶û~“›ÚnsOª£‰DéFeºm³å‰û“­‚Y¨j¶ßÚÂz‚8½$‚Šª.Ê_Ô«[Ê­¡½ ¶@¶Æer¿3NZ3íµ*hó¦1cóEÑéØğÿÃĞ´dÆ{¹³Ó‹£CûÁ_²¤Ë‹[R‹=ı"Ù´éBå«Å’˜Õ³¤Sêl-¬ët’' ÒóhiÁ*¨_~Ñe ššÂdHK9şóè ¦4ËäÊç›Ü¿®8RAÇuM°ÓßAÍ3šn\‰Ÿf’‹>!U†+5ÿ÷6£1î+ãÿ490[h3ÙÎu’ÎMoÏBÄ©“h[Şlq*™m„"*4“ªånj6#«öä08Ö(ş«ÔyJa‹­]£›¶ägàE¿¢”×51;ö~¥[ZZú¥ËENè_+lÕm-qiæc¾l÷ÑRàzğÛYâÛ=Ò$`Çæs<¯"›e´Ğ$éPCEiåÈcãiªãJÓ/Ú¶¶p‘—|ÊĞ,¹eA—[Ã	":v¯=’°Ifñ:4Sš+ı‡/RÀB5ÁË›zbÚ‰lÒµ(ïC‹Lémwš§ôÒjv§êrT;‹˜q–a«åì*èøñIgÀ~\y8¦\Bé¾ï7+DSq©Hö“*C4µ^IÖç€ğd¨"ª7Ø®úÅ°ğ²Mü9v
+¼.¢şB>iËX¼-«Ä±œMPsVQ#¿"`gC>¨ÆU<Ø:z†ãÈš¤KI¦İÆ‹¹\_«ÑĞà¯Š+”×³;ñˆË	kÚ¬Æ:• ,dÖAAì)O$Åuëw©;ÄI(“ãK–1ƒ?û¸Ûu6 Ê>^‚Îó75K»Íª'ê)ªQ—$“ĞlÇ/¿jÁb¿Á™{\ïÚZŸ @¿XÂ=¨Q&÷ËqŞ¦q³–:Ka]4ª¨6ÇÓu7à¨³P6<İ<[sğicÈAúŠtÑ./™şˆĞ0\ù¹bRLTû)Ê%ÖPd†+F¿“±ÿ‰W|•ÇÜÂ…TNe[›°¸õq4gÒ?n¦Ã¤VUí%Ñ¸Åpá´P©êÍHèŠG€·"8Wr²t­F6÷Ú¤DÁyÖXHm—á|Y@ÉQ¬¤+wmH:P‰ìî¹î¾êTI%å-K—Û–ÙSüpØŸÖ˜”`cwA¬g_õWÌR±ÊÁ@²äÜfõáƒÙ&ßv°ÒÅŞi“T,Ïa5Ê´u°¤¥:½ï§ÂúHkqĞ™€ßË¥Ìë$Eõ z¤€}TŠ?cjÒÆáDrGSæÅí2V)Ü§õ|#š¿^=ÀgDÁv§Œš¹UüpÂˆÊqÀ "ÅYèºßYúUœ%“«<}B|]Ğ¹“ˆD
+d´Ø#¹•~õªŠF€£uDó	¯
+d-³ †Í”- ¦_Õ¨’aÁbb®“œÑ‹)†2"»ÖÜ"ú@îHTí”ÂšBRh?½Ñ«ÿ”ÃH†ÀFæ0ÊáæRÊÁ¼6s¸bÍXãTU AıÃĞyÂİk†ó~MÜYÍÄ¯ÿõ¹+¿öt¾(oùÿ]£û}dÊ
+îZ†smAM­·½mu}ı6Õ¡şu]8Ò\©ÛÁıj¿×»t5+¨d„…ÑpØØ—cıp8¨µÍëÚ¼/›5ãœWºi9ô¡æÑ½`¿XáîÅäåŠ¿lï©Ş¤às½¶¤ÑPhòWa¬™DRu­Åö®*•]`¾,;ñÄj‡üfŞµ:t‹ú_Èày¦­j¢òé÷0öx2¥}E˜C®#ïvt/‡š2p–”.óĞB9jÈ†0$£	ƒ¡ã¿ô2ıÊò/QÂÛš¾sg€ÙiŞÙ€ôÁg/áGI	 6´uøO+±·áØâ„,½ŠÈŒSë %•ÿÇ¹ˆ3è„ÚT[.QcN-Ö¸zÎÁ­UÉ©5•ùYä¨|ïŞa]‡ŸhøÖZ™}áÉ¡ú·ÕæÚ@Üj˜A²`¡{<6=ç`Ë±F)† ŒJTµiáL[‰A‹ÈÅxÓ'sŒ]Ô±G‡şëĞ-ŞFpXÇ"VQ–³/Â}„ÖW°zá6ªø"9`yƒ>ˆEÍÕŞL¥+š.Â€äŒªŞˆÛlšbæEããln•¦K¤LŞ¯×2©°ÌËæ*mR5÷üøª¸x!4&E?Hƒø>Wa€/ç£ˆòÆ EC+&iõ[²Ä±ã|73Ü²Ù*c¸*2iÍ8WX!ìJÚš‡$”+·Û¤.	APú¿Öí•î÷‡P¯ ÆrfO5Şj7Š®A3×:N§fùâÓ4eƒğ+œz ïE$¿ã0ˆÙ#u>Ä;âWR×šŠxç_í
+éŠ`;EšøÃşO‡…¯xÜ(>ïÇ±oÆˆàØµE¡\ièSs¯R¸Â~2©×) Ÿ\†‡6¢ W&TzVéĞ}ÄT„	#Â¦¦DÇã*Nßz®‡`Œç[‚Í5É¯ÇfŸÓÎôíå¸3`)ÇÁ¹3»Á¹D‹×ËÏ/<½5_ƒËVE,SD/Ø1í‚e^sÈwÚsŠi“e¾.Öê¬šWôã€¦ò;eêI*0HnÌ²ó+›;1ğ„FrSŠà
+&GæãŞÙ‚;Çï÷0.%ÍİÜÖ0ïTÆkq‡™¯†VoL2?Äƒ0 D¬ÛjèàÍUk¯tÉ€XV4Ó)kÇó­J¶%Ï‚$Ã3\¸±°ôÒ¤«jIâ2ÒÃw ÅçĞôä>E†­key.code.ESCAPE) {
           _this.deactivate();
         }
       });
