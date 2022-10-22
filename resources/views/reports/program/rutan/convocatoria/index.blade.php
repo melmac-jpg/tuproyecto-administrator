@@ -2,7 +2,7 @@
 
 @section('content')
 
-	<section id="report-convocatoria-rutan-wrapper">
+	<section id="report-convocatoria-rutan-wrapper" class="content">
 		<div class="row">
             <div class="col-md-12 col-sm-12 col-xs-12">
                 <div class="x_panel">
@@ -49,7 +49,37 @@
                 		</div>
 	           		</div>
         		</div>
-    		</div>
+			</div>
+		</div>
+
+		<div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+				<div class="x_panel">
+	                <div class="x_title">
+	                	<h2>Reportes de perfilamiento</h2>
+	                    <div class="clearfix"></div>
+	                </div>
+	                <div class="x_content">
+					  	<div class="well">
+							{!! Form::open(['route' => null,'id' => 'form-general_convocatoria_ruta_emprendimiento', 'class' =>'']) !!}
+								<div class="row">
+									<div class="col-md-3 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12  text-center">
+										 <!--convocatoria 634 ruta del emprendimiento -->
+										<input type="hidden" name="id_report" value="General Ruta Emprendimiento">
+										<button
+											type="submit"
+											class="btn btn-block btn-success"
+											id="general_convocatoria_ruta_emprendimiento"
+										>
+											Ruta del Emprendimiento
+										</button>
+									</div>
+								</div>
+							{!! Form::close() !!}
+                		</div>
+	           		</div>
+        		</div>
+			</div>
 		</div>
 	</section>
 

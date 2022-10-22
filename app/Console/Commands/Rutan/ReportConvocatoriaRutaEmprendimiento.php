@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Console\Commands\Rutan;
+
+use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Collection;
+
+use App\Models\Core\Convocatoria,
+    App\Models\Core\RespuestaEncuesta,
+    App\Models\Core\RegistroFaseUsuario,
+    App\Models\Core\Estado,
+    App\Models\Core\Fase,
+    App\Models\Seguridad\Usuario,
+    App\Models\Param\Institucion,
+    App\Models\Core\RegistroConvocatoria;
+use Log, Storage, Excel, DB, SendEmail, DateTime;
+
+class ReportConvocatoriaRutaEmprendimiento extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'reports:convocatoriarutanrutaemprendimiento {user} {institution} {program}';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Reporte de convocatorias de rutaN';
+
+    /**
+     * Create a new command instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return mixed
+     */
+    public function handle()
+    {
+        try {
+            $header = $data = [];
+
+            // Valid arguments
+            $user = Usuario::find($this->argument('user'));
+            if(!$user instanceof Usuario) {
+                throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
+            }
+
+            $institution = Institucion::find($this->argument('institution'));
+            if(!$institution instanceof Institucion) {
+                throw new \Exception("Error recuperando institucion {$this->argument('institution')}.");
+            }
+
+            $program = Convocatoria::find($this->argument('program'));
+            if(!$program instanceof Convocatoria){
+                throw new \Exception("Error recuperando programa {$this->argument('program')}.");
+            }
+
+            \Log::info("Inicia Consulta \n");
+            // Recuperar Usuarios
+            $participants = [];
+            $query = RegistroFaseUsuario::query();
+            $query->select(
+                //"fase.codigo_evaluacion_emprendimiento",
+                //"registro_fase_usuario.codigo_usuario",
+                'convocatoria.codigo_convocatoria',
+                'estado.nombre_estado as estado',
+                'entity.nombre_usuario as nombre_entidad',
+                'entity.nickname_usuario',
+                'entidad.codigo_clase_empre_insti',
+                //'fase.codigo_fase',
+                'fase.nombre_fase',
+                'numero_registro_convocatoria',
+                'registro_fase_usuario.visualizacion_usuario',
+                'registro_fase_usuario.codigo_registro_fase_usuario',
+                'person.correo_electronico as correo_electronico_usuario',
+                DB::raw("initcap((CASE jurado.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN jurado.nombre_usuario || ' ' || COALESCE(persona_jurado.primer_apellido_persona, '') || ' ' || COALESCE(persona_jurado.segundo_apellido_persona, '') ELSE jurado.nombre_usuario END)) as nombre_jurado"),
+                DB::raw("initcap((CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END)) as nombre_usuario"),
+                DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"),
+                //DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
+                //DB::raw("COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta)) as puntaje")
+            );
+    
+            $query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
+            $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+            $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+            $query->leftJoin('core.puntaje_registro_fase', 'puntaje_registro_fase.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+
+            $query->leftJoin('core.asignacion_jurado', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+            $query->leftJoin('seguridad.usuario as jurado', 'jurado.codigo_usuario', '=', 'asignacion_jurado.codigo_usuario');
+            $query->leftJoin('core.persona as persona_jurado', 'jurado.codigo_usuario', '=', 'persona_jurado.codigo_usuario');
+    
+            // User / Program
+            $query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
+            $query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
+            $query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
+            $query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
+            $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+            $query->join('core.convocatoria_institucion', function($join) use($institution) {
+                    $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+                        ->where('convocatoria_institucion.codigo_institucion', '=', $institution->codigo_institucion);
+                });
+            $query->join('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
+    
+            // City / Country
+            $query->leftjoin('core.ciudad', 'person.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+            $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+    
+            $query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+            $query->where('convocatoria.codigo_estado', Estado::getState('active'));
+            $query->orderBy('nombre_entidad');
+            $query->orderBy('numero_registro_convocatoria');
+            $registers = $query->get();
+            // Prepare header
+            $header = [];
+            $header[] = 'Nº postulación';
+            $header[] = 'Nombre entidad';
+            $header[] = 'Tipo entidad';
+            $header[] = 'Nombre usuario';
+            $header[] = 'Correo usuario';
+            $header[] = 'Fecha asignación fase';
+            $header[] = 'Nombre fase';
+            $header[] = 'Nombre evaluador';
+
+            //Prepare data
+            $data = collect([]);
+            foreach ($registers as $register)
+            {
+
+                unset($record);
+                $record = [];
+                $record[] = $register->numero_registro_convocatoria;
+                $record[] = $register->nombre_entidad;
+                $record[] = $register->codigo_clase_empre_insti == 61 ? 'Empresa' : 'Proyecto';
+                $record[] = $register->nombre_usuario;
+                $record[] = $register->correo_electronico_usuario;
+                $record[] = date('d-m-Y g:i a', strtotime($register->fecha_registro_fase_usuario));
+                $record[] = $register->nombre_fase;
+                $record[] = $register->nombre_jurado;
+
+                $data[] = $record;
+            }
+
+
+            \Log::info("Fin Consulta \n");
+            // Prepare file
+            $filename = sprintf('%s_%s_%s_%s.xlsx', 'aplicaciones', '_general_', $program->url_convocatoria, date('YmdHms'));
+            $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
+
+            $file = Excel::create($filename, function($excel) use($header, $data) {
+                $excel->sheet('Aplicaciones', function($sheet) use($header, $data) {
+                    // Titles
+                    $sheet->appendRow($header);
+                    // Data
+                    $sheet->rows($data);
+                 });
+            })->string('xlsx');
+            \Log::info("Creo excel \n");
+
+            // Store file to s3
+            Storage::put($filepath, $file, 'public');
+
+            // File valid
+            if(!Storage::has($filepath)) {
+                throw new \Exception("Error recuperando xlsx reporte general convocatoria ruta emprendimiento File($filepath).");
+            }
+
+            // Get url
+            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+            \Log::info("Cargo excel \n");
+            // Send mail
+            $data = [];
+            $data['_template'] = 'emails.report';
+            $data['_subject'] = "Reporte general de convocatoria Ruta del Emprendimiento";
+            $data['_to'] = $user->correo_electronico;
+            $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+            $data['_inst'] = $institution->codigo_institucion;
+            $data['_url'] = $fileurl;
+            SendEmail::notification($data);
+
+            \Log::info("Envio correo \n");
+
+        }catch(\Exception $e) {
+            Log::error(sprintf('%s:%s', 'ReportConvocatoriasRutadelEmprendimiento:command', $e->getMessage()));
+            abort(500);
+        }
+    }
+}

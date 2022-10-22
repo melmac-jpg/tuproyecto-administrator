@@ -54,7 +54,15 @@ class ReporteConvocatoriaController extends Controller
 					'program' => 634
 				  ]);
 				break;
-			
+			//reporte general de convocatoria ruta del emprendimiento 634	
+			case 'General Ruta Emprendimiento':
+				//dd('hola bb');
+				\Artisan::queue('reports:convocatoriarutanrutaemprendimiento', [
+					'user' => \Auth::user()->codigo_usuario,
+					'institution' => session('institution')->codigo_institucion,
+					'program' => 634
+					]);
+			break;
 			default:
 				$message = 'No existe el reporte';
 				return response()->json(['success' => false, 'errors' => $message]);

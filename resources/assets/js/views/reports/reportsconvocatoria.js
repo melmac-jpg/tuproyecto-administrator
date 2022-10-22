@@ -18,7 +18,8 @@ app || (app = {});
         //templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             'submit #form-report-rutan-209': 'export_report',
-            'submit #form-report-rutan-200': 'export_report'
+            'submit #form-report-rutan-200': 'export_report',
+            'submit #form-general_convocatoria_ruta_emprendimiento' : 'export_report',
         },
         parameters: {
             dataFilter: {}
@@ -39,6 +40,8 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+
+           // this.$well = this.$('.well');
 
         },
 
@@ -98,7 +101,7 @@ app || (app = {});
 
         export_report: function(e) {
             e.preventDefault();
-            window.Misc.setSpinner( '.well' );
+            //window.Misc.setSpinner( this.$well );
 
             var _this = this;
 
@@ -119,11 +122,11 @@ app || (app = {});
                             type: 'post',
                             success: function (data, textStatus, jqXHR ) {
                                 // complete proccess
-                                window.Misc.removeSpinner({
-                                    'wrap': '.well',
+                              /*  window.Misc.removeSpinner({
+                                    'wrap': _this.$well,
                                     'direct': false
                                 });
-                                
+                                */
                                 const text = data.success ? data.message : data.errors;
                                 const type = data.success ? 'success' : 'alert';
                         
