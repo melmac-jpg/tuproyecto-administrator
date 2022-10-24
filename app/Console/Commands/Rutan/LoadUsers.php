@@ -5,14 +5,16 @@ namespace App\Console\Commands\Rutan;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
-use Log, Lang, Storage, Excel, DB, SendEmail, Hash;
+use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto;
 
 use App\Models\Seguridad\Usuario,
     App\Models\Seguridad\RolUsuario,
     App\Models\Core\UsuarioInstitucion,
     App\Models\Core\Persona,
     App\Models\Param\Institucion,
-    App\Models\Core\Estado;
+    App\Models\Core\Estado,
+    App\Models\Core\ClaseEmprendimientoInstitucion,
+    App\Models\Core\ClaseEmprendimiento;
 
 class LoadUsers extends Command
 {
@@ -77,6 +79,29 @@ class LoadUsers extends Command
                 $user_phone = trim($resul['telefono']); //user phone
                 $user_academic_level = trim($resul['nivel_academico']);
                 $id_user_academic_level =   $this->getIdOption($user_academic_level);//user id academic level
+
+                //datos entidad
+                $data_entity = [];
+                $data_entity['codigo_clase_empre_insti'] = $this->getIdOption(trim($resul['tipo_entidad'])); //empresa o proyecto
+                $data_entity['codigo_tipo_identificacion'] = $this->getIdOption(trim($resul['tipo_identificacion_entidad']));
+                $data_entity['identificacion_usuario'] = trim($resul['numero_iden_entidad']);
+                $data_entity['nombre_usuario'] = trim($resul['nombre_entidad']);
+                $data_entity['codigo_ciudad'] = $this->getIdOption(trim($resul['ciudad_entidad']));
+                $data_entity['fecha_nacimiento_usuario'] = trim($resul['fecha_inicio_operacion']); //solo empresa
+                $data_entity['codigo_categoria_proyecto'] = $this->getIdOption(trim($resul['macro_micro_sector'])); //empresa y proyecto
+                $data_entity['codigo_etapa_proyecto'] =  $this->getIdOption(trim($resul['tipo_empresa']));
+                $data_entity['codigo_sector_interes'] =  $this->getIdOption(trim($resul['acti_economica_entidad']));
+                $data_entity['codigo_tipo_sociedad'] =  $this->getIdOption(trim($resul['naturaleza_juridica']));
+                $data_entity['cubrimiento_entidad'] =  $this->getIdOption(trim($resul['tamanio_empresa']));
+                $data_entity['correo_contacto'] = trim($resul['correo_entidad']);
+                $data_entity['biografia_usuario'] = trim($resul['descripcion_entidad']); //biografia usuario
+                $data_entity['pagina_web_usuario'] = trim($resul['pagina_web']);
+                $data_entity['facebook_usuario'] = trim($resul['facebook']);
+                $data_entity['twitter_usuario'] = trim($resul['twitter']);
+                $data_entity['linkedin_usuario'] = trim($resul['linkedin']);
+                $data_entity['instagram_usuario'] = trim($resul['instagram']);
+                $data_entity['telefono_usuario'] = trim($resul['telefono_entidad']);
+                $data_entity['numero_whatsapp'] = trim($resul['celular_entidad']);
 
                 if($user_email != ""){
                     $codigo_usuario = "";
@@ -165,7 +190,7 @@ class LoadUsers extends Command
                                     SendEmail::notification($data);
                                     DB::commit();
     
-                                    array_push($history, "Creo el usuario: " . $user_email ."\n");
+                                    array_push($history, "Se crea el usuario: " . $user_email ."\n");
                                     \Log::info("Creo el usuario: " . $user_email . "\n");
                                 } else {
                                     array_push($history, "Usuario con codigo de identificacion : " . $user_id_number . " ya se encuentra registrado \n");
@@ -173,7 +198,7 @@ class LoadUsers extends Command
                                 }
                             }else{
                                 //UPDATE USER
-                                $id_user = $user->codigo_usuario;
+                                $codigo_usuario = $user->codigo_usuario;
     
                                 if($user_phone!= "")
                                     $user->telefono_usuario = $user_phone;
@@ -190,12 +215,12 @@ class LoadUsers extends Command
                                 $user->password = Hash::make($password);
                                 $user->save();
     
-                                $user_institution = $this->getusuarioInstitucion($id_user, ID_INSTITUTION);
+                                $user_institution = $this->getusuarioInstitucion($codigo_usuario, ID_INSTITUTION);
                                 if(!$user_institution instanceof UsuarioInstitucion){
                                     $user_identification = $this->getIdentificationUser($user_id_number);
                                     if (!$user_identification instanceof Usuario) {
                                         $n_user_institution = new UsuarioInstitucion;
-                                        $n_user_institution->codigo_usuario = $id_user;
+                                        $n_user_institution->codigo_usuario = $codigo_usuario;
                                         $n_user_institution->codigo_institucion = ID_INSTITUTION;
                                         $n_user_institution->codigo_estado = STATUS;
                                         $n_user_institution->codigo_rol = ID_ROL_USER;
@@ -204,20 +229,20 @@ class LoadUsers extends Command
                                         $n_user_institution->save();
                                         $id_user_institution = $n_user_institution->codigo_usuario_institucion;
     
-                                        $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_INSTITUTION)->where('user_id', $id_user)->first();
+                                        $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_INSTITUTION)->where('user_id', $codigo_usuario)->first();
                                         if(!$user_rol instanceof RolUsuario) {
                                             $user_rol = new RolUsuario;
                                             $user_rol->role_id = ID_ROL_INSTITUTION;
-                                            $user_rol->user_id = $id_user;
+                                            $user_rol->user_id = $codigo_usuario;
                                             $user_rol->codigo_institucion = ID_INSTITUTION;
                                             $user_rol->save();
                                         }
     
-                                        $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_ASSOCIATED)->where('user_id', $id_user)->first();
+                                        $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_ASSOCIATED)->where('user_id', $codigo_usuario)->first();
                                         if(!$user_rol_associated instanceof RolUsuario) {
                                             $user_rol_associated = new RolUsuario;
                                             $user_rol_associated->role_id = ID_ROL_ASSOCIATED;
-                                            $user_rol_associated->user_id = $id_user;
+                                            $user_rol_associated->user_id = $codigo_usuario;
                                             $user_rol_associated->codigo_institucion = ID_INSTITUTION;
                                             $user_rol_associated->save();
                                         }
@@ -234,7 +259,7 @@ class LoadUsers extends Command
                                         SendEmail::notification($data);
                                         DB::commit();
     
-                                        array_push($history, "Creo el usuario: " . $user_email . "\n");
+                                        array_push($history, "Se actualiza el usuario: " . $user_email . "\n");
                                         \Log::info("Creo el usuario: " . $user_email . "\n");
                                     } else {
                                         array_push($history, "Usuario con codigo de identificacion : " . $user_id_number . " ya se encuentra registrado \n");
@@ -247,6 +272,11 @@ class LoadUsers extends Command
                                     \Log::info("Usuario ya existe: " . $user_email . "\n");
                                 }
                             }
+
+                            //create entity
+                            $this->createEntity2($codigo_usuario, $data_entity, ID_INSTITUTION, $history);
+
+
                         }else{
                             array_push($history, "Correo en formato no valido: " . $user_email . "\n");
                             \Log::info("Formato no valido: " . $user_email . "\n");
@@ -327,5 +357,129 @@ class LoadUsers extends Command
 		return UsuarioInstitucion::where('codigo_usuario', '=', $id_user)
                                     ->where('codigo_institucion', '=', $id_institution)
                                     ->first();
+    }
+
+    private function createEntity($codigo_usuario, $data, $codigo_institucion)
+    {
+        $entity = new Entidad;
+        //User
+        $user = new Usuario;
+        $user->codigo_estado = Estado::getState('active');
+        $user->nombre_usuario = $data['nombre_usuario'];
+        $user->biografia_usuario = $data['biografia_usuario'];
+        $user->codigo_ciudad = $data['codigo_ciudad'];
+        $user->tipo_usuario = Usuario::typeUser('entity');
+        $username = TuProyecto::unwantedCharacters($data['nombre_usuario']);
+        // Validate unique nickname
+        $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
+        $user->nickname_usuario = $usernickname;
+        if($data['identificacion_usuario'] != ''){
+
+            // Valid User
+            $userValid = Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+                ->where('identificacion_usuario', $data['identificacion_usuario'])
+                ->where('tipo_usuario', Usuario::typeUser('entity'))
+                ->where('usuario_institucion.codigo_institucion', '=', $codigo_institucion);
+
+            if($userValid instanceof Usuario) {
+                DB::rollback();
+                Log::info(sprintf('%s:%s', 'LoadUser rutan:store', 'Ya existe una empresa con esa identificacion'));
+                array_push($history, "Ya existe en entidad con esa identificación: " . $data['identificacion_usuario']  . " \n");
+                return;
+                //return Response::json(array('success' => false, 'errors' => 'No se puede crear la empresa, ya existe una con el mismo numero de identificacion'));
+            }
+
+            $user->identificacion_usuario = $data['identificacion_usuario'];
+        }
+
+        if( $pagina_web_usuario != '' ){
+            $user->pagina_web_usuario = $pagina_web_usuario;
+        }
+
+        if( $facebook_usuario != '' ){
+            $user->facebook_usuario = $facebook_usuario;
+        }
+
+        if( $twitter_usuario != '' ){
+            $user->twitter_usuario = $twitter_usuario;
+        }
+
+        if( $linkedin_usuario != '' ){
+            $user->linkedin_usuario = $linkedin_usuario;
+        }
+
+        if( $instagram_usuario != '' ){
+            $user->instagram_usuario = $instagram_usuario;
+        }
+
+        if( $telefono_usuario != '' ){
+            $user->telefono_usuario = $telefono_usuario;
+        }
+        
+        if($numero_whatsapp != '' ){
+            $user->numero_whatsapp = $numero_whatsapp;
+        }
+
+        if( $fecha_nacimiento_usuario &&   preg_replace("/[^a-zA-Z0-9]/", "", $fecha_nacimiento_usuario) != '' ){
+            $user->fecha_nacimiento_usuario = $fecha_nacimiento_usuario;
+        }
+
+        $user->save();
+
+        //user Institution
+        $userInstitution = new UsuarioInstitucion;
+        $userInstitution->codigo_usuario = $user->codigo_usuario;
+        $userInstitution->codigo_institucion = $codigo_institucion;
+        $userInstitution->codigo_estado = Estado::getState('active');
+        $userInstitution->fecha_registro_usuario = date('Y-m-d');
+        $userInstitution->hora_registro_usuario = date('H:i:s');
+        $userInstitution->codigo_rol = Rol::getRole('user');
+        $userInstitution->save();
+
+        // Entity
+        $entity->fill($data);
+        $entity->codigo_usuario = $user->codigo_usuario;
+        $entity->seg_codigo_usuario = $codigo_usuario;
+        $entity->codigo_clase_empre_insti = $data['codigo_clase_empre_insti'];
+
+        if ( $data['correo_contacto'] != '' ) {
+            $entity->correo_contacto_entidad = $data['correo_contacto'];
+        }
+
+        $entity->save();
+
+        //Data Entity
+        $dataEntity = new DatoEntidad;
+        $dataEntity->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+        $dataEntity->codigo_privacidad_contenido = PrivacidadContenido::getPrivacy('public');
+        $dataEntity->codigo_estado = Estado::getState('active');
+        if($codigo_categoria_proyecto != 0){
+            $dataEntity->codigo_categoria_proyecto = $codigo_categoria_proyecto;
+        }
+
+        $classEntrepreneurship = ClaseEmprendimientoInstitucion::find($entity->codigo_clase_empre_insti);
+        if(!$classEntrepreneurship instanceof ClaseEmprendimientoInstitucion) {
+            Log::info('No se encuentra ClaseEmprendimientoInstitucion');
+            die;
+        }
+
+        switch ($classEntrepreneurship->codigo_clase_emprendimiento) {
+            case ClaseEmprendimiento::getClass('project'):
+                if($codigo_etapa_proyecto != ''){
+                    $dataEntity->codigo_etapa_proyecto = $codigo_etapa_proyecto;
+                }
+            break;
+
+            case ClaseEmprendimiento::getClass('enterprise'):
+                if($codigo_etapa_proyecto){
+                    $dataEntity->codigo_etapa_proyecto = $codigo_etapa_proyecto;
+                }
+            break;
+        }
+
+        $dataEntity->save();
+        array_push($history, "Se creó la entidad: " . $user->nombre_usuario . "\n");
+
+        return;
     }
 }
