@@ -72,18 +72,18 @@ class LoadUsers extends Command
                 $user_first_lastname = trim($resul['primer_apellido']); //user first lastname
                 $user_second_lastname = trim($resul['segundo_apellido']); //user second lastname
                 $user_sex = trim($resul['sexo']);
-                $id_sex = getIdOption($user_sex); //user sex
+                $id_sex = $this->getIdOption($user_sex); //user sex
                 $user_city_birth = trim($resul['ciudad_nacimiento']);
-                $id_city_birth = getIdOption($user_city_birth); //city of birth
+                $id_city_birth =  $this->getIdOption($user_city_birth); //city of birth
                 $date_birth = substr(trim($resul['fecha_de_nacimiento']),0,10);
-                $user_date_birth = getDateBirth($date_birth); //user date birth
+                $user_date_birth =  $this->getDateBirth($date_birth); //user date birth
                 $user_identification_type = trim($resul['tipo_identificacion']);
-                $id_user_identification_type = getIdOption($user_identification_type); //user type identification
+                $id_user_identification_type =  $this->getIdOption($user_identification_type); //user type identification
                 $user_id_number = trim($resul['numero_identificacion']); //user id number
                 $user_cellphone = trim($resul['celular']); //user cellphone
                 $user_phone = trim($resul['telefono']); //user phone
                 $user_academic_level = trim($resul['nivel_academico']);
-                $id_user_academic_level =  getIdOption($user_academic_level);//user id academic level
+                $id_user_academic_level =   $this->getIdOption($user_academic_level);//user id academic level
 
                 if($user_email != ""){
                     $codigo_usuario = "";
@@ -261,7 +261,7 @@ class LoadUsers extends Command
     }
 
     //get id from option
-    public function getIdOption($str_id)
+    private function getIdOption($str_id)
     {
         $str_id = explode('-',trim($str_id));
         if(isset($str_id) && !empty($str_id)){
@@ -273,7 +273,7 @@ class LoadUsers extends Command
     }
 
      //get date of birth
-    public function getDateBirth($date)
+    private function getDateBirth($date)
     {
         if($date!= ""){
             $items = explode("-", $date);
