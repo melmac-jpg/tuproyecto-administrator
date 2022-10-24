@@ -51184,18 +51184,89 @@ var Dropzone = /*#__PURE__*/function () {
               external_jQuery_default()(content).each(function (idx, item) {
                 _this.context.invoke('editor.insertNode', item);
               });
-   ���ϥ��G2!�:�t��?�S�t�Gs�sz�w��d�
-E�@�h�I8~���^0N ��T�S�#��Z0�{vФD� yCR���zAX��+��-F2��F�YW��+WIRh���ٲ	��J3��R�=""���E�t-}	%�q�L,y.�M�<)O�D��S�W_� �$WI�K��G�3�Ŕ����l6#�'�e�<аI��mi�.�:ȋ���+�'���uW�E�&!qؼ/���L:���0��i���p߅H��"��?����W����p	\��R�5`�S�E;�g��f;�'sBed�ސ��a���Y���/�/ �|��vB5�Xߓ����:l1��0$pmP!�>2q����K,CGLΆ���,$�����(�a�[��M�I���SXQ\сD����vp7��(����8����,(����
-���K2�c�)��0(�fjv��6���B��k��ò��9Y�ގT��)�ZZ�Ç��݋*X���K��ORk�z����J������h����YO^����Ѧ�q!2��!S�iAI�a���=ju��R/�x��E����h{^g����㓥4��L���ǢG��ꍼ�J[�@��x��s�cm	���q����>�4)"Wv�rr�׊�qBM�.����+��;ѧ�`��]^#s�\�!_%�TnTXsj�<UFr�J#�����ê�W\at�RR�J������iz��A�p �h`��=�:��]���=�1�l��F�ć�rDrɸ�d;��+�"�`��b�����AM���\�',[T���f3�[�,�|kv��.^���k�����	�5wJ-�Vw!�,}�/����7:��ﭒiw�����Zs�����u�gZ���M]!Lh����Z�~��.c��ֆv�p�8��K�+k�&�=�}R�T
-�*Xzf�<UQM����&��^y��iϱ4u�zo�8W���@IE�:v��Q�;�R�� I�n��]���?r�����.䞚���g3��͈�m��D�K�����`���q����نl%T#5��l����݃��-���۬9��sr`g�~�����m<­��(n�� MO]�J&xha*���{��	ao� '9��x⁧G�wf�OE�:S�@>�<}���׼���y��zD{Aw�
-&��O!��(���\mA$�6��1�W=�k\	獲�X�+����샄מ������|)�>g��,��N:�c����g���.���X߇��j:֨!FB�DW/�D�$���0\1R��&d�֚`�����?����>I[/�3����2���O\ؕ�uW�s���P�d[�C������݀�l���n,&s13F���{`>�,���y�_�)[�?�FM-^*c�(4�:{�n�� 06t4��N>�H�}'V��txϏA!_�MG26_^�V��mgھ��:�8$*�c�Pz4l�^1}#8��Rͱm��,4*�la����'�,'t�����=5�]�re�b0��Y��#B+�z�� �z*/���R�B�����r�k������iRaRז���V*�]��ɠ7*z����1���2�|�sJ��L�1j}9D��K���L��.�G�'\����]E��tF���A����Z#rɮ���斐ps[䮽�r}:�һw�mD��6�" /�j�J�W��I�3E��x��G\~���Z+�x�Ƙ�C�
-������(|[�5|������8�v�d�z�+�!�����TH�I?+ U��� �z!9�h�[j����o�phC!/��6m5/��1d������5��Y�D��������&��8�1Y��$��z�s��ZPU�.�,�aT.���'���b���ί	���+ͯi+K�M.���t�J�#�{tEO�5IO �[.VfQb�q�������S��O����~���nsO���D�F�e�m������Y�j����z�8�$���.�_ԫ[ʭ�� �@��er�3�NZ�3��*h�1c�E�������дd�{�����C��_��ˋ[R�=�"ٴ��B�Œ�ճ�S�l-��t�' ���hi�*�_~�e ���dHK9��� �4����ܿ�8RA�uM���A�3�n\��f��>!U�+5��6�1�+��490[h3��u��MoϏBĩ�h[�lq*�m�"*4���nj6#���08�(���yJa��]����g�E����51;�~�[ZZ����EN�_+l�m-q�i�c�l��R�z��Y��=�$`��s<�"�e��$�PCEi��c�i��J�/ڶ�p��|���,�eA�[�	":v�=��If�:4S�+��/R�B5����zbډlҵ(��C��L�mw����jv��rT;��q�a���*����Ig�~\y8�\B��7+DSq�H��*C4�^I���d�"�7خ�Ű�M�9v
-�.��B>i�X�-�ı�MPsVQ#�"`gC>�ƎU<�:z��Ȑ��KI��Ƌ�\_���ொ+�׏�;��	k�ڬ�:��,d�AA�)O$�u�w�;�I(��K�1�?��۝u6��>^���75K�ͪ'�)�Q�$��l�/�j�b����{\��Z��@�X�=�Q&��qަq��:Ka]4���6��u�7ਲ਼P�6<�<[s�ic�A��t�./����0\���bRLT�)�%�Pd�+F�����W�|���TNe[����q4g�?n��äVU�%я��p��P���H�G��"8Wr�t�F6�ڤD�y�XHm��|Y@�Q��+wmH:P�����TI%�-K�ۖ�S�p؟֘�`cwA�g_�W̐R���@���f���&�v����i�T,�a5ʴu����:����HkqЙ������$E� z��}T�?cj���DrGS���2V)ܧ�|#����^=�gD�v����U�p�q� "�Y��Y�U�%��<}B|]й��D
-d��#��~���F��uD�	�
-d-����͔- �_ը�a�bb���э�)�2"���"�@�HT�BRh?������H��F�0���R���6s�b�X�TU A���y��k��~M�Y�č����+��t�(o��]���}d�
-�Z�smA�M���mu}�6ա�u]8�\����j�׻t5+�d���p�ؗc�p8������/�5�W�i9���ѽ`��X����势l�ޤ�s�����Ph�Wa��DRu����*�]`�,;��j��f޵:t��_��y����j����0�x2�}E�C�#�vt/��2p��.��B9jȆ0$�	�����2���/Q�ۚ�sg��i�ـ��g/�GI	�6�u�O+������,��ȌS� %���ǹ�3��T[.�QcN-ָz���Uɩ5���Y�|��a]���h���Z�}��������@�j�A�`��{<6=�`˱F)� �JT�iᏐL[�A���x�'s�]ԱG�����-�Fp�X�"VQ��/�}��W�z�6��"9`y�>�E���L�+�.䌪ވ�l�b��E��ln��K��Lޯ�2�����*m�R5�����x!�4&E?H��>Wa�/磈�ƍ��EC+&i�[�ı�|73ܲ�*c�*2i�8WX!�Jښ�$�+�ۤ.	AP��������P� �rfO5�j7����A3׏:N�f���4e��+�z��E$��0��#u>�;�WRׁ��x�_�
-�`;E����O���x�(>�Ǳo���صE�\i�Ss�R��~2��) �\��6� W&TzV��}�T�	#¦�D��*N�z��`��[��5���f������3`)���3���D����/<�5_��VE,SD/�1�e^s�w�s�i�e�.�꬚W�㏀��;e�I*0Hn̲�+�;1��FrS��
-&G���ق;���0.%����0�T�kq�����V�oL2?ă0 �D���j���Uk�tɀXV4�)k��J�%ς$�3\����Ҥ�jI�2��w������>E���key.code.ESCAPE) {
+            }
+          });
+        }
+      }).on('dragover', false); // prevent default dragover event
+    }
+  }, {
+    key: "destroy",
+    value: function destroy() {
+      var _this2 = this;
+
+      Object.keys(this.documentEventHandlers).forEach(function (key) {
+        _this2.$eventListener.off(key.substr(2).toLowerCase(), _this2.documentEventHandlers[key]);
+      });
+      this.documentEventHandlers = {};
+    }
+  }]);
+
+  return Dropzone;
+}();
+
+
+;// CONCATENATED MODULE: ./src/js/module/Codeview.js
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+function Codeview_classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function Codeview_defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function Codeview_createClass(Constructor, protoProps, staticProps) { if (protoProps) Codeview_defineProperties(Constructor.prototype, protoProps); if (staticProps) Codeview_defineProperties(Constructor, staticProps); return Constructor; }
+
+
+
+/**
+ * @class Codeview
+ */
+
+var CodeView = /*#__PURE__*/function () {
+  function CodeView(context) {
+    Codeview_classCallCheck(this, CodeView);
+
+    this.context = context;
+    this.$editor = context.layoutInfo.editor;
+    this.$editable = context.layoutInfo.editable;
+    this.$codable = context.layoutInfo.codable;
+    this.options = context.options;
+    this.CodeMirrorConstructor = window.CodeMirror;
+
+    if (this.options.codemirror.CodeMirrorConstructor) {
+      this.CodeMirrorConstructor = this.options.codemirror.CodeMirrorConstructor;
+    }
+  }
+
+  Codeview_createClass(CodeView, [{
+    key: "sync",
+    value: function sync(html) {
+      var isCodeview = this.isActivated();
+      var CodeMirror = this.CodeMirrorConstructor;
+
+      if (isCodeview) {
+        if (html) {
+          if (CodeMirror) {
+            this.$codable.data('cmEditor').getDoc().setValue(html);
+          } else {
+            this.$codable.val(html);
+          }
+        } else {
+          if (CodeMirror) {
+            this.$codable.data('cmEditor').save();
+          }
+        }
+      }
+    }
+  }, {
+    key: "initialize",
+    value: function initialize() {
+      var _this = this;
+
+      this.$codable.on('keyup', function (event) {
+        if (event.keyCode === key.code.ESCAPE) {
           _this.deactivate();
         }
       });

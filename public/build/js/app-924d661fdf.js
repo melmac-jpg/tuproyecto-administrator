@@ -26342,9 +26342,10 @@ app || (app = {});
                         targets: 6,
                         render: function ( data, type, full, row ) {
                             var certificado_evento = full.certificado_evento;
-                            if(certificado_evento == true)
-                            return full.codigo_usuario_evento;
-                            else  return 'No Certificado';
+                            if(certificado_evento)
+                                return full.codigo_usuario_evento;
+                            else
+                                return 'No Certificado';
                         }
                     },
                     {
