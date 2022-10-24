@@ -41,8 +41,6 @@ app || (app = {});
                 'speedClose': 500
             };
 
-           // this.$well = this.$('.well');
-
         },
 
         /*
@@ -101,7 +99,8 @@ app || (app = {});
 
         export_report: function(e) {
             e.preventDefault();
-            //window.Misc.setSpinner( this.$well );
+            var current_id = e.target.id;
+            window.Misc.setSpinner( '#'+current_id );
 
             var _this = this;
 
@@ -122,11 +121,11 @@ app || (app = {});
                             type: 'post',
                             success: function (data, textStatus, jqXHR ) {
                                 // complete proccess
-                              /*  window.Misc.removeSpinner({
-                                    'wrap': _this.$well,
+                                window.Misc.removeSpinner({
+                                    'wrap': '#'+current_id,
                                     'direct': false
                                 });
-                                */
+                                
                                 const text = data.success ? data.message : data.errors;
                                 const type = data.success ? 'success' : 'alert';
                         

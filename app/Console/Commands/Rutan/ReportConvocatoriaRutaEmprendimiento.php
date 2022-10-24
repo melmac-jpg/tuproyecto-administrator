@@ -6,13 +6,11 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 
 use App\Models\Core\Convocatoria,
-    App\Models\Core\RespuestaEncuesta,
     App\Models\Core\RegistroFaseUsuario,
     App\Models\Core\Estado,
     App\Models\Core\Fase,
     App\Models\Seguridad\Usuario,
-    App\Models\Param\Institucion,
-    App\Models\Core\RegistroConvocatoria;
+    App\Models\Param\Institucion;
 use Log, Storage, Excel, DB, SendEmail, DateTime;
 
 class ReportConvocatoriaRutaEmprendimiento extends Command
@@ -119,8 +117,7 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
     
             $query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
             $query->where('convocatoria.codigo_estado', Estado::getState('active'));
-            $query->orderBy('nombre_entidad');
-            $query->orderBy('numero_registro_convocatoria');
+            $query->orderBy('numero_registro_convocatoria', 'desc');
             $registers = $query->get();
             // Prepare header
             $header = [];

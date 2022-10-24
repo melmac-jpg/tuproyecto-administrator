@@ -56,7 +56,6 @@ class ReporteConvocatoriaController extends Controller
 				break;
 			//reporte general de convocatoria ruta del emprendimiento 634	
 			case 'General Ruta Emprendimiento':
-				//dd('hola bb');
 				\Artisan::queue('reports:convocatoriarutanrutaemprendimiento', [
 					'user' => \Auth::user()->codigo_usuario,
 					'institution' => session('institution')->codigo_institucion,
