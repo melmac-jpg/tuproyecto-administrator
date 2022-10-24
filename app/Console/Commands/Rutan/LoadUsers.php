@@ -261,7 +261,7 @@ class LoadUsers extends Command
     }
 
     //get id from option
-    private function getIdOption($str_id)
+    public function getIdOption($str_id)
     {
         $str_id = explode('-',trim($str_id));
         if(isset($str_id) && !empty($str_id)){
@@ -273,7 +273,7 @@ class LoadUsers extends Command
     }
 
      //get date of birth
-    private function getDateBirth($date)
+    public function getDateBirth($date)
     {
         if($date!= ""){
             $items = explode("-", $date);
