@@ -308,7 +308,7 @@ class LoadUsers extends Command
             $data = [];
             $data['_inst'] = ID_INSTITUTION;
             $data['_to'] = 'juan.tabares@rutanmedellin.org';
-            $data['to_copy'] = 'aministracion@tuproyecto.com';
+            $data['to_copy'] = 'administracion@tuproyecto.com';
             $data['_to_name'] = 'CENTROS DEL VALLE DEL SOFTWARE';
             $data['_subject'] = 'Carga de datos';
             $data['_template'] = 'emails.user.notificationdata';
