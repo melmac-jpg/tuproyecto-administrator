@@ -27,13 +27,32 @@ class Entidad extends Model
    *
    * @var array
    */
-  protected $fillable = ['codigo_usuario', 'codigo_categoria_clase_espacio','video_entidad','seg_codigo_usuario',
-                        'descripcion_entidad', 'url_entidad', 'contador_comentario', 'contador_like',
-                        'facebook_entidad', 'twitter_entidad', 'linkedin_entidad', 'instagram_entidad',
-                        'entidad_apoyo_emprendimiento','codigo_clase_empre_insti', 'entidad_internacional',
-                        'nombre_representante_legal', 'identificacion_representate_legal', 'codigo_tipo_sociedad',
-                        'cubrimiento', 'fecha_inicio_operacion', 'codigo_sector_interes', 'cubrimiento_entidad',
-                        'codigo_tipo_identificacion'];
+  protected $fillable = [
+		'codigo_usuario',
+		'codigo_categoria_clase_espacio',
+		'video_entidad',
+		'seg_codigo_usuario',
+		'descripcion_entidad',
+		'url_entidad',
+		'contador_comentario',
+		'contador_like',
+		'facebook_entidad',
+		'twitter_entidad',
+		'linkedin_entidad',
+		'instagram_entidad',
+		'entidad_apoyo_emprendimiento',
+		'codigo_clase_empre_insti',
+		'entidad_internacional',
+		'nombre_representante_legal',
+		'identificacion_representate_legal',
+		'codigo_tipo_sociedad',
+		'cubrimiento',
+		'fecha_inicio_operacion',
+		'codigo_sector_interes',
+		'cubrimiento_entidad',
+		'codigo_tipo_identificacion',
+		'correo_contacto_entidad'
+	];
 
 	public static $cover = [1 => 'Local', 2 => 'Regional', 3 => 'Nacional', 4 => 'Internacional'];
 
