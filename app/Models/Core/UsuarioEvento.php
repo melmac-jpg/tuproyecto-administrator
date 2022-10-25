@@ -104,7 +104,8 @@ class UsuarioEvento extends Model
 						) as asistio"
 						),
 			'usuario_evento.certificado_evento',
-			'usuario_evento.fecha_certificado'
+			'usuario_evento.fecha_certificado',
+			'evento.factura_evento'
 		);
 		$query->join('core.usuario_institucion', function ($join) {
 			$join->on('usuario_institucion.codigo_usuario_institucion', '=', 'usuario_evento.codigo_usuario_institucion')

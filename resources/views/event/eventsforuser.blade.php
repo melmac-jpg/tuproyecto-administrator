@@ -52,12 +52,13 @@
                         <table id="event-list-search-table" class="table table-striped table-bordered" data-page-length="15">
                             <thead>
                             <tr class="headings">
-								<th class="column-title text-center">Codigo evento</th>
+								<th class="column-title text-center">Código evento</th>
                                 <th class="column-title text-center">Nombre</th>
 								<th class="column-title text-center">Fecha inicio</th>
 								<th class="column-title text-center">Fecha fin</th>
                                 <th class="column-title text-center">Asistencia</th>
                                 <th class="column-title text-center">Cerfiticado</th>
+                                <th class="column-title text-center">Factura</th>
 
                             </tr>
                             </thead>
