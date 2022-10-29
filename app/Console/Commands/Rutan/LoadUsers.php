@@ -5,7 +5,7 @@ namespace App\Console\Commands\Rutan;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
-use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto;
+use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto, DateTime;
 
 use App\Models\Seguridad\Usuario,
     App\Models\Seguridad\Rol,
@@ -27,14 +27,14 @@ class LoadUsers extends Command
      *
      * @var string
      */
-    protected $signature = 'rutan:loadusers';
+    protected $signature = 'rutan:loadusersEntities';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Cargue de usuarios';
+    protected $description = 'Cargue de usuarios y entidades de RutaN';
 
     /**
      * Create a new command instance.
@@ -53,6 +53,7 @@ class LoadUsers extends Command
      */
     public function handle()
     {
+        Log::info('leyendo');
         //constants
         define("ID_INSTITUTION", Institucion::institution('rutan'));
         define("STATUS", 8);
@@ -63,7 +64,10 @@ class LoadUsers extends Command
         $history = array();
         Excel::load('users_entity_rutan.xlsx', function($reader) use($history) {
             $results = $reader->get()->toArray();
-            foreach($results as $resul){
+            //Valicación de datos
+            $this->validateData($results);
+
+            foreach($results as $key => $resul){
                 Log::info('registro');
                 //user data
                 $user_email = strtolower(trim($resul['correo_electronico'])); //user email
@@ -71,32 +75,33 @@ class LoadUsers extends Command
                 $user_first_lastname = trim($resul['primer_apellido']); //user first lastname
                 $user_second_lastname = trim($resul['segundo_apellido']); //user second lastname
                 $user_sex = trim($resul['sexo']);
-                $id_sex = $this->getIdOption($user_sex); //user sex
+                $id_sex = $this->getIdOption($user_sex, 2); //user sex
                 $user_city_birth = trim($resul['ciudad_nacimiento']);
-                $id_city_birth =  $this->getIdOption($user_city_birth); //city of birth
-                $date_birth = substr(trim($resul['fecha_de_nacimiento']),0,10);
-                $user_date_birth =  $this->getDateBirth($date_birth); //user date birth
+                $id_city_birth =  $this->getIdOption($user_city_birth, 4); //city of birth
+                //$date_birth = substr(trim($resul['fecha_de_nacimiento']),0,10);
+                //$user_date_birth =  $this->getDateBirth($date_birth); //user date birth
+                $user_date_birth =  substr(trim($resul['fecha_de_nacimiento']),0,10); //user date birth
                 $user_identification_type = trim($resul['tipo_identificacion']);
-                $id_user_identification_type =  $this->getIdOption($user_identification_type); //user type identification
+                $id_user_identification_type =  $this->getIdOption($user_identification_type, 2); //user type identification
                 $user_id_number = trim($resul['numero_identificacion']); //user id number
                 $user_cellphone = trim($resul['celular']); //user cellphone
                 $user_phone = trim($resul['telefono']); //user phone
                 $user_academic_level = trim($resul['nivel_academico']);
-                $id_user_academic_level =   $this->getIdOption($user_academic_level);//user id academic level
+                $id_user_academic_level =   $this->getIdOption($user_academic_level, 2);//user id academic level
 
                 //datos entidad
                 $data_entity = [];
-                $data_entity['codigo_clase_empre_insti'] = $this->getIdOption(trim($resul['tipo_entidad'])); //empresa o proyecto
-                $data_entity['codigo_tipo_identificacion'] = $this->getIdOption(trim($resul['tipo_identificacion_entidad']));
+                $data_entity['codigo_clase_empre_insti'] = $this->getIdOption(trim($resul['tipo_entidad']), 2); //empresa o proyecto
+                $data_entity['codigo_tipo_identificacion'] = $this->getIdOption(trim($resul['tipo_identificacion_entidad']), 2);
                 $data_entity['identificacion_usuario'] = trim($resul['numero_iden_entidad']);
                 $data_entity['nombre_usuario'] = trim($resul['nombre_entidad']);
-                $data_entity['codigo_ciudad'] = $this->getIdOption(trim($resul['ciudad_entidad']));
+                $data_entity['codigo_ciudad'] = $this->getIdOption(trim($resul['ciudad_entidad']), 4);
                 $data_entity['fecha_nacimiento_usuario'] = trim($resul['fecha_inicio_operacion']); //solo empresa
-                $data_entity['codigo_categoria_proyecto'] = $this->getIdOption(trim($resul['macro_micro_sector'])); //empresa y proyecto
-                $data_entity['codigo_etapa_proyecto'] =  $this->getIdOption(trim($resul['tipo_empresa']));
-                $data_entity['codigo_sector_interes'] =  $this->getIdOption(trim($resul['acti_economica_entidad']));
-                $data_entity['codigo_tipo_sociedad'] =  $this->getIdOption(trim($resul['naturaleza_juridica']));
-                $data_entity['cubrimiento_entidad'] =  $this->getIdOption(trim($resul['tamanio_empresa']));
+                $data_entity['codigo_categoria_proyecto'] = $this->getIdOption(trim($resul['macro_micro_sector']), 3); //empresa y proyecto
+                $data_entity['codigo_etapa_proyecto'] =  $this->getIdOption(trim($resul['tipo_empresa']), 2);
+                $data_entity['codigo_sector_interes'] =  $this->getIdOption(trim($resul['acti_economica_entidad']), 2);
+                $data_entity['codigo_tipo_sociedad'] =  $this->getIdOption(trim($resul['naturaleza_juridica']), 2);
+                $data_entity['cubrimiento_entidad'] =  $this->getIdOption(trim($resul['tamanio_empresa']), 2);
                 $data_entity['correo_contacto'] = trim($resul['correo_entidad']);
                 $data_entity['biografia_usuario'] = trim($resul['descripcion_entidad']); //biografia usuario
                 $data_entity['pagina_web_usuario'] = trim($resul['pagina_web']);
@@ -320,16 +325,13 @@ class LoadUsers extends Command
     }
 
     //get id from option
-    private function getIdOption($str_id)
+    private function getIdOption(string $str_id, int $count)
     {
         $str_id = explode('-', trim($str_id));
-        if(isset($str_id[0]) && !empty($str_id[0])){
-            //Log::info("infooo $str_id[0]");
-            $id = (int) $str_id[0];
-        }else{
-            $id = null;
+        if (count($str_id) == $count) {
+            return (int) $str_id[0];
         }
-        return $id;
+        return null;
     }
 
      //get date of birth
@@ -491,5 +493,167 @@ class LoadUsers extends Command
         $dataEntity->save();
         $message = "Se creó la entidad: " . $data['nombre_usuario'] . "\n";
         return [true, $message];
+    }
+
+    public function validateDate($date, $format = 'Y-m-d')
+    {
+        $d = DateTime::createFromFormat($format, $date);
+        return $d && $d->format($format) == $date;
+    }
+
+    public function validateData($results): void
+    {
+        Log::info('validando datos');
+        $history = array();
+        foreach($results as $key => $resul){
+            //user data
+            $data_user = [];
+            $data_user['correo_electronico'] = strtolower(trim($resul['correo_electronico'])); //OBLIGAROTIO
+            $data_user['nombre_usuario'] = trim($resul['nombre_usuario']); //OBLIGAROTIO
+            $data_user['primer_apellido'] = trim($resul['primer_apellido']); //OBLIGAROTIO
+            $data_user['segundo_apellido'] = trim($resul['segundo_apellido']);
+            $user_sex = trim($resul['sexo']); //OBLIGAROTIO
+            $data_user['sexo'] = $this->getIdOption($user_sex, 2);
+            $user_city_birth = trim($resul['ciudad_nacimiento']); //OBLIGAROTIO
+            $data_user['ciudad_nacimiento'] =  $this->getIdOption($user_city_birth, 4);
+            //$date_birth = substr(trim($resul['fecha_de_nacimiento']),0,10);//OBLIGAROTIO
+            //$data_user['fecha_de_nacimiento'] =  $this->getDateBirth($date_birth);
+            $data_user['fecha_de_nacimiento'] =  substr(trim($resul['fecha_de_nacimiento']),0,10);
+            $user_identification_type = trim($resul['tipo_identificacion']);//OBLIGAROTIO
+            $data_user['tipo_identificacion'] =  $this->getIdOption($user_identification_type, 2);
+            $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); ////OBLIGAROTIO
+            $data_user['celular'] = trim($resul['celular']); //OBLIGAROTIO
+            $data_user['telefono'] = trim($resul['telefono']);
+            $user_academic_level = trim($resul['nivel_academico']);//OBLIGAROTIO
+            $data_user['nivel_academico'] = $this->getIdOption($user_academic_level, 2);//OBLIGAROTIO
+
+            if (!filter_var($data_user['correo_electronico'], FILTER_VALIDATE_EMAIL)) {
+                array_push($history, "- La fila " . ($key + 2). " tiene correo incorecto" . "\n");
+            }
+
+            if (empty($data_user['nombre_usuario']) or empty($data_user['primer_apellido'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene nombre o pellidos incompletos" . "\n");
+            }
+
+            if (is_null($data_user['sexo'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene sexo incorrecto" . "\n");
+            }
+
+            if (is_null($data_user['ciudad_nacimiento'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene ciudad incorrecta" . "\n");
+            }
+
+            if (!$this->validateDate($data_user['fecha_de_nacimiento'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene fecha_de_nacimiento incorrecta" . "\n");
+            }
+
+            if (is_null($data_user['tipo_identificacion'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion incompleto" . "\n");
+            }
+
+            if (empty($data_user['numero_identificacion'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion incompleto" . "\n");
+            }
+
+            if (empty($data_user['celular'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene celular incompleto" . "\n");
+            }
+
+            if (is_null($data_user['nivel_academico'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene nivel_academico incorrecto" . "\n");
+            }
+
+            //datos entidad
+            $data_entity = [];
+            $data_entity['codigo_clase_empre_insti'] = $this->getIdOption(trim($resul['tipo_entidad']), 2); //empresa o proyecto
+            $data_entity['codigo_tipo_identificacion'] = $this->getIdOption(trim($resul['tipo_identificacion_entidad']), 2);
+            $data_entity['identificacion_usuario'] = trim($resul['numero_iden_entidad']);
+            $data_entity['nombre_usuario'] = trim($resul['nombre_entidad']);
+            $data_entity['codigo_ciudad'] = $this->getIdOption(trim($resul['ciudad_entidad']), 4);
+            $data_entity['fecha_nacimiento_usuario'] = trim($resul['fecha_inicio_operacion']); //solo empresa
+            $data_entity['codigo_categoria_proyecto'] = $this->getIdOption(trim($resul['macro_micro_sector']), 3); //empresa y proyecto
+            $data_entity['codigo_etapa_proyecto'] =  $this->getIdOption(trim($resul['tipo_empresa']), 2);
+            $data_entity['codigo_sector_interes'] =  $this->getIdOption(trim($resul['acti_economica_entidad']), 2);
+            $data_entity['codigo_tipo_sociedad'] =  $this->getIdOption(trim($resul['naturaleza_juridica']), 2);
+            $data_entity['cubrimiento_entidad'] =  $this->getIdOption(trim($resul['tamanio_empresa']), 2);
+            $data_entity['correo_contacto'] = trim($resul['correo_entidad']);
+            $data_entity['biografia_usuario'] = trim($resul['descripcion_entidad']); //biografia usuario
+            $data_entity['telefono_usuario'] = trim($resul['telefono_entidad']);
+            $data_entity['numero_whatsapp'] = trim($resul['celular_entidad']);
+
+            if (is_null($data_entity['codigo_clase_empre_insti'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene tipo_entidad incorrecto" . "\n");
+            }
+
+            if (is_null($data_entity['codigo_tipo_identificacion'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion_entidad incorrecto" . "\n");
+            }
+
+            if (empty($data_entity['identificacion_usuario'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene numero_iden_entidad incompleto" . "\n");
+            }
+
+            if (empty($data_entity['nombre_usuario'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene nombre_entidad incompleto" . "\n");
+            }
+
+            if (is_null($data_entity['codigo_ciudad'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene ciudad_entidad incorrecto" . "\n");
+            }
+
+            if (empty($data_entity['fecha_nacimiento_usuario'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene fecha_inicio_operacion incompleto" . "\n");
+            }
+
+            if (is_null($data_entity['codigo_categoria_proyecto'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene macro_micro_sector incorrecto" . "\n");
+            }
+
+            if (is_null($data_entity['codigo_etapa_proyecto'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene tipo_empresa incorrecto" . "\n");
+            }
+
+            if (is_null($data_entity['codigo_sector_interes'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene acti_economica_entidad incorrecto" . "\n");
+            }
+
+            if (is_null($data_entity['codigo_tipo_sociedad'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene naturaleza_juridica incorrecto" . "\n");
+            }
+
+            if (is_null($data_entity['cubrimiento_entidad'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene tamanio_empresa incorrecto" . "\n");
+            }
+
+            if (empty($data_entity['correo_contacto'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene correo_entidad incompleto" . "\n");
+            }
+
+            if (empty($data_entity['biografia_usuario'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene descripcion_entidad incompleto" . "\n");
+            }
+
+            if (empty($data_entity['numero_whatsapp'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene celular_entidad incompleto" . "\n");
+            }
+
+            if (empty($data_entity['telefono_usuario'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene telefono_entidad incompleto" . "\n");
+            }
+
+        }
+
+        $content = implode($history);
+
+            Storage::disk('local')->put('LogRutaN/LoarUserEntities.txt', $content);
+
+            \Log::info("Fin validacion datos");
+
+            if (count($history) > 0) {
+                \Log::info("Hay datos incorrectos en excel, valida archivo Log en Storage/app/LogRutaN/LoarUserEntities.txt");
+                die;
+            }
+            \Log::info("No hay errrores en la validacion");
+            return;
     }
 }
