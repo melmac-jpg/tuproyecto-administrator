@@ -85,7 +85,7 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                 'person.correo_electronico as correo_electronico_usuario',
                 DB::raw("initcap((CASE jurado.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN jurado.nombre_usuario || ' ' || COALESCE(persona_jurado.primer_apellido_persona, '') || ' ' || COALESCE(persona_jurado.segundo_apellido_persona, '') ELSE jurado.nombre_usuario END)) as nombre_jurado"),
                 DB::raw("initcap((CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END)) as nombre_usuario"),
-                DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"),
+                DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario")
                 //DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
                 //DB::raw("COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta)) as puntaje")
             );
