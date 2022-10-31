@@ -6,6 +6,7 @@
 /storage/framework/views/
 /storage/temp
 /storage/app/LogRutan
+/storage/app/LogInnpulsa
 npm-debug.log
 Homestead.yaml
 Homestead.json

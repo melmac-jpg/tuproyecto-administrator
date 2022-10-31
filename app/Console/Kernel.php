@@ -73,6 +73,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\validateFunctionAldea20::class,
         Commands\Innpulsa\CompareScore::class,
         Commands\Innpulsa\MigratePurchaseAgreement::class,
+        Commands\Innpulsa\LoadUsersEntities::class,
 
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
