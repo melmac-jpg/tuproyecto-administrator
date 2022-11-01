@@ -470,12 +470,12 @@ class ReportConvocatorias extends Command
         if ($count == 1) {
             $texto = $query[0]->texto_opcion_encuesta;
         } elseif ($count == 2) {
-                $texto = '';
+            $texto = '';
             foreach ($query as $key => $value) {
-                $texto .= $value->texto_opcion_encuesta;
-                if ($key == 0) {
-                    $texto .= "\n";
-                }
+                $texto = $value->texto_opcion_encuesta;
+                // if ($key == 0) {
+                //     $texto .= "\n";
+                // }
             }
 
         } else {
