@@ -341,6 +341,7 @@
 					<div class="row">
 						<div class="col-md-12 col-sm-12 col-xs-12">
 							<h2>Asignación automática de evaluador </h2>
+							<small>Para fase de registro</small>
 							<div class="x_content">
 								<section class="panel">
 									<div id="assignment-auto-jury">
