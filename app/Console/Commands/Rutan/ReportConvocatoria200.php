@@ -13,6 +13,7 @@ use App\Models\Core\Convocatoria,
     App\Models\Seguridad\Usuario,
     App\Models\Param\Institucion,
     App\Models\Core\RegistroConvocatoria;
+use App\Custom\Rutan;
 use Log, Storage, Excel, DB, SendEmail, DateTime;
 
 class ReportConvocatoria200 extends Command
@@ -158,9 +159,8 @@ class ReportConvocatoria200 extends Command
             $query->join('core.nivel_educacion', 'nivel_educacion.codigo_nivel_educacion', '=', 'personafounder.codigo_nivel_educacion');
             $query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 
-            if( isset($filters['phase']) && !empty($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
-                $query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
-            }
+            $query->where('registro_fase_usuario.codigo_fase', '=', Rutan::getIdPhase('registro_ruta_emprendimiento'));
+
 
             $query->orderBy('numero_registro_convocatoria','desc');
             $usuarios = $query->get();
@@ -235,7 +235,7 @@ class ReportConvocatoria200 extends Command
                         $record[] = substr_replace($value, '-', 2, $count);
                     }
                 }
-                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12255, 12254])?: 'OTROS'; //para etnia:afrocolombiano, indigena
+                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12255, 12254])?: 'OTRO'; //para etnia:afrocolombiano, indigena
                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12249]) ? 'SI' : 'NO'; //discapacidad
                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12252]) ? 'SI' : 'NO'; //victima
                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12253]) ? 'SI' : 'NO'; //pobracion campesina

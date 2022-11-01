@@ -5,8 +5,7 @@ namespace App\Console\Commands\Rutan;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 
-use 
-    App\Models\Core\Entidad,
+use App\Models\Core\Entidad,
     App\Models\Core\TipoSociedad,
     App\Models\Core\Convocatoria,
     App\Models\Core\OrientacionConvocatoria,
@@ -20,6 +19,7 @@ use
     App\Models\Core\NivelEducacion,
     App\Models\Seguridad\Usuario,
     App\Models\Param\Institucion;
+use App\Custom\Rutan;
 use Log, Storage, Excel, DB, SendEmail, DateTime;
 
 class ReportConvocatorias extends Command
@@ -168,9 +168,7 @@ class ReportConvocatorias extends Command
                             $query->join('core.nivel_educacion', 'nivel_educacion.codigo_nivel_educacion', '=', 'personafounder.codigo_nivel_educacion');
                             $query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 
-                            if( isset($filters['phase']) && !empty($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
-                                $query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
-                            }
+                            $query->where('registro_fase_usuario.codigo_fase', '=', Rutan::getIdPhase('registro_ruta_emprendimiento'));
 
                             $query->orderBy('numero_registro_convocatoria','desc');
                             $usuarios = $query->get();
@@ -301,7 +299,7 @@ class ReportConvocatorias extends Command
                                 $record[] = $diferencia->format("%y"); //EDAD
 
                                 $record[] = $this->getGender($register->sexo);
-                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12255, 12254])?: 'OTROS'; //para etnia:afrocolombiano, indigena
+                                $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12255, 12254])?: 'OTRO'; //para etnia:afrocolombiano, indigena
                                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12249]) ? 'SI' : 'NO'; //discapacidad
                                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12252]) ? 'SI' : 'NO'; //victima
                                 $record[] = $this->caracteristicas_diferenciales($register->codigo_usuario_encuesta, [12253]) ? 'SI' : 'NO'; //pobracion campesina
