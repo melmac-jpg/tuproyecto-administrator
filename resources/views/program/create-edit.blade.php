@@ -28,12 +28,14 @@
 							<li role="users"><a href="#tab_users" role="tab" id="users-tab" data-toggle="tab" aria-expanded="false">Usuarios</a>
 							</li>
 						@endif
-            <li role="entity"><a href="#tab_entity" id="entity-tab" role="tab" data-toggle="tab" aria-expanded="true">Entidades</a>
-            </li>
-            @if($program->tipo_convocatoria == 2)
-              <li role="results"><a href="#tab_results" id="results-tab" role="tab" data-toggle="tab" aria-expanded="true">{{transtp('programs.results')}}</a>
-              </li>
-            @endif
+						<li role="entity"><a href="#tab_entity" id="entity-tab" role="tab" data-toggle="tab" aria-expanded="true">Entidades</a>
+						</li>
+						<li role="entity"><a href="#tab_asignaciones" id="entity-tab" role="tab" data-toggle="tab" aria-expanded="true">Asignaciones</a>
+						</li>
+						@if($program->tipo_convocatoria == 2)
+						<li role="results"><a href="#tab_results" id="results-tab" role="tab" data-toggle="tab" aria-expanded="true">{{transtp('programs.results')}}</a>
+						</li>
+						@endif
 					</ul>
 					@else
 					<div class="x_title">
@@ -281,6 +283,7 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
+
             <div role="entity" class="tab-pane fade" id="tab_entity" aria-labelledby="tab_entity">
               <div>
                 <div class="row">
@@ -332,6 +335,49 @@
                 </div>
               </div>
             </div>
+
+			{{-- start asignaciones --}}
+			<div role="assignment" class="tab-pane fade" id="tab_asignaciones" aria-labelledby="tab_asignaciones">
+					<div class="row">
+						<div class="col-md-12 col-sm-12 col-xs-12">
+							<h2>Asignación automática de evaluador </h2>
+							<div class="x_content">
+								<section class="panel">
+									<div id="assignment-auto-jury">
+										<div class="panel-body">
+											<div class="well">
+												{!! Form::open(array('route' => null,'id' => 'form-assignment-auto-jury', 'class' =>'form-horizontal form-label-left', 'novalidate' => '', 'data-parsley-validate' => '')) !!}
+													<div class="row justity-concent-center">
+														<div class="col-sm-12 col-xs-12 col-md-4 col-md-offset-4 item">
+															<label>Correo <span class="required">*</span></label>
+															<input
+																type="email"
+																class="form-control"
+																placeholder="Email"
+																id="email"
+																name="email"
+																value="{{ $evaluador->asignacion_auto_evaluador? : '' }}"
+																required="required"
+															>
+															<span id='error-email' class="alert alert-danger"></span>
+														</div>
+													</div>
+													<div class="row">
+														<div class="col-md-7 col-md-offset-5">
+															<button type="submit" class="btn btn-dark add-jury">Agregar</button>
+														</div>
+													</div>
+												{!! Form::close() !!}
+											</div>
+										</div>
+									</div>
+								</section>
+							</div>
+						</div>
+					</div>
+			</div>
+			{{-- End asignaciones --}}
+
             <div role="results" class="tab-pane fade" id="tab_results" aria-labelledby="tab_results">
               <div>
                 <div class="row">

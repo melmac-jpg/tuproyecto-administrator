@@ -324,6 +324,19 @@ app || (app = {});
             // Collection fases
             this.programPhasesList.fetch( {data: {program: program}} );
 
+
+            if ( this.AssignmentAutoView instanceof Backbone.View ){
+                this.AssignmentAutoView.stopListening();
+                this.AssignmentAutoView.undelegateEvents();
+            }
+            this.AssignmentAutoView = new app.AssignmentAutoView({
+                // model: this.evaluationAssignmentModel
+                parameters: {
+                    codigo_convocatoria: program
+                }
+            });
+
+
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
@@ -352,6 +365,7 @@ app || (app = {});
             $('#upload-program-editor').html(this.programCreateEditView.renderUploaderFile());
 
             $('#render-categories-entities').html($('#categories-and-entities-tables-tpl').html());
+
         },
 
         /**
