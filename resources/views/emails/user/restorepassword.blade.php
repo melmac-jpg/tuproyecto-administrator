@@ -5,7 +5,7 @@
 
   <p>Tu usuario es: <b> {{ $_to }} </b></p>
 
-  @if ($_current_password)
+  @if (isset($_current_password))
     <p>Tu contraseña es: <b> {{ $_current_password }} </b></p>
   @endif
 
