@@ -121,7 +121,7 @@ class LoadUsersEntities extends Command
                     try {
                         if($filter_mail){
                             $codigo_usuario = '';
-                            $password = '';
+                            $password = 'Ii1!'; //default password
                             $user = $this->getUser($user_email);
                             if(!$user instanceof Usuario){
                                 $user_identification = $this->getIdentificationUser($user_id_number);
@@ -144,7 +144,7 @@ class LoadUsersEntities extends Command
                                     if($id_city_birth != "")
                                         $new_user->codigo_ciudad = $id_city_birth;
                                 
-                                    $password = str_random(8);
+                                    // $password = str_random(8);
                                     $new_user->password = Hash::make($password);
                                     $new_user->save();
                                     
@@ -212,7 +212,7 @@ class LoadUsersEntities extends Command
                                 if($id_city_birth != "")
                                     $user->codigo_ciudad = $id_city_birth;
                         
-                                $password = str_random(8);
+                                // $password = str_random(8);
                                 $user->password = Hash::make($password);
                                 $user->save();
     
@@ -314,7 +314,7 @@ class LoadUsersEntities extends Command
             $data = [];
             $data['_inst'] = ID_INSTITUTION;
             $data['_to'] = 'administracion@tuproyecto.com';
-            //$data['to_copy'] = 'administracion@tuproyecto.com';
+            $data['to_copy'] = ['ruben.gantiva@innpulsacolombia.com' , 'jorge.uribe@innpulsacolombia.com'];
             $data['_to_name'] = 'INNPULSA';
             $data['_subject'] = 'Carga de Usuario & Entidades Innpulsa';
             $data['_template'] = 'emails.user.notificationdata';
