@@ -36,7 +36,21 @@ class AsignacionAutomaticaController extends Controller
      */
     public function index(Request $request)
     {
-        //
+		$emails =  Convocatoria::find($request->codigo_convocatoria, ['asignacion_auto_evaluador']);
+        if (empty($emails->asignacion_auto_evaluador)) {
+            return response()->json();
+        }
+        $emails = explode(',', $emails->asignacion_auto_evaluador);
+        $evaluadores = Usuario::select(
+                                    'codigo_usuario',
+                                    'nombre_usuario',
+                                    'correo_electronico',
+                                    'nickname_usuario',
+                                    'imagen_usuario'
+                                )
+                            ->whereIn('correo_electronico', $emails)
+                            ->get();
+        return response()->json($evaluadores);
     }
 
     /**
@@ -84,7 +98,16 @@ class AsignacionAutomaticaController extends Controller
             try {
 
                 $convocatoria = Convocatoria::find($codigo_convocatoria);
-                $convocatoria->asignacion_auto_evaluador = $user->correo_electronico;
+                $emails = [];
+                if (!empty($convocatoria->asignacion_auto_evaluador)) {
+                    $emails = explode(',', $convocatoria->asignacion_auto_evaluador);
+                    $arr = array_search($user->correo_electronico, $emails);
+                    if (is_numeric($arr)) {
+                        return response()->json(['success' => false, 'errors' => 'Evaluador ya fue asignado']);
+                    }
+                }
+                $emails[] = $user->correo_electronico;
+                $convocatoria->asignacion_auto_evaluador = implode(',', $emails);
                 $convocatoria->save();
 
                 // Prepare response
@@ -146,7 +169,68 @@ class AsignacionAutomaticaController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        if($request->ajax()) {
+
+            if ($request->has('email') && isset($request->email) && !empty($request->email)) {
+                $user = Usuario::getUserMail(['email' => $request->email]);
+
+                if(!$user instanceof Usuario) {
+                    return response()->json([
+                                'success' => false,
+                                'errors' =>
+                                'No existe evaluador asociado a esta dirección de correo electrónico.'
+                            ]);
+                }
+            }
+
+            if(!$user->hasRole(['jurado'])) {
+                return response()->json(['success' => false, 'errors' => 'El usuario no tiene asignado el rol de evaluador.']);
+            }
+
+            // Decrypt src-params
+            $codigo_convocatoria = $request->codigo_convocatoria;
+            if(!$codigo_convocatoria || !is_numeric($codigo_convocatoria)) {
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+
+            DB::beginTransaction();
+            try {
+
+                $convocatoria = Convocatoria::find($codigo_convocatoria);
+                $emails = explode(',', $convocatoria->asignacion_auto_evaluador);
+                $arr_search = array_search($user->correo_electronico, $emails);
+                // dd($emails, $arr_search);
+                unset($emails[$arr_search]);
+                // $emails[] = $user->correo_electronico;
+                $convocatoria->asignacion_auto_evaluador = implode(',', $emails);
+                $convocatoria->save();
+
+                // Prepare response
+                $response = new \stdClass();
+                $response->success = true;
+                $response->message = 'Eliminación realizada con éxito';
+
+                activity()
+                ->performedOn($convocatoria)
+                ->withProperties([
+                    'attributes' => [
+                        'convocatoria' => $convocatoria->nombre_convocatoria
+                    ]
+                ])
+                ->log('activitylog.assign.evaluator_automatic');
+
+
+                // Commit Transaction
+                DB::commit();
+                return response()->json($response);
+
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error($e->getMessage());
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+        }
+        abort(404);
     }
 
     /**

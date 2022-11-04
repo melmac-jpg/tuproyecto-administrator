@@ -113,12 +113,12 @@
                     "name":"asignacionautomatica.store",
                     "action":"App\Http\Controllers\AsignacionAutomaticaController@store"
                 },
-                // {
-                //     "host":null,"methods":["PUT","PATCH"],
-                //     "uri":"asignacionautomatica\/{asignacion}",
-                //     "name":"asignacionautomatica.update",
-                //     "action":"App\Http\Controllers\AsignacionAutomaticaController@update"
-                // },
+                {
+                    "host":null,"methods":["PUT","PATCH"],
+                    "uri":"asignacionautomatica\/{asignacion}",
+                    "name":"asignacionautomatica.update",
+                    "action":"App\Http\Controllers\AsignacionAutomaticaController@update"
+                },
                 // {
                 //     "host":null,"methods":["DELETE"],
                 //     "uri":"asignacionautomatica\/{asignacion}",

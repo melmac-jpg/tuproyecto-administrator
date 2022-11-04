@@ -338,7 +338,7 @@
 
 			{{-- start asignaciones --}}
 			<div role="assignment" class="tab-pane fade" id="tab_asignaciones" aria-labelledby="tab_asignaciones">
-					<div class="row">
+					{{-- <div class="row">
 						<div class="col-md-12 col-sm-12 col-xs-12">
 							<h2>Asignación automática de evaluador </h2>
 							<small>Para fase de registro</small>
@@ -375,7 +375,28 @@
 								</section>
 							</div>
 						</div>
+					</div> --}}
+				<div class="row">
+					<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+						<div id="search-users-evaluator">
+							{{-- Render id=search-users-evaluator-tpl --}}
+						</div>
 					</div>
+				</div>
+				<div id="wrapper-render-users">
+					<div class="row">
+						<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+							<!-- start user -->
+							<div id="avaluator-list">
+								@include('public.noresults', ['message' => 'No hay resultados.'])
+								<ul id="list-content-evaluator" class="list-unstyled msg_list browse-list-user">
+									{{-- Render user-evaluator-list-tpl --}}
+								</ul>
+							</div>
+							<!-- end user -->
+						</div>
+					</div>
+				</div>
 			</div>
 			{{-- End asignaciones --}}
 
@@ -534,6 +555,108 @@
 			</div>
 		</div>
 	</div>
+
+	{{-- Template search users evaluator --}}
+	<script type="text/template" id="search-users-evaluator-tpl">
+		<div class="x_content">
+			<div id="users-search-toggle" class="well">
+				{!! Form::open(array('route' => null, 'id' => 'form-user', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
+				<div class="row">
+					<div class="col-md-5 col-sm-5 col-xs-12 form-group has-feedback">
+						<div class="control-group">
+							<div class="controls">
+								<label>Correo electrónico mentor</label>
+								<div class="input-prepend input-group">
+									<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_mentor_filter_data"><i class="fa fa-search"></i></span>
+									<input type="email" name="email" id="correo_electronico_mentor_filter_data" class="form-control correo_electronico_user" data-name="nombre_mentor_filter_data" data-role="mentor"/>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-5 col-sm-5 col-xs-12">
+						<label>Nombre mentor</label>
+						<input type="text" name="nombre_evaluador" id="nombre_mentor_filter_data" class="form-control" readonly>
+					</div>
+					<div class="col-md-2 col-sm-2 col-xs-2 tp_align-btn">
+						<button type="submit" class="btn btn-success btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus"></i></button>
+					</div>
+				</div>
+				{!! Form::close() !!}
+			</div>
+		</div>
+	</script>
+
+	{{-- template evaluator list --}}
+	<script type="text/template" id="user-evaluator-list-tpl">
+		<% if(typeof(codigo_usuario) !== "undefined"){ %>
+			<li>
+				<div class="row">
+					<div class="col-md-10 col-sm-10 col-xs-9">
+						<div class="tp_content-list">
+							<a
+								href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>"
+								class="hover-list"
+							>
+								<span class="image">
+									<img
+										src="<%= imagen_usuario %>"
+										onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')"
+										alt="img"
+									/>
+								</span>
+								<span>
+									<span>
+										<strong class="text-capitalize"><%- nombre_usuario.toLowerCase() %></strong>
+									</span>
+									<span class="message">
+										<i class="fa fa-at"></i> <%- correo_electronico %><br>
+										<div class="tp_hide-information">
+											<i class="fa fa-user"></i> <%- nickname_usuario %>
+										</div>
+									</span>
+								</span>
+							</a>
+						</div>
+					</div>
+					<div class="col-md-2 col-sm-2 col-xs-3">
+						<div class="tp_button-group pull-right text-right">
+							<div class="btn-group tp_btn-group">
+								<button
+									type="button"
+									class="btn btn-default dropdown-toggle"
+									title="Opciones"
+									data-toggle="dropdown"
+									aria-expanded="false"
+								>
+									<i class="fa fa-ellipsis-v"></i>
+								</button>
+								<ul class="dropdown-menu dropdown-menu-right" role="menu">
+									<li>
+										<a
+											href="#"
+											title="Eliminar usuario"
+											data-action="eliminar"
+											data-email="<%- correo_electronico %>"
+											data-name="<%- nombre_usuario %>"
+											class="danger"
+										>
+											<i class="fa fa-trash"></i>
+											Eliminar
+										</a>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</li>
+		<% } %>
+	</script>
+
+	{{-- Template action assignment evaluator --}}
+	<script type="text/template" id="confirm-evaluator-tpl">
+		<p>¿Estás seguro de <strong><%- action %></strong> a <strong><%- nombre_usuario %></strong> como evaluador?</p>
+	</script>
 
 	{{-- template url external program --}}
 	<script type="text/template" id="url-external-program-tpl">

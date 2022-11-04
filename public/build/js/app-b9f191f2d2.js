@@ -1712,12 +1712,12 @@
                     "name":"asignacionautomatica.update",
                     "action":"App\Http\Controllers\AsignacionAutomaticaController@update"
                 },
-                {
-                    "host":null,"methods":["DELETE"],
-                    "uri":"asignacionautomatica\/{asignacion}",
-                    "name":"asignacionautomatica.destroy",
-                    "action":"App\Http\Controllers\AsignacionAutomaticaController@destroy"
-                },
+                // {
+                //     "host":null,"methods":["DELETE"],
+                //     "uri":"asignacionautomatica\/{asignacion}",
+                //     "name":"asignacionautomatica.destroy",
+                //     "action":"App\Http\Controllers\AsignacionAutomaticaController@destroy"
+                // },
                 {"host":null,"methods":["GET","HEAD"],"uri":"discusion\/comentario","name":"discusion.comentario.index","action":"App\Http\Controllers\ComentarioDiscusionController@index"},{"host":null,"methods":["POST"],"uri":"discusion\/comentario","name":"discusion.comentario.store","action":"App\Http\Controllers\ComentarioDiscusionController@store"},{"host":null,"methods":["DELETE"],"uri":"discusion\/comentario\/{comentario}","name":"discusion.comentario.destroy","action":"App\Http\Controllers\ComentarioDiscusionController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"voucher","name":"voucher.index","action":"App\Http\Controllers\VoucherController@index"},{"host":null,"methods":["POST"],"uri":"voucher","name":"voucher.store","action":"App\Http\Controllers\VoucherController@store"},{"host":null,"methods":["PUT","PATCH"],"uri":"voucher\/{voucher}","name":"voucher.update","action":"App\Http\Controllers\VoucherController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"reportes\/empodera","name":"reportes.empodera.index","action":"App\Http\Controllers\Reportes\Innpulsa\ReportEmpoderaController@index"},{"host":null,"methods":["POST"],"uri":"reportes\/empodera","name":"reportes.empodera.store","action":"App\Http\Controllers\Reportes\Innpulsa\ReportEmpoderaController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"reportes\/monitoreo12","name":"reportes.monitoreo12.index","action":"App\Http\Controllers\Reportes\Monitoreo12Controller@index"},{"host":null,"methods":["POST"],"uri":"reportes\/monitoreo12","name":"reportes.monitoreo12.store","action":"App\Http\Controllers\Reportes\Monitoreo12Controller@store"},{"host":null,"methods":["GET","HEAD"],"uri":"reportes\/reto3","name":"reportes.reto3.index","action":"App\Http\Controllers\Reportes\Reto3Controller@index"},{"host":null,"methods":["POST"],"uri":"reportes\/reto3","name":"reportes.reto3.store","action":"App\Http\Controllers\Reportes\Reto3Controller@store"},{"host":null,"methods":["GET","HEAD"],"uri":"reportes\/reto4","name":"reportes.reto4.index","action":"App\Http\Controllers\Reportes\Reto4Controller@index"},{"host":null,"methods":["POST"],"uri":"reportes\/reto4","name":"reportes.reto4.store","action":"App\Http\Controllers\Reportes\Reto4Controller@store"},
             {
                 "host":null,"methods":["GET","HEAD"],"uri":"reportes\/cursos","name":"reportes.cursos.index","action":"App\Http\Controllers\Reportes\CursoController@index"
@@ -20667,15 +20667,21 @@ app || (app = {});
 
     app.AssignmentAutoView = Backbone.View.extend({
 
-        el: '#tab_asignaciones',
+        el: '#section-content',
         template: _.template( ($('#assigment-auto-evaluator-tpl').html() || '') ),
+        templateUsersSearch: _.template( ($('#search-users-evaluator-tpl').html() || '') ),
+        templateEvaluatorList : _.template( ($('#user-evaluator-list-tpl').html() || '') ),
+        templateConfirm: _.template($('#confirm-evaluator-tpl').html( ) || ''),
         events: {
+            'submit #form-user': 'onAddJury',
             'submit #form-assignment-auto-jury': 'onAddJury',
             'focusout #email': 'onValidateEmail',
             'keyup #email': 'onKeyUpEmail',
             'keyup #identificacion_evaluador': 'onKeyUpIdentification',
             'focusout #identificacion_evaluador': 'onValidateIdentification',
-            'change #tipo_evaluacion': 'onValidateTypeConference'
+            'change #tipo_evaluacion': 'onValidateTypeConference',
+            'click .danger': 'onDeleteJury'
+
         },
         parameters: {
             dataFilter: {},
@@ -20686,8 +20692,6 @@ app || (app = {});
         * Constructor Method
         */
          initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
@@ -20702,26 +20706,19 @@ app || (app = {});
                 'speedClose': 500
             };
 
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
+            // initialize reference to elements
+            this.$postsWrap = this.$('#list-content-article');
+            this.$wrapPagination = this.$('.wrap-pagination');
+            this.$usersSearch = this.$('#search-users-evaluator');
+            this.$noResults = this.$('#article-list > .no-results-filter');
+            this.$listcontentevaluator = this.$('#list-content-evaluator');
 
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Events Listener
-            // this.listenTo( this.model, 'change', this.render );
-            // this.listenTo( this.model, 'request', this.loadSpinner );
-            // this.listenTo( this.model, 'sync', this.responseServer );
 
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
+
+            this.render();
         },
 
         /*
@@ -20742,12 +20739,9 @@ app || (app = {});
             this.$formJury = this.$('#form-assignment-list-jury');
             this.$fldEmail = this.$('#email');
 
-            // overwrite model id attribute
-            // if( this.model.changed.codigo_usuario !== undefined ) {
-            //     // Overwrite id attribute of the model
-            //     this.model.idAttribute = 'codigo_usuario';
-            //     this.model.set({'codigo_usuario': this.model.get('codigo_usuario')},{'silent':true});
-            // }
+            this.$usersSearch.html( this.templateUsersSearch() );
+
+
             this.referenceViews();
         },
 
@@ -20802,18 +20796,25 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            // instance of jury assignment view
-            // this.assignmentJuryListView = new app.AssignmentJuryListView({
-            //     el: this.$wrapperJury,
-            //     collection: this.assignmentList,
-            //     parameters: {
-            //         asignacion_especialidad: this.model.get('asignacion_especialidad'),
-            //         codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario')
-            //     }
-            // });
 
-            // this.assignmentJuryListView.render();
-            // this.assignmentList.fetch({ data: {'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+            this.evaluatoritemView();
+        },
+
+        evaluatoritemView: function () {
+            var data = {};
+                data.codigo_convocatoria = this.parameters['codigo_convocatoria'];
+
+                this.$listcontentevaluator.html('');
+            _this = this;
+            $.get(document.url + Route.route('asignacionautomatica.index'), data, function (resp) {
+
+                if ( resp ) {
+                    $.each(resp, function(field, item) {
+                        _this.$listcontentevaluator.append( _this.templateEvaluatorList(item) );
+                    });
+                }
+
+            });
         },
 
         /**
@@ -20839,8 +20840,10 @@ app || (app = {});
         */
         onAddJury: function (e) {
             e.preventDefault();
+            e.stopPropagation();
+
             var data = window.Misc.formToJson(e.target);
-            data.codigo_convocatoria = this.parameters['codigo_convocatoria']
+                data.codigo_convocatoria = this.parameters['codigo_convocatoria']
 
             // evaluate the form using generic validaing
             if( !validator.checkAll($(e.target)) )
@@ -20851,40 +20854,56 @@ app || (app = {});
                 // validate email exits
                 $.when(this.onValidateEmail()).done(function (resp) {
 
-                    // if (resp.success) this.assignmentList.trigger('store', data, $(e.target));
                     var _this = this;
-                    $.post(document.url + Route.route('asignacionautomatica.store'), data, function(resp) {
-                        window.Misc.setSpinner( this.$el );
+                    this.acceptConfirm = new app.ConfirmWindow({
+                        // model: this.model,
+                        parameters: {
+                            template: this.templateConfirm({
+                                action: 'agregar',
+                                nombre_usuario: data.nombre_evaluador
+                            }),
+                            titleConfirm: "Agregar evaluador",
+                            onConfirm: function () {
 
-                    }).success (function (data, textStatus, jqXHR ) {
-                        console.log('succes');
-                        const text = data.success ? data.message : data.errors;
-                        const type = data.success ? 'success' : 'alert';
+                                $.post(document.url + Route.route('asignacionautomatica.store'), data, function(resp) {
+                                    window.Misc.setSpinner( this.$el );
 
-                        var config = {
-                            'text': text,
-                            'type': type
-                        };
+                                }).success (function (data, textStatus, jqXHR ) {
+                                    const text = data.success ? data.message : data.errors;
+                                    const type = data.success ? 'success' : 'alert';
 
-                        _.extend( _this.configAlert, config );
+                                    var config = {
+                                        'text': text,
+                                        'type': type
+                                    };
 
-                        window.Misc.showAlertBox( _this.configAlert );
+                                    _.extend( _this.configAlert, config );
 
-                    }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-                        console.log('error');
+                                    window.Misc.showAlertBox( _this.configAlert );
 
-                        const text = 'Contacte con el administrador';
-                        const type = 'alert';
+                                    _this.evaluatoritemView();
 
-                        var config = {
-                            'text': text,
-                            'type': type
-                        };
+                                }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+                                    console.log('error');
 
-                        _.extend( _this.configAlert, config );
+                                    const text = 'Contacte con el administrador';
+                                    const type = 'alert';
 
-                        window.Misc.showAlertBox( _this.configAlert );
+                                    var config = {
+                                        'text': text,
+                                        'type': type
+                                    };
+
+                                    _.extend( _this.configAlert, config );
+
+                                    window.Misc.showAlertBox( _this.configAlert );
+                                });
+
+                            }
+                        }
                     });
+
+                    this.acceptConfirm.render();
 
                 }.bind(this));
 
@@ -20897,6 +20916,72 @@ app || (app = {});
                 }.bind(this));
 
             }
+        },
+
+        /**
+        * Delete jury to the assignment evaluation
+        */
+        onDeleteJury: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            var data = {
+                email: $(e.currentTarget).data('email'),
+                nombre_usuario: $(e.currentTarget).data('name'),
+                codigo_convocatoria: codigo_convocatoria = this.parameters['codigo_convocatoria']
+            }
+            console.log(data);
+            var _this = this;
+            this.acceptConfirm = new app.ConfirmWindow({
+                // model: this.model,
+                parameters: {
+                    template: this.templateConfirm({
+                        action: 'aliminar',
+                        nombre_usuario: data.nombre_usuario
+                    }),
+                    titleConfirm: "Eliminar de la convocatoria",
+                    onConfirm: function () {
+
+                        $.ajax({
+                            url: document.url + Route.route('asignacionautomatica.update'),
+                            type: 'PATCH',
+                            data: data,
+                        }).success (function (data, textStatus, jqXHR ) {
+                            const text = data.success ? data.message : data.errors;
+                            const type = data.success ? 'success' : 'alert';
+                            var config = {
+                                'text': text,
+                                'type': type
+                            };
+            
+                            _.extend( _this.configAlert, config );
+            
+                            window.Misc.showAlertBox( _this.configAlert );
+            
+                            _this.evaluatoritemView();
+            
+                        }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+                            console.log('error');
+            
+                            const text = 'Contacte con el administrador';
+                            const type = 'alert';
+            
+                            var config = {
+                                'text': text,
+                                'type': type
+                            };
+            
+                            _.extend( _this.configAlert, config );
+            
+                            window.Misc.showAlertBox( _this.configAlert );
+                        });
+
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+
         },
 
         /**
@@ -21095,22 +21180,12 @@ app || (app = {});
             e.preventDefault();
 
             var value = $(e.currentTarget).val();
-            console.log(value);
             if (value === '0') {
                 $('#lugar_evaluacion_jurado').prop('disabled', false);
             } else {
                 $('#lugar_evaluacion_jurado').prop('disabled', true);
             }
         },
-
-        /*
-        * clean fields View Element
-        */
-        cleanfields: function(){
-
-            this.$('#email').val('');
-            this.$('#codigo_usuario').val('');
-        }
    });
 
 })(jQuery, this, this.document);
