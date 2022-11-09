@@ -378,6 +378,7 @@
 					</div> --}}
 				<div class="row">
 					<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+						<h6>Asignaciones automáticas para fase registro</h6>
 						<div id="search-users-evaluator">
 							{{-- Render id=search-users-evaluator-tpl --}}
 						</div>
