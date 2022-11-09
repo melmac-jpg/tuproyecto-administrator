@@ -217,7 +217,7 @@ class AsignacionAutomaticaController extends Controller
                         'convocatoria' => $convocatoria->nombre_convocatoria
                     ]
                 ])
-                ->log('activitylog.assign.evaluator_automatic');
+                ->log('activitylog.assign.delete_evaluator_automatic');
 
 
                 // Commit Transaction
