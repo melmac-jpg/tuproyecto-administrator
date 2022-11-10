@@ -234,8 +234,22 @@ class ConvocatoriaController extends Controller
     	$stagesProgram = ConvocatoriaEtapa::getStagePrograms($program->codigo_convocatoria);
     	$resourcesPhases = TipoRecursoFase::getAllResourcesPhases();
     	$allEjes = Eje::getAllEje();
+		$evaluador =  Convocatoria::find($id, ['asignacion_auto_evaluador']);
 
-		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages', 'categoriesProgram', 'stagesProgram', 'resourcesPhases', 'allEjes'));
+		return view('program.create-edit', compact(
+					'program',
+					'privacyContent',
+					'types',
+					'processCategory',
+					'programOrentation',
+					'public',
+					'stages',
+					'categoriesProgram',
+					'stagesProgram',
+					'resourcesPhases',
+					'allEjes',
+					'evaluador'
+				));
 	}
 
 	/**

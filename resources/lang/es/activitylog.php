@@ -98,6 +98,8 @@ return [
 
   'assign' => [
     'evaluator' => 'Se asigno el evaluador <a class="blue" href="/usuario/:user_id">:user</a> al proyecto <strong>:proyect</strong>',
+    'evaluator_automatic' => 'Se te asigno como evaluador a la convocatoria <strong> :convocatoria </strong>',
+    'delete_evaluator_automatic' => 'Se te eliminó como evaluador a la convocatoria <strong> :convocatoria </strong>',
     'unsucribe_evaluator' => 'Se elimino la asignacion del evaluador <a class="blue" href="/usuario/:user_id">:user</a> al proyecto <strong>:proyect</strong>',
 	'evaluated' => 'Se evaluó el proyecto <strong>:project</strong>',
 	'received' => 'Se te asigno como evaluador al proyecto <strong> :proyect </strong> por <a class="blue" href="/usuario/:user_id_responsable">:user_responsable</a>',

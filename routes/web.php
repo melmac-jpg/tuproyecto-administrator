@@ -271,6 +271,8 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix asignacion
 	*/
 	Route::resource('asignacion', 'AsignacionController', ['only' => ['index', 'store', 'update', 'destroy']]);
+	Route::resource('asignacionautomatica', 'AsignacionAutomaticaController', ['only' => ['index', 'store', 'update', 'destroy']]);
+
 
 	/*
 	| Prefix discusion
