@@ -36,7 +36,7 @@ class ReportConvocatorias extends Command
      *
      * @var string
      */
-    protected $description = 'Reporte de convocatorias de rutaN';
+    protected $description = 'Reporte de convocatorias 209 de rutaN';
 
     /**
      * Create a new command instance.
@@ -169,7 +169,7 @@ class ReportConvocatorias extends Command
                             $query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 
                             $query->where('registro_fase_usuario.codigo_fase', '=', Rutan::getIdPhase('registro_ruta_emprendimiento'));
-
+                            $query->where('registro_convocatoria.codigo_estado', Estado::getState('active'));
                             $query->orderBy('numero_registro_convocatoria','desc');
                             $usuarios = $query->get();
                             //dd($usuarios[0]);
