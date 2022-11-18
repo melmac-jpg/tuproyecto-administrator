@@ -352,7 +352,7 @@ class ReportConvocatorias extends Command
                                 $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6053)) ? 'NO' : 'SI'; //asociada a red
                                 $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6054)) ? 'NO' : 'SI'; // asociada a upa
                                 $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6055)) ? 'NO' : 'SI'; //cluster
-                                $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6056); //Promedio de ventas anual
+                                $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6097); //Promedio de ventas anual
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6058); //direccion empresa
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6057); //nomenclatura empresa
                                 $barrio = $this->answer_select_sigle_divided($register->codigo_usuario_encuesta, 6059, 3); //barrio-comuna-zona empresa
