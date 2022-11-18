@@ -347,12 +347,12 @@ class ReportConvocatorias extends Command
                                 //$record[] = $register->clase_emprendimiento_insti; // esta formalizada
                                 $record[] = empty($register->identificacion_empresa) ? 'NO' : 'SI';//está formamlizada ? - si tiene nit entonces está formalizada
 
-                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6051)) ? 'NO' : 'SI'; //
-                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6052)) ? 'NO' : 'SI'; //exporta actualmente
-                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6053)) ? 'NO' : 'SI'; //asociada a red
-                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6054)) ? 'NO' : 'SI'; // asociada a upa
-                                $record[] = empty($this->answer_select_sigle($register->codigo_usuario_encuesta, 6055)) ? 'NO' : 'SI'; //cluster
-                                $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6097); //Promedio de ventas anual => Ventas anuales del producto/servicio
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6051); //importa actualmente
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6052); //exporta actualmente
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6053); //asociada a red
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6054); // asociada a upa
+                                $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6055); //cluster
+                                $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6056); //Promedio de ventas anual
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6058); //direccion empresa
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6057); //nomenclatura empresa
                                 $barrio = $this->answer_select_sigle_divided($register->codigo_usuario_encuesta, 6059, 3); //barrio-comuna-zona empresa
