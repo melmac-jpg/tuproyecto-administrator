@@ -566,16 +566,16 @@
 					<div class="col-md-5 col-sm-5 col-xs-12 form-group has-feedback">
 						<div class="control-group">
 							<div class="controls">
-								<label>Correo electrónico mentor</label>
+								<label>Correo electrónico evaluador</label>
 								<div class="input-prepend input-group">
 									<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_mentor_filter_data"><i class="fa fa-search"></i></span>
-									<input type="email" name="email" id="correo_electronico_mentor_filter_data" class="form-control correo_electronico_user" data-name="nombre_mentor_filter_data" data-role="mentor"/>
+									<input type="email" name="email" id="correo_electronico_mentor_filter_data" class="form-control correo_electronico_user" data-name="nombre_mentor_filter_data" data-role="evaluador"/>
 								</div>
 							</div>
 						</div>
 					</div>
 					<div class="col-md-5 col-sm-5 col-xs-12">
-						<label>Nombre mentor</label>
+						<label>Nombre evaluador</label>
 						<input type="text" name="nombre_evaluador" id="nombre_mentor_filter_data" class="form-control" readonly>
 					</div>
 					<div class="col-md-2 col-sm-2 col-xs-2 tp_align-btn">

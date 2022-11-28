@@ -49,6 +49,7 @@ class Rol extends EntrustRole
 		    case 'admin': return 2;
 			case 'user': return 3;
 			case 'mentor': return 7;
+			case 'evaluador': return 9;
 			case 'seller': return 14;
 			case 'associated': return 39;
 			default: return 'Not role identified';
