@@ -455,8 +455,10 @@ class LoadUsersEntities extends Command
         $entity->codigo_usuario = $user->codigo_usuario;
         $entity->seg_codigo_usuario = $codigo_usuario;
         $entity->codigo_clase_empre_insti = $data['codigo_clase_empre_insti'];
-        $entity->codigo_tipo_identificacion = ($data['codigo_tipo_identificacion'] != null)? : null;
-
+        $entity->codigo_tipo_identificacion = $data['codigo_tipo_identificacion'];
+        Log::info($entity->codigo_tipo_identificacion);
+        Log::info($data['codigo_tipo_identificacion']);
+        // dd($entity->codigo_tipo_identificacion);
         if ( $data['correo_contacto'] != '' ) {
             $entity->correo_contacto_entidad = $data['correo_contacto'];
         }
