@@ -18,7 +18,11 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\ClaseEmprendimiento,
     App\Models\Core\Entidad,
     App\Models\Core\DatoEntidad,
-    App\Models\Core\PrivacidadContenido;
+    App\Models\Core\PrivacidadContenido,
+    App\Models\Core\ProfesionPersona,
+    App\Models\Core\OcupacionPersona,
+    App\Models\Param\TerminosCondiciones,
+    App\Models\Seguridad\AceptacionTerminos;
 
 class LoadUsersEntities extends Command
 {
@@ -126,30 +130,33 @@ class LoadUsersEntities extends Command
                             if(!$user instanceof Usuario){
                                 $user_identification = $this->getIdentificationUser($user_id_number);
                                 if (!$user_identification instanceof Usuario) {
-                                    $new_user = new Usuario;
-                                    $new_user->correo_electronico = $user_email;
-                                    $new_user->codigo_estado = Estado::getState('active');
+                                    $user = new Usuario;
+                                    $user->correo_electronico = $user_email;
+                                    $user->codigo_estado = Estado::getState('active');
                                     if($user_name!= "")
-                                        $new_user->nombre_usuario = $user_name;
+                                        $user->nombre_usuario = $user_name;
                                     if($user_date_birth!= "")
-                                        $new_user->fecha_nacimiento_usuario = $user_date_birth;
+                                        $user->fecha_nacimiento_usuario = $user_date_birth;
                                     if($user_cellphone!= "")
-                                        $new_user->movil_usuario = $user_cellphone;
+                                        $user->movil_usuario = $user_cellphone;
                                     if($user_phone!= "")
-                                        $new_user->telefono_usuario = $user_phone;
+                                        $user->telefono_usuario = $user_phone;
                                     if($id_user_identification_type!= "")
-                                        $new_user->tipo_identificacion_usuario = $id_user_identification_type;
+                                        $user->tipo_identificacion_usuario = $id_user_identification_type;
                                     if($user_id_number!= "")
-                                        $new_user->identificacion_usuario = $user_id_number;
+                                        $user->identificacion_usuario = $user_id_number;
                                     if($id_city_birth != "")
-                                        $new_user->codigo_ciudad = $id_city_birth;
-                                
+                                        $user->codigo_ciudad = $id_city_birth;
+
+                                    $user->profesion_usuario = $this->getProfesion($id_profesion_usuario);
+                                    // $user->ocupacion_usuario = $this->getOcupacion($id_ocupacion_usuario);
+
                                     // $password = str_random(8);
-                                    $new_user->password = Hash::make($password);
-                                    $new_user->save();
-                                    
-                                    $codigo_usuario = $new_user->codigo_usuario;
-    
+                                    $user->password = Hash::make($password);
+                                    $user->save();
+
+                                    $codigo_usuario = $user->codigo_usuario;
+
                                     $n_user_institution = new UsuarioInstitucion;
                                     $n_user_institution->codigo_usuario = $codigo_usuario;
                                     $n_user_institution->codigo_institucion = ID_INSTITUTION;
@@ -169,6 +176,10 @@ class LoadUsersEntities extends Command
                                         $n_person->segundo_apellido_persona = $user_second_lastname;
                                     if($user_academic_level!= "")
                                         $n_person->codigo_nivel_educacion = $id_user_academic_level;
+
+                                    $n_person->codigo_profesion_persona = $id_profesion_usuario;
+                                    $n_person->codigo_ocupacion_persona = $id_ocupacion_usuario;
+
                                     $n_person->save();
     
                                     $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_INSTITUTION)->where('user_id', $codigo_usuario)->first();
@@ -211,6 +222,9 @@ class LoadUsersEntities extends Command
                                     $user->identificacion_usuario = $user_id_number;
                                 if($id_city_birth != "")
                                     $user->codigo_ciudad = $id_city_birth;
+
+                                $user->profesion_usuario = $this->getProfesion($id_profesion_usuario);
+                                
                         
                                 // $password = str_random(8);
                                 $user->password = Hash::make($password);
@@ -265,6 +279,9 @@ class LoadUsersEntities extends Command
                                     continue;
                                 }
                             }
+
+                            //accept terms
+                            $this->acceptTerms($user);
 
                             //create entity
                             if (isset($codigo_usuario) && !empty($codigo_usuario)) {
@@ -344,7 +361,7 @@ class LoadUsersEntities extends Command
         $query = Usuario::query();
         $query->select();
         $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
-        $query->where('usuario_institucion.codigo_institucion', '=', 61);
+        $query->where('usuario_institucion.codigo_institucion', '=', ID_INSTITUTION);
         $query->where('usuario.identificacion_usuario', '=', $identification);
         $data = $query->first();
         return $data;
@@ -438,7 +455,7 @@ class LoadUsersEntities extends Command
         $entity->codigo_usuario = $user->codigo_usuario;
         $entity->seg_codigo_usuario = $codigo_usuario;
         $entity->codigo_clase_empre_insti = $data['codigo_clase_empre_insti'];
-        //$entity->codigo_tipo_identificacion = ($data['codigo_tipo_identificacion'] != null)? : null;
+        $entity->codigo_tipo_identificacion = ($data['codigo_tipo_identificacion'] != null)? : null;
 
         if ( $data['correo_contacto'] != '' ) {
             $entity->correo_contacto_entidad = $data['correo_contacto'];
@@ -568,20 +585,47 @@ class LoadUsersEntities extends Command
             $data_entity['codigo_sector_interes'] =  $this->getIdOption(trim($resul['acti_economica_ciuu_empresa']), 2); //obligatorio
             $data_entity['codigo_tipo_sociedad'] =  $this->getIdOption(trim($resul['tipo_sociedad_empresa']), 2); //obligatorio
             $data_entity['cubrimiento_entidad'] =  $this->getIdOption(trim($resul['cubrimiento_empresa']), 2);
-            $data_entity['correo_contacto'] = trim($resul['correo_empresa']);
+            //$data_entity['correo_contacto'] = trim($resul['correo_empresa']);
             $data_entity['biografia_usuario'] = trim($resul['descripcion_entidad']); //biografia usuario
 
             if (is_null($data_entity['codigo_clase_empre_insti'])) {
                 array_push($history, "- La fila " . ($key + 2). " tiene tipo_entidad incorrecto" . "\n");
+            } else {
+                if ($data_entity['codigo_clase_empre_insti'] == 2) {
+
+                    if (is_null($data_entity['codigo_tipo_identificacion'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion_empresa incorrecto" . "\n");
+                    }
+        
+                    if (empty($data_entity['identificacion_usuario'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion_empresa incompleto" . "\n");
+                    }
+                    
+                    if (empty($data_entity['fecha_nacimiento_usuario'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene fecha_ini_operacion_empresa incompleto" . "\n");
+                    }
+        
+                    if (is_null($data_entity['codigo_categoria_proyecto'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene industria_entidad incorrecto" . "\n");
+                    }
+        
+                    if (is_null($data_entity['codigo_sector_interes'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene acti_economica_ciuu_empresa incorrecto" . "\n");
+                    }
+        
+                    if (is_null($data_entity['codigo_tipo_sociedad'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene tipo_sociedad_empresa incorrecto" . "\n");
+                    }
+        
+                    if (is_null($data_entity['cubrimiento_entidad'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene cubrimiento_empresa incorrecto" . "\n");
+                    }
+
+
+
+                }
             }
 
-            if (is_null($data_entity['codigo_tipo_identificacion'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion_empresa incorrecto" . "\n");
-            }
-
-            if (empty($data_entity['identificacion_usuario'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion_empresa incompleto" . "\n");
-            }
 
             if (empty($data_entity['nombre_usuario'])) {
                 array_push($history, "- La fila " . ($key + 2). " tiene nombre_entidad incompleto" . "\n");
@@ -591,33 +635,13 @@ class LoadUsersEntities extends Command
                 array_push($history, "- La fila " . ($key + 2). " tiene ciudad_entidad incorrecto" . "\n");
             }
 
-            if (empty($data_entity['fecha_nacimiento_usuario'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene fecha_ini_operacion_empresa incompleto" . "\n");
-            }
-
-            if (is_null($data_entity['codigo_categoria_proyecto'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene industria_entidad incorrecto" . "\n");
-            }
-
             if (is_null($data_entity['codigo_etapa_proyecto'])) {
                 array_push($history, "- La fila " . ($key + 2). " tiene etapa_entidad incorrecto" . "\n");
             }
 
-            if (is_null($data_entity['codigo_sector_interes'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene acti_economica_ciuu_empresa incorrecto" . "\n");
-            }
-
-            if (is_null($data_entity['codigo_tipo_sociedad'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene tipo_sociedad_empresa incorrecto" . "\n");
-            }
-
-            if (is_null($data_entity['cubrimiento_entidad'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene cubrimiento_empresa incorrecto" . "\n");
-            }
-
-            if (!empty($data_entity['correo_contacto']) && !filter_var($data_entity['correo_contacto'], FILTER_VALIDATE_EMAIL)) {
-                array_push($history, "- La fila " . ($key + 2). " tiene correo_empresa incompleto" . "\n");
-            }
+            // if (!empty($data_entity['correo_contacto']) && !filter_var($data_entity['correo_contacto'], FILTER_VALIDATE_EMAIL)) {
+            //     array_push($history, "- La fila " . ($key + 2). " tiene correo_empresa incompleto" . "\n");
+            // }
 
             if (empty($data_entity['biografia_usuario'])) {
                 array_push($history, "- La fila " . ($key + 2). " tiene descripcion_entidad incompleto" . "\n");
@@ -637,5 +661,60 @@ class LoadUsersEntities extends Command
         }
         \Log::info("No hay errrores en la validacion");
         return;
+    }
+
+    private function getProfesion(int $codigo_profesion_persona): string
+    {
+        $profesion = ProfesionPersona::where('codigo_profesion_persona', $codigo_profesion_persona)
+                                    ->where("codigo_estado", Estado::getState('active'))
+                                    ->get();
+
+        return $profesion[0]->nombnre_profesion_persona? : '';
+    }
+
+    private function getOcupacion(int $codigo_ocupacion_persona): string
+    {
+        $ocupacion = OcupacionPersona::where('codigo_ocupacion_persona', $codigo_ocupacion_persona)
+                                    ->where("codigo_estado", Estado::getState('active'))
+                                    ->get();
+        return $ocupacion[0]->nombnre_profesion_persona? : '';
+    }
+
+    private function acceptTerms(Usuario $usuario): void
+    {
+        $userInstitution = UsuarioInstitucion::where('codigo_usuario', '=',  $usuario->codigo_usuario )
+                                            ->where('codigo_institucion', '=', ID_INSTITUTION)
+                                            ->first();
+        // Terms
+        $terms = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('terms'), ID_INSTITUTION);
+        if($terms instanceof TerminosCondiciones) {
+            $acceptanceTerms = AceptacionTerminos::where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
+                                                ->where('codigo_version_terminos', $terms->codigo_version_terminos)
+                                                ->first();
+            if(!$acceptanceTerms instanceof AceptacionTerminos) {
+                $acceptanceTerms = new AceptacionTerminos();
+                $acceptanceTerms->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+                $acceptanceTerms->codigo_version_terminos = $terms->codigo_version_terminos;
+                $acceptanceTerms->codigo_estado = Estado::getState('active');
+                $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                $acceptanceTerms->save();
+            }
+        }
+
+        // Privacy
+        $privacy = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('privacy'), ID_INSTITUTION);
+        if($privacy instanceof TerminosCondiciones) {
+            $acceptanceTerms = AceptacionTerminos::where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
+                                            ->where('codigo_version_terminos', $privacy->codigo_version_terminos)
+                                            ->first();
+            if(!$acceptanceTerms instanceof AceptacionTerminos) {
+                $acceptanceTerms = new AceptacionTerminos();
+                $acceptanceTerms->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+                $acceptanceTerms->codigo_version_terminos = $privacy->codigo_version_terminos;
+                $acceptanceTerms->codigo_estado = Estado::getState('active');
+                $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                $acceptanceTerms->save();
+            }
+        }
     }
 }
