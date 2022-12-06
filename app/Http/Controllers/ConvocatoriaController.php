@@ -234,7 +234,7 @@ class ConvocatoriaController extends Controller
     	$stagesProgram = ConvocatoriaEtapa::getStagePrograms($program->codigo_convocatoria);
     	$resourcesPhases = TipoRecursoFase::getAllResourcesPhases();
     	$allEjes = Eje::getAllEje();
-		$evaluador =  Convocatoria::find($id, ['asignacion_auto_evaluador']);
+		// $evaluador =  Convocatoria::find($id, ['asignacion_auto_evaluador']);
 
 		return view('program.create-edit', compact(
 					'program',
@@ -248,7 +248,7 @@ class ConvocatoriaController extends Controller
 					'stagesProgram',
 					'resourcesPhases',
 					'allEjes',
-					'evaluador'
+					// 'evaluador'
 				));
 	}
 

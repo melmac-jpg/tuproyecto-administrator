@@ -13,7 +13,8 @@ use DB, Lang, App, Log, Auth, Queue, SendEmail;
 
 use App\Models\Core\AsignacionJurado,
     App\Models\Core\Estado,
-    App\Models\Core\RegistroFaseUsuario;
+    App\Models\Core\RegistroFaseUsuario,
+    App\Models\Core\AsignacionEvaluadores;
 use App\Models\Seguridad\Usuario, Custom\Innpulsa;
 
 class AsignacionAutomaticaController extends Controller
@@ -36,20 +37,11 @@ class AsignacionAutomaticaController extends Controller
      */
     public function index(Request $request)
     {
-		$emails =  Convocatoria::find($request->codigo_convocatoria, ['asignacion_auto_evaluador']);
-        if (empty($emails->asignacion_auto_evaluador)) {
-            return response()->json();
-        }
-        $emails = explode(',', $emails->asignacion_auto_evaluador);
-        $evaluadores = Usuario::select(
-                                    'codigo_usuario',
-                                    'nombre_usuario',
-                                    'correo_electronico',
-                                    'nickname_usuario',
-                                    'imagen_usuario'
-                                )
-                            ->whereIn('correo_electronico', $emails)
-                            ->get();
+        $evaluadores = AsignacionEvaluadores::where('codigo_convocatoria', $request->codigo_convocatoria)
+                                        ->get();
+        // dd($evaluadores);
+        $evaluadores = $evaluadores->map->user;
+// dd($evaluadores);
         return response()->json($evaluadores);
     }
 
@@ -98,17 +90,16 @@ class AsignacionAutomaticaController extends Controller
             try {
 
                 $convocatoria = Convocatoria::find($codigo_convocatoria);
-                $emails = [];
-                if (!empty($convocatoria->asignacion_auto_evaluador)) {
-                    $emails = explode(',', $convocatoria->asignacion_auto_evaluador);
-                    $arr = array_search($user->correo_electronico, $emails);
-                    if (is_numeric($arr)) {
-                        return response()->json(['success' => false, 'errors' => 'Evaluador ya fue asignado']);
-                    }
+
+                $evaluador = AsignacionEvaluadores::where('codigo_usuario', $user->codigo_usuario);
+                if ($evaluador->count() > 0) {
+                    return response()->json(['success' => false, 'errors' => 'Evaluador ya fue asignado']);
                 }
-                $emails[] = $user->correo_electronico;
-                $convocatoria->asignacion_auto_evaluador = implode(',', $emails);
-                $convocatoria->save();
+                $evaluador = new AsignacionEvaluadores;
+                $evaluador->codigo_usuario = $user->codigo_usuario;
+                $evaluador->codigo_convocatoria = $convocatoria->codigo_convocatoria;
+                $evaluador->save();
+
 
                 // Prepare response
                 $response = new \stdClass();
