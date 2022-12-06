@@ -160,6 +160,17 @@ class AsignacionAutomaticaController extends Controller
      */
     public function update(Request $request, $id)
     {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Request $request)
+    {
         if($request->ajax()) {
 
             if ($request->has('email') && isset($request->email) && !empty($request->email)) {
@@ -168,8 +179,7 @@ class AsignacionAutomaticaController extends Controller
                 if(!$user instanceof Usuario) {
                     return response()->json([
                                 'success' => false,
-                                'errors' =>
-                                'No existe evaluador asociado a esta dirección de correo electrónico.'
+                                'errors' => 'No existe evaluador asociado a esta dirección de correo electrónico.'
                             ]);
                 }
             }
@@ -188,13 +198,10 @@ class AsignacionAutomaticaController extends Controller
             try {
 
                 $convocatoria = Convocatoria::find($codigo_convocatoria);
-                $emails = explode(',', $convocatoria->asignacion_auto_evaluador);
-                $arr_search = array_search($user->correo_electronico, $emails);
-                // dd($emails, $arr_search);
-                unset($emails[$arr_search]);
-                // $emails[] = $user->correo_electronico;
-                $convocatoria->asignacion_auto_evaluador = implode(',', $emails);
-                $convocatoria->save();
+
+                $evaluador = AsignacionEvaluadores::where('codigo_convocatoria', $codigo_convocatoria)
+                                                    ->where('codigo_usuario', $user->codigo_usuario)
+                                                    ->first();
 
                 // Prepare response
                 $response = new \stdClass();
@@ -202,7 +209,7 @@ class AsignacionAutomaticaController extends Controller
                 $response->message = 'Eliminación realizada con éxito';
 
                 activity()
-                ->performedOn($convocatoria)
+                ->performedOn($evaluador)
                 ->withProperties([
                     'attributes' => [
                         'convocatoria' => $convocatoria->nombre_convocatoria
@@ -210,6 +217,7 @@ class AsignacionAutomaticaController extends Controller
                 ])
                 ->log('activitylog.assign.delete_evaluator_automatic');
 
+                $evaluador->delete();
 
                 // Commit Transaction
                 DB::commit();
@@ -222,16 +230,5 @@ class AsignacionAutomaticaController extends Controller
             }
         }
         abort(404);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Request $request,$id)
-    {
-        //
     }
 }
