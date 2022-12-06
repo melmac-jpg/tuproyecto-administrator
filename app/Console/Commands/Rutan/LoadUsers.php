@@ -18,7 +18,11 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\ClaseEmprendimiento,
     App\Models\Core\Entidad,
     App\Models\Core\DatoEntidad,
-    App\Models\Core\PrivacidadContenido;
+    App\Models\Core\PrivacidadContenido,
+    App\Models\Core\ProfesionPersona,
+    App\Models\Core\OcupacionPersona,
+    App\Models\Param\TerminosCondiciones,
+    App\Models\Seguridad\AceptacionTerminos;
 
 class LoadUsers extends Command
 {
@@ -249,7 +253,7 @@ class LoadUsers extends Command
                                         }
 
                                         array_push($history, "- Se actualiza el usuario: " . $user_email . "\n");
-                                        \Log::info("Creo el usuario: " . $user_email . "\n");
+                                        \Log::info("Actualiza el usuario: " . $user_email . "\n");
                                     } else {
                                         DB::rollback();
                                         array_push($history, "Usuario con codigo de identificacion : " . $user_id_number . " ya se encuentra registrado \n");
@@ -265,6 +269,9 @@ class LoadUsers extends Command
                                     continue;
                                 }
                             }
+
+                            //accept terms
+                            // $this->acceptTerms($user);
 
                             //create entity
                             if (isset($codigo_usuario) && !empty($codigo_usuario)) {
@@ -655,5 +662,43 @@ class LoadUsers extends Command
             }
             \Log::info("No hay errrores en la validacion");
             return;
+    }
+
+    private function acceptTerms(Usuario $usuario): void
+    {
+        $userInstitution = UsuarioInstitucion::where('codigo_usuario', '=',  $usuario->codigo_usuario )
+                                            ->where('codigo_institucion', '=', ID_INSTITUTION)
+                                            ->first();
+        // Terms
+        $terms = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('terms'), ID_INSTITUTION);
+        if($terms instanceof TerminosCondiciones) {
+            $acceptanceTerms = AceptacionTerminos::where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
+                                                ->where('codigo_version_terminos', $terms->codigo_version_terminos)
+                                                ->first();
+            if(!$acceptanceTerms instanceof AceptacionTerminos) {
+                $acceptanceTerms = new AceptacionTerminos();
+                $acceptanceTerms->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+                $acceptanceTerms->codigo_version_terminos = $terms->codigo_version_terminos;
+                $acceptanceTerms->codigo_estado = Estado::getState('active');
+                $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                $acceptanceTerms->save();
+            }
+        }
+
+        // Privacy
+        $privacy = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('privacy'), ID_INSTITUTION);
+        if($privacy instanceof TerminosCondiciones) {
+            $acceptanceTerms = AceptacionTerminos::where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
+                                            ->where('codigo_version_terminos', $privacy->codigo_version_terminos)
+                                            ->first();
+            if(!$acceptanceTerms instanceof AceptacionTerminos) {
+                $acceptanceTerms = new AceptacionTerminos();
+                $acceptanceTerms->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+                $acceptanceTerms->codigo_version_terminos = $privacy->codigo_version_terminos;
+                $acceptanceTerms->codigo_estado = Estado::getState('active');
+                $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                $acceptanceTerms->save();
+            }
+        }
     }
 }
