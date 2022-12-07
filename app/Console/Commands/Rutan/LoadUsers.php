@@ -271,7 +271,7 @@ class LoadUsers extends Command
                             }
 
                             //accept terms
-                            // $this->acceptTerms($user);
+                            $this->acceptTerms($user);
 
                             //create entity
                             if (isset($codigo_usuario) && !empty($codigo_usuario)) {
