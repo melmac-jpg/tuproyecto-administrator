@@ -366,7 +366,7 @@ class LoadUsers extends Command
         $query = Usuario::query();
         $query->select();
         $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
-        $query->where('usuario_institucion.codigo_institucion', '=', 61);
+        $query->where('usuario_institucion.codigo_institucion', '=', ID_INSTITUTION);
         $query->where('usuario.identificacion_usuario', '=', $identification);
         $data = $query->first();
         return $data;
@@ -460,7 +460,7 @@ class LoadUsers extends Command
         $entity->codigo_usuario = $user->codigo_usuario;
         $entity->seg_codigo_usuario = $codigo_usuario;
         $entity->codigo_clase_empre_insti = $data['codigo_clase_empre_insti'];
-        //$entity->codigo_tipo_identificacion = ($data['codigo_tipo_identificacion'] != null)? : null;
+        $entity->codigo_tipo_identificacion = $data['codigo_tipo_identificacion'];
 
         if ( $data['correo_contacto'] != '' ) {
             $entity->correo_contacto_entidad = $data['correo_contacto'];
@@ -590,62 +590,67 @@ class LoadUsers extends Command
 
             if (is_null($data_entity['codigo_clase_empre_insti'])) {
                 array_push($history, "- La fila " . ($key + 2). " tiene tipo_entidad incorrecto" . "\n");
-            }
+            } else {
+                if ($data_entity['codigo_clase_empre_insti'] == 61) { //empresa = 61
 
-            if (is_null($data_entity['codigo_tipo_identificacion'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion_entidad incorrecto" . "\n");
-            }
+                    if (is_null($data_entity['codigo_tipo_identificacion'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion_entidad incorrecto" . "\n");
+                    }
+        
+                    if (empty($data_entity['identificacion_usuario'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene numero_iden_entidad incompleto" . "\n");
+                    }
+                    
+                    if (empty($data_entity['fecha_nacimiento_usuario'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene fecha_inicio_operacion incompleto" . "\n");
+                    }
+        
+        
+                    if (is_null($data_entity['codigo_sector_interes'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene acti_economica_entidad incorrecto" . "\n");
+                    }
+        
+                    if (is_null($data_entity['codigo_tipo_sociedad'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene naturaleza_juridica incorrecto" . "\n");
+                    }
+        
+                    if (is_null($data_entity['cubrimiento_entidad'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene tamanio_empresa incorrecto" . "\n");
+                    }
 
-            if (empty($data_entity['identificacion_usuario'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene numero_iden_entidad incompleto" . "\n");
+                    if (empty($data_entity['numero_whatsapp'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene celular_entidad incompleto" . "\n");
+                    }
+        
+                    if (empty($data_entity['telefono_usuario'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene telefono_entidad incompleto" . "\n");
+                    }
+
+                    if (empty($data_entity['correo_contacto'])) {
+                        array_push($history, "- La fila " . ($key + 2). " tiene correo_entidad incompleto" . "\n");
+                    }
+                }
             }
 
             if (empty($data_entity['nombre_usuario'])) {
                 array_push($history, "- La fila " . ($key + 2). " tiene nombre_entidad incompleto" . "\n");
             }
 
-            if (is_null($data_entity['codigo_ciudad'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene ciudad_entidad incorrecto" . "\n");
-            }
-
-            if (empty($data_entity['fecha_nacimiento_usuario'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene fecha_inicio_operacion incompleto" . "\n");
-            }
 
             if (is_null($data_entity['codigo_categoria_proyecto'])) {
                 array_push($history, "- La fila " . ($key + 2). " tiene macro_micro_sector incorrecto" . "\n");
+            }
+
+            if (is_null($data_entity['codigo_ciudad'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene ciudad_entidad incorrecto" . "\n");
             }
 
             if (is_null($data_entity['codigo_etapa_proyecto'])) {
                 array_push($history, "- La fila " . ($key + 2). " tiene tipo_empresa incorrecto" . "\n");
             }
 
-            if (is_null($data_entity['codigo_sector_interes'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene acti_economica_entidad incorrecto" . "\n");
-            }
-
-            if (is_null($data_entity['codigo_tipo_sociedad'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene naturaleza_juridica incorrecto" . "\n");
-            }
-
-            if (is_null($data_entity['cubrimiento_entidad'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene tamanio_empresa incorrecto" . "\n");
-            }
-
-            if (empty($data_entity['correo_contacto'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene correo_entidad incompleto" . "\n");
-            }
-
             if (empty($data_entity['biografia_usuario'])) {
                 array_push($history, "- La fila " . ($key + 2). " tiene descripcion_entidad incompleto" . "\n");
-            }
-
-            if (empty($data_entity['numero_whatsapp'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene celular_entidad incompleto" . "\n");
-            }
-
-            if (empty($data_entity['telefono_usuario'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene telefono_entidad incompleto" . "\n");
             }
 
         }
