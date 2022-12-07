@@ -119,12 +119,13 @@
                     "name":"asignacionautomatica.update",
                     "action":"App\Http\Controllers\AsignacionAutomaticaController@update"
                 },
-                // {
-                //     "host":null,"methods":["DELETE"],
-                //     "uri":"asignacionautomatica\/{asignacion}",
-                //     "name":"asignacionautomatica.destroy",
-                //     "action":"App\Http\Controllers\AsignacionAutomaticaController@destroy"
-                // },
+                {
+                     "host":null,
+                     "methods":["DELETE"],
+                     "uri":"asignacionautomatica\/{asignacion}",
+                     "name":"asignacionautomatica.destroy",
+                     "action":"App\Http\Controllers\AsignacionAutomaticaController@destroy"
+                },
                 {"host":null,"methods":["GET","HEAD"],"uri":"discusion\/comentario","name":"discusion.comentario.index","action":"App\Http\Controllers\ComentarioDiscusionController@index"},{"host":null,"methods":["POST"],"uri":"discusion\/comentario","name":"discusion.comentario.store","action":"App\Http\Controllers\ComentarioDiscusionController@store"},{"host":null,"methods":["DELETE"],"uri":"discusion\/comentario\/{comentario}","name":"discusion.comentario.destroy","action":"App\Http\Controllers\ComentarioDiscusionController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"voucher","name":"voucher.index","action":"App\Http\Controllers\VoucherController@index"},{"host":null,"methods":["POST"],"uri":"voucher","name":"voucher.store","action":"App\Http\Controllers\VoucherController@store"},{"host":null,"methods":["PUT","PATCH"],"uri":"voucher\/{voucher}","name":"voucher.update","action":"App\Http\Controllers\VoucherController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"reportes\/empodera","name":"reportes.empodera.index","action":"App\Http\Controllers\Reportes\Innpulsa\ReportEmpoderaController@index"},{"host":null,"methods":["POST"],"uri":"reportes\/empodera","name":"reportes.empodera.store","action":"App\Http\Controllers\Reportes\Innpulsa\ReportEmpoderaController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"reportes\/monitoreo12","name":"reportes.monitoreo12.index","action":"App\Http\Controllers\Reportes\Monitoreo12Controller@index"},{"host":null,"methods":["POST"],"uri":"reportes\/monitoreo12","name":"reportes.monitoreo12.store","action":"App\Http\Controllers\Reportes\Monitoreo12Controller@store"},{"host":null,"methods":["GET","HEAD"],"uri":"reportes\/reto3","name":"reportes.reto3.index","action":"App\Http\Controllers\Reportes\Reto3Controller@index"},{"host":null,"methods":["POST"],"uri":"reportes\/reto3","name":"reportes.reto3.store","action":"App\Http\Controllers\Reportes\Reto3Controller@store"},{"host":null,"methods":["GET","HEAD"],"uri":"reportes\/reto4","name":"reportes.reto4.index","action":"App\Http\Controllers\Reportes\Reto4Controller@index"},{"host":null,"methods":["POST"],"uri":"reportes\/reto4","name":"reportes.reto4.store","action":"App\Http\Controllers\Reportes\Reto4Controller@store"},
             {
                 "host":null,"methods":["GET","HEAD"],"uri":"reportes\/cursos","name":"reportes.cursos.index","action":"App\Http\Controllers\Reportes\CursoController@index"

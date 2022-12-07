@@ -1181,4 +1181,9 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
       ])
       ->log('activitylog.call.desync');*/
   }
+
+    public function asignacionEvaluadores()
+    {
+        return $this->hasMany('App\Models\Core\AsignacionEvaluadores', 'codigo_usuario');
+    }
 }

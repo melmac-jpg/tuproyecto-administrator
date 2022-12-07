@@ -71,7 +71,6 @@ app || (app = {});
         render: function() {
             // var attributes = this.model.toJSON();
             // attributes.dataFilter = this.parameters['dataFilter'];
-            // console.log('Attributes', attributes);
             // this.$el.html( this.template(attributes) );
 
             this.$("#error-email").css('display', 'none');
@@ -228,7 +227,6 @@ app || (app = {});
                                     _this.evaluatoritemView();
 
                                 }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-                                    console.log('error');
 
                                     const text = 'Contacte con el administrador';
                                     const type = 'alert';
@@ -274,7 +272,6 @@ app || (app = {});
                 nombre_usuario: $(e.currentTarget).data('name'),
                 codigo_convocatoria: codigo_convocatoria = this.parameters['codigo_convocatoria']
             }
-            console.log(data);
             var _this = this;
             this.acceptConfirm = new app.ConfirmWindow({
                 // model: this.model,
@@ -287,8 +284,8 @@ app || (app = {});
                     onConfirm: function () {
 
                         $.ajax({
-                            url: document.url + Route.route('asignacionautomatica.update'),
-                            type: 'PATCH',
+                            url: document.url + Route.route('asignacionautomatica.destroy'),
+                            type: 'DELETE',
                             data: data,
                         }).success (function (data, textStatus, jqXHR ) {
                             const text = data.success ? data.message : data.errors;
@@ -305,7 +302,6 @@ app || (app = {});
                             _this.evaluatoritemView();
             
                         }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-                            console.log('error');
             
                             const text = 'Contacte con el administrador';
                             const type = 'alert';
