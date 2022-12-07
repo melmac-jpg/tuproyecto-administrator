@@ -130,29 +130,29 @@ class LoadUsers extends Command
                             if(!$user instanceof Usuario){
                                 $user_identification = $this->getIdentificationUser($user_id_number);
                                 if (!$user_identification instanceof Usuario) {
-                                    $new_user = new Usuario;
-                                    $new_user->correo_electronico = $user_email;
-                                    $new_user->codigo_estado = Estado::getState('active');
+                                    $user = new Usuario;
+                                    $user->correo_electronico = $user_email;
+                                    $user->codigo_estado = Estado::getState('active');
                                     if($user_name!= "")
-                                        $new_user->nombre_usuario = $user_name;
+                                        $user->nombre_usuario = $user_name;
                                     if($user_date_birth!= "")
-                                        $new_user->fecha_nacimiento_usuario = $user_date_birth;
+                                        $user->fecha_nacimiento_usuario = $user_date_birth;
                                     if($user_cellphone!= "")
-                                        $new_user->movil_usuario = $user_cellphone;
+                                        $user->movil_usuario = $user_cellphone;
                                     if($user_phone!= "")
-                                        $new_user->telefono_usuario = $user_phone;
+                                        $user->telefono_usuario = $user_phone;
                                     if($id_user_identification_type!= "")
-                                        $new_user->tipo_identificacion_usuario = $id_user_identification_type;
+                                        $user->tipo_identificacion_usuario = $id_user_identification_type;
                                     if($user_id_number!= "")
-                                        $new_user->identificacion_usuario = $user_id_number;
+                                        $user->identificacion_usuario = $user_id_number;
                                     if($id_city_birth != "")
-                                        $new_user->codigo_ciudad = $id_city_birth;
+                                        $user->codigo_ciudad = $id_city_birth;
                                 
                                     $password = str_random(8);
-                                    $new_user->password = Hash::make($password);
-                                    $new_user->save();
+                                    $user->password = Hash::make($password);
+                                    $user->save();
                                     
-                                    $codigo_usuario = $new_user->codigo_usuario;
+                                    $codigo_usuario = $user->codigo_usuario;
     
                                     $n_user_institution = new UsuarioInstitucion;
                                     $n_user_institution->codigo_usuario = $codigo_usuario;
