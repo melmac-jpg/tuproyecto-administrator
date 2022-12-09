@@ -5,7 +5,7 @@ namespace App\Console\Commands\Innpulsa;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
-use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto, DateTime;
+use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto, DateTime, Config;
 
 use App\Models\Seguridad\Usuario,
     App\Models\Seguridad\Rol,
