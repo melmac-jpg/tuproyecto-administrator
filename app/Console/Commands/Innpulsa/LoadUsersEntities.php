@@ -383,6 +383,7 @@ class LoadUsersEntities extends Command
         $user->biografia_usuario = $data['biografia_usuario'];
         $user->codigo_ciudad = $data['codigo_ciudad'];
         $user->tipo_usuario = Usuario::typeUser('entity');
+        $user->imagen_usuario = Config::get('tuproyecto.no_image');
         $username = TuProyecto::unwantedCharacters($data['nombre_usuario']);
         // Validate unique nickname
         $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
