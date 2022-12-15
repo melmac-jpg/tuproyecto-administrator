@@ -247,7 +247,7 @@ class ConvocatoriaController extends Controller
 					'categoriesProgram',
 					'stagesProgram',
 					'resourcesPhases',
-					'allEjes',
+					'allEjes'
 					// 'evaluador'
 				));
 	}
