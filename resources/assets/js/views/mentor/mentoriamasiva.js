@@ -63,7 +63,7 @@ app || (app = {});
 
             this.$searchState   = this.$('#codigo_estado');
             this.$formFilters   = this.$('#form-projects-filter');
-            
+
 
             // overwrite model id attribute
             this.referenceViews();
@@ -81,6 +81,7 @@ app || (app = {});
                 "<'row'<'col-sm-5'i><'col-sm-7'p>>",
                 processing: true,
                 serverSide: true,
+                // orderable: false,
                 // searching: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
@@ -101,23 +102,34 @@ app || (app = {});
                     { data: 'nombre_etapa_proyecto', name: 'nombre_etapa_proyecto' },
                     { data: 'nombre_categoria_proyecto', name: 'nombre_categoria_proyecto' }
                 ],
-                order: [
-                    [ 0, 'asc' ]
-                ],
                 columnDefs: [
                     {
                         targets: 0,
+                        orderable: false,
                         width: '8%',
                     },
                     {
                         targets: 1,
+                        orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlFull( Route.route('entidad.show', {entidad: full.nickname_usuario})) + '" title="Ver proyecto">'+full.nombre_usuario+'</a>';
                         }
                     },
                     {
+                        targets: 2,
+                        orderable: false,
+                    },
+                    {
+                        targets: 3,
+                        orderable: false,
+                    },
+                    {
+                        targets: 4,
+                        orderable: false,
+                    },
+                    {
                         targets: 5,
-                       width: '10%',
+                        width: '10%',
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -179,35 +191,35 @@ app || (app = {});
                                     'wrap': '.well',
                                     'direct': false
                                 });
-                                
+
                                 const text = data.success ? data.message : data.errors;
                                 const type = data.success ? 'success' : 'alert';
-                        
+
                                 var config = {
                                     'text': text,
                                     'type': type
                                 };
-                        
+
                                 _.extend( _this.configAlert, config );
-                        
+
                                 window.Misc.showAlertBox( _this.configAlert );
-                 
+
                             },
                             error: function ( XMLHttpRequest, textStatus, errorThrown ) {
-        
+
                                 const text = 'Contacte con el administrador';
                                 const type = 'alert';
-                        
+
                                 var config = {
                                     'text': text,
                                     'type': type
                                 };
-                        
+
                                 _.extend( _this.configAlert, config );
-                        
+
                                 window.Misc.showAlertBox( _this.configAlert );
                             }
-        
+
                         });
                     }
                 }

@@ -147,6 +147,17 @@
 		</div>
 	</div>
 
+
+	{{-- buttons acction --}}
+	<script type="text/template" id="buttons-action-tpl">
+		<div class="btn-group tp_btn-group">
+				<input
+					type="checkbox"
+					class="form-control"
+				/>
+		</div>
+	</script>
+
 	{{-- buttons templateButtonsRemoveOrganizer --}}
 	<script type="text/template" id="button-StateMentoring-tpl">
 		<% if(full.codigo_estado == 9 || full.codigo_estado == 16 ){ %>
