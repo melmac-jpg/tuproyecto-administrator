@@ -16,12 +16,16 @@ app || (app = {});
         templateConfirm: _.template( ($('#confirm-project-tpl').html() || '') ),
         templateConfirmExportData: _.template( ($('#confirm-export-data-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateItemEntity: _.template( ($('#item-entity-tpl').html() || '') ),
+
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click .btn-export': 'export_report',
             'click .success': 'onModalConfirm',
-            'click .danger': 'onModalConfirm'
+            'click .danger': 'onModalConfirm',
+
+            'change #checkbox_select_entity': 'selectedEntity'
         },
         parameters: {
             dataFilter: {}
@@ -42,6 +46,8 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+
+            this.entities = [];
 
         },
 
@@ -77,23 +83,23 @@ app || (app = {});
             var _this = this;
             this.projectsListTable = this.$projectsListTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
                 processing: true,
-                serverSide: true,
+                // serverSide: true,
                 // orderable: false,
                 // searching: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
                     url: window.Misc.urlFull( Route.route('mentorias.masivas.index') ),
-                    data: function( data ) {
-                        console.log(data);
-                        data.identificacion_usuario   = _this.$searchIdentificacion.val();
-                        data.nombre_usuario   = _this.$searchNombre.val();
-                        data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
-                        data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
-                        data.correo_electronico_emprendedor = _this.$searchEntrepreneur.val();
-                    },
+                    // data: function( data ) {
+                    //     console.log(data);
+                    //     data.identificacion_usuario   = _this.$searchIdentificacion.val();
+                    //     data.nombre_usuario   = _this.$searchNombre.val();
+                    //     data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
+                    //     data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
+                    //     data.correo_electronico_emprendedor = _this.$searchEntrepreneur.val();
+                    // },
                 },
                 columns: [
                     { data: 'identificacion_usuario', name: 'identificacion_usuario' },
@@ -102,30 +108,19 @@ app || (app = {});
                     { data: 'nombre_etapa_proyecto', name: 'nombre_etapa_proyecto' },
                     { data: 'nombre_categoria_proyecto', name: 'nombre_categoria_proyecto' }
                 ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
                 columnDefs: [
                     {
                         targets: 0,
-                        orderable: false,
                         width: '8%',
                     },
                     {
                         targets: 1,
-                        orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlFull( Route.route('entidad.show', {entidad: full.nickname_usuario})) + '" title="Ver proyecto">'+full.nombre_usuario+'</a>';
                         }
-                    },
-                    {
-                        targets: 2,
-                        orderable: false,
-                    },
-                    {
-                        targets: 3,
-                        orderable: false,
-                    },
-                    {
-                        targets: 4,
-                        orderable: false,
                     },
                     {
                         targets: 5,
@@ -133,7 +128,7 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log('Full', full)
+                            // console.log('Full', row.row)
                             return _this.templateButtonsAction( {full: full} )
                         }
                     }
@@ -180,7 +175,7 @@ app || (app = {});
                     template: this.templateConfirmExportData(),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
-                        console.log('on confirm');
+                        // console.log('on confirm');
                         $.ajax({
                           //  data: data,
                             url: window.Misc.urlFull( Route.route('entidad.reporte.index')),
@@ -304,7 +299,25 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
+        },
+
+        selectedEntity: function (e){
+            e.preventDefault();
+
+            console.log(e.currentTarget.value);
+
+            var value = e.currentTarget.value;
+            var entity = JSON.parse(value);
+            console.log(entity);
+            this.entities.push(entity);
+
+            console.log(this.entities);
+
+            this.$('.item-entity').html( this.templateItemEntity( this.entities ) );
+
+
         }
+
     });
 
 })(jQuery, this, this.document);

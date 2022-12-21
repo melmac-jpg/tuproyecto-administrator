@@ -9,7 +9,7 @@
 				<div class="clearfix"></div>
 			</div>
 			<div class="x_content ">
-				<h4>Selecciona mentor</h4>
+				<h4>1. Selecciona mentor</h4>
 				<div id="users-search-toggle" class="well">
 					{!! Form::open(array('route' => null, 'id' => 'form-user', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
 					<div class="row">
@@ -73,57 +73,8 @@
 				</div>
 			</div>
 			<div class="x_content">
-				<div id="mentor-filter-content" class="well">
-					{!! Form::open(array('route' => null,'id' => 'mentor-filter', 'class' =>'form-horizontal')) !!}
-						<div class="row">
-							<div class="col-md-6 col-sm-4 col-xs-12  col-lg-offset-3">
-								<div class="x_panel">
-									<div class="row">
-										<div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
-											<div class="control-group">
-												<div class="controls">
-													<label>Correo electrónico mentor</label>
-													<div class="input-prepend input-group">
-														<span
-															class="add-on input-group-addon tp_input-group-addon"
-															data-title="Buscador de usuarios"
-															data-field="correo_electronico_mentor_filter_data">
-															<i class="fa fa-search"></i>
-														</span>
-														<input
-															type="email"
-															name="correo_electronico"
-															id="correo_electronico_mentor_filter_data"
-															class="form-control correo_electronico_user"
-															data-name="nombre_mentor_filter_data"
-															data-role="mentor"
-														/>
-													</div>
-												</div>
-											</div>
-										</div>
-										<div class="col-md-6 col-sm-7 col-xs-10">
-											<label>Nombre mentor</label>
-											<input
-												type="text"
-												name="nombre_mentor"
-												id="nombre_mentor_filter_data"
-												class="form-control"
-												readonly
-											/>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<br>
-						<div class="text-center">
-							<button type="button" class="btn btn-primary btn-search"> Buscar</button>
-							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
-						</div>
-					{!! Form::close() !!}
-				</div>
+				<h4>2. Selecciona entidades:</h4>
+				
 				<br/>
 				{{-- Lista de proyectos para procesos de mentoria --}}
 				<div class="table-responsive">
@@ -143,6 +94,45 @@
 						</tbody>
 					</table>
 				</div>
+				<br/>
+
+			</div>
+			<div class="x_content ">
+				<h4>3. Confirma entidades:</h4>
+				<div id="users-search-toggle" class="well">
+					{{-- {!! Form::open(array('route' => null, 'id' => 'form-user', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!} --}}
+					<div class="row">
+						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+							<div class="item-entity">
+								{{-- <div class="control-group"> --}}
+									{{-- <div class="controls">
+										<input
+											type="text"
+											name="correo_electronico"
+											id="correo_electronico_mentor_filter_data"
+											class="form-control"
+											data-name="nombre_mentor_filter_data"
+											data-role="mentor"
+											placeholder="hola"
+											readonly
+										/>
+									</div> --}}
+								{{-- </div> --}}
+							</div>
+						</div>
+						<div class="text-center col-md-12 col-sm-12 col-xs-12  tp_align-btn">
+							<button
+								type="submit"
+								class="btn btn-success btn-sm"
+								data-field="correo_electronico_filter_data"
+								title="Registrar mentorias">
+								<i class="fa fa-plus"></i>
+								Registrar mentorias
+							</button>
+						</div>
+					</div>
+					{{-- {!! Form::close() !!} --}}
+				</div>
 			</div>
 		</div>
 	</div>
@@ -152,10 +142,20 @@
 	<script type="text/template" id="buttons-action-tpl">
 		<div class="btn-group tp_btn-group">
 				<input
-					type="checkbox"
 					class="form-control"
+					type="checkbox"
+					id="checkbox_select_entity"
+					value="<%- JSON.stringify(full) %>"
 				/>
 		</div>
+	</script>
+
+	{{-- template item-entity --}}
+	<script type="text/template" id="item-entity-tpl">
+		<% _.each(obj, function (option) { %>
+			{{-- <option value="<%- option.id %>" <%- option.comparator ? 'selected' : '' %> ><%- option.title %></option> --}}
+			<span class="badge"><%- option.nombre_usuario %> - <%- option.nombre_founder %></span>
+		<% }); %>
 	</script>
 
 	{{-- buttons templateButtonsRemoveOrganizer --}}
