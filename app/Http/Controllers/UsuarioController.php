@@ -10,7 +10,7 @@ use App\Http\Controllers\Controller;
 
 use Illuminate\Auth\Passwords\PasswordBroker;
 
-use DB, Lang, App, Log, Hash, Input, Excel, SendEmail, Datatables, TuProyecto;
+use DB, Lang, App, Log, Hash, Input, Excel, SendEmail, Datatables, TuProyecto, Carbon\Carbon;
 
 use App\Models\Core\Persona, App\Models\Seguridad\Usuario, App\Models\Core\UsuarioInstitucion, App\Models\Seguridad\Rol, App\Models\Core\Estado;
 
@@ -206,6 +206,12 @@ class UsuarioController extends Controller
       $user = Usuario::getPersonByUser($id);
       if(!$user instanceof Usuario){
         abort(404);
+      }
+
+      if (isset($user->ultimo_ingreso_usuario)) {
+        $user->ultimo_ingreso_usuario = Carbon::createFromFormat('Y-m-d H:i:s', $user->ultimo_ingreso_usuario)->format('l jS \\of F Y h:i:s A');
+      } else {
+        $user->ultimo_ingreso_usuario = '---';
       }
 
       return view('users.detail', compact('user'));
