@@ -25,7 +25,8 @@ app || (app = {});
             'click .success': 'onModalConfirm',
             'click .danger': 'onModalConfirm',
 
-            'change #checkbox_select_entity': 'selectedEntity'
+            'change .checkbox_select_entity': 'selectedEntity',
+            'click #add_mentorships': 'addMentorships'
         },
         parameters: {
             dataFilter: {}
@@ -86,7 +87,7 @@ app || (app = {});
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
                 processing: true,
-                // serverSide: true,
+                //serverSide: true,
                 // orderable: false,
                 // searching: true,
                 language: window.Misc.dataTableES(),
@@ -128,8 +129,9 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            // console.log('Full', row.row)
-                            return _this.templateButtonsAction( {full: full} )
+                            var number_row = row.row;
+                            // console.log('Full', number_row)
+                            return _this.templateButtonsAction( {full: full, row: row} )
                         }
                     }
                 ]
@@ -304,19 +306,96 @@ app || (app = {});
         selectedEntity: function (e){
             e.preventDefault();
 
-            console.log(e.currentTarget.value);
+            // console.log(e.currentTarget.checked);
 
             var value = e.currentTarget.value;
+            // console.log(value);
             var entity = JSON.parse(value);
-            console.log(entity);
-            this.entities.push(entity);
+            var row = entity.row = e.currentTarget.id
+            // this.compararObjetos(entity, this.entities);
+            // console.log(entity);
+            
+            if (e.currentTarget.checked) {
+                this.entities.push(entity);
+            } else {
+                this.entities = this.entities.filter(function(element){
+                    // console.log(element.row);
+                    return element.row != row;
+                })
+                // console.log(this.entities);
+            }
 
-            console.log(this.entities);
+            // console.log(this.entities);
 
             this.$('.item-entity').html( this.templateItemEntity( this.entities ) );
 
+        },
 
+        addMentorships: function(e){
+            e.preventDefault();
+
+            console.log(this.entities.length);
+            
+            if (this.entities.length < 1) return;
+
+            var data = {
+                data: this.entities
+            }
+            
+            $.post(document.url + Route.route('mentorias.masivas.store'), data, function(resp) {
+                // window.Misc.setSpinner( this.$el );
+       
+                 // console.log('mentorin ', _this.mentoringSessionModel)
+                 /*_this.mentoringSessionModel.set({
+                         hour: fieldDurationHourMentoring,
+                         minutes: fieldDurationMinutesMentoring,
+                     })*/
+                 console.log(resp);
+                 const text = resp.success ? resp.message : resp.errors;
+                 const type = resp.success ? 'success' : 'alert';
+       
+                //  var config = {
+                //      'text': text,
+                //      'type': type
+                //  };
+       
+                //  _.extend( _this.configAlert, config );
+       
+                //  window.Misc.showAlertBox( _this.configAlert );
+       
+            }).success (function (data, textStatus, jqXHR ) {
+                const text = data.success ? data.message : data.errors;
+                const type = data.success ? 'success' : 'alert';
+
+                var config = {
+                    'text': text,
+                    'type': type
+                };
+
+                // _.extend( _this.configAlert, config );
+
+                // window.Misc.showAlertBox( _this.configAlert );
+
+                // _this.evaluatoritemView();
+
+            }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+
+                const text = 'Contacte con el administrador';
+                const type = 'alert';
+
+                // var config = {
+                //     'text': text,
+                //     'type': type
+                // };
+
+                // _.extend( _this.configAlert, config );
+
+                // window.Misc.showAlertBox( _this.configAlert );
+            });
+      
         }
+
+
 
     });
 

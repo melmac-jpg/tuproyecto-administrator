@@ -124,6 +124,7 @@
 							<button
 								type="submit"
 								class="btn btn-success btn-sm"
+								id="add_mentorships"
 								data-field="correo_electronico_filter_data"
 								title="Registrar mentorias">
 								<i class="fa fa-plus"></i>
@@ -142,9 +143,9 @@
 	<script type="text/template" id="buttons-action-tpl">
 		<div class="btn-group tp_btn-group">
 				<input
-					class="form-control"
+					class="form-control checkbox_select_entity"
 					type="checkbox"
-					id="checkbox_select_entity"
+					id="<%- row.row %>"
 					value="<%- JSON.stringify(full) %>"
 				/>
 		</div>
