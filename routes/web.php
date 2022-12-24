@@ -84,6 +84,9 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'store', 'show', 'destroy', 'update']]);
 	Route::get('mentoriasesiones', ['as' => 'mentoriasesiones', 'uses' => 'AsesoriaController@getSessionMentorings']);
 	Route::resource('mentorias/masivas', 'MentoriaMasivaController');
+	Route::get('mentorias/getMentor', ['as' => 'mentorias/getMentor', 'uses' => 'MentoriaMasivaController@getMentor']);
+
+
 
 	/*
 		| Prefix convocatoria
