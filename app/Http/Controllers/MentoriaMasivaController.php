@@ -10,7 +10,8 @@ use App\Models\Core\TemaMentoria,
     App\Models\Seguridad\Usuario,
     App\Models\Param\TerminosCondiciones,
     App\Models\Aprende\AsesoriaInstitucion,
-    App\Models\Core\Entidad;
+    App\Models\Core\Entidad,
+    App\Models\Core\MentoriaMasiva;
 
 
 class MentoriaMasivaController extends Controller
@@ -60,17 +61,17 @@ class MentoriaMasivaController extends Controller
             if(!$user_mentoring instanceof Usuario) {
                 abort(404);
             }
-    
+
             $entity = Entidad::getEntityUrl($request->entity);
             if(!$entity instanceof Entidad) {
                 abort(404);
             }
-    
+
             $user = Usuario::find($entity->seg_codigo_usuario);
             if(!$user instanceof Usuario) {
                 abort(404);
             }
-    
+
             // validation if mentor have mentoring active with the same project
             $validationMentoring = Asesoria::join('aprende.asesoria_institucion', 'asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
                 ->where('asesoria_institucion.codigo_institucion', session('institution')->codigo_institucion)
@@ -81,7 +82,7 @@ class MentoriaMasivaController extends Controller
             if($validationMentoring instanceof Asesoria){
                 return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
             }
-    
+
             // validate if I accept terms
             $acceptTerms = Usuario::query();
             $acceptTerms->select(
@@ -94,13 +95,13 @@ class MentoriaMasivaController extends Controller
                         WHERE terminos_condiciones.tipo_terminos ='".TerminosCondiciones::getTypeTerms('mentoring')."'
                         AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion) AS terminos_aceptados")
             );
-    
+
             $acceptTerms = $acceptTerms->first();
-    
+
             if($acceptTerms->terminos_aceptados != true){
                 return response()->json(['success' => false, 'errors' => 'El mentor no ha aceptado los Términos y Políticas de mentoria en la plataforma']);
             }
-    
+
             if($request->ajax()){
                 $asesoria = new Asesoria;
                 DB::beginTransaction();
@@ -115,7 +116,7 @@ class MentoriaMasivaController extends Controller
                     $asesoria->seg_codigo_usuario = $user_mentoring->codigo_usuario;
                     $asesoria->codigo_entidad = $entity->codigo_entidad;
                     $asesoria->save();
-    
+
                     $questionInstitution = new AsesoriaInstitucion;
                     $questionInstitution->codigo_asesoria = $asesoria->codigo_asesoria;
                     $questionInstitution->codigo_institucion = session('institution')->codigo_institucion;
@@ -133,7 +134,7 @@ class MentoriaMasivaController extends Controller
                     $data['_entity'] = ucwords(strtolower($entity->nombre_usuario));
                     $data['_desc'] = $asesoria->descripcion_asesoria;
                     SendEmail::notification($data);
-    
+
                     activity()
                         ->performedOn($entity)
                         ->withProperties([
@@ -143,7 +144,7 @@ class MentoriaMasivaController extends Controller
                                 'user_asign' => $user_mentoring->nombre_usuario
                             ] ])
                         ->log('activitylog.mentoring.created');
-    
+
                         activity()
                         ->performedOn($entity)
                         ->causedBy($user_mentoring)
@@ -156,7 +157,7 @@ class MentoriaMasivaController extends Controller
                                 'user_asign' => $user_mentoring->nombre_usuario
                             ] ])
                         ->log('activitylog.mentoring.received');
-    
+
                     $mentoring = new \stdClass();
                     $mentoring->ciudad_mentor = '';
                     $mentoring->codigo_asesoria = $asesoria->codigo_asesoria;
@@ -168,14 +169,14 @@ class MentoriaMasivaController extends Controller
                     $mentoring->codigo_estado = $questionInstitution->codigo_estado;
                     $mentoring->success = true;
                     $mentoring->message = 'Se ha creado la asesoría correctamente.';
-    
+
                     // Commit Transaction
                     DB::commit();
                     return response()->json($mentoring);
-    
+
                 }catch(\Exception $e){
                     DB::rollback();
-                    Log::error(sprintf('%s:%s', 'AsesoriaController:store', $e->getMessage()));
+                    Log::error(sprintf('%s:%s', 'MentoriaMasivaController:store', $e->getMessage()));
                     return response()->json(array('success' => false, 'errors' => trans('app.exception')));
                 }
             }
@@ -228,5 +229,29 @@ class MentoriaMasivaController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    /**
+     * get mentor de mentoria masiva
+     * @param \Illuminate\Http\Request  $request
+     * @return \App\Models\Seguridad\Usuario
+     */
+    public function getMentor(Request $request): Usuario
+    {
+        $user = Usuario::select(
+                            'codigo_usuario',
+                            'nombre_usuario',
+                            'correo_electronico',
+                            'nickname_usuario',
+                            'imagen_usuario'
+                        )
+                        ->where('correo_electronico', $request->correo_electronico)
+                        ->first();
+
+        if (!$user instanceof Usuario) {
+            Log::error(sprintf('%s:%s', 'MentoriaMasivaController:getMentor ', 'Error al recuperar Usuario'));
+        }
+
+        return $user;
     }
 }

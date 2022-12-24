@@ -17,16 +17,19 @@ app || (app = {});
         templateConfirmExportData: _.template( ($('#confirm-export-data-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateItemEntity: _.template( ($('#item-entity-tpl').html() || '') ),
+        templateMentorList : _.template( ($('#mentor-assignment-massive-list-tpl').html() || '') ),
+
 
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click .btn-export': 'export_report',
             'click .success': 'onModalConfirm',
-            'click .danger': 'onModalConfirm',
+            'click #delete-mentor': 'onDeleteMentor',
 
             'change .checkbox_select_entity': 'selectedEntity',
-            'click #add_mentorships': 'addMentorships'
+            'click #add_mentorships': 'addMentorships',
+            'submit #form-user': 'selectedMentor'
         },
         parameters: {
             dataFilter: {}
@@ -49,6 +52,10 @@ app || (app = {});
             };
 
             this.entities = [];
+
+            this.$listEvaluators = this.$('#list-mentor');
+
+
 
         },
 
@@ -81,6 +88,7 @@ app || (app = {});
          */
         referenceViews: function () {
             console.log('reference s');
+
             var _this = this;
             this.projectsListTable = this.$projectsListTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -136,6 +144,7 @@ app || (app = {});
                     }
                 ]
             });
+
         },
 
         /**
@@ -303,6 +312,30 @@ app || (app = {});
             this.acceptConfirm.render();
         },
 
+        /**
+         *  Quitar mentor de la vista
+         * @param {target event} e
+         * @returns {void}
+         */
+        onDeleteMentor: function (e){
+            e.preventDefault();
+
+            this.$listEvaluators.slideUp();
+
+            this.$listEvaluators.html('');
+
+            delete this.entities.codigo_tipo_asesoria;
+            delete this.entities.codigo_usuario_mentor;
+
+            return;
+        },
+
+        /**
+         * Controlador de eventos que se ejecuta cuando un elemento de la
+         * lista es seleccionado o deseleccionado
+         * @param {Event} e
+         * @returns {void}
+         */
         selectedEntity: function (e){
             e.preventDefault();
 
@@ -327,10 +360,16 @@ app || (app = {});
 
             // console.log(this.entities);
 
+            // actualiza el elemento HTML con la plantilla
             this.$('.item-entity').html( this.templateItemEntity( this.entities ) );
 
         },
 
+        /**
+         * agrega mentoria masiva
+         * @param {event target} e
+         * @returns respuesta del servidor
+         */
         addMentorships: function(e){
             e.preventDefault();
 
@@ -376,7 +415,7 @@ app || (app = {});
 
                 // window.Misc.showAlertBox( _this.configAlert );
 
-                // _this.evaluatoritemView();
+                // _this.mentorItemView();
 
             }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
 
@@ -393,7 +432,52 @@ app || (app = {});
                 // window.Misc.showAlertBox( _this.configAlert );
             });
       
-        }
+        },
+        /**
+         * renderiza evaluador seleccionado
+         */
+        selectedMentor: function (e) {
+            e.preventDefault();
+            var data =  window.Misc.formToJson(e.currentTarget);
+
+            this.$listEvaluators.slideUp();
+
+            this.$listEvaluators.html('');
+
+            _this = this;
+
+            $.get(document.url + Route.route('mentorias.getMentor') , data, function (resp) {
+
+            }).success (function (response, textStatus, jqXHR ) {
+                const text = response.success ? response.message : response.errors;
+                const type = response.success ? 'success' : 'alert';
+                console.log('response', response);
+
+                _this.$listEvaluators.slideDown("slow").append( _this.templateMentorList(response) );
+
+                _.extend( _this.entities, {codigo_usuario_mentor: response.codigo_usuario} );
+                _.extend( _this.entities, {codigo_tipo_asesoria: data.codigo_tipo_asesoria} );
+
+                console.log(_this.entities);
+
+            }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+
+                const text = 'Contacte con el administrador';
+                const type = 'alert';
+
+                var config = {
+                    'text': text,
+                    'type': type
+                };
+
+                _.extend( _this.configAlert, config );
+
+                window.Misc.showAlertBox( _this.configAlert );
+            });
+
+
+            return;
+        },
 
 
 

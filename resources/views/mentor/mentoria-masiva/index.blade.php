@@ -72,6 +72,20 @@
 					{!! Form::close() !!}
 				</div>
 			</div>
+			<div id="wrapper-render-users">
+				<div class="row">
+					<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+						<!-- start user -->
+						<div id="avaluator-list">
+							{{-- @include('public.noresults', ['message' => 'No hay resultados.']) --}}
+							<ul id="list-mentor" class="list-unstyled msg_list browse-list-user">
+								{{-- Render user-evaluator-list-tpl --}}
+							</ul>
+						</div>
+						<!-- end user -->
+					</div>
+				</div>
+			</div>
 			<div class="x_content">
 				<h4>2. Selecciona entidades:</h4>
 				
@@ -149,6 +163,72 @@
 					value="<%- JSON.stringify(full) %>"
 				/>
 		</div>
+	</script>
+
+	{{-- template evaluator list --}}
+	<script type="text/template" id="mentor-assignment-massive-list-tpl">
+		<% if(typeof(codigo_usuario) !== "undefined"){ %>
+			<li>
+				<div class="row">
+					<div class="col-md-10 col-sm-10 col-xs-9">
+						<div class="tp_content-list">
+							<a
+								href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>"
+								class="hover-list"
+							>
+								<span class="image">
+									<img
+										src="<%= imagen_usuario %>"
+										onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')"
+										alt="img"
+									/>
+								</span>
+								<span>
+									<span>
+										<strong class="text-capitalize"><%- nombre_usuario.toLowerCase() %></strong>
+									</span>
+									<span class="message">
+										<i class="fa fa-at"></i> <%- correo_electronico %><br>
+										<div class="tp_hide-information">
+											<i class="fa fa-user"></i> <%- nickname_usuario %>
+										</div>
+									</span>
+								</span>
+							</a>
+						</div>
+					</div>
+					<div class="col-md-2 col-sm-2 col-xs-3">
+						<div class="tp_button-group pull-right text-right">
+							<div class="btn-group tp_btn-group">
+								<button
+									type="button"
+									class="btn btn-default dropdown-toggle"
+									title="Opciones"
+									data-toggle="dropdown"
+									aria-expanded="false"
+								>
+									<i class="fa fa-ellipsis-v"></i>
+								</button>
+								<ul class="dropdown-menu dropdown-menu-right" role="menu">
+									<li>
+										<a
+											title="Eliminar usuario"
+											data-action="eliminar"
+											data-email="<%- correo_electronico %>"
+											data-name="<%- nombre_usuario %>"
+											class="danger"
+											id="delete-mentor">
+											<i class="fa fa-trash"></i>
+											Eliminar
+										</a>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</li>
+		<% } %>
 	</script>
 
 	{{-- template item-entity --}}
