@@ -150,7 +150,7 @@ class Institucion extends Model
 			$institution = self::institution('atrevetemipyme');
 		}elseif (strpos(Request::getHost(), 'rutan') !== false) {
 			$institution = self::institution('rutan');
-		}elseif (strpos(Request::getHost(), 'siinova') !== false) {
+		}elseif (strpos(Request::getHost(), 'mipymeinnovabolivar') !== false) {
 			$institution = self::institution('siinova');
 		}
 
