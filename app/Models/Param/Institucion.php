@@ -97,7 +97,9 @@ class Institucion extends Model
    		$institution = self::institution('rutan');
 		// if (strpos(Request::getHost(), 'terpel') !== falses) {
 		// 	$institution = self::institution('terpel');
-  		// }else
+  		// }elseif (strpos(Request::getHost(), 'bolivar') !== false) {
+		//	$institution = self::institution('bolivar');
+		// }
 		if (strpos(Request::getHost(), 'colabora') !== false) {
 			$institution = self::institution('colabora');
 		}elseif (strpos(Request::getHost(), 'hilandoempresa') !== false) {
@@ -126,8 +128,6 @@ class Institucion extends Model
 			$institution = self::institution('muy');
 		}elseif (strpos(Request::getHost(), 'copo') !== false) {
 			$institution = self::institution('copo');
-		}elseif (strpos(Request::getHost(), 'bolivar') !== false) {
-			$institution = self::institution('bolivar');
 		}elseif (strpos(Request::getHost(), 'compensar') !== false) {
 			$institution = self::institution('compensar');
 		}elseif (strpos(Request::getHost(), 'cenisoft') !== false) {
