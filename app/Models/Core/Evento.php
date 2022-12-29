@@ -81,9 +81,12 @@ class Evento extends BaseModel
 		}
 
 		$query = Usuario::query();
-		$query->select('usuario.nombre_usuario',  'usuario.identificacion_usuario', 'usuario.correo_electronico', 'persona.primer_apellido_persona', 'segundo_apellido_persona');
+		$query->select('usuario.nombre_usuario', 'usuario.identificacion_usuario',
+						'usuario.correo_electronico','persona.primer_apellido_persona',
+						'persona.segundo_apellido_persona', 'tipo_identificacion.nombre_tipo_identificacion');
 		$query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
 		$query->leftJoin('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->leftJoin('core.tipo_identificacion', 'tipo_identificacion.codigo_tipo_identificacion', '=', 'usuario.tipo_identificacion_usuario');
 		$query->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		$query->where('usuario.codigo_usuario', '=', $data['codigo_usuario']);
 		$user = $query->first();
@@ -100,6 +103,7 @@ class Evento extends BaseModel
 		$data_certificate['nombre_usuario_completo'] = $user->nombre_usuario.' '.$user->primer_apellido_persona.' '.$user->segundo_apellido_persona;
 		$data_certificate['nombre_usuario'] = $user->nombre_usuario.' '.$user->primer_apellido_persona;
 		$data_certificate['identificacion_usuario'] = $user->identificacion_usuario;
+		$data_certificate['nombre_tipo_identificacion'] = $user->nombre_tipo_identificacion;
 		$data_certificate['correo_electronico'] = $user->correo_electronico;
 		$data_certificate['nombre_evento'] = $event->nombre_evento;
 		$data_certificate['fecha_evento'] = $event->fecha_evento;
