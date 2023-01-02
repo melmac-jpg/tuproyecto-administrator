@@ -12,7 +12,7 @@
   </p>
   <div class="size-12">
     <p style="text-align: justify">
-      Que {{ $nombre_usuario_completo }} con {{ $nombre_tipo_identificacion }} {{ $identificacion_usuario }}, 
+      Que {{ $nombre_usuario_completo }} con {{ strtolower($nombre_tipo_identificacion) }} {{ $identificacion_usuario }}, 
       participó en el taller {{ $nombre_evento }} 
       de la Ruta de Emprendimiento realizado 
 
