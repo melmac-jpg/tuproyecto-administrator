@@ -235,7 +235,30 @@
 	<script type="text/template" id="item-entity-tpl">
 		<% _.each(obj, function (option) { %>
 			{{-- <option value="<%- option.id %>" <%- option.comparator ? 'selected' : '' %> ><%- option.title %></option> --}}
-			<span class="badge"><%- option.nombre_usuario %> - <%- option.nombre_founder %></span>
+			{{-- <span class="badge"><%- option.nombre_usuario %> - <%- option.nombre_founder %></span> --}}
+			<span class="badge rounded-pill text-bg-success position-relative">
+				<%- option.nombre_usuario %> - <%- option.nombre_founder %>
+				<button
+				  type="button"
+				  class="
+					position-absolute
+					top-0
+					start-100
+					translate-middle
+					p-1
+					badge
+					rounded-pill
+					bg-danger
+					border border-light
+					rounded-circle
+					close-button
+				  "
+				  id="close-button"
+				>
+				  &#x2718;
+				  <!-- <span class="visually-hidden">unread messages</span> -->
+				</button>
+			  </span>
 		<% }); %>
 	</script>
 
