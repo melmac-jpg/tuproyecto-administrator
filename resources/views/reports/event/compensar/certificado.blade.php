@@ -12,14 +12,14 @@
   </p>
   <div class="size-12">
     <p style="text-align: justify">
-      Que {{ $nombre_usuario_completo }} con {{ strtolower($nombre_tipo_identificacion) }} {{ $identificacion_usuario }}, 
-      participó en el taller {{ $nombre_evento }} 
-      de la Ruta de Emprendimiento realizado 
+      Que {{ strtoupper($nombre_usuario_completo) }} con {{ strtolower($nombre_tipo_identificacion) }} {{ $identificacion_usuario }},
+      participó en el taller {{ strtoupper($nombre_evento) }}
+      de la Ruta de Emprendimiento realizado
 
       @if ($fecha_evento == $fecha_fin_evento)
-        el {{ $fecha_evento }} 
+        el {{ $fecha_evento }}
       @elseif ($fecha_evento != $fecha_fin_evento)
-        del {{ $fecha_evento }} al {{ $fecha_fin_evento }} 
+        del {{ $fecha_evento }} al {{ $fecha_fin_evento }}
       @endif
 
       con una intensidad de {{ $cantidad_horas }} horas.
