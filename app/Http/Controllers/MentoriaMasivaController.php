@@ -52,17 +52,17 @@ class MentoriaMasivaController extends Controller
     public function store(Request $request)
     {
 
-        $entities = $request->all()['data'];
-        dd($entities);
+        $entities = $request['data'];
+        $mentor = $request['mentor'][0];
 
-        foreach ($entities as $key => $value) {
+        foreach ($entities as $key => $entiti) {
 
-            $user_mentoring = Usuario::getUserMail(['email' => $request->correo_electronico]);
+            $user_mentoring = Usuario::getUserMail(['email' => $mentor['correo_electronico']]);
             if(!$user_mentoring instanceof Usuario) {
                 abort(404);
             }
 
-            $entity = Entidad::getEntityUrl($request->entity);
+            $entity = Entidad::getEntityUrl($entiti['nickname_usuario']);
             if(!$entity instanceof Entidad) {
                 abort(404);
             }
@@ -79,6 +79,7 @@ class MentoriaMasivaController extends Controller
                 ->where('codigo_entidad', $entity->codigo_entidad)
                 ->where('asesoria_institucion.codigo_estado', Estado::getState('active'))
                 ->first();
+
             if($validationMentoring instanceof Asesoria){
                 return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
             }
@@ -108,7 +109,7 @@ class MentoriaMasivaController extends Controller
                 try {
                     // Asesoria
                     $asesoria->descripcion_asesoria = transtp('mentoring.description');
-                    $asesoria->codigo_tipo_asesoria = $request->codigo_tipo_asesoria;
+                    $asesoria->codigo_tipo_asesoria = $mentor['codigo_tipo_asesoria'];
                     $asesoria->codigo_estado = Estado::getState('active');
                     $asesoria->codigo_usuario = $user->codigo_usuario;
                     $asesoria->fecha_asesoria = date('Y-m-d');
@@ -168,7 +169,7 @@ class MentoriaMasivaController extends Controller
                     $mentoring->nickname_mentor = $user_mentoring->nickname_usuario;
                     $mentoring->codigo_estado = $questionInstitution->codigo_estado;
                     $mentoring->success = true;
-                    $mentoring->message = 'Se ha creado la asesoría correctamente.';
+                    $mentoring->message = 'Se ha creado las asesorías correctamente.';
 
                     // Commit Transaction
                     DB::commit();
