@@ -35739,7 +35739,7 @@ app || (app = {});
                 const text = data.success ? data.message : data.errors;
                 const type = data.success ? 'success' : 'alert';
                 console.log('success');
-                
+
                 var config = {
                     'text': text,
                     'type': type
@@ -35748,6 +35748,15 @@ app || (app = {});
                 _.extend( _this.configAlert, config );
 
                 window.Misc.showAlertBox( _this.configAlert );
+
+                //recargar datatable para limpiar checkbox
+                _this.projectsListTable.ajax.reload();
+
+                //limpiar array de entidades
+                _this.entities = [];
+
+                // actualiza el elemento HTML con la plantilla
+                _this.$('.item-entity').html( '' );
 
 
             }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
