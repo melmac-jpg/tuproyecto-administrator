@@ -120,7 +120,7 @@ class LoadUsers extends Command
                     $codigo_usuario = '';
                     $codigo_usuario_institucion = "";
                     $filter_mail = filter_var($user_email, FILTER_VALIDATE_EMAIL);
-                    
+
                     DB::beginTransaction();
                     try {
                         if($filter_mail){
@@ -147,13 +147,13 @@ class LoadUsers extends Command
                                         $user->identificacion_usuario = $user_id_number;
                                     if($id_city_birth != "")
                                         $user->codigo_ciudad = $id_city_birth;
-                                
+
                                     $password = str_random(8);
                                     $user->password = Hash::make($password);
                                     $user->save();
-                                    
+
                                     $codigo_usuario = $user->codigo_usuario;
-    
+
                                     $n_user_institution = new UsuarioInstitucion;
                                     $n_user_institution->codigo_usuario = $codigo_usuario;
                                     $n_user_institution->codigo_institucion = ID_INSTITUTION;
@@ -161,9 +161,9 @@ class LoadUsers extends Command
                                     $n_user_institution->fecha_registro_usuario = date('Y-m-d');
                                     $n_user_institution->hora_registro_usuario = date('H:m:i');
                                     $n_user_institution->save();
-    
+
                                     $id_user_institution = $n_user_institution->codigo_usuario_institucion;
-    
+
                                     $n_person = new Persona;
                                     $n_person->codigo_usuario = $codigo_usuario;
                                     $n_person->genero_persona = $id_sex;
@@ -174,7 +174,7 @@ class LoadUsers extends Command
                                     if($user_academic_level!= "")
                                         $n_person->codigo_nivel_educacion = $id_user_academic_level;
                                     $n_person->save();
-    
+
                                     $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_INSTITUTION)->where('user_id', $codigo_usuario)->first();
                                     if(!$user_rol instanceof RolUsuario) {
                                         $user_rol = new RolUsuario;
@@ -183,7 +183,7 @@ class LoadUsers extends Command
                                         $user_rol->codigo_institucion = ID_INSTITUTION;
                                         $user_rol->save();
                                     }
-    
+
                                     $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_ASSOCIATED)->where('user_id', $codigo_usuario)->first();
                                     if(!$user_rol_associated instanceof RolUsuario) {
                                         $user_rol_associated = new RolUsuario;
@@ -204,7 +204,7 @@ class LoadUsers extends Command
                             }else{
                                 //UPDATE USER
                                 $codigo_usuario = $user->codigo_usuario;
-    
+
                                 if($user_phone != "")
                                     $user->telefono_usuario = $user_phone;
                                 if($id_user_identification_type != "")
@@ -215,11 +215,11 @@ class LoadUsers extends Command
                                     $user->identificacion_usuario = $user_id_number;
                                 if($id_city_birth != "")
                                     $user->codigo_ciudad = $id_city_birth;
-                        
+
                                 $password = str_random(8);
                                 $user->password = Hash::make($password);
                                 $user->save();
-    
+
                                 $user_institution = $this->getusuarioInstitucion($codigo_usuario, ID_INSTITUTION);
                                 if(!$user_institution instanceof UsuarioInstitucion){
                                     $user_identification = $this->getIdentificationUser($user_id_number);
@@ -233,7 +233,7 @@ class LoadUsers extends Command
                                         $n_user_institution->hora_registro_usuario = date('H:m:i');
                                         $n_user_institution->save();
                                         $id_user_institution = $n_user_institution->codigo_usuario_institucion;
-    
+
                                         $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_INSTITUTION)->where('user_id', $codigo_usuario)->first();
                                         if(!$user_rol instanceof RolUsuario) {
                                             $user_rol = new RolUsuario;
@@ -242,7 +242,7 @@ class LoadUsers extends Command
                                             $user_rol->codigo_institucion = ID_INSTITUTION;
                                             $user_rol->save();
                                         }
-    
+
                                         $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_ASSOCIATED)->where('user_id', $codigo_usuario)->first();
                                         if(!$user_rol_associated instanceof RolUsuario) {
                                             $user_rol_associated = new RolUsuario;
@@ -292,7 +292,8 @@ class LoadUsers extends Command
                                 $this->inscriptionToConvocatory();
                                 array_push($history, 'Se inscribió a la convocatoria' . "\n");
                             } else {
-
+                                //
+                                Log::info("message false");
                             }
                             // Send notification to new User
                             $data = [];
@@ -318,7 +319,7 @@ class LoadUsers extends Command
                         Log::error($e->getMessage());
                         die;
                     }
-                    
+
                 } else {
                     break;
                 }
@@ -444,7 +445,7 @@ class LoadUsers extends Command
         if($data['telefono_usuario'] != '' ){
             $user->telefono_usuario = $data['telefono_usuario'];
         }
-        
+
         if($data['numero_whatsapp'] != '' ){
             $user->numero_whatsapp = $data['numero_whatsapp'];
         }
@@ -454,7 +455,7 @@ class LoadUsers extends Command
         }
 
         $user->save();
-        
+
         //user Institution
         $userInstitution = new UsuarioInstitucion;
         $userInstitution->codigo_usuario = $user->codigo_usuario;
@@ -607,24 +608,24 @@ class LoadUsers extends Command
                     if (is_null($data_entity['codigo_tipo_identificacion'])) {
                         array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion_entidad incorrecto" . "\n");
                     }
-        
+
                     if (empty($data_entity['identificacion_usuario'])) {
                         array_push($history, "- La fila " . ($key + 2). " tiene numero_iden_entidad incompleto" . "\n");
                     }
-                    
+
                     if (empty($data_entity['fecha_nacimiento_usuario'])) {
                         array_push($history, "- La fila " . ($key + 2). " tiene fecha_inicio_operacion incompleto" . "\n");
                     }
-        
-        
+
+
                     if (is_null($data_entity['codigo_sector_interes'])) {
                         array_push($history, "- La fila " . ($key + 2). " tiene acti_economica_entidad incorrecto" . "\n");
                     }
-        
+
                     if (is_null($data_entity['codigo_tipo_sociedad'])) {
                         array_push($history, "- La fila " . ($key + 2). " tiene naturaleza_juridica incorrecto" . "\n");
                     }
-        
+
                     if (is_null($data_entity['cubrimiento_entidad'])) {
                         array_push($history, "- La fila " . ($key + 2). " tiene tamanio_empresa incorrecto" . "\n");
                     }
@@ -632,7 +633,7 @@ class LoadUsers extends Command
                     if (empty($data_entity['numero_whatsapp'])) {
                         array_push($history, "- La fila " . ($key + 2). " tiene celular_entidad incompleto" . "\n");
                     }
-        
+
                     if (empty($data_entity['telefono_usuario'])) {
                         array_push($history, "- La fila " . ($key + 2). " tiene telefono_entidad incompleto" . "\n");
                     }
@@ -718,11 +719,11 @@ class LoadUsers extends Command
         }
     }
 
-    private function validateResponsesOfConvocatory($results): bool
+    private function validateResponsesOfConvocatory($resul): bool
     {
         Log::info('validando datos respuestas');
         $history = array();
-        foreach($results as $key => $resul){
+        // foreach($results as $key => $resul){
             //user data
             $data_user = [];
             $data_user['vive_medellin'] = $this->getIdOption($resul['vive_medellin'], 2); //OBLIGAROTIO
@@ -753,25 +754,22 @@ class LoadUsers extends Command
             $data_user['barrio_vereda_comuna_zona_empresa'] = $this->getIdOption($resul['barrio_vereda_comuna_zona_empresa'], 4); //OBLIGAROTIO
             $data_user['pertenece_sector_creativo_cultural'] = $this->getIdOption($resul['pertenece_sector_creativo_cultural'], 2); //OBLIGAROTIO
             $data_user['identificacion_iniciativa_negocio'] = $this->getIdOption($resul['identificacion_iniciativa_negocio'], 2); //OBLIGAROTIO
-            $data_user['fortalecimiento_pertinente'] = $this->getIdOption($resul['fortalecimiento_pertinente'], 2); //OBLIGAROTIO
-            $data_user['componente_tecnologico_1'] = $this->getIdOption($resul['componente_tecnologico_1'], 2); //OBLIGAROTIO
-            $data_user['componente_tecnologico_2'] = $this->getIdOption($resul['componente_tecnologico_2'], 2); //OBLIGAROTIO
-            $data_user['evidencia_produc_servic'] = trim($resul['evidencia_produc_servic']); //OBLIGAROTIO carga archivo
-            $data_user['componente_tecnologico_3'] = $this->getIdOption($resul['componente_tecnologico_3'], 2); //OBLIGAROTIO
-            $data_user['problema_resolvemos'] = trim($resul['problema_resolvemos']); //OBLIGAROTIO
-            $data_user['nuestra_solucion'] = trim($resul['nuestra_solucion']); //OBLIGAROTIO
+            // $data_user['fortalecimiento_pertinente'] = $this->getIdOption($resul['fortalecimiento_pertinente'], 2); //OBLIGAROTIO
+            // $data_user['componente_tecnologico_1'] = $this->getIdOption($resul['componente_tecnologico_1'], 2); //OBLIGAROTIO
+            // $data_user['componente_tecnologico_2'] = $this->getIdOption($resul['componente_tecnologico_2'], 2); //OBLIGAROTIO
+            // $data_user['nuestra_solucion'] = trim($resul['nuestra_solucion']); //OBLIGAROTIO
             $data_user['logo'] = trim($resul['logo']); //carga archivo- string
             $data_user['perfil'] = trim($resul['perfil']); //
-            $data_user['describe_mercado'] = trim($resul['describe_mercado']); //OBLIGAROTIO
-            $data_user['sectores_aplicacion'] = $this->getIdOption($resul['sectores_aplicacion'], 2); //OBLIGAROTIO
-            $data_user['subsectores_aplicacion'] = $this->getIdOption($resul['subsectores_aplicacion'], 2); //OBLIGAROTIO
-            $data_user['tamanio_mercado'] = trim($resul['tamanio_mercado']); //OBLIGAROTIO
-            $data_user['estrategia_monetizacion'] = trim($resul['estrategia_monetizacion']); //OBLIGAROTIO
-            $data_user['competencia'] = trim($resul['competencia']); //OBLIGAROTIO
-            $data_user['ventaja_competitiva'] = trim($resul['ventaja_competitiva']); //OBLIGAROTIO
-            $data_user['tipo_propiedad_intelectual'] = $this->getIdOption($resul['tipo_propiedad_intelectual'], 2); //OBLIGAROTIO
-            $data_user['acceso_mercados'] = trim($resul['acceso_mercados']); //OBLIGAROTIO
-            $data_user['necesidades_comercializacion'] = trim($resul['necesidades_comercializacion']); //OBLIGAROTIO
+            // $data_user['describe_mercado'] = trim($resul['describe_mercado']); //OBLIGAROTIO
+            // $data_user['sectores_aplicacion'] = $this->getIdOption($resul['sectores_aplicacion'], 2); //OBLIGAROTIO
+            // $data_user['subsectores_aplicacion'] = $this->getIdOption($resul['subsectores_aplicacion'], 2); //OBLIGAROTIO
+            // $data_user['tamanio_mercado'] = trim($resul['tamanio_mercado']); //OBLIGAROTIO
+            // $data_user['estrategia_monetizacion'] = trim($resul['estrategia_monetizacion']); //OBLIGAROTIO
+            // $data_user['competencia'] = trim($resul['competencia']); //OBLIGAROTIO
+            // $data_user['ventaja_competitiva'] = trim($resul['ventaja_competitiva']); //OBLIGAROTIO
+            // $data_user['tipo_propiedad_intelectual'] = $this->getIdOption($resul['tipo_propiedad_intelectual'], 2); //OBLIGAROTIO
+            // $data_user['acceso_mercados'] = trim($resul['acceso_mercados']); //OBLIGAROTIO
+            // $data_user['necesidades_comercializacion'] = trim($resul['necesidades_comercializacion']); //OBLIGAROTIO
             $data_user['integrante_1'] = $this->getIdOption($resul['integrante_1'], 2); //OBLIGAROTIO
             $data_user['nombre_integrante_1'] = trim($resul['nombre_integrante_1']); //OBLIGAROTIO
             $data_user['rol_integrante_1'] = trim($resul['rol_integrante_1']); //OBLIGAROTIO
@@ -915,93 +913,127 @@ class LoadUsers extends Command
                 if (is_null($data_user['identificacion_iniciativa_negocio'])) {
                     array_push($history, "- La fila " . ($key + 2). " tiene identificacion_iniciativa_negocio incorrecto" . "\n");
                 } else {
-                    if (is_null($data_user['fortalecimiento_pertinente'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene fortalecimiento_pertinente incorrecto" . "\n");
+
+                    //si identificacion_iniciativa_negocio es 12669-Tengo una idea que quiero comenzar a explorar
+                    //entra a validar esta respuesta, fortalecimiento_pertinente
+                    //tambien entra a validar respuesta componente_tecnologico_1
+                    if ($data_user['identificacion_iniciativa_negocio'] == 12669) {
+
+                        $data_user['fortalecimiento_pertinente'] = $this->getIdOption($resul['fortalecimiento_pertinente'], 2); //OBLIGAROTIO
+                        if (is_null($data_user['fortalecimiento_pertinente'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene fortalecimiento_pertinente incorrecto" . "\n");
+                        }
+
+                        $data_user['componente_tecnologico_1'] = $this->getIdOption($resul['componente_tecnologico_1'], 2); //OBLIGAROTIO
+                        if (is_null($data_user['componente_tecnologico_1'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene componente_tecnologico_1 incorrecto" . "\n");
+                        }
                     }
 
-                    if (is_null($data_user['componente_tecnologico_1'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene componente_tecnologico_1 incorrecto" . "\n");
+
+                    if ($data_user['identificacion_iniciativa_negocio'] == 12670) {
+
+                        $data_user['componente_tecnologico_2'] = $this->getIdOption($resul['componente_tecnologico_2'], 2); //OBLIGAROTIO
+                        if (is_null($data_user['componente_tecnologico_2'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene componente_tecnologico_2 incorrecto" . "\n");
+                        }
                     }
 
-                    if (is_null($data_user['componente_tecnologico_2'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene componente_tecnologico_2 incorrecto" . "\n");
+                    if ($data_user['identificacion_iniciativa_negocio'] == 12671) {
+
+                        $data_user['evidencia_produc_servic'] = trim($resul['evidencia_produc_servic']); //OBLIGAROTIO carga archivo
+                        if (empty($data_user['evidencia_produc_servic'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene evidencia_produc_servic incorrecto" . "\n");
+                        }
+
+                        $data_user['componente_tecnologico_3'] = $this->getIdOption($resul['componente_tecnologico_3'], 2); //OBLIGAROTIO
+                        if (is_null($data_user['componente_tecnologico_3'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene componente_tecnologico_3 incorrecto" . "\n");
+                        }
+
+                        $data_user['problema_resolvemos'] = trim($resul['problema_resolvemos']); //OBLIGAROTIO
+                        if (empty($data_user['problema_resolvemos'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene problema_resolvemos incorrecto" . "\n");
+                        }
+
+                        $data_user['nuestra_solucion'] = trim($resul['nuestra_solucion']); //OBLIGAROTIO
+                        if (empty($data_user['nuestra_solucion'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene nuestra_solucion incorrecto" . "\n");
+                        }
+
+                        $data_user['describe_mercado'] = trim($resul['describe_mercado']); //OBLIGAROTIO
+                        if (empty($data_user['describe_mercado'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene describe_mercado incorrecto" . "\n");
+                        }
+
+                        $data_user['sectores_aplicacion'] = $this->getIdOption($resul['sectores_aplicacion'], 2); //OBLIGAROTIO
+                        if (is_null($data_user['sectores_aplicacion'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene sectores_aplicacion incorrecto" . "\n");
+                        }
+
+                        $data_user['subsectores_aplicacion'] = $this->getIdOption($resul['subsectores_aplicacion'], 2); //OBLIGAROTIO
+                        if (is_null($data_user['subsectores_aplicacion'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene subsectores_aplicacion incorrecto" . "\n");
+                        }
+
+                        $data_user['tamanio_mercado'] = trim($resul['tamanio_mercado']); //OBLIGAROTIO
+                        if (empty($data_user['tamanio_mercado'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene tamanio_mercado incorrecto" . "\n");
+                        }
+
+                        $data_user['estrategia_monetizacion'] = trim($resul['estrategia_monetizacion']); //OBLIGAROTIO
+                        if (empty($data_user['estrategia_monetizacion'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene estrategia_monetizacion incorrecto" . "\n");
+                        }
+
+                        $data_user['competencia'] = trim($resul['competencia']); //OBLIGAROTIO
+                        if (empty($data_user['competencia'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene competencia incorrecto" . "\n");
+                        }
+
+                        $data_user['ventaja_competitiva'] = trim($resul['ventaja_competitiva']); //OBLIGAROTIO
+                        if (empty($data_user['ventaja_competitiva'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene ventaja_competitiva incorrecto" . "\n");
+                        }
+
+                        $data_user['tipo_propiedad_intelectual'] = $this->getIdOption($resul['tipo_propiedad_intelectual'], 2); //OBLIGAROTIO
+                        if (is_null($data_user['tipo_propiedad_intelectual'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene tipo_propiedad_intelectual incorrecto" . "\n");
+                        }
+
+
+                        $data_user['acceso_mercados'] = trim($resul['acceso_mercados']); //OBLIGAROTIO
+                        if (empty($data_user['acceso_mercados'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene acceso_mercados incorrecto" . "\n");
+                        }
+
+                        $data_user['necesidades_comercializacion'] = trim($resul['necesidades_comercializacion']); //OBLIGAROTIO
+                        if (empty($data_user['necesidades_comercializacion'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene necesidades_comercializacion incorrecto" . "\n");
+                        }
+
+
                     }
 
-                    if (empty($data_user['evidencia_produc_servic'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene evidencia_produc_servic incorrecto" . "\n");
-                    }
+                    // if (is_null($data_user['subsectores_aplicacion'])) {
+                    //     array_push($history, "- La fila " . ($key + 2). " tiene subsectores_aplicacion incorrecto" . "\n");
+                    // }
 
-                    if (is_null($data_user['componente_tecnologico_3'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene componente_tecnologico_3 incorrecto" . "\n");
-                    }
+                    // if (empty($data_user['tamanio_mercado'])) {
+                    //     array_push($history, "- La fila " . ($key + 2). " tiene tamanio_mercado incorrecto" . "\n");
+                    // }
 
-                    if (empty($data_user['problema_resolvemos'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene problema_resolvemos incorrecto" . "\n");
-                    }
+                    // if (empty($data_user['estrategia_monetizacion'])) {
+                    //     array_push($history, "- La fila " . ($key + 2). " tiene estrategia_monetizacion incorrecto" . "\n");
+                    // }
 
-                    if (empty($data_user['nuestra_solucion'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene nuestra_solucion incorrecto" . "\n");
-                    }
+                    // if (empty($data_user['competencia'])) {
+                    //     array_push($history, "- La fila " . ($key + 2). " tiene competencia incorrecto" . "\n");
+                    // }
 
-                    if (empty($data_user['describe_mercado'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene describe_mercado incorrecto" . "\n");
-                    }
-
-                    if (is_null($data_user['sectores_aplicacion'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene sectores_aplicacion incorrecto" . "\n");
-                    }
-
-                    if (is_null($data_user['subsectores_aplicacion'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene subsectores_aplicacion incorrecto" . "\n");
-                    }
-
-                    if (empty($data_user['tamanio_mercado'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene tamanio_mercado incorrecto" . "\n");
-                    }
-
-                    if (empty($data_user['estrategia_monetizacion'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene estrategia_monetizacion incorrecto" . "\n");
-                    }
-
-                    if (empty($data_user['competencia'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene competencia incorrecto" . "\n");
-                    }
-
-                    if (empty($data_user['ventaja_competitiva'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene ventaja_competitiva incorrecto" . "\n");
-                    }
-
-                    if (is_null($data_user['subsectores_aplicacion'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene subsectores_aplicacion incorrecto" . "\n");
-                    }
-
-                    if (empty($data_user['tamanio_mercado'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene tamanio_mercado incorrecto" . "\n");
-                    }
-
-                    if (empty($data_user['estrategia_monetizacion'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene estrategia_monetizacion incorrecto" . "\n");
-                    }
-
-                    if (empty($data_user['competencia'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene competencia incorrecto" . "\n");
-                    }
-
-                    if (empty($data_user['ventaja_competitiva'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene ventaja_competitiva incorrecto" . "\n");
-                    }
-
-                    if (is_null($data_user['tipo_propiedad_intelectual'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene tipo_propiedad_intelectual incorrecto" . "\n");
-                    }
-
-                    if (empty($data_user['acceso_mercados'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene competencia incorrecto" . "\n");
-                    }
-
-                    if (empty($data_user['necesidades_comercializacion'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene competencia incorrecto" . "\n");
-                    }
+                    // if (empty($data_user['ventaja_competitiva'])) {
+                    //     array_push($history, "- La fila " . ($key + 2). " tiene ventaja_competitiva incorrecto" . "\n");
+                    // }
 
                 }
 
@@ -1017,19 +1049,19 @@ class LoadUsers extends Command
                         if (empty($data_user['ventas_anuales'])) {
                             array_push($history, "- La fila " . ($key + 2). " tiene ventas_anuales incorrecto" . "\n");
                         }
-    
+
                         if (empty($data_user['unidades_vendidas'])) {
                             array_push($history, "- La fila " . ($key + 2). " tiene unidades_vendidas incorrecto" . "\n");
                         }
-    
+
                         if (empty($data_user['tasa_crecimiento'])) {
                             array_push($history, "- La fila " . ($key + 2). " tiene tasa_crecimiento incorrecto" . "\n");
                         }
-    
+
                         if (empty($data_user['clientes_cautivos'])) {
                             array_push($history, "- La fila " . ($key + 2). " tiene clientes_cautivos incorrecto" . "\n");
                         }
-    
+
                         if (empty($data_user['porcentaje_recurrencia_compra'])) {
                             array_push($history, "- La fila " . ($key + 2). " tiene porcentaje_recurrencia_compra incorrecto" . "\n");
                         }
@@ -1073,17 +1105,18 @@ class LoadUsers extends Command
             \Log::info("Fin validacion datos");
 
             if (count($history) > 0) {
-                \Log::info("Hay datos incorrectos en excel, valida archivo Log en Storage/app/LogRutaN/LoarUserEntities.txt");
+                \Log::info("Hay datos incorrectos en excel");
                 return false;
             }
             \Log::info("No hay errrores en la validacion respuestas convocatoria");
             return true;
 
-        }
+        // }
     }
 
     private function inscriptionToConvocatory()
     {
         //
+        Log::info("inscriptionToConvocatory true");
     }
 }
