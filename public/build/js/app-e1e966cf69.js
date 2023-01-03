@@ -35320,6 +35320,7 @@ app || (app = {});
             };
 
             this.entities = [];
+            this.mentor = [];
 
             this.$listEvaluators = this.$('#list-mentor');
 
@@ -35615,7 +35616,7 @@ app || (app = {});
             var row = entity.row = e.currentTarget.id
             // this.compararObjetos(entity, this.entities);
             // console.log(entity);
-            
+
             if (e.currentTarget.checked) {
                 this.entities.push(entity);
             } else {
@@ -35640,69 +35641,73 @@ app || (app = {});
          */
         addMentorships: function(e){
             e.preventDefault();
+            _this = this;
+            console.log(this.entities.length , this.mentor.length);
 
-            console.log(this.entities.length);
-            
-            if (this.entities.length < 1) return;
+            if (this.entities.length < 1 || this.mentor.length < 1) return;
 
             var data = {
-                data: this.entities
+                data: this.entities,
+                mentor : this.mentor
             }
-            
+
             $.post(document.url + Route.route('mentorias.masivas.store'), data, function(resp) {
                 // window.Misc.setSpinner( this.$el );
-       
+
                  // console.log('mentorin ', _this.mentoringSessionModel)
                  /*_this.mentoringSessionModel.set({
                          hour: fieldDurationHourMentoring,
                          minutes: fieldDurationMinutesMentoring,
                      })*/
-                 console.log(resp);
-                 const text = resp.success ? resp.message : resp.errors;
-                 const type = resp.success ? 'success' : 'alert';
-       
+                  console.log(resp);
+                //  const text = resp.success ? resp.message : resp.errors;
+                //  const type = resp.success ? 'success' : 'alert';
+
                 //  var config = {
                 //      'text': text,
                 //      'type': type
                 //  };
-       
+
                 //  _.extend( _this.configAlert, config );
-       
+
                 //  window.Misc.showAlertBox( _this.configAlert );
-       
+
             }).success (function (data, textStatus, jqXHR ) {
                 const text = data.success ? data.message : data.errors;
                 const type = data.success ? 'success' : 'alert';
+                console.log('success');
+                
+                var config = {
+                    'text': text,
+                    'type': type
+                };
+
+                _.extend( _this.configAlert, config );
+
+                window.Misc.showAlertBox( _this.configAlert );
+
+
+            }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+                console.log('error');
+                const text = 'Contacte con el administrador';
+                const type = 'alert';
 
                 var config = {
                     'text': text,
                     'type': type
                 };
 
-                // _.extend( _this.configAlert, config );
+                _.extend( _this.configAlert, config );
 
-                // window.Misc.showAlertBox( _this.configAlert );
-
-                // _this.mentorItemView();
-
-            }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-
-                const text = 'Contacte con el administrador';
-                const type = 'alert';
-
-                // var config = {
-                //     'text': text,
-                //     'type': type
-                // };
-
-                // _.extend( _this.configAlert, config );
-
-                // window.Misc.showAlertBox( _this.configAlert );
+                window.Misc.showAlertBox( _this.configAlert );
             });
-      
+
         },
+
         /**
          * renderiza evaluador seleccionado
+         * @param {event target} e
+         * @returns void
          */
         selectedMentor: function (e) {
             e.preventDefault();
@@ -35723,10 +35728,16 @@ app || (app = {});
 
                 _this.$listEvaluators.slideDown("slow").append( _this.templateMentorList(response) );
 
-                _.extend( _this.entities, {codigo_usuario_mentor: response.codigo_usuario} );
-                _.extend( _this.entities, {codigo_tipo_asesoria: data.codigo_tipo_asesoria} );
-
-                console.log(_this.entities);
+                // _.extend( _this.entities, {codigo_usuario_mentor: response.codigo_usuario} );
+                // _.extend( _this.entities, {codigo_tipo_asesoria: data.codigo_tipo_asesoria} );
+                // _this.entities.push({codigo_usuario_mentor: response.codigo_usuario})
+                var dat = {
+                    codigo_usuario_mentor: response.codigo_usuario,
+                    correo_electronico: response.correo_electronico,
+                    codigo_tipo_asesoria: data.codigo_tipo_asesoria
+                }
+                _this.mentor.push(dat);
+                console.log(_this.mentor);
 
             }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
 
