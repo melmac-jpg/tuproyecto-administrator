@@ -55,6 +55,8 @@ class MentoriaMasivaController extends Controller
         $entities = $request['data'];
         $mentor = $request['mentor'][0];
 
+        $history = array();
+
         foreach ($entities as $key => $entiti) {
 
             $user_mentoring = Usuario::getUserMail(['email' => $mentor['correo_electronico']]);
@@ -72,6 +74,8 @@ class MentoriaMasivaController extends Controller
                 abort(404);
             }
 
+            //
+
             // validation if mentor have mentoring active with the same project
             $validationMentoring = Asesoria::join('aprende.asesoria_institucion', 'asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
                 ->where('asesoria_institucion.codigo_institucion', session('institution')->codigo_institucion)
@@ -81,7 +85,9 @@ class MentoriaMasivaController extends Controller
                 ->first();
 
             if($validationMentoring instanceof Asesoria){
-                return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
+                // return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
+                array_push($history, "- El mentor <b>$user_mentoring->nombre_usuario</b> tiene una asesoría activa con el proyecto <b>$entity->nombre_usuario</b>." . "\n");
+                continue;
             }
 
             // validate if I accept terms
@@ -124,17 +130,17 @@ class MentoriaMasivaController extends Controller
                     $questionInstitution->codigo_estado = Estado::getState('pending');
                     $questionInstitution->save();
                     // Send notification
-                    $data = [];
-                    $data['_template'] = 'emails.mentoring.requestprocess';
-                    $data['_inst'] = session('institution')->codigo_institucion;
-                    $data['_subject'] = transtp('mentoring.subjectApplicationProcess');
-                    $data['_to'] = $user_mentoring->correo_electronico;
-                    $data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
-                    $data['_url_action'] = sprintf("/%s/%s", 'mentoria/preguntas/aceptar', TuProyecto::encryptSrcParams([$asesoria->codigo_asesoria]));
-                    $data['_requesting'] = ucwords(strtolower($user->nombre_usuario));
-                    $data['_entity'] = ucwords(strtolower($entity->nombre_usuario));
-                    $data['_desc'] = $asesoria->descripcion_asesoria;
-                    SendEmail::notification($data);
+                    // $data = [];
+                    // $data['_template'] = 'emails.mentoring.requestprocess';
+                    // $data['_inst'] = session('institution')->codigo_institucion;
+                    // $data['_subject'] = transtp('mentoring.subjectApplicationProcess');
+                    // $data['_to'] = $user_mentoring->correo_electronico;
+                    // $data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
+                    // $data['_url_action'] = sprintf("/%s/%s", 'mentoria/preguntas/aceptar', TuProyecto::encryptSrcParams([$asesoria->codigo_asesoria]));
+                    // $data['_requesting'] = ucwords(strtolower($user->nombre_usuario));
+                    // $data['_entity'] = ucwords(strtolower($entity->nombre_usuario));
+                    // $data['_desc'] = $asesoria->descripcion_asesoria;
+                    // SendEmail::notification($data);
 
                     activity()
                         ->performedOn($entity)
@@ -159,32 +165,53 @@ class MentoriaMasivaController extends Controller
                             ] ])
                         ->log('activitylog.mentoring.received');
 
-                    $mentoring = new \stdClass();
-                    $mentoring->ciudad_mentor = '';
-                    $mentoring->codigo_asesoria = $asesoria->codigo_asesoria;
-                    $mentoring->codigo_mentor = $user_mentoring->codigo_usuario;
-                    $mentoring->imagen_mentor = $user_mentoring->imagen_usuario;
-                    $mentoring->nombre_mentor = $user_mentoring->nombre_usuario;
-                    $mentoring->correo_mentor = $user_mentoring->correo_electronico;
-                    $mentoring->nickname_mentor = $user_mentoring->nickname_usuario;
-                    $mentoring->codigo_estado = $questionInstitution->codigo_estado;
-                    $mentoring->success = true;
-                    $mentoring->message = 'Se ha creado las asesorías correctamente.';
+                    // $mentoring = new \stdClass();
+                    // $mentoring->ciudad_mentor = '';
+                    // $mentoring->codigo_asesoria = $asesoria->codigo_asesoria;
+                    // $mentoring->codigo_mentor = $user_mentoring->codigo_usuario;
+                    // $mentoring->imagen_mentor = $user_mentoring->imagen_usuario;
+                    // $mentoring->nombre_mentor = $user_mentoring->nombre_usuario;
+                    // $mentoring->correo_mentor = $user_mentoring->correo_electronico;
+                    // $mentoring->nickname_mentor = $user_mentoring->nickname_usuario;
+                    // $mentoring->codigo_estado = $questionInstitution->codigo_estado;
+                    // $mentoring->success = true;
+                    // $mentoring->message = 'Se ha creado las asesorías correctamente.';
 
                     // Commit Transaction
                     DB::commit();
-                    return response()->json($mentoring);
+                    //return response()->json($mentoring);
+                    array_push( $history, "- Empresa " . ucwords(strtolower($entity->nombre_usuario)) );
+                    continue;
 
-                }catch(\Exception $e){
+                } catch (\Exception $e) {
                     DB::rollback();
                     Log::error(sprintf('%s:%s', 'MentoriaMasivaController:store', $e->getMessage()));
                     return response()->json(array('success' => false, 'errors' => trans('app.exception')));
                 }
+            } else {
+                abort(404);
             }
-            abort(404);
         }
 
+        //send email to mentor
+        $data = [];
+        $data['_template'] = 'emails.mentoring.requestprocessmassive';
+        $data['_inst'] = session('institution')->codigo_institucion;
+        $data['_subject'] = transtp('mentoring.subjectApplicationProcess');
+        $data['_to'] = $user_mentoring->correo_electronico;
+        $data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
+        // $data['_url_action'] = sprintf("/%s/%s", 'mentoria/preguntas/aceptar', TuProyecto::encryptSrcParams([$asesoria->codigo_asesoria]));
+        // $data['_requesting'] = ucwords(strtolower($user->nombre_usuario));
+        // $data['_entity'] = ucwords(strtolower($entity->nombre_usuario));
+        $data['_history'] = $history;
+        // $data['_desc'] = $asesoria->descripcion_asesoria;
+        SendEmail::notification($data);
 
+        $mentoring = new \stdClass();
+        $mentoring->success = true;
+        $mentoring->message = 'Se han creado las asesorías correctamente.';
+
+        return response()->json($mentoring);
     }
 
     /**
