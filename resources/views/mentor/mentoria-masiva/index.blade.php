@@ -149,6 +149,17 @@
 					{{-- {!! Form::close() !!} --}}
 				</div>
 			</div>
+			<div class="x_content ">
+				<div class="col-md-12 col-sm-12 col-xs-12 text-center well">
+					<p>Lista de mentorias masivas</p>
+					<a
+						class="btn btn-success data-export-sessions"
+						href="{{ route('mentoria.masiva.lista') }}"
+						type="button">
+						Ir la lista
+					</a>
+				</div>
+			</div>
 		</div>
 	</div>
 

@@ -85,6 +85,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::get('mentoriasesiones', ['as' => 'mentoriasesiones', 'uses' => 'AsesoriaController@getSessionMentorings']);
 	Route::resource('mentorias/masivas', 'MentoriaMasivaController');
 	Route::get('mentorias/getMentor', ['as' => 'mentorias/getMentor', 'uses' => 'MentoriaMasivaController@getMentor']);
+	Route::get('mentoria/masiva/lista', 'MentoriaMasivaController@getMassiveMentoring')->name('mentoria.masiva.lista');
 
 
 

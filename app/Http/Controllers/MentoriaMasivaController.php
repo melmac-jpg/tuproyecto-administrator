@@ -282,4 +282,18 @@ class MentoriaMasivaController extends Controller
 
         return $user;
     }
+
+    /**
+     * obtener datos de taba MentoriaMasiva
+     * @param \Illuminate\Http\Request  $request
+     * @return App\Models\Core\MentoriaMasiva
+     */
+    public function getMassiveMentoring(Request $request)
+    {
+        $mentoriaMasiva = MentoriaMasiva::where('codigo_institucion', session('institution')->codigo_institucion)
+                        // ->where('codigo_asesoria', )
+                        ->get();
+
+        return view('mentor.mentoria-masiva.list', compact('mentoriaMasiva'));
+    }
 }
