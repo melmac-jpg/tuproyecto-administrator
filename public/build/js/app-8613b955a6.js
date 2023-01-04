@@ -35297,7 +35297,8 @@ app || (app = {});
 
             'change .checkbox_select_entity': 'selectedEntity',
             'click #add_mentorships': 'addMentorships',
-            'submit #form-user': 'selectedMentor'
+            'submit #form-user': 'selectedMentor',
+            // 'click #mentoria-masiva-lista': 'onViewMentoringList',
         },
         parameters: {
             dataFilter: {}
@@ -35338,6 +35339,7 @@ app || (app = {});
 
             // Initialize attributes
             this.$projectsListTable = this.$('#projects-list-table');
+            this.$mentoriaMasivaTable = this.$('#mentoria-masiva-table');
             this.$searchIdentificacion  = this.$('#numero_identificacion');
             this.$searchNombre  = this.$('#nombre_proyecto');
             this.$searchStageProyect  = this.$('#codigo_etapa_proyecto');
@@ -35580,6 +35582,17 @@ app || (app = {});
 
             this.acceptConfirm.render();
         },
+
+        /**
+         * vista de mentorias masivas creadas
+         * 
+         */
+        // onViewMentoringList: function () {
+        //     e.preventDefault();
+        //     console.log('mentoria massive');
+
+        //     var _this = this;
+        // },
 
         /**
          *  Quitar mentor de la vista
