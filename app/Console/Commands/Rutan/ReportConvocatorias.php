@@ -221,7 +221,7 @@ class ReportConvocatorias extends Command
 
                             $header[] = 'Macrosector';
                             $header[] = 'Subsector';
-                            $header[] = 'Tipo empresa/emprendimiento';
+                            $header[] = 'Tipo empresa';
 
                             $header[] = 'Productos/Servicios que ofrece';
                             $header[] = 'Número de empleados';
@@ -340,7 +340,7 @@ class ReportConvocatorias extends Command
 
                                 $record[] = $register->codigo_clase_empre_insti == 60 ? '' : $nombre_categoria_proyecto[0]; //si es empresa trae macrosector empresa
                                 $record[] = $register->codigo_clase_empre_insti == 60 ? '' : $nombre_categoria_proyecto[1]; //si es empresa trae subsector de empresa
-                                $record[] = $register->tipo_empresa; //Tipo empresa/emprendimiento
+                                $record[] = $register->codigo_clase_empre_insti == 60 ? '' : $register->tipo_empresa;; //Tipo empresa
 
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6048); // Productos/Servicios
                                 $record[] = $this->answer_written($register->codigo_usuario_encuesta, 6049); // numero empleados
@@ -384,8 +384,8 @@ class ReportConvocatorias extends Command
                                 $record[] = ''; //DIÁGNOSTICO
                                 $record[] = ''; //SEGUIMIENTO
                                 $record[] = $this->answer_select_sigle($register->codigo_usuario_encuesta, 6172); //COMO SE ENTERÓ DEL SERVICIO?'
-                                $record[] = 'SUBSECRETARIA DE CREACION Y FORTALECIMIENTO EMPRESARIAL';
-                                $record[] = 'CTI (INNOVACION)';
+                                $record[] = 'SUBSECRETARIA DE DESARROLLO ECONÓMICO';
+                                $record[] = 'PROGRAMA CVS 2022';
                                 $record[] = 'CORPORACIÓN RUTA N';
                                 $record[] = 'TRANSFERENCIA';
                                 $record[] = 'CVS 2022';
