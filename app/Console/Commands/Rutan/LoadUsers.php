@@ -60,10 +60,13 @@ class LoadUsers extends Command
         Log::info('leyendo');
         //constants
         define("ID_INSTITUTION", Institucion::institution('rutan'));
-        define("STATUS", 8);
+        define("STATUS_ACTIVE", 8);
         define("ID_ROL_INSTITUTION", 77);
         define("ID_ROL_ASSOCIATED", 39);
         define("ID_ROL_USER", 3);
+        define("CODIGO_ENCUESTA", 249);
+        define("CODIGO_CONVOCATORIA", 634);
+
 
         $history = array();
         Excel::load('users_entity_rutan.xlsx', function($reader) use($history) {
@@ -157,7 +160,7 @@ class LoadUsers extends Command
                                     $n_user_institution = new UsuarioInstitucion;
                                     $n_user_institution->codigo_usuario = $codigo_usuario;
                                     $n_user_institution->codigo_institucion = ID_INSTITUTION;
-                                    $n_user_institution->codigo_estado = STATUS;
+                                    $n_user_institution->codigo_estado = STATUS_ACTIVE;
                                     $n_user_institution->fecha_registro_usuario = date('Y-m-d');
                                     $n_user_institution->hora_registro_usuario = date('H:m:i');
                                     $n_user_institution->save();
@@ -227,7 +230,7 @@ class LoadUsers extends Command
                                         $n_user_institution = new UsuarioInstitucion;
                                         $n_user_institution->codigo_usuario = $codigo_usuario;
                                         $n_user_institution->codigo_institucion = ID_INSTITUTION;
-                                        $n_user_institution->codigo_estado = STATUS;
+                                        $n_user_institution->codigo_estado = STATUS_ACTIVE;
                                         $n_user_institution->codigo_rol = ID_ROL_USER;
                                         $n_user_institution->fecha_registro_usuario = date('Y-m-d');
                                         $n_user_institution->hora_registro_usuario = date('H:m:i');
@@ -290,7 +293,13 @@ class LoadUsers extends Command
                                 Log::info("message true");
 
                                 //upload of convocatory responses
-                                $this->inscriptionToConvocatory();
+                                $data_for_inscription = new \stdClass();
+                                $data_for_inscription->codigo_usuario = $codigo_usuario;
+                                $data_for_inscription->codigo_encuesta = CODIGO_ENCUESTA;
+                                $data_for_inscription->codigo_convocatoria = CODIGO_CONVOCATORIA;
+                                $data_for_inscription->codigo_institucion = ID_INSTITUTION;
+
+                                $this->inscriptionToConvocatory($data_for_inscription);
                                 array_push($history, 'Se inscribió a la convocatoria' . "\n");
                             } else {
                                 
