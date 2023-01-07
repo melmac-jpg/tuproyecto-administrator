@@ -9,7 +9,10 @@ use TuProyecto, URL, Input, DB;
 use App\Models\Core\Estado,
 	App\Models\Core\PreguntaEncuesta,
 	App\Models\Seguridad\Modulo,
-	;
+	App\Models\Core\Fase,
+	App\Models\Core\EncuestaInstitucion,
+	App\Models\Core\LugarAplicacion,
+	App\Models\Param\PreguntaRegistroInstitucion;
 
 class Encuesta extends Model
 {
@@ -262,6 +265,8 @@ class Encuesta extends Model
 
 	/**
 	 * Custom resource and module.
+	 * metodo copiado de plataforma para
+	 * carga de respuestas
 	 */
 	public function getResource($request)
 	{
@@ -288,12 +293,12 @@ class Encuesta extends Model
 			// Find phase
 			$fase = Fase::where('url_fase', $request->url_fase)->first();
 			if(!$fase instanceof Fase) {
-				throw new \Exception(sprintf('%s:%s', 'Encuesta resource', "Fase url_fase $request->url_fase"));
+				throw new \Exception(sprintf('%s:%s', 'Encuesta::getResource', "Fase url_fase $request->url_fase"));
 			}
 
 			$surveyInstitution = $this->encuesta_institucion()
 									->join('core.lugar_aplicacion', 'lugar_aplicacion.codigo_lugar_aplicacion', '=', 'encuesta_institucion.codigo_lugar_aplicacion')
-									->where('codigo_institucion', RegistroSesion::getInstitution())
+									->where('codigo_institucion', $request->codigo_institucion)
 									->where('codigo_recurso', $fase->codigo_fase)
 									->where('codigo_modulo', Modulo::getModule('phases'))
 									->first();
@@ -302,15 +307,15 @@ class Encuesta extends Model
 			//
 			$surveyInstitution = $this->encuesta_institucion()
 									->join('core.lugar_aplicacion', 'lugar_aplicacion.codigo_lugar_aplicacion', '=', 'encuesta_institucion.codigo_lugar_aplicacion')
-									->where('codigo_institucion', RegistroSesion::getInstitution())
-									->where('codigo_recurso', RegistroSesion::getInstitution())
+									->where('codigo_institucion', $request->codigo_institucion)
+									->where('codigo_recurso', $request->codigo_institucion)
 									->where('codigo_modulo', Modulo::getModule( $request->module ))
 									->first();
 		}else{
 			//
 			$surveyInstitution = $this->encuesta_institucion()
 									->join('core.lugar_aplicacion', 'lugar_aplicacion.codigo_lugar_aplicacion', '=', 'encuesta_institucion.codigo_lugar_aplicacion')
-									->where('codigo_institucion', RegistroSesion::getInstitution())
+									->where('codigo_institucion', $request->codigo_institucion)
 									->first();
 		}
 
@@ -322,8 +327,6 @@ class Encuesta extends Model
 		}
 		return $response;
 	}
-
-
 
    	/**
 	 * Defining Relations

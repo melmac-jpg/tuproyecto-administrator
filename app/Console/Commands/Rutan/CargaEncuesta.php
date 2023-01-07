@@ -2,28 +2,31 @@
 
 namespace App\Console\Commands\Ruta;
 
-use App\Models\Core\Encuesta;
+use TuProyecto, DB, Log;
+use App\Models\Core\Encuesta,
+    App\Models\Core\Estado,
+    App\Models\Seguridad\Usuario,
+    App\Models\Core\UsuarioEncuesta,
+    App\Models\Core\PreguntaEncuesta,
+    App\Models\Core\RespuestaEncuesta,
+    App\Models\Core\OpcionPreguntaEncuesta;
 
 class CargaEncuesta
 {
     /**
 	 * Guarda respuestas del formulario de convocatoria.
 	 *
-	 * @param  \Illuminate\Http\Request  $request
-	 * @param  int  $codigo_encuesta
-	 * @param  int  $codigo_usuario
+	 * @param  object  $data
 	 * @return \Illuminate\Http\Response
 	 */
-	public function store( int $codigo_usuario, int $codigo_encuesta)
-	{
+	public function store($data)
+	{dd($data);
 
-        $survey = Encuesta::find($codigo_encuesta);
+        $survey = Encuesta::find($data->codigo_encuesta);
         if(!$survey instanceof Encuesta) {
-            $message = 'no se encuentra la encuesta de codigo: ' . $codigo_encuesta;
+            $message = 'no se encuentra la encuesta de codigo: ' . $data->codigo_encuesta;
             Log::error(sprintf('%s:%s', 'EncuestaController update', $message));
             throw new \Exception(sprintf('%s:%s', 'CargaEncuesta::store', "No se encuentra Encuesta"));
-            
-            tro(404, $message);
         }
 
 
@@ -31,7 +34,11 @@ class CargaEncuesta
         $response->message = $survey->respuesta_encuesta;
 
         $answers = [];
-        $questions = $survey->questions()->where('pregunta_encuesta.codigo_estado', Estado::getState('active'))->get();
+        //preguntas configuradas para la encuesta
+        //el cual es un collection
+        $questions = $survey->questions()
+                            ->where('pregunta_encuesta.codigo_estado', Estado::getState('active'))
+                            ->get();
 
         if($questions->count()) {
 
@@ -41,11 +48,11 @@ class CargaEncuesta
                 $userSurvey = $user = null;
 
                 // Before
-                $result = $survey->before($request->all());
-                if(!$result->success){
-                    Log::error(sprintf('%s:%s', 'CargaEncuesta store', $result->data));
-                    return response()->json(['success' => false, 'errors' => $result->data]);
-                }
+                // $result = $survey->before($data);
+                // if(!$result->success){
+                //     Log::error(sprintf('%s:%s', 'CargaEncuesta store', $result->data));
+                //     return response()->json(['success' => false, 'errors' => $result->data]);
+                // }
 
                 //buscar usuario por codigo usuario
                 $user = Usuario::find($codigo_usuario);
@@ -77,13 +84,18 @@ class CargaEncuesta
                 //     $user = Usuario::find($userSurvey->codigo_usuario);
 
                 // }else{
-                    $resource = $survey->getResource($request);
+                    $resource = $survey->getResource($data);
 
                     if(is_null($resource->resource) || is_null($resource->module)) {
-                        throw new \Exception(sprintf('%s:%s', 'Encuesta resource', "No es posible definir modulo ($resource->resource) y recurso ($resource->module)"));
+                        throw new \Exception(sprintf('%s:%s', 'CargaEncuesta::store', "No es posible definir modulo ($resource->resource) y recurso ($resource->module)"));
                     }
 
-                    $userSurvey = UsuarioEncuesta::where('codigo_encuesta', $survey->codigo_encuesta)->where('codigo_usuario', $user->codigo_usuario)->where('codigo_modulo', $resource->module)->where('id_recurso', $resource->resource)->where('codigo_estado', Estado::getState('active'))->first();
+                    $userSurvey = UsuarioEncuesta::where('codigo_encuesta', $survey->codigo_encuesta)
+                                                    ->where('codigo_usuario', $user->codigo_usuario)
+                                                    ->where('codigo_modulo', $resource->module)
+                                                    ->where('id_recurso', $resource->resource)
+                                                    ->where('codigo_estado', Estado::getState('active'))
+                                                    ->first();
                     if(!$userSurvey instanceof UsuarioEncuesta) {
                         $userSurvey = new UsuarioEncuesta;
                         $userSurvey->codigo_encuesta = $survey->codigo_encuesta;
@@ -99,40 +111,40 @@ class CargaEncuesta
 
 
                 if(!$userSurvey instanceof UsuarioEncuesta) {
-                    throw new \Exception(sprintf('%s:%s', 'Encuesta resource', "No es posible definir usuario encuesta"));
+                    throw new \Exception(sprintf('%s:%s', 'CargaEncuesta::store', "No es posible definir usuario encuesta"));
                 }
 
 
-                if ($survey->redirect_encuesta) {
-                    $response->redirect_to = $survey->redirect_encuesta ?: null;
-                }
+                // if ($survey->redirect_encuesta) {
+                //     $response->redirect_to = $survey->redirect_encuesta ?: null;
+                // }
 
-                if ($survey->redireccion_usuario) {
-                    $response->redirect = $survey->redireccion_usuario;
+                // if ($survey->redireccion_usuario) {
+                //     $response->redirect = $survey->redireccion_usuario;
 
-                    switch ($survey->codigo_orientacion_encuesta) {
-                        case 1:
-                            $response->orientacion = 'Entidades';
-                            $response->url_redirect = 'proyecto/'.$user->nickname_usuario.'/convocatorias#project-programs';
-                            break;
-                        case 2:
-                            $response->orientacion = 'Personas';
-                            $response->url_redirect = 'usuario/'.$user->nickname_usuario.'/convocatorias';
-                            break;
-                    }
-                } else {
-                    $response->redirect = false;
-                }
+                //     switch ($survey->codigo_orientacion_encuesta) {
+                //         case 1:
+                //             $response->orientacion = 'Entidades';
+                //             $response->url_redirect = 'proyecto/'.$user->nickname_usuario.'/convocatorias#project-programs';
+                //             break;
+                //         case 2:
+                //             $response->orientacion = 'Personas';
+                //             $response->url_redirect = 'usuario/'.$user->nickname_usuario.'/convocatorias';
+                //             break;
+                //     }
+                // } else {
+                //     $response->redirect = false;
+                // }
 
 
                 // Validations
-                $result = $survey->validate($userSurvey, $request->all());
+                // $result = $survey->validate($userSurvey, $request->all());
 
-
-                if(!$result->success){
-                    Log::error(sprintf('%s:Invalid Survey! %s', 'EncuestaController update',  $result->error));
-                    return response()->json(['success' => false,  'errors' => $result->error]);
-                }
+                //validaciones a formulario /aqui no es necesario
+                // if(!$result->success){
+                //     Log::error(sprintf('%s:Invalid Survey! %s', 'EncuestaController update',  $result->error));
+                //     return response()->json(['success' => false,  'errors' => $result->error]);
+                // }
             }catch(\Exception $e){
                 Log::error(sprintf('%s:%s', 'EncuestaController update', $e->getMessage()));
                 return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
@@ -151,19 +163,16 @@ class CargaEncuesta
                     switch ($question->tipo_pregunta_encuesta) {
                         // Case open questions
                         case PreguntaEncuesta::getType('open'):
-                            if($request->has("pregunta_$question->codigo_pregunta_encuesta"))
+                            if($data->has($question->codigo_pregunta_encuesta))
                             {
-                                $answer = RespuestaEncuesta::where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('codigo_usuario', $user->codigo_usuario)->where('codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta)->first();
+                                $answer = new RespuestaEncuesta;
+                                $answer->codigo_usuario_encuesta = $userSurvey->codigo_usuario_encuesta;
+                                $answer->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
+                                $answer->codigo_usuario = $user->codigo_usuario;
 
-                                if(!$answer instanceof RespuestaEncuesta) {
-                                    $answer = new RespuestaEncuesta;
-                                    $answer->codigo_usuario_encuesta = $userSurvey->codigo_usuario_encuesta;
-                                    $answer->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
-                                    $answer->codigo_usuario = $user->codigo_usuario;
-                                }
-
+                                //actualiza o guarda estos campos para respuesta
                                 $answer->codigo_estado = Estado::getState('active');
-                                $answer->texto_respuesta_encuesta = trim($request->input("pregunta_$question->codigo_pregunta_encuesta"));
+                                $answer->texto_respuesta_encuesta = trim($data->$question->codigo_pregunta_encuesta);
                                 $answer->periodo_respuesta_encuesta = $question->periodo_pregunta_encuesta;
                                 $answer->fecha_respuesta_encuesta = date('Y-m-d');
                                 $answer->hora_respuesta_encuesta = date('H:i:s');
@@ -184,7 +193,10 @@ class CargaEncuesta
                                     throw new \Exception(sprintf('%s:%s', 'EncuestaController update', "Error recuperando opción para $question->codigo_pregunta_encuesta single"));
                                 }
 
-                                $answer = RespuestaEncuesta::where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('codigo_usuario', $user->codigo_usuario)->where('codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta)->first();
+                                $answer = RespuestaEncuesta::where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+                                                                ->where('codigo_usuario', $user->codigo_usuario)
+                                                                ->where('codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta)
+                                                                ->first();
                                 if(!$answer instanceof RespuestaEncuesta) {
                                     $answer = new RespuestaEncuesta;
                                     $answer->codigo_usuario_encuesta = $userSurvey->codigo_usuario_encuesta;
@@ -207,14 +219,19 @@ class CargaEncuesta
 
                         // Case multiple questions
                         case PreguntaEncuesta::getType('multiple'):
-                            $choices = $question->choices()->where('opcion_encuesta.codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))->get();
+                            $choices = $question->choices()->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+                                                            ->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))
+                                                            ->get();
                             $flag = true;
 
                             $answerChoices = [];
                             foreach ($choices as $choice) {
                                 if($request->has(sprintf("pregunta_%s_opcion_%s", $question->codigo_pregunta_encuesta, $choice->codigo_opcion_encuesta))) {
                                     if($flag){
-                                        $answer = RespuestaEncuesta::where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('codigo_usuario', $user->codigo_usuario)->where('codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta)->delete();
+                                        $answer = RespuestaEncuesta::where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+                                                                        ->where('codigo_usuario', $user->codigo_usuario)
+                                                                        ->where('codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta)
+                                                                        ->delete();
                                         $flag = false;
                                     }
                                     $answer = new RespuestaEncuesta;
@@ -233,7 +250,7 @@ class CargaEncuesta
                                 }
                             }
 
-                            // Add answer response
+                        //     // Add answer response
                             if(count($answerChoices) > 0) {
                                 $answerResponse->respuesta = $answerChoices;
                                 $answers[] = $answerResponse;
@@ -242,7 +259,10 @@ class CargaEncuesta
 
                         case PreguntaEncuesta::getType('upload'):
                             if($request->has("pregunta_$question->codigo_pregunta_encuesta")) {
-                                $answer = RespuestaEncuesta::where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('codigo_usuario', $user->codigo_usuario)->where('codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta)->first();
+                                $answer = RespuestaEncuesta::where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+                                                                ->where('codigo_usuario', $user->codigo_usuario)
+                                                                ->where('codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta)
+                                                                ->first();
 
                                 if(!$answer instanceof RespuestaEncuesta) {
                                     $answer = new RespuestaEncuesta;
@@ -338,38 +358,39 @@ class CargaEncuesta
 
                 // custom actions after insert survey
 
-                if ($request->has('ended')) {
+                // if ($request->has('ended')) {
+                    //survey es instancia de Encuesta
                     $survey->callback($user, $request, $userSurvey);
                     // DB::rollback();
                     // return response()->json(['success' => false,'errors' => 'Prueba Error: ' . $total]);
-                }
+                // }
 
-                if($survey->tipo_porcentaje_avance == Encuesta::getAdvanceType('questions')) {
-                    if(Auth::check() && $userSurvey instanceof UsuarioEncuesta) {
-                        $response->total_respuestas_padre = $userSurvey->answers( ($userSurvey instanceof UsuarioEncuesta && $userSurvey->codigo_estado == Estado::getState('complete')) ? $userSurvey->codigo_version_encuesta : $survey->codigo_version_encuesta );
-                    }
-                }
+                // if($survey->tipo_porcentaje_avance == Encuesta::getAdvanceType('questions')) {
+                //     if(Auth::check() && $userSurvey instanceof UsuarioEncuesta) {
+                //         $response->total_respuestas_padre = $userSurvey->answers( ($userSurvey instanceof UsuarioEncuesta && $userSurvey->codigo_estado == Estado::getState('complete')) ? $userSurvey->codigo_version_encuesta : $survey->codigo_version_encuesta );
+                //     }
+                // }
 
-                $response->success = true;
-                $response->respuestas = $answers;
+                // $response->success = true;
+                // $response->respuestas = $answers;
 
 
                 // Commit Transaction
                 //DB::commit();
 
 
-                if ($request->has('ended')) {
-                    $survey->afterApplyDiagnostic($user, $request, $userSurvey);
+                // if ($request->has('ended')) {
+                    // $survey->afterApplyDiagnostic($user, $request, $userSurvey);
                     //Add evaluador automaticamente cuando se registra,  validamos si codigo_convocatoria existe
                     //para determinar si se està postulando a convocatoria
-                    if($request->has('codigo_convocatoria')){
-                        $this->evaluatorAssignment($userSurvey);
-                    }
+                    // if($request->has('codigo_convocatoria')){
+                    //     $this->evaluatorAssignment($userSurvey);
+                    // }
                     // DB::commit();
 
                     // DB::rollback();
                     // return response()->json(['success' => false,'errors' => 'Prueba Error: '.$respuesta]);
-                }
+                // }
 
                 DB::commit();
 
