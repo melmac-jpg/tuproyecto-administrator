@@ -23,7 +23,7 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\OcupacionPersona,
     App\Models\Param\TerminosCondiciones,
     App\Models\Seguridad\AceptacionTerminos,
-    App\Console\Commands\Ruta\CargaEncuesta;
+    App\Console\Commands\Rutan\CargaEncuesta;
 
 class LoadUsers extends Command
 {
@@ -290,7 +290,7 @@ class LoadUsers extends Command
 
                             //validate responses convocatory for register
                             $inscription = $this->validateResponsesOfConvocatory($resul);
-                            dd($inscription[1]);
+                            // dd($inscription[1]);
                             if ($inscription[0]) {
                                 Log::info("message true");
 
@@ -301,12 +301,17 @@ class LoadUsers extends Command
                                 $data_for_inscription->codigo_convocatoria = CODIGO_CONVOCATORIA;
                                 $data_for_inscription->codigo_institucion = ID_INSTITUTION;
                                 $data_for_inscription->answers_form_convocatory = $inscription[1];
+                                
+                                // dd($data_for_inscription->answers_form_convocatory[6034]);
 
                                 CargaEncuesta::store($data_for_inscription);
+
                                 array_push($history, 'Se inscribió a la convocatoria' . "\n");
+                                Log::info("Se inscribió a la convocatoria'");
                             } else {
 
                                 array_push($history, 'No Se inscribió a la convocatoria por alguna respuesta' . "\n");
+                                Log::info('No Se inscribió a la convocatoria por alguna respuesta');
                             }
                             // Send notification to new User
                             $data = [];
@@ -367,14 +372,19 @@ class LoadUsers extends Command
         return null;
     }
 
-    //get id from option
+    /**
+     * get ID's from option
+     * @param $str_id is a string
+     * @return array or null
+     */
     private function getOption($str_id)
     {
         if (strlen($str_id) < 1) return null;
 
         $str_id = explode('-', trim($str_id));
 
-        return $str_id;
+        // return $str_id;
+        return array_combine($str_id, $str_id);
     }
 
      //get date of birth

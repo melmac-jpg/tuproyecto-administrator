@@ -12,7 +12,10 @@ use App\Models\Core\Estado,
 	App\Models\Core\Fase,
 	App\Models\Core\EncuestaInstitucion,
 	App\Models\Core\LugarAplicacion,
-	App\Models\Param\PreguntaRegistroInstitucion;
+	App\Models\Param\PreguntaRegistroInstitucion,
+	App\Models\Seguridad\Usuario,
+	App\Models\Core\UsuarioEncuesta,
+	App\Models\Core\Convocatoria;
 
 class Encuesta extends Model
 {
@@ -268,7 +271,7 @@ class Encuesta extends Model
 	 * metodo copiado de plataforma para
 	 * carga de respuestas
 	 */
-	public function getResource($request)
+	public function getResource($request): Object
 	{
 		$response = new \stdClass();
 		$response->module = null;
@@ -277,7 +280,7 @@ class Encuesta extends Model
 		$surveyInstitution = null;
 
 		// Programs
-		if($request->has('codigo_convocatoria')) {
+		if(!empty($request->codigo_convocatoria)) {
 			//
 			if(!$request->codigo_convocatoria || !is_numeric($request->codigo_convocatoria)) {
 				throw new \Exception(sprintf('%s:%s', 'Encuesta::getResource', "codigo_convocatoria no es un numerico $request->codigo_convocatoria"));
@@ -289,7 +292,7 @@ class Encuesta extends Model
 									->where('codigo_modulo', Modulo::getModule('calls'))
 									->first();
 
-		}else if($request->has('url_fase')) {
+		}else if(!empty($request->url_fase)) {
 			// Find phase
 			$fase = Fase::where('url_fase', $request->url_fase)->first();
 			if(!$fase instanceof Fase) {
@@ -303,7 +306,7 @@ class Encuesta extends Model
 									->where('codigo_modulo', Modulo::getModule('phases'))
 									->first();
 
-		}else if($request->has('module')){
+		}else if(!empty($request->module)){
 			//
 			$surveyInstitution = $this->encuesta_institucion()
 									->join('core.lugar_aplicacion', 'lugar_aplicacion.codigo_lugar_aplicacion', '=', 'encuesta_institucion.codigo_lugar_aplicacion')
@@ -328,6 +331,50 @@ class Encuesta extends Model
 		return $response;
 	}
 
+	/**
+	 * Se ejecuta al completar registro de respuestas convocatoria
+	 * metodo utilizado en CargueEncuesta.
+	 * Método copiado de plataforma
+	 */
+	public function callback(Usuario $user, $data, UsuarioEncuesta $userSurvey)
+	{
+		// Calculate score survey
+		// $total_score = $this->calculateScore($userSurvey);
+
+		// Set complete user survey
+		$userSurvey->codigo_version_encuesta = $this->codigo_version_encuesta;
+		$userSurvey->codigo_estado = Estado::getState('complete');
+		// $userSurvey->puntaje_total_encuesta = $total_score;
+		$userSurvey->fecha_fin_usuario_encuesta = date('Y-m-d H:i:s');
+		$userSurvey->save();
+
+		// If survey is required for apply program
+		if($data->codigo_convocatoria)
+		{
+			$codigo_convocatoria = $data->codigo_convocatoria;
+			if(!$codigo_convocatoria || !is_numeric($codigo_convocatoria)) {
+				throw new \Exception(sprintf('%s:%s', 'Encuesta callback', "codigo_convocatoria $codigo_convocatoria"));
+			}
+
+			$call = Convocatoria::find($codigo_convocatoria);
+			if(!$call instanceof Convocatoria) {
+				throw new \Exception(sprintf('%s:%s', 'Encuesta callback', "find codigo_convocatoria $codigo_convocatoria"));
+			}
+
+			//método que permite registrar en convocatoria 
+			//y registrar en la fase
+			$call->apply($user, $userSurvey);
+
+		}
+
+		// After actions
+		// if(in_array($this->codigo_encuesta, [Terpel::$challenge])) {
+		// 	Terpel::challenge($user, $userSurvey);
+		// }
+
+		return true;
+	}
+
    	/**
 	 * Defining Relations
 	*/
@@ -343,6 +390,6 @@ class Encuesta extends Model
 
 	public function encuesta_institucion()
     {
-        return $this->hasOne('App\EncuestaInstitucion','codigo_encuesta','codigo_encuesta');
+        return $this->hasOne(EncuestaInstitucion::class,'codigo_encuesta','codigo_encuesta');
     }
 }
