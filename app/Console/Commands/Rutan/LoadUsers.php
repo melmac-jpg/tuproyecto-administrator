@@ -23,7 +23,7 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\OcupacionPersona,
     App\Models\Param\TerminosCondiciones,
     App\Models\Seguridad\AceptacionTerminos,
-    App\Console\Commands\Rutan\CargaEncuesta;
+    App\Console\Commands\LoadSurvey\CargaEncuesta;
 
 class LoadUsers extends Command
 {
@@ -333,7 +333,7 @@ class LoadUsers extends Command
                         }
                     } catch (\Exception $e) {
                         DB::rollback();
-                        Log::info('error catch');
+                        Log::info('error catch LoadUser Rutan');
                         Log::error($e->getMessage());
                         die;
                     }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands\Rutan;
+namespace App\Console\Commands\LoadSurvey;
 
 // use Illuminate\Support\Collection;
 use TuProyecto, DB, Log;
@@ -29,7 +29,7 @@ class CargaEncuesta
 	 * @return void
 	 */
 	public static function store($data)
-	{dd('hola');
+	{
 
         $survey = Encuesta::find($data->codigo_encuesta);
         if(!$survey instanceof Encuesta) {
@@ -87,6 +87,7 @@ class CargaEncuesta
 
             } catch (\Exception $e){
                 Log::error(sprintf('%s:%s', 'EncuestaController update', $e->getMessage()));
+                throw new \Exception("Error Processing Request CargaEncuesta::store try 1");
             }
 
             // Init save survey
@@ -309,6 +310,7 @@ class CargaEncuesta
 
             } catch (\Exception $e){
                 Log::error(sprintf('%s:%s', 'CargaEncuesta store', $e->getMessage()));
+                throw new \Exception("Error Processing Request CargaEncuesta::store try 2");
             }
         }
 	}

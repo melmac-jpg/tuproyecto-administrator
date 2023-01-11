@@ -15,7 +15,8 @@ use App\Models\Core\Estado,
 	App\Models\Core\Convocatoria,
 	App\Models\Core\UsuarioEncuesta,
 	App\Models\Core\RegistroConvocatoria,
-	App\Models\Core\RegistroFaseUsuario;
+	App\Models\Core\RegistroFaseUsuario,
+	App\Models\Core\Fase;
 
 class Convocatoria extends Model
 {
@@ -361,6 +362,25 @@ class Convocatoria extends Model
 		$registro_fase->hora_registro_fase_usuario = date('H:i:s');
 		$registro_fase->codigo_estado = Estado::getState('active');
 		$registro_fase->save();
+	}
+
+	public function fase_registro()
+	{
+		$query = $this->fases()
+						->where('fase.codigo_estado', Estado::getState('active'))
+						->where('fase.fase_registro', true);
+		if(!$this->permanente_convocatoria) {
+			$query->whereRaw('CURRENT_DATE between fase.fecha_inicio_fase and fase.fecha_fin_fase');
+		}
+		return $query->first();
+	}
+
+	/**
+	 * Defining Relations
+	*/
+	public function fases()
+	{
+		return $this->hasMany('App\Models\Core\Fase', 'codigo_convocatoria', 'codigo_convocatoria');
 	}
 
 }
