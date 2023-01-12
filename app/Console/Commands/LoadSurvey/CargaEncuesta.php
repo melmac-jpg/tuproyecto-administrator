@@ -232,7 +232,7 @@ class CargaEncuesta
                                         // Adjunto
                                         $attached = new Adjunto();
                                         $attached->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('document');
-                                        $attached->nombre_adjunto = urldecode(end($filename));
+                                        $attached->nombre_adjunto = urldecode(substr(end($filename), 0, 250));
                                         $attached->direccion_adjunto = $data->answers_form_convocatory[$question->codigo_pregunta_encuesta];
                                         $attached->fecha_adjunto = date('Y-m-d H:i:s');
                                         $attached->save();
@@ -247,7 +247,7 @@ class CargaEncuesta
 
                                         $attached = Adjunto::find($attachedAnswer->codigo_adjunto);
                                         if($attached instanceof Adjunto){
-                                            $attached->nombre_adjunto = urldecode(end($filename));
+                                            $attached->nombre_adjunto = urldecode(substr(end($filename), 0, 250));
                                             $attached->direccion_adjunto = $data->answers_form_convocatory[$question->codigo_pregunta_encuesta];
                                             $attached->save();
                                         }

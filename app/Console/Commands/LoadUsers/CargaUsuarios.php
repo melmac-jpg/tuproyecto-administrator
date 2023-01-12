@@ -2,19 +2,177 @@
 
 namespace App\Console\Commands\LoadUsers;
 
-use TuProyecto, DB, Log;
+use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto, DateTime, Config;
+
 use App\Models\Core\Estado,
-    App\Models\Seguridad\Usuario;
+    App\Models\Seguridad\Usuario,
+    App\Models\Core\UsuarioInstitucion,
+    App\Models\Core\Persona,
+    App\Models\Seguridad\RolUsuario,
+    App\Models\Param\TerminosCondiciones,
+    App\Models\Seguridad\AceptacionTerminos;
 
 class CargaUsuarios
 {
 
     /**
      * guarda usuarios
+     * @param  array $data_user
+     * @return Usuario
      */
-    public static function store()
+    public static function store($data_user): Usuario
+    {
+        try {
+
+            $user = new Usuario;
+            $user->correo_electronico = $data_user['correo_electronico'];
+            $user->codigo_estado = Estado::getState('active');
+            if($data_user['nombre_usuario'] != "")
+                $user->nombre_usuario = $data_user['nombre_usuario'];
+
+            if($data_user['fecha_nacimiendo'] != "")
+                $user->fecha_nacimiento_usuario = $data_user['fecha_nacimiendo'];
+
+            if($data_user['movil'] != "")
+                $user->movil_usuario = $data_user['movil'];
+
+            if($data_user['telefono'] != "")
+                $user->telefono_usuario = $data_user['telefono'];
+
+            if(!is_null($data_user['tipo_identificacion']))
+                $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
+
+            if($data_user['numero_identificacion'] != "")
+                $user->identificacion_usuario = $data_user['numero_identificacion'];
+
+            if(!is_null($data_user['ciudad_nacimiento']))
+                $user->codigo_ciudad = $data_user['ciudad_nacimiento'];
+
+            $password = str_random(8);
+            $user->password = Hash::make($password);
+            $user->save();
+
+            $n_user_institution = new UsuarioInstitucion;
+            $n_user_institution->codigo_usuario = $user->codigo_usuario;
+            $n_user_institution->codigo_institucion = $data_user['id_institucion'];
+            $n_user_institution->codigo_estado = Estado::getState('active');
+            $n_user_institution->fecha_registro_usuario = date('Y-m-d');
+            $n_user_institution->hora_registro_usuario = date('H:m:i');
+            $n_user_institution->save();
+
+            $id_user_institution = $n_user_institution->codigo_usuario_institucion;
+
+            $n_person = new Persona;
+            $n_person->codigo_usuario = $user->codigo_usuario;
+            $n_person->genero_persona = $data_user['sexo'];
+
+            if($data_user['primer_apellido'] != "")
+                $n_person->primer_apellido_persona = $data_user['primer_apellido'];
+
+            if($data_user['segundo_apellido'] != "")
+                $n_person->segundo_apellido_persona = $data_user['segundo_apellido'];
+
+            if(!is_null($data_user['nivel_academico']))
+                $n_person->codigo_nivel_educacion = $data_user['nivel_academico'];
+
+            $n_person->save();
+
+            $user_rol = RolUsuario::where('codigo_institucion', $data_user['id_institucion'])
+                                        ->where('role_id', $data_user['id_rol_institucion'])
+                                        ->where('user_id', $user->codigo_usuario)
+                                        ->first();
+
+            if(!$user_rol instanceof RolUsuario) {
+                $user_rol = new RolUsuario;
+                $user_rol->role_id = $data_user['id_rol_institucion'];
+                $user_rol->user_id = $user->codigo_usuario;
+                $user_rol->codigo_institucion = $data_user['id_institucion'];
+                $user_rol->save();
+            }
+
+            $user_rol_associated = RolUsuario::where('codigo_institucion', $data_user['id_institucion'])
+                                                ->where('role_id', $data_user['id_rol_associated'])
+                                                ->where('user_id', $user->codigo_usuario)
+                                                ->first();
+
+            if(!$user_rol_associated instanceof RolUsuario) {
+                $user_rol_associated = new RolUsuario;
+                $user_rol_associated->role_id = $data_user['id_rol_associated'];
+                $user_rol_associated->user_id = $user->codigo_usuario;
+                $user_rol_associated->codigo_institucion = $data_user['id_institucion'];
+                $user_rol_associated->save();
+            }
+
+            return $user;
+
+        } catch (\Exception $e) {
+            Log::error(sprintf('%s:%s', 'CargaUsuarios::store ', $e->getMessage()));
+            throw new \Exception("Error Processing Save User");
+        }
+
+    }
+
+    /**
+     * actualiza usuario
+     * @param  array $data_user
+     * @return int $codigo_usuario
+     */
+    public static function update($data_user)
     {
 
+    }
+
+    /**
+     * método que permite aceptar terminos y condiciones
+     * de la plataforma
+     * @param Usuario $usuario
+     * @param int $codigo_institucion
+     * @return void
+     */
+    public static function acceptTerms(Usuario $usuario, $codigo_institucion): void
+    {
+        try {
+            $userInstitution = UsuarioInstitucion::where('codigo_usuario', '=',  $usuario->codigo_usuario )
+                                                ->where('codigo_institucion', '=', $codigo_institucion)
+                                                ->first();
+            if (!$userInstitution instanceof UsuarioInstitucion) {
+                throw new \Exception("Error No se encuentra UsuarioInstitucion en acceptTerms");
+            }
+            // Terms
+            $terms = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('terms'), $codigo_institucion);
+            if($terms instanceof TerminosCondiciones) {
+                $acceptanceTerms = AceptacionTerminos::where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
+                                                    ->where('codigo_version_terminos', $terms->codigo_version_terminos)
+                                                    ->first();
+                if(!$acceptanceTerms instanceof AceptacionTerminos) {
+                    $acceptanceTerms = new AceptacionTerminos();
+                    $acceptanceTerms->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+                    $acceptanceTerms->codigo_version_terminos = $terms->codigo_version_terminos;
+                    $acceptanceTerms->codigo_estado = Estado::getState('active');
+                    $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                    $acceptanceTerms->save();
+                }
+            }
+
+            // Privacy
+            $privacy = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('privacy'), $codigo_institucion);
+            if($privacy instanceof TerminosCondiciones) {
+                $acceptanceTerms = AceptacionTerminos::where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
+                                                ->where('codigo_version_terminos', $privacy->codigo_version_terminos)
+                                                ->first();
+                if(!$acceptanceTerms instanceof AceptacionTerminos) {
+                    $acceptanceTerms = new AceptacionTerminos();
+                    $acceptanceTerms->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+                    $acceptanceTerms->codigo_version_terminos = $privacy->codigo_version_terminos;
+                    $acceptanceTerms->codigo_estado = Estado::getState('active');
+                    $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                    $acceptanceTerms->save();
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error(sprintf('%s:%s', 'CargaUsuarios::acceptTerms ', $e->getMessage()));
+            throw new \Exception("Error Processing acceptTerms");
+        }
     }
 
 }

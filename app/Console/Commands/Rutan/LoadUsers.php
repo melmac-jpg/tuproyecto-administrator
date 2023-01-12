@@ -21,9 +21,8 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\PrivacidadContenido,
     App\Models\Core\ProfesionPersona,
     App\Models\Core\OcupacionPersona,
-    App\Models\Param\TerminosCondiciones,
-    App\Models\Seguridad\AceptacionTerminos,
-    App\Console\Commands\LoadSurvey\CargaEncuesta;
+    App\Console\Commands\LoadSurvey\CargaEncuesta,
+    App\Console\Commands\LoadUsers\CargaUsuarios;
 
 class LoadUsers extends Command
 {
@@ -61,7 +60,6 @@ class LoadUsers extends Command
         Log::info('leyendo');
         //constants
         define("ID_INSTITUTION", Institucion::institution('rutan'));
-        define("STATUS_ACTIVE", 8);
         define("ID_ROL_INSTITUTION", 77);
         define("ID_ROL_ASSOCIATED", 39);
         define("ID_ROL_USER", 3);
@@ -78,24 +76,22 @@ class LoadUsers extends Command
             foreach($results as $key => $resul){
                 Log::info('registro');
                 //user data
-                $user_email = strtolower(trim($resul['correo_electronico'])); //user email
-                $user_name = trim($resul['nombre_usuario']); //user name
-                $user_first_lastname = trim($resul['primer_apellido']); //user first lastname
-                $user_second_lastname = trim($resul['segundo_apellido']); //user second lastname
-                $user_sex = trim($resul['sexo']);
-                $id_sex = $this->getIdOption($user_sex, 2); //user sex
-                $user_city_birth = trim($resul['ciudad_nacimiento']);
-                $id_city_birth =  $this->getIdOption($user_city_birth, 4); //city of birth
-                //$date_birth = substr(trim($resul['fecha_de_nacimiento']),0,10);
-                //$user_date_birth =  $this->getDateBirth($date_birth); //user date birth
-                $user_date_birth =  substr(trim($resul['fecha_de_nacimiento']),0,10); //user date birth
-                $user_identification_type = trim($resul['tipo_identificacion']);
-                $id_user_identification_type =  $this->getIdOption($user_identification_type, 2); //user type identification
-                $user_id_number = trim($resul['numero_identificacion']); //user id number
-                $user_cellphone = trim($resul['celular']); //user cellphone
-                $user_phone = trim($resul['telefono']); //user phone
-                $user_academic_level = trim($resul['nivel_academico']);
-                $id_user_academic_level =   $this->getIdOption($user_academic_level, 2);//user id academic level
+                $data_user = [];
+                $data_user['correo_electronico']    = strtolower(trim($resul['correo_electronico'])); //user email
+                $data_user['nombre_usuario']        = trim($resul['nombre_usuario']); //user name
+                $data_user['primer_apellido']       = trim($resul['primer_apellido']); //user first lastname
+                $data_user['segundo_apellido']      = trim($resul['segundo_apellido']); //user second lastname
+                $data_user['sexo']                  = $this->getIdOption(trim($resul['sexo']), 2); //user sex
+                $data_user['ciudad_nacimiento']     =  $this->getIdOption(trim($resul['ciudad_nacimiento']), 4); //city of birth
+                $data_user['fecha_nacimiendo']      =  substr(trim($resul['fecha_de_nacimiento']),0,10); //user date birth
+                $data_user['tipo_identificacion']   =  $this->getIdOption(trim($resul['tipo_identificacion']), 2); //user type identification
+                $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //user id number
+                $data_user['movil']                 = trim($resul['celular']); //user cellphone
+                $data_user['telefono']              = trim($resul['telefono']); //user phone
+                $data_user['nivel_academico']       =   $this->getIdOption(trim($resul['nivel_academico']), 2);//user id academic level
+                $data_user['id_institucion']        = ID_INSTITUTION;
+                $data_user['id_rol_institucion']    = ID_ROL_INSTITUTION;
+                $data_user['id_rol_associated']     = ID_ROL_ASSOCIATED;
 
                 //datos entidad
                 $data_entity = [];
@@ -120,105 +116,46 @@ class LoadUsers extends Command
                 $data_entity['telefono_usuario'] = trim($resul['telefono_entidad']);
                 $data_entity['numero_whatsapp'] = trim($resul['celular_entidad']);
 
-                if($user_email != ""){
+                if($data_user['correo_electronico'] != ""){
                     $codigo_usuario = '';
                     $codigo_usuario_institucion = "";
-                    $filter_mail = filter_var($user_email, FILTER_VALIDATE_EMAIL);
+                    $filter_mail = filter_var($data_user['correo_electronico'], FILTER_VALIDATE_EMAIL);
 
                     DB::beginTransaction();
                     try {
                         if($filter_mail){
                             $codigo_usuario = '';
                             $password = '';
-                            $user = $this->getEmailUsuario($user_email);
+                            $user = $this->getEmailUsuario($data_user['correo_electronico']);
                             if(!$user instanceof Usuario){
-                                $user_identification = $this->getIdentificationUser($user_id_number);
+                                $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
                                 if (!$user_identification instanceof Usuario) {
-                                    $user = new Usuario;
-                                    $user->correo_electronico = $user_email;
-                                    $user->codigo_estado = Estado::getState('active');
-                                    if($user_name!= "")
-                                        $user->nombre_usuario = $user_name;
-                                    if($user_date_birth!= "")
-                                        $user->fecha_nacimiento_usuario = $user_date_birth;
-                                    if($user_cellphone!= "")
-                                        $user->movil_usuario = $user_cellphone;
-                                    if($user_phone!= "")
-                                        $user->telefono_usuario = $user_phone;
-                                    if($id_user_identification_type!= "")
-                                        $user->tipo_identificacion_usuario = $id_user_identification_type;
-                                    if($user_id_number!= "")
-                                        $user->identificacion_usuario = $user_id_number;
-                                    if($id_city_birth != "")
-                                        $user->codigo_ciudad = $id_city_birth;
 
-                                    $password = str_random(8);
-                                    $user->password = Hash::make($password);
-                                    $user->save();
-
+                                    $user = CargaUsuarios::store($data_user);
                                     $codigo_usuario = $user->codigo_usuario;
 
-                                    $n_user_institution = new UsuarioInstitucion;
-                                    $n_user_institution->codigo_usuario = $codigo_usuario;
-                                    $n_user_institution->codigo_institucion = ID_INSTITUTION;
-                                    $n_user_institution->codigo_estado = STATUS_ACTIVE;
-                                    $n_user_institution->fecha_registro_usuario = date('Y-m-d');
-                                    $n_user_institution->hora_registro_usuario = date('H:m:i');
-                                    $n_user_institution->save();
-
-                                    $id_user_institution = $n_user_institution->codigo_usuario_institucion;
-
-                                    $n_person = new Persona;
-                                    $n_person->codigo_usuario = $codigo_usuario;
-                                    $n_person->genero_persona = $id_sex;
-                                    if($user_first_lastname!= "")
-                                        $n_person->primer_apellido_persona = $user_first_lastname;
-                                    if($user_second_lastname!= "")
-                                        $n_person->segundo_apellido_persona = $user_second_lastname;
-                                    if($user_academic_level!= "")
-                                        $n_person->codigo_nivel_educacion = $id_user_academic_level;
-                                    $n_person->save();
-
-                                    $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_INSTITUTION)->where('user_id', $codigo_usuario)->first();
-                                    if(!$user_rol instanceof RolUsuario) {
-                                        $user_rol = new RolUsuario;
-                                        $user_rol->role_id = ID_ROL_INSTITUTION;
-                                        $user_rol->user_id = $codigo_usuario;
-                                        $user_rol->codigo_institucion = ID_INSTITUTION;
-                                        $user_rol->save();
-                                    }
-
-                                    $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_ASSOCIATED)->where('user_id', $codigo_usuario)->first();
-                                    if(!$user_rol_associated instanceof RolUsuario) {
-                                        $user_rol_associated = new RolUsuario;
-                                        $user_rol_associated->role_id = ID_ROL_ASSOCIATED;
-                                        $user_rol_associated->user_id = $codigo_usuario;
-                                        $user_rol_associated->codigo_institucion = ID_INSTITUTION;
-                                        $user_rol_associated->save();
-                                    }
-
-                                    array_push($history, "- Se crea el usuario: " . $user_email ."\n");
-                                    \Log::info("Creo el usuario: " . $user_email . "\n");
+                                    array_push($history, "- Se crea el usuario: " . $data_user['correo_electronico'] ."\n");
+                                    \Log::info("Creo el usuario: " . $data_user['correo_electronico'] . "\n");
                                 } else {
                                     DB::rollback();
-                                    array_push($history, "- Usuario con codigo de identificacion : " . $user_id_number . " ya se encuentra registrado \n");
-                                    \Log::info("Usuario con codigo de identificacion : " . $user_id_number . " ya se encuentra registrado \n");
+                                    array_push($history, "- Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
+                                    \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
                                     continue;
                                 }
                             }else{
                                 //UPDATE USER
                                 $codigo_usuario = $user->codigo_usuario;
 
-                                if($user_phone != "")
-                                    $user->telefono_usuario = $user_phone;
-                                if($id_user_identification_type != "")
-                                    $user->tipo_identificacion_usuario = $id_user_identification_type;
-                                if($user_cellphone != "")
-                                    $user->movil_usuario = $user_cellphone;
-                                if($user_id_number != "")
-                                    $user->identificacion_usuario = $user_id_number;
-                                if($id_city_birth != "")
-                                    $user->codigo_ciudad = $id_city_birth;
+                                if($data_user['telefono'] != "")
+                                    $user->telefono_usuario = $data_user['telefono'];
+                                if($data_user['tipo_identificacion'] != "")
+                                    $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
+                                if($data_user['movil'] != "")
+                                    $user->movil_usuario = $data_user['movil'];
+                                if($data_user['numero_identificacion'] != "")
+                                    $user->identificacion_usuario = $data_user['numero_identificacion'];
+                                if($data_user['ciudad_nacimiento'] != "")
+                                    $user->codigo_ciudad = $data_user['ciudad_nacimiento'];
 
                                 $password = str_random(8);
                                 $user->password = Hash::make($password);
@@ -226,19 +163,22 @@ class LoadUsers extends Command
 
                                 $user_institution = $this->getusuarioInstitucion($codigo_usuario, ID_INSTITUTION);
                                 if(!$user_institution instanceof UsuarioInstitucion){
-                                    $user_identification = $this->getIdentificationUser($user_id_number);
+                                    $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
                                     if (!$user_identification instanceof Usuario) {
                                         $n_user_institution = new UsuarioInstitucion;
                                         $n_user_institution->codigo_usuario = $codigo_usuario;
                                         $n_user_institution->codigo_institucion = ID_INSTITUTION;
-                                        $n_user_institution->codigo_estado = STATUS_ACTIVE;
+                                        $n_user_institution->codigo_estado = Estado::getState('active');
                                         $n_user_institution->codigo_rol = ID_ROL_USER;
                                         $n_user_institution->fecha_registro_usuario = date('Y-m-d');
                                         $n_user_institution->hora_registro_usuario = date('H:m:i');
                                         $n_user_institution->save();
                                         $id_user_institution = $n_user_institution->codigo_usuario_institucion;
 
-                                        $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_INSTITUTION)->where('user_id', $codigo_usuario)->first();
+                                        $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
+                                                                    ->where('role_id', ID_ROL_INSTITUTION)
+                                                                    ->where('user_id', $codigo_usuario)
+                                                                    ->first();
                                         if(!$user_rol instanceof RolUsuario) {
                                             $user_rol = new RolUsuario;
                                             $user_rol->role_id = ID_ROL_INSTITUTION;
@@ -247,7 +187,10 @@ class LoadUsers extends Command
                                             $user_rol->save();
                                         }
 
-                                        $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)->where('role_id', ID_ROL_ASSOCIATED)->where('user_id', $codigo_usuario)->first();
+                                        $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
+                                                                            ->where('role_id', ID_ROL_ASSOCIATED)
+                                                                            ->where('user_id', $codigo_usuario)
+                                                                            ->first();
                                         if(!$user_rol_associated instanceof RolUsuario) {
                                             $user_rol_associated = new RolUsuario;
                                             $user_rol_associated->role_id = ID_ROL_ASSOCIATED;
@@ -256,26 +199,25 @@ class LoadUsers extends Command
                                             $user_rol_associated->save();
                                         }
 
-                                        array_push($history, "- Se actualiza el usuario: " . $user_email . "\n");
-                                        \Log::info("Actualiza el usuario: " . $user_email . "\n");
+                                        array_push($history, "- Se actualiza el usuario: " . $data_user['correo_electronico'] . "\n");
+                                        \Log::info("Actualiza el usuario: " . $data_user['correo_electronico'] . "\n");
                                     } else {
                                         DB::rollback();
-                                        array_push($history, "Usuario con codigo de identificacion : " . $user_id_number . " ya se encuentra registrado \n");
-                                        \Log::info("Usuario con codigo de identificacion : " . $user_id_number . " ya se encuentra registrado UPDATE \n");
+                                        array_push($history, "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
+                                        \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado UPDATE \n");
                                         continue;
                                     }
-                                }
-                                else{
+                                } else {
                                     $id_user_institution = $user_institution->codigo_usuario_institucion;
-                                    array_push($history, "- Usuario ya existe: " . $user_email . "\n");
-                                    \Log::info("Usuario ya existe: " . $user_email . "\n");
+                                    array_push($history, "- Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
+                                    \Log::info("Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
                                     DB::rollback();
                                     continue;
                                 }
                             }
 
-                            //accept terms
-                            $this->acceptTerms($user);
+                            //Aceptar terminos y condiciones
+                            CargaUsuarios::acceptTerms($user, ID_INSTITUTION);
 
                             //create entity
                             if (isset($codigo_usuario) && !empty($codigo_usuario)) {
@@ -316,8 +258,8 @@ class LoadUsers extends Command
                             // Send notification to new User
                             $data = [];
                             $data['_inst'] = 61;
-                            $data['_to'] = $user_email;
-                            $data['_to_name'] = ucwords(strtolower($user_name));
+                            $data['_to'] = $data_user['correo_electronico'];
+                            $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
                             $data['_subject'] = 'Confirmación de registro plataforma';
                             $data['_template'] = 'emails.user.restorepassword';
                             $data['_current_password'] = $password;
@@ -327,8 +269,8 @@ class LoadUsers extends Command
                             DB::commit();
 
                         }else{
-                            array_push($history, "Correo en formato no valido: " . $user_email . "\n");
-                            \Log::info("Formato no valido: " . $user_email . "\n");
+                            array_push($history, "Correo en formato no valido: " . $data_user['correo_electronico'] . "\n");
+                            \Log::info("Formato no valido: " . $data_user['correo_electronico'] . "\n");
                             continue;
                         }
                     } catch (\Exception $e) {
@@ -714,44 +656,6 @@ class LoadUsers extends Command
             }
             \Log::info("No hay errrores en la validacion");
             return;
-    }
-
-    private function acceptTerms(Usuario $usuario): void
-    {
-        $userInstitution = UsuarioInstitucion::where('codigo_usuario', '=',  $usuario->codigo_usuario )
-                                            ->where('codigo_institucion', '=', ID_INSTITUTION)
-                                            ->first();
-        // Terms
-        $terms = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('terms'), ID_INSTITUTION);
-        if($terms instanceof TerminosCondiciones) {
-            $acceptanceTerms = AceptacionTerminos::where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
-                                                ->where('codigo_version_terminos', $terms->codigo_version_terminos)
-                                                ->first();
-            if(!$acceptanceTerms instanceof AceptacionTerminos) {
-                $acceptanceTerms = new AceptacionTerminos();
-                $acceptanceTerms->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
-                $acceptanceTerms->codigo_version_terminos = $terms->codigo_version_terminos;
-                $acceptanceTerms->codigo_estado = Estado::getState('active');
-                $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
-                $acceptanceTerms->save();
-            }
-        }
-
-        // Privacy
-        $privacy = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('privacy'), ID_INSTITUTION);
-        if($privacy instanceof TerminosCondiciones) {
-            $acceptanceTerms = AceptacionTerminos::where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)
-                                            ->where('codigo_version_terminos', $privacy->codigo_version_terminos)
-                                            ->first();
-            if(!$acceptanceTerms instanceof AceptacionTerminos) {
-                $acceptanceTerms = new AceptacionTerminos();
-                $acceptanceTerms->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
-                $acceptanceTerms->codigo_version_terminos = $privacy->codigo_version_terminos;
-                $acceptanceTerms->codigo_estado = Estado::getState('active');
-                $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
-                $acceptanceTerms->save();
-            }
-        }
     }
 
     private function validateResponsesOfConvocatory($resul): array
