@@ -1008,7 +1008,7 @@ class LoadUsers extends Command
 
             $content = implode($history);
 
-            Storage::disk('local')->put('LogRutaN/LoarUserEntities.txt', $content);
+            Storage::disk('local')->put("LogRutaN/LoarUserEntities{$resul['correo_electronico']}.txt", $content);
 
             \Log::info("Fin validacion respuestas");
 
