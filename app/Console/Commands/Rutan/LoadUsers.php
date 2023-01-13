@@ -774,7 +774,7 @@ class LoadUsers extends Command
                 } else {
                     if (is_null($data_user[6038])) {
                         array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene empleado_actualmente incorrecto" . "\n");
-                    } else {
+                    } elseif($data_user[6038]==12238) {//12238 = si empleado actualmente
                         if (is_null($data_user[6039])) {
                             array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene nombre_empresa_labora incorrecto" . "\n");
                         }
@@ -800,7 +800,7 @@ class LoadUsers extends Command
 
                 if (is_null($data_user[6044])) {
                     array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene empresa_registrada incorrecto" . "\n");
-                } elseif($data_user[6044] == 12261) {
+                } elseif($data_user[6044] == 12261) { //12261 = Si
 
                     if (empty($data_user[6045])) {
                         array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene camara_comercio incorrecto" . "\n");
@@ -949,11 +949,11 @@ class LoadUsers extends Command
                     array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene cuenta_con_ventas incorrecto" . "\n");
                 } else {
 
-                    if ($data_user[6096] == 13031) {
+                    if ($data_user[6096] == 13031) { //13031 = No
                         if (is_null($data_user[6103])) {
                             array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene tiempo_salida_mercado incorrecto" . "\n");
                         }
-                    } elseif($data_user[6096] == 13030) {
+                    } elseif($data_user[6096] == 13030) {  //13030 = Si
                         if (empty($data_user[6097])) {
                             array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene ventas_anuales incorrecto" . "\n");
                         }
