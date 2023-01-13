@@ -52,6 +52,8 @@ class CargaUsuarios
             $user->password = Hash::make($password);
             $user->save();
 
+            $user->password = $password;
+
             $n_user_institution = new UsuarioInstitucion;
             $n_user_institution->codigo_usuario = $user->codigo_usuario;
             $n_user_institution->codigo_institucion = $data_user['id_institucion'];

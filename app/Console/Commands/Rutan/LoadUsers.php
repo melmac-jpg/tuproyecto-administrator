@@ -133,6 +133,7 @@ class LoadUsers extends Command
 
                                     $user = CargaUsuarios::store($data_user);
                                     $codigo_usuario = $user->codigo_usuario;
+                                    $password = $user->password;
 
                                     array_push($history, "- Se crea el usuario: " . $data_user['correo_electronico'] ."\n");
                                     \Log::info("Creo el usuario: " . $data_user['correo_electronico'] . "\n");
