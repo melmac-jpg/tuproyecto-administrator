@@ -287,8 +287,57 @@ class LoadUsers extends Command
                     break;
                 }
 
+                $history = [
+                    'correo'        => 
+                    'usuario'       =>
+                    'entidad'       =>
+                    'convocatoria'  =>
+                ];
+
             }
             array_push($history, "Finalizo");
+
+
+
+            $filename = sprintf('%s_%s.xlsx', 'reporte_cargue usuarios entidades respuestas', date('YmdHms'));
+            $filepath = sprintf('reports/%s/%s', ID_INSTITUTION, $filename);
+
+            $file = Excel::create($filename, function($excel) use ($dataQuery) {
+                $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
+                    $sheet->setAllBorders('thin');
+                    $array = array(
+                        'correo',
+                        'usuario',
+                        'entidad',
+                        'convocatoria'
+                    );
+
+                    $sheet->rows(array(
+                        $array,
+                    ));
+
+                    foreach ($dataQuery as $value) {
+                        $sheet->appendRow([
+                            $value->correo,
+                            $value->usuario,
+                            $value->entidad,
+                            $value->convocatoria
+                        ]);
+                    }
+
+                });
+            })->string('xlsx');
+
+            \Log::info("Termino el excel \n");
+
+            // Store file to s3
+            Storage::put($filepath, $file, 'public');
+            // File valid
+            if(!Storage::has($filepath)) {
+            throw new \Exception("Error recuperando xls reporte ($filepath).");
+            }
+            // Get url
+            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
 
             // Send notification
             $data = [];
@@ -298,6 +347,7 @@ class LoadUsers extends Command
             $data['_to_name'] = 'CENTROS DEL VALLE DEL SOFTWARE';
             $data['_subject'] = 'Carga de datos';
             $data['_template'] = 'emails.user.notificationdata';
+            $data['_url'] = $fileurl;
             $data['_history'] = $history;
 
             SendEmail::notification($data);
