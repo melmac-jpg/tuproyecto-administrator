@@ -40,6 +40,8 @@ class LoadUsers extends Command
      */
     protected $description = 'Cargue de usuarios y entidades de RutaN';
 
+    protected $LogValidateResponses = '';
+
     /**
      * Create a new command instance.
      *
@@ -772,14 +774,17 @@ class LoadUsers extends Command
                 if (is_null($data_user[6037])) {
                     array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene caracterizacion_ciudadana incorrecto" . "\n");
                 } else {
-                    if (is_null($data_user[6038])) {
-                        array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene empleado_actualmente incorrecto" . "\n");
-                    } elseif($data_user[6038]==12238) {//12238 = si empleado actualmente
-                        if (is_null($data_user[6039])) {
-                            array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene nombre_empresa_labora incorrecto" . "\n");
-                        }
-                    }
+                    if ($data_user[6037] == 12237) { //12237 emprendedor
 
+                        if (is_null($data_user[6038])) {
+                            array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene empleado_actualmente incorrecto" . "\n");
+                        } elseif($data_user[6038]==12238) {//12238 = si empleado actualmente
+                            if (is_null($data_user[6039])) {
+                                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " tiene nombre_empresa_labora incorrecto" . "\n");
+                            }
+                        }
+                        
+                    }
                 }
 
                 if (is_null($data_user[6040])) {
@@ -1006,9 +1011,9 @@ class LoadUsers extends Command
 
             }
 
-            $content = implode($history);
+            $this->LogValidateResponses .= implode($history);
 
-            Storage::disk('local')->put("LogRutaN/LoarUserEntities{$resul['correo_electronico']}.txt", $content);
+            Storage::disk('local')->put("LogRutaN/LoarUserResponses.txt", $this->LogValidateResponses);
 
             \Log::info("Fin validacion respuestas");
 
