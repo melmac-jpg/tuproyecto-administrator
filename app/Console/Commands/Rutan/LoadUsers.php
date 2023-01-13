@@ -118,180 +118,171 @@ class LoadUsers extends Command
                 $data_entity['telefono_usuario'] = trim($resul['telefono_entidad']);
                 $data_entity['numero_whatsapp'] = trim($resul['celular_entidad']);
 
-                if($data_user['correo_electronico'] != ""){
-                    $codigo_usuario = '';
-                    $codigo_usuario_institucion = "";
-                    $filter_mail = filter_var($data_user['correo_electronico'], FILTER_VALIDATE_EMAIL);
+                $codigo_usuario = '';
+                $codigo_usuario_institucion = "";
 
-                    DB::beginTransaction();
-                    try {
-                        if($filter_mail){
-                            $codigo_usuario = '';
-                            $password = '';
-                            $user = $this->getEmailUsuario($data_user['correo_electronico']);
-                            if(!$user instanceof Usuario){
+                DB::beginTransaction();
+                try {
+                        $codigo_usuario = '';
+                        $password = '';
+                        $user = $this->getEmailUsuario($data_user['correo_electronico']);
+                        if(!$user instanceof Usuario){
+                            $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
+                            if (!$user_identification instanceof Usuario) {
+
+                                $user = CargaUsuarios::store($data_user);
+                                $codigo_usuario = $user->codigo_usuario;
+                                $password = $user->password;
+
+                                array_push($history, "- Se crea el usuario: " . $data_user['correo_electronico'] ."\n");
+                                \Log::info("Creo el usuario: " . $data_user['correo_electronico'] . "\n");
+                            } else {
+                                DB::rollback();
+                                array_push($history, "- Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
+                                \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
+                                continue;
+                            }
+                        }else{
+                            //UPDATE USER
+                            $codigo_usuario = $user->codigo_usuario;
+
+                            if($data_user['telefono'] != "")
+                                $user->telefono_usuario = $data_user['telefono'];
+                            if($data_user['tipo_identificacion'] != "")
+                                $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
+                            if($data_user['movil'] != "")
+                                $user->movil_usuario = $data_user['movil'];
+                            if($data_user['numero_identificacion'] != "")
+                                $user->identificacion_usuario = $data_user['numero_identificacion'];
+                            if($data_user['ciudad_nacimiento'] != "")
+                                $user->codigo_ciudad = $data_user['ciudad_nacimiento'];
+
+                            $password = str_random(8);
+                            $user->password = Hash::make($password);
+                            $user->save();
+
+                            $user_institution = $this->getusuarioInstitucion($codigo_usuario, ID_INSTITUTION);
+                            if(!$user_institution instanceof UsuarioInstitucion){
                                 $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
                                 if (!$user_identification instanceof Usuario) {
+                                    $n_user_institution = new UsuarioInstitucion;
+                                    $n_user_institution->codigo_usuario = $codigo_usuario;
+                                    $n_user_institution->codigo_institucion = ID_INSTITUTION;
+                                    $n_user_institution->codigo_estado = Estado::getState('active');
+                                    $n_user_institution->codigo_rol = ID_ROL_USER;
+                                    $n_user_institution->fecha_registro_usuario = date('Y-m-d');
+                                    $n_user_institution->hora_registro_usuario = date('H:m:i');
+                                    $n_user_institution->save();
+                                    $id_user_institution = $n_user_institution->codigo_usuario_institucion;
 
-                                    $user = CargaUsuarios::store($data_user);
-                                    $codigo_usuario = $user->codigo_usuario;
-                                    $password = $user->password;
-
-                                    array_push($history, "- Se crea el usuario: " . $data_user['correo_electronico'] ."\n");
-                                    \Log::info("Creo el usuario: " . $data_user['correo_electronico'] . "\n");
-                                } else {
-                                    DB::rollback();
-                                    array_push($history, "- Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
-                                    \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
-                                    continue;
-                                }
-                            }else{
-                                //UPDATE USER
-                                $codigo_usuario = $user->codigo_usuario;
-
-                                if($data_user['telefono'] != "")
-                                    $user->telefono_usuario = $data_user['telefono'];
-                                if($data_user['tipo_identificacion'] != "")
-                                    $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
-                                if($data_user['movil'] != "")
-                                    $user->movil_usuario = $data_user['movil'];
-                                if($data_user['numero_identificacion'] != "")
-                                    $user->identificacion_usuario = $data_user['numero_identificacion'];
-                                if($data_user['ciudad_nacimiento'] != "")
-                                    $user->codigo_ciudad = $data_user['ciudad_nacimiento'];
-
-                                $password = str_random(8);
-                                $user->password = Hash::make($password);
-                                $user->save();
-
-                                $user_institution = $this->getusuarioInstitucion($codigo_usuario, ID_INSTITUTION);
-                                if(!$user_institution instanceof UsuarioInstitucion){
-                                    $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
-                                    if (!$user_identification instanceof Usuario) {
-                                        $n_user_institution = new UsuarioInstitucion;
-                                        $n_user_institution->codigo_usuario = $codigo_usuario;
-                                        $n_user_institution->codigo_institucion = ID_INSTITUTION;
-                                        $n_user_institution->codigo_estado = Estado::getState('active');
-                                        $n_user_institution->codigo_rol = ID_ROL_USER;
-                                        $n_user_institution->fecha_registro_usuario = date('Y-m-d');
-                                        $n_user_institution->hora_registro_usuario = date('H:m:i');
-                                        $n_user_institution->save();
-                                        $id_user_institution = $n_user_institution->codigo_usuario_institucion;
-
-                                        $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
-                                                                    ->where('role_id', ID_ROL_INSTITUTION)
-                                                                    ->where('user_id', $codigo_usuario)
-                                                                    ->first();
-                                        if(!$user_rol instanceof RolUsuario) {
-                                            $user_rol = new RolUsuario;
-                                            $user_rol->role_id = ID_ROL_INSTITUTION;
-                                            $user_rol->user_id = $codigo_usuario;
-                                            $user_rol->codigo_institucion = ID_INSTITUTION;
-                                            $user_rol->save();
-                                        }
-
-                                        $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
-                                                                            ->where('role_id', ID_ROL_ASSOCIATED)
-                                                                            ->where('user_id', $codigo_usuario)
-                                                                            ->first();
-                                        if(!$user_rol_associated instanceof RolUsuario) {
-                                            $user_rol_associated = new RolUsuario;
-                                            $user_rol_associated->role_id = ID_ROL_ASSOCIATED;
-                                            $user_rol_associated->user_id = $codigo_usuario;
-                                            $user_rol_associated->codigo_institucion = ID_INSTITUTION;
-                                            $user_rol_associated->save();
-                                        }
-
-                                        array_push($history, "- Se actualiza el usuario: " . $data_user['correo_electronico'] . "\n");
-                                        \Log::info("Actualiza el usuario: " . $data_user['correo_electronico'] . "\n");
-                                    } else {
-                                        DB::rollback();
-                                        array_push($history, "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
-                                        \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado UPDATE \n");
-                                        continue;
+                                    $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
+                                                                ->where('role_id', ID_ROL_INSTITUTION)
+                                                                ->where('user_id', $codigo_usuario)
+                                                                ->first();
+                                    if(!$user_rol instanceof RolUsuario) {
+                                        $user_rol = new RolUsuario;
+                                        $user_rol->role_id = ID_ROL_INSTITUTION;
+                                        $user_rol->user_id = $codigo_usuario;
+                                        $user_rol->codigo_institucion = ID_INSTITUTION;
+                                        $user_rol->save();
                                     }
+
+                                    $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
+                                                                        ->where('role_id', ID_ROL_ASSOCIATED)
+                                                                        ->where('user_id', $codigo_usuario)
+                                                                        ->first();
+                                    if(!$user_rol_associated instanceof RolUsuario) {
+                                        $user_rol_associated = new RolUsuario;
+                                        $user_rol_associated->role_id = ID_ROL_ASSOCIATED;
+                                        $user_rol_associated->user_id = $codigo_usuario;
+                                        $user_rol_associated->codigo_institucion = ID_INSTITUTION;
+                                        $user_rol_associated->save();
+                                    }
+
+                                    array_push($history, "- Se actualiza el usuario: " . $data_user['correo_electronico'] . "\n");
+                                    \Log::info("Actualiza el usuario: " . $data_user['correo_electronico'] . "\n");
                                 } else {
-                                    $id_user_institution = $user_institution->codigo_usuario_institucion;
-                                    array_push($history, "- Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
-                                    \Log::info("Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
                                     DB::rollback();
+                                    array_push($history, "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
+                                    \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado UPDATE \n");
                                     continue;
                                 }
-                            }
-
-                            //Aceptar terminos y condiciones
-                            CargaUsuarios::acceptTerms($user, ID_INSTITUTION);
-
-                            //create entity
-                            if (isset($codigo_usuario) && !empty($codigo_usuario)) {
-                                $response = $this->createEntity($codigo_usuario, $data_entity, ID_INSTITUTION);
-                                array_push($history, $response[1] . "\n");
-                                if (!$response[0]) {
-                                    Log::info("267");
-                                    DB::rollback();
-                                    continue;
-                                }
-                            }
-
-                            //validate responses convocatory for register
-                            $inscription = $this->validateResponsesOfConvocatory($resul);
-                            // dd($inscription[1]);
-                            if ($inscription[0]) {
-                                Log::info("message true");
-
-                                //upload of convocatory responses
-                                $data_for_inscription = new \stdClass();
-                                $data_for_inscription->codigo_usuario = $codigo_usuario;
-                                $data_for_inscription->codigo_encuesta = CODIGO_ENCUESTA;
-                                $data_for_inscription->codigo_convocatoria = CODIGO_CONVOCATORIA;
-                                $data_for_inscription->codigo_institucion = ID_INSTITUTION;
-                                $data_for_inscription->answers_form_convocatory = $inscription[1];
-                                
-                                // dd($data_for_inscription->answers_form_convocatory[6034]);
-
-                                CargaEncuesta::store($data_for_inscription);
-
-                                array_push($history, 'Se inscribió a la convocatoria' . "\n");
-                                Log::info("Se inscribió a la convocatoria'");
                             } else {
-
-                                array_push($history, 'No Se inscribió a la convocatoria por alguna respuesta' . "\n");
-                                Log::info('No Se inscribió a la convocatoria por alguna respuesta');
+                                $id_user_institution = $user_institution->codigo_usuario_institucion;
+                                array_push($history, "- Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
+                                \Log::info("Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
+                                DB::rollback();
+                                continue;
                             }
-                            // Send notification to new User
-                            $data = [];
-                            $data['_inst'] = 61;
-                            $data['_to'] = $data_user['correo_electronico'];
-                            $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
-                            $data['_subject'] = 'Confirmación de registro plataforma';
-                            $data['_template'] = 'emails.user.restorepassword';
-                            $data['_current_password'] = $password;
-                            $data['_change_password']  = '/password/email';
-                            SendEmail::notification($data);
-
-                            DB::commit();
-
-                        }else{
-                            array_push($history, "Correo en formato no valido: " . $data_user['correo_electronico'] . "\n");
-                            \Log::info("Formato no valido: " . $data_user['correo_electronico'] . "\n");
-                            continue;
                         }
-                    } catch (\Exception $e) {
-                        DB::rollback();
-                        Log::info('error catch LoadUser Rutan');
-                        Log::error($e->getMessage());
-                        die;
-                    }
 
-                } else {
-                    break;
+                        //Aceptar terminos y condiciones
+                        CargaUsuarios::acceptTerms($user, ID_INSTITUTION);
+
+                        //create entity
+                        if (isset($codigo_usuario) && !empty($codigo_usuario)) {
+                            $response = $this->createEntity($codigo_usuario, $data_entity, ID_INSTITUTION);
+                            // array_push($history, $response[1] . "\n");
+                            $log['convocatoria'] = $response[1];
+                            if (!$response[0]) {
+                                Log::info("267");
+                                DB::rollback();
+                                continue;
+                            }
+                        }
+
+                        //validate responses convocatory for register
+                        $inscription = $this->validateResponsesOfConvocatory($resul);
+                        // dd($inscription[1]);
+                        if ($inscription[0]) {
+                            Log::info("message true");
+
+                            //upload of convocatory responses
+                            $data_for_inscription = new \stdClass();
+                            $data_for_inscription->codigo_usuario = $codigo_usuario;
+                            $data_for_inscription->codigo_encuesta = CODIGO_ENCUESTA;
+                            $data_for_inscription->codigo_convocatoria = CODIGO_CONVOCATORIA;
+                            $data_for_inscription->codigo_institucion = ID_INSTITUTION;
+                            $data_for_inscription->answers_form_convocatory = $inscription[1];
+                            
+                            // dd($data_for_inscription->answers_form_convocatory[6034]);
+
+                            CargaEncuesta::store($data_for_inscription);
+
+                            // array_push($history, 'Se inscribió a la convocatoria' . "\n");
+                            $log['convocatoria'] = 'Se inscribió a la convocatoria';
+                            Log::info("Se inscribió a la convocatoria'");
+                        } else {
+
+                            // array_push($history, 'No Se inscribió a la convocatoria por alguna respuesta' . "\n");
+                            $log['convocatoria'] = 'No Se inscribió a la convocatoria por alguna respuesta';
+                            Log::info('No Se inscribió a la convocatoria por alguna respuesta');
+                        }
+                        // Send notification to new User
+                        $data = [];
+                        $data['_inst'] = ID_INSTITUTION;
+                        $data['_to'] = $data_user['correo_electronico'];
+                        $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
+                        $data['_subject'] = 'Confirmación de registro plataforma';
+                        $data['_template'] = 'emails.user.restorepassword';
+                        $data['_current_password'] = $password;
+                        $data['_change_password']  = '/password/email';
+                        SendEmail::notification($data);
+
+                        DB::commit();
+
+                } catch (\Exception $e) {
+                    DB::rollback();
+                    Log::info('error catch LoadUser Rutan');
+                    Log::error($e->getMessage());
+                    die;
                 }
 
                 $history = [
-                    'correo'        => 
-                    'usuario'       =>
-                    'entidad'       =>
-                    'convocatoria'  =>
+                    'correo'        => $data_user['correo_electronico'],
+                    'usuario'       => $log['usuario'],
+                    'entidad'       => $log['entidad'],
+                    'convocatoria'  => $log['convocatoria']
                 ];
 
             }
