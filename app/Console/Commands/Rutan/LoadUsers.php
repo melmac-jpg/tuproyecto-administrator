@@ -68,12 +68,20 @@ class LoadUsers extends Command
         define("CODIGO_ENCUESTA", 249);
         define("CODIGO_CONVOCATORIA", 634);
 
-
+        //$history guarda registro de acciones
+        //para luego enviar información por correo
         $history = array();
+
         Excel::load('users_entity_rutan.xlsx', function($reader) use($history) {
             $results = $reader->get()->toArray();
             //Valicación de datos
             $this->validateData($results);
+
+            //array log
+            $log = [];
+            $log['usuario']      = '';
+            $log['entidad']      = '';
+            $log['convocatoria'] = '';
 
             foreach($results as $key => $resul){
                 Log::info('registro');
@@ -134,12 +142,20 @@ class LoadUsers extends Command
                                 $codigo_usuario = $user->codigo_usuario;
                                 $password = $user->password;
 
-                                array_push($history, "- Se crea el usuario: " . $data_user['correo_electronico'] ."\n");
-                                \Log::info("Creo el usuario: " . $data_user['correo_electronico'] . "\n");
+                                // array_push($history, "- Se crea el usuario: " . $data_user['correo_electronico'] ."\n");
+                                $log['usuario'] = "Se crea el usuario";
+                                // \Log::info("Creo el usuario: " . $data_user['correo_electronico'] . "\n");
                             } else {
                                 DB::rollback();
-                                array_push($history, "- Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
-                                \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
+                                // array_push($history, "- Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
+                                $log['usuario'] = "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
+                                $history[] = [
+                                    'correo'        => $data_user['correo_electronico'],
+                                    'usuario'       => $log['usuario'],
+                                    'entidad'       => '',
+                                    'convocatoria'  => ''
+                                ];
+                                // \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
                                 continue;
                             }
                         }else{
@@ -199,19 +215,34 @@ class LoadUsers extends Command
                                         $user_rol_associated->save();
                                     }
 
-                                    array_push($history, "- Se actualiza el usuario: " . $data_user['correo_electronico'] . "\n");
-                                    \Log::info("Actualiza el usuario: " . $data_user['correo_electronico'] . "\n");
+                                    // array_push($history, "- Se actualiza el usuario: " . $data_user['correo_electronico'] . "\n");
+                                    $log['usuario'] = "Se actualiza el usuario";
+                                    // \Log::info("Actualiza el usuario: " . $data_user['correo_electronico'] . "\n");
                                 } else {
                                     DB::rollback();
-                                    array_push($history, "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
-                                    \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado UPDATE \n");
+                                    // array_push($history, "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
+                                    $log['usuario'] = "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
+                                    $history[] = [
+                                        'correo'        => $data_user['correo_electronico'],
+                                        'usuario'       => $log['usuario'],
+                                        'entidad'       => '',
+                                        'convocatoria'  => ''
+                                    ];
+                                    // \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado UPDATE \n");
                                     continue;
                                 }
                             } else {
                                 $id_user_institution = $user_institution->codigo_usuario_institucion;
-                                array_push($history, "- Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
-                                \Log::info("Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
+                                // array_push($history, "- Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
+                                $log['usuario'] = 'Usuario ya existe';
+                                // \Log::info("Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
                                 DB::rollback();
+                                $history[] = [
+                                    'correo'        => $data_user['correo_electronico'],
+                                    'usuario'       => $log['usuario'],
+                                    'entidad'       => '',
+                                    'convocatoria'  => ''
+                                ];
                                 continue;
                             }
                         }
@@ -223,19 +254,25 @@ class LoadUsers extends Command
                         if (isset($codigo_usuario) && !empty($codigo_usuario)) {
                             $response = $this->createEntity($codigo_usuario, $data_entity, ID_INSTITUTION);
                             // array_push($history, $response[1] . "\n");
-                            $log['convocatoria'] = $response[1];
+                            Log::warning($response[1]);
+                            $log['entidad'] = $response[1];
                             if (!$response[0]) {
-                                Log::info("267");
                                 DB::rollback();
+                                $history[] = [
+                                    'correo'        => $data_user['correo_electronico'],
+                                    'usuario'       => $log['usuario'],
+                                    'entidad'       => $log['entidad'],
+                                    'convocatoria'  => ''
+                                ];
                                 continue;
                             }
                         }
 
                         //validate responses convocatory for register
                         $inscription = $this->validateResponsesOfConvocatory($resul);
-                        // dd($inscription[1]);
+
                         if ($inscription[0]) {
-                            Log::info("message true");
+                            // Log::info("message true");
 
                             //upload of convocatory responses
                             $data_for_inscription = new \stdClass();
@@ -245,18 +282,17 @@ class LoadUsers extends Command
                             $data_for_inscription->codigo_institucion = ID_INSTITUTION;
                             $data_for_inscription->answers_form_convocatory = $inscription[1];
                             
-                            // dd($data_for_inscription->answers_form_convocatory[6034]);
 
                             CargaEncuesta::store($data_for_inscription);
 
                             // array_push($history, 'Se inscribió a la convocatoria' . "\n");
                             $log['convocatoria'] = 'Se inscribió a la convocatoria';
-                            Log::info("Se inscribió a la convocatoria'");
+                            // Log::info("Se inscribió a la convocatoria'");
                         } else {
 
                             // array_push($history, 'No Se inscribió a la convocatoria por alguna respuesta' . "\n");
                             $log['convocatoria'] = 'No Se inscribió a la convocatoria por alguna respuesta';
-                            Log::info('No Se inscribió a la convocatoria por alguna respuesta');
+                            // Log::info('No Se inscribió a la convocatoria por alguna respuesta');
                         }
                         // Send notification to new User
                         $data = [];
@@ -278,7 +314,7 @@ class LoadUsers extends Command
                     die;
                 }
 
-                $history = [
+                $history[] = [
                     'correo'        => $data_user['correo_electronico'],
                     'usuario'       => $log['usuario'],
                     'entidad'       => $log['entidad'],
@@ -286,15 +322,14 @@ class LoadUsers extends Command
                 ];
 
             }
-            array_push($history, "Finalizo");
-
-
+            // array_push($history, "Finalizo");
 
             $filename = sprintf('%s_%s.xlsx', 'reporte_cargue usuarios entidades respuestas', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s', ID_INSTITUTION, $filename);
 
-            $file = Excel::create($filename, function($excel) use ($dataQuery) {
-                $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
+
+            $file = Excel::create($filename, function($excel) use ($history) {
+                $excel->sheet('Reporte evento', function($sheet)  use($history) {
                     $sheet->setAllBorders('thin');
                     $array = array(
                         'correo',
@@ -306,20 +341,18 @@ class LoadUsers extends Command
                     $sheet->rows(array(
                         $array,
                     ));
-
-                    foreach ($dataQuery as $value) {
+                    
+                    foreach ($history as $value) {
                         $sheet->appendRow([
-                            $value->correo,
-                            $value->usuario,
-                            $value->entidad,
-                            $value->convocatoria
+                            $value['correo'],
+                            $value['usuario'],
+                            $value['entidad'],
+                            $value['convocatoria']
                         ]);
                     }
 
                 });
             })->string('xlsx');
-
-            \Log::info("Termino el excel \n");
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');
@@ -338,8 +371,7 @@ class LoadUsers extends Command
             $data['_to_name'] = 'CENTROS DEL VALLE DEL SOFTWARE';
             $data['_subject'] = 'Carga de datos';
             $data['_template'] = 'emails.user.notificationdata';
-            $data['_url'] = $fileurl;
-            $data['_history'] = $history;
+            $data['_fileurl'] = $fileurl;
 
             SendEmail::notification($data);
         });
@@ -436,7 +468,7 @@ class LoadUsers extends Command
             if($userValid instanceof Usuario) {
 
                 Log::info(sprintf('%s:%s', 'LoadUser rutan:store', 'Ya existe una empresa con esa identificacion'));
-                $message = "Ya existe una entidad con esa identificación: {$data['identificacion_usuario']}" . " \n";
+                $message = "Ya existe una entidad con esa identificación: {$data['identificacion_usuario']}";
                 return [false, $message];
             }
 
@@ -531,7 +563,7 @@ class LoadUsers extends Command
         }
 
         $dataEntity->save();
-        $message = "Se creó la entidad: " . $data['nombre_usuario'] . "\n";
+        $message = "Se creó la entidad: " . $data['nombre_usuario'];
         return [true, $message];
     }
 
