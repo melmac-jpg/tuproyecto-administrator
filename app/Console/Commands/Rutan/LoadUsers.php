@@ -370,7 +370,7 @@ class LoadUsers extends Command
             $data['to_copy'] = 'administracion@tuproyecto.com';
             $data['_to_name'] = 'CENTROS DEL VALLE DEL SOFTWARE';
             $data['_subject'] = 'Carga de datos';
-            $data['_template'] = 'emails.user.notificationdata';
+            $data['_template'] = 'emails.user.reportnotification';
             $data['_fileurl'] = $fileurl;
 
             SendEmail::notification($data);
