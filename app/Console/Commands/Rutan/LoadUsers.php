@@ -250,12 +250,17 @@ class LoadUsers extends Command
                         //Aceptar terminos y condiciones
                         CargaUsuarios::acceptTerms($user, ID_INSTITUTION);
 
+                        //codigo usuario de la entidad creada
+                        $codigo_usuario_entidad = '';
                         //create entity
                         if (isset($codigo_usuario) && !empty($codigo_usuario)) {
                             $response = $this->createEntity($codigo_usuario, $data_entity, ID_INSTITUTION);
                             // array_push($history, $response[1] . "\n");
                             Log::warning($response[1]);
                             $log['entidad'] = $response[1];
+
+                            $codigo_usuario_entidad = $response[2];
+
                             if (!$response[0]) {
                                 DB::rollback();
                                 $history[] = [
@@ -276,7 +281,7 @@ class LoadUsers extends Command
 
                             //upload of convocatory responses
                             $data_for_inscription = new \stdClass();
-                            $data_for_inscription->codigo_usuario = $codigo_usuario;
+                            $data_for_inscription->codigo_usuario = $codigo_usuario_entidad;
                             $data_for_inscription->codigo_encuesta = CODIGO_ENCUESTA;
                             $data_for_inscription->codigo_convocatoria = CODIGO_CONVOCATORIA;
                             $data_for_inscription->codigo_institucion = ID_INSTITUTION;
@@ -370,7 +375,7 @@ class LoadUsers extends Command
             $data['to_copy'] = 'administracion@tuproyecto.com';
             $data['_to_name'] = 'CENTROS DEL VALLE DEL SOFTWARE';
             $data['_subject'] = 'Carga de datos';
-            $data['_template'] = 'emails.user.notificationdata';
+            $data['_template'] = 'emails.user.reportnotification';
             $data['_fileurl'] = $fileurl;
 
             SendEmail::notification($data);
@@ -469,7 +474,11 @@ class LoadUsers extends Command
 
                 Log::info(sprintf('%s:%s', 'LoadUser rutan:store', 'Ya existe una empresa con esa identificacion'));
                 $message = "Ya existe una entidad con esa identificación: {$data['identificacion_usuario']}";
-                return [false, $message];
+
+                //retorna bool para validar si se crea usuario
+                //retorna el mensaje
+                //retorna null para que no dé error al intentar recuperar 3er elemento del array
+                return [false, $message, null];
             }
 
             $user->identificacion_usuario = $data['identificacion_usuario'];
@@ -564,7 +573,11 @@ class LoadUsers extends Command
 
         $dataEntity->save();
         $message = "Se creó la entidad: " . $data['nombre_usuario'];
-        return [true, $message];
+
+        //retorna bool para validar si se crea usuario
+        //retorna el mensaje
+        //retorna codigo_usuario de la entidad creada
+        return [true, $message, $user->codigo_usuario];
     }
 
     public function validateDate($date, $format = 'Y-m-d')
