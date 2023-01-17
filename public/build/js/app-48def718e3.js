@@ -35298,6 +35298,7 @@ app || (app = {});
             'change .checkbox_select_entity': 'selectedEntity',
             'click #add_mentorships': 'addMentorships',
             'submit #form-user': 'selectedMentor',
+            'click .close-button': 'removeEntity',
             // 'click #mentoria-masiva-lista': 'onViewMentoringList',
         },
         parameters: {
@@ -35621,30 +35622,50 @@ app || (app = {});
         selectedEntity: function (e){
             e.preventDefault();
 
-            // console.log(e.currentTarget.checked);
-
             var value = e.currentTarget.value;
-            // console.log(value);
             var entity = JSON.parse(value);
             var row = entity.row = e.currentTarget.id
-            // this.compararObjetos(entity, this.entities);
-            // console.log(entity);
 
             if (e.currentTarget.checked) {
                 this.entities.push(entity);
             } else {
                 this.entities = this.entities.filter(function(element){
-                    // console.log(element.row);
                     return element.row != row;
                 })
-                // console.log(this.entities);
+
             }
 
-            // console.log(this.entities);
+             console.log(this.entities);
 
             // actualiza el elemento HTML con la plantilla
             this.$('.item-entity').html( this.templateItemEntity( this.entities ) );
 
+        },
+
+        /**
+         * permite remover entidad desde la lista 
+         * de entidades seleccionadas
+         *
+         * @param {Event target} e
+         */
+        removeEntity: function (e) {
+            e.preventDefault();
+
+            var row = e.currentTarget.id
+
+            console.log('asdf', e.currentTarget, row);
+
+            this.entities = this.entities.filter(function(element){
+                return element.row != row;
+            })
+
+            //para deseleccionar elemento del check de la tabla
+            document.getElementById(row).checked = false;
+
+            // actualiza el elemento HTML con la plantilla
+            this.$('.item-entity').html( this.templateItemEntity( this.entities ) );
+            //this.projectsListTable.ajax.reload( null, false );
+            console.log(this.entities);
         },
 
         /**
