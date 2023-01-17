@@ -88,25 +88,81 @@
 			</div>
 			<div class="x_content">
 				<h4>2. Selecciona entidades:</h4>
-				
-				<br/>
-				{{-- Lista de proyectos para procesos de mentoria --}}
-				<div class="table-responsive">
-					<table id="projects-list-table" class="table table-striped table-bordered" data-page-length="15">
-						<thead>
-						<tr class="headings">
-							<th class="column-title">Número de documento</th>
-							<th class="column-title">Nombre</th>
-							<th class="column-title">Creador</th>
-							<th class="column-title">Etapa</th>
-							<th class="column-title">Categoría</th>
-							<th class="column-title"></th>
-						</tr>
-						</thead>
-						<tbody >
-						<!-- Render view  -->
-						</tbody>
-					</table>
+				<div class="well">
+					{!! Form::open(array('route' => null, 'id' => 'form-projects-filter', 'class' =>'')) !!}
+					<div class="row">
+						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<label>Número identificación</label>
+							<input
+								type="text"
+								name="numero_identificacion"
+								id="numero_identificacion"
+								class="form-control"
+							>
+						</div>
+						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<label>Nombre</label>
+							<input
+								type="text"
+								name="nombre_proyecto"
+								id="nombre_proyecto"
+								class="form-control"
+							>
+						</div>
+
+						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<label>Etapa</label>
+							<select
+								name="codigo_etapa_proyecto"
+								id="codigo_etapa_proyecto"
+								class="form-control choice-select-autocomplete"
+								data-ajax--url="{{ route('entidad.etapa.index') }}"
+								data-param="true"
+								data-placeholder="Seleccione..."
+								placeholder="Seleccione..."
+								style="width: 100%">
+							</select>
+						</div>
+
+						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<label>Categoría</label>
+							<select
+								name="codigo_categoria_proyecto"
+								id="codigo_categoria_proyecto"
+								class="form-control choice-select-autocomplete"
+								data-ajax--url="{{ route('entidad.industria.index') }}"
+								data-param="true"
+								data-placeholder="Seleccione..."
+								placeholder="Seleccione..."
+								style="width: 100%">
+							</select>
+						</div>
+					</div>
+					<div class="text-center">
+						<button type="button" class="btn btn-primary btn-search"> Buscar</button>
+						<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+					</div>
+					{!! Form::close() !!}
+
+					<br/>
+					{{-- Lista de proyectos para procesos de mentoria --}}
+					<div class="table-responsive">
+						<table id="projects-list-table" class="table table-striped table-bordered" data-page-length="15">
+							<thead>
+							<tr class="headings">
+								<th class="column-title">Número de documento</th>
+								<th class="column-title">Nombre</th>
+								<th class="column-title">Creador</th>
+								<th class="column-title">Etapa</th>
+								<th class="column-title">Categoría</th>
+								<th class="column-title"></th>
+							</tr>
+							</thead>
+							<tbody >
+							<!-- Render view  -->
+							</tbody>
+						</table>
+					</div>
 				</div>
 				<br/>
 
@@ -265,7 +321,7 @@
 		<% if(full.codigo_estado == 9 || full.codigo_estado == 16 ){ %>
 		<button class="btn btn-info btn-sm ActivateMentoring" value="<%- full.codigo_asesoria %>">Activar mentoría</button>
 		<% } %>
-		
+
 		<!--button class="btn btn-danger btn-sm RemoveOrganizer" value="<%- full.id %>">Desactivar mentoría</!--button>-->
 
 	</script>
