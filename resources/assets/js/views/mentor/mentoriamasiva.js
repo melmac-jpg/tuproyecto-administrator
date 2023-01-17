@@ -23,10 +23,9 @@ app || (app = {});
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
-            'click .btn-export': 'export_report',
             'click .success': 'onModalConfirm',
-            'click #delete-mentor': 'onDeleteMentor',
 
+            'click #delete-mentor': 'onDeleteMentor',
             'change .checkbox_select_entity': 'selectedEntity',
             'click #add_mentorships': 'addMentorships',
             'submit #form-user': 'selectedMentor',
@@ -73,14 +72,14 @@ app || (app = {});
             // Initialize attributes
             this.$projectsListTable = this.$('#projects-list-table');
             this.$mentoriaMasivaTable = this.$('#mentoria-masiva-table');
+
             this.$searchIdentificacion  = this.$('#numero_identificacion');
             this.$searchNombre  = this.$('#nombre_proyecto');
             this.$searchStageProyect  = this.$('#codigo_etapa_proyecto');
             this.$searchCategoryProyect  = this.$('#codigo_categoria_proyecto');
-            this.$searchEntrepreneur  = this.$('#correo_electronico_emprendedor_filter_data');
 
             this.$searchState   = this.$('#codigo_estado');
-            this.$formFilters   = this.$('#form-projects-filter');
+            
 
 
             // overwrite model id attribute
@@ -105,14 +104,12 @@ app || (app = {});
                 language: window.Misc.dataTableES(),
                 ajax: {
                     url: window.Misc.urlFull( Route.route('mentorias.masivas.index') ),
-                    // data: function( data ) {
-                    //     console.log(data);
-                    //     data.identificacion_usuario   = _this.$searchIdentificacion.val();
-                    //     data.nombre_usuario   = _this.$searchNombre.val();
-                    //     data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
-                    //     data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
-                    //     data.correo_electronico_emprendedor = _this.$searchEntrepreneur.val();
-                    // },
+                    data: function( data ) {
+                        data.identificacion_usuario   = _this.$searchIdentificacion.val();
+                        data.nombre_usuario   = _this.$searchNombre.val();
+                        data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
+                        data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
+                    },
                 },
                 columns: [
                     { data: 'identificacion_usuario', name: 'identificacion_usuario' },
@@ -167,75 +164,10 @@ app || (app = {});
             e.preventDefault();
             this.$searchIdentificacion.val('');
             this.$searchNombre.val('');
-            this.$searchEntrepreneur.val('');
             this.$searchStageProyect.select2('val', '');
             this.$searchCategoryProyect.select2('val', '');
 
             this.projectsListTable.ajax.reload();
-        },
-
-        export_report: function(e) {
-            e.preventDefault();
-            window.Misc.setSpinner( '.well' );
-
-            var _this = this;
-
-            if( this.acceptConfirm instanceof Backbone.View ) {
-                this.acceptConfirm.stopListening();
-                this.acceptConfirm.undelegateEvents();
-            }
-
-            this.acceptConfirm = new app.ConfirmWindow({
-                parameters: {
-                    template: this.templateConfirmExportData(),
-                    titleConfirm: "Confirmación",
-                    onConfirm: function () {
-                        // console.log('on confirm');
-                        $.ajax({
-                          //  data: data,
-                            url: window.Misc.urlFull( Route.route('entidad.reporte.index')),
-                            type: 'get',
-                            success: function (data, textStatus, jqXHR ) {
-                                // complete proccess
-                                window.Misc.removeSpinner({
-                                    'wrap': '.well',
-                                    'direct': false
-                                });
-
-                                const text = data.success ? data.message : data.errors;
-                                const type = data.success ? 'success' : 'alert';
-
-                                var config = {
-                                    'text': text,
-                                    'type': type
-                                };
-
-                                _.extend( _this.configAlert, config );
-
-                                window.Misc.showAlertBox( _this.configAlert );
-
-                            },
-                            error: function ( XMLHttpRequest, textStatus, errorThrown ) {
-
-                                const text = 'Contacte con el administrador';
-                                const type = 'alert';
-
-                                var config = {
-                                    'text': text,
-                                    'type': type
-                                };
-
-                                _.extend( _this.configAlert, config );
-
-                                window.Misc.showAlertBox( _this.configAlert );
-                            }
-
-                        });
-                    }
-                }
-            });
-
-            this.acceptConfirm.render();
         },
 
         // Modal confirm
