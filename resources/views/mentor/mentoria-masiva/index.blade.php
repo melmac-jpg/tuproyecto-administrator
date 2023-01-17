@@ -173,22 +173,7 @@
 					{{-- {!! Form::open(array('route' => null, 'id' => 'form-user', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!} --}}
 					<div class="row">
 						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-							<div class="item-entity">
-								{{-- <div class="control-group"> --}}
-									{{-- <div class="controls">
-										<input
-											type="text"
-											name="correo_electronico"
-											id="correo_electronico_mentor_filter_data"
-											class="form-control"
-											data-name="nombre_mentor_filter_data"
-											data-role="mentor"
-											placeholder="hola"
-											readonly
-										/>
-									</div> --}}
-								{{-- </div> --}}
-							</div>
+							<div class="item-entity"></div>
 						</div>
 						<div class="text-center col-md-12 col-sm-12 col-xs-12  tp_align-btn">
 							<button
