@@ -11,7 +11,12 @@ use Datatables;
 
 use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
 
-use App\Models\Core\Estado, App\Models\Core\Convocatoria;
+use App\Models\Core\Estado,
+	App\Models\Core\Convocatoria,
+	App\Models\Core\UsuarioEncuesta,
+	App\Models\Core\RegistroConvocatoria,
+	App\Models\Core\RegistroFaseUsuario,
+	App\Models\Core\Fase;
 
 class Convocatoria extends Model
 {
@@ -324,5 +329,58 @@ class Convocatoria extends Model
       ])
       ->log('activitylog.call.desync');*/
   }
+
+  	/**
+	 * método copiado de plataforma
+	 * Permite registrar en convocatoria y en fase
+	 * @return void
+	 */
+	public function apply(Usuario $user, UsuarioEncuesta $userSurvey)
+	{
+		// Register call
+		$register = new RegistroConvocatoria;
+		$register->codigo_usuario_encuesta = $userSurvey->codigo_usuario_encuesta;
+		$register->codigo_convocatoria = $this->codigo_convocatoria;
+		$register->codigo_usuario = $user->codigo_usuario;
+		$register->codigo_estado = Estado::getState('active');
+		$register->fecha_registro_convocatoria = date('Y-m-d');
+		$register->hora_registro_convocatoria = date('H:i:s');
+		$register->save();
+
+		// Phase register
+		$fase = $this->fase_registro();
+		if(!$fase instanceof Fase) {
+			throw new \Exception(sprintf('%s:%s', 'Convocatoria apply', "find fase $this->codigo_convocatoria"));
+		}
+
+		$registro_fase = new RegistroFaseUsuario;
+		$registro_fase->codigo_fase = $fase->codigo_fase;
+		$registro_fase->codigo_registro_convocatoria = $register->codigo_registro_convocatoria;
+		$registro_fase->codigo_usuario = $user->codigo_usuario;
+		$registro_fase->visualizacion_usuario = $this->visualizacion_usuario;
+		$registro_fase->fecha_registro_fase_usuario = date('Y-m-d');
+		$registro_fase->hora_registro_fase_usuario = date('H:i:s');
+		$registro_fase->codigo_estado = Estado::getState('active');
+		$registro_fase->save();
+	}
+
+	public function fase_registro()
+	{
+		$query = $this->fases()
+						->where('fase.codigo_estado', Estado::getState('active'))
+						->where('fase.fase_registro', true);
+		if(!$this->permanente_convocatoria) {
+			$query->whereRaw('CURRENT_DATE between fase.fecha_inicio_fase and fase.fecha_fin_fase');
+		}
+		return $query->first();
+	}
+
+	/**
+	 * Defining Relations
+	*/
+	public function fases()
+	{
+		return $this->hasMany('App\Models\Core\Fase', 'codigo_convocatoria', 'codigo_convocatoria');
+	}
 
 }
