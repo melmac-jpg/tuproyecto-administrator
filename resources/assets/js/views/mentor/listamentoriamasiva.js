@@ -79,6 +79,10 @@ app || (app = {});
                     {
                         targets: 0,
                         width: '8%',
+                        render: function ( data, type, full, row ) {
+                                    console.log(full);
+                                    return '<a href="' + window.Misc.urlFull( Route.route('mentorias.masivas.show', {mentoria: full.codigo_mentoria_masiva})) + '" title="Ver mentorías">'+full.codigo_mentoria_masiva+'</a>';
+                                }
                     },
                     // {
                     //     targets: 1,

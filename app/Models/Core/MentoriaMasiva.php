@@ -13,8 +13,8 @@ class MentoriaMasiva extends Model
 
     //relaciones
 
-    public function usuarios()
+    public function usuario()
     {
-        return $this->hasMany('App\Models\Seguridad\Usuario', 'seg_codigo_usuario', 'codigo_usuario');
+        return $this->hasOne('App\Models\Seguridad\Usuario', 'codigo_usuario', 'seg_codigo_usuario');
     }
 }

@@ -235,9 +235,28 @@ class MentoriaMasivaController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        //
+        // dd($id);
+        //si la solicitud es ajax o desde datatable
+        $mentoriaMasiva = MentoriaMasiva::find($id);
+        
+        if($request->ajax()){
+            $codigos_asesorias = explode(",", $mentoriaMasiva->codigos_asesorias);
+
+            $mentoriaMasiva = Asesoria::select(
+                                            'codigo_asesoria',
+                                            'fecha_asesoria'
+                                        )
+                                        ->whereIn('codigo_asesoria', $codigos_asesorias)
+                                        ->get();
+            return Datatables::of( $mentoriaMasiva )->make(true);
+        }
+
+        $mentor = $mentoriaMasiva->usuario->nombre_usuario;
+        $codigo_mentoria_masiva = $mentoriaMasiva->codigo_mentoria_masiva;
+
+        return view('mentor.mentoria-masiva.show', compact('mentor', 'codigo_mentoria_masiva'));
     }
 
     /**
