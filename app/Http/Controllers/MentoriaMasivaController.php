@@ -57,6 +57,9 @@ class MentoriaMasivaController extends Controller
 
         $history = array();
 
+        //guarda codigo_asesoria de asesorias creadas
+        $codigos_asesorias = [];
+
         foreach ($entities as $key => $entiti) {
 
             $user_mentoring = Usuario::getUserMail(['email' => $mentor['correo_electronico']]);
@@ -129,6 +132,10 @@ class MentoriaMasivaController extends Controller
                     $questionInstitution->codigo_institucion = session('institution')->codigo_institucion;
                     $questionInstitution->codigo_estado = Estado::getState('pending');
                     $questionInstitution->save();
+
+                    //guarda codigo_asesoria de asesorias creadas
+                    $codigos_asesorias[] = $asesoria->codigo_asesoria;
+
                     // Send notification
                     // $data = [];
                     // $data['_template'] = 'emails.mentoring.requestprocess';
@@ -141,6 +148,7 @@ class MentoriaMasivaController extends Controller
                     // $data['_entity'] = ucwords(strtolower($entity->nombre_usuario));
                     // $data['_desc'] = $asesoria->descripcion_asesoria;
                     // SendEmail::notification($data);
+
 
                     activity()
                         ->performedOn($entity)
@@ -192,6 +200,13 @@ class MentoriaMasivaController extends Controller
                 abort(404);
             }
         }
+        
+        $codigos_asesorias = implode(",", $codigos_asesorias);
+        $mentoriaMasiva = new MentoriaMasiva;
+        $mentoriaMasiva->codigos_asesorias    = $codigos_asesorias;
+        $mentoriaMasiva->seg_codigo_usuario = $user_mentoring->codigo_usuario;
+        $mentoriaMasiva->codigo_institucion = session('institution')->codigo_institucion;
+        $mentoriaMasiva->save();
 
         //send email to mentor
         $data = [];
@@ -290,10 +305,25 @@ class MentoriaMasivaController extends Controller
      */
     public function getMassiveMentoring(Request $request)
     {
-        $mentoriaMasiva = MentoriaMasiva::where('codigo_institucion', session('institution')->codigo_institucion)
-                        // ->where('codigo_asesoria', )
-                        ->get();
+        //si la solicitud es ajax o desde datatable
+        if($request->ajax()){
+            $mentoriaMasiva = MentoriaMasiva::select(
+                                'codigo_mentoria_masiva',
+                                DB::raw("CONCAT( mentor.nombre_usuario, ' ', p_mentor.primer_apellido_persona ) as nombre_mentor"),
+                                'mentorias_masivas.codigos_asesorias',
+                                'created_at as fecha_creacion'
+                            )
+                            ->join('seguridad.usuario as mentor', 'mentor.codigo_usuario', '=', 'mentorias_masivas.seg_codigo_usuario')
+                            ->join('core.persona as p_mentor', 'mentor.codigo_usuario', '=', 'p_mentor.codigo_usuario')
+                            
+                            ->where('mentorias_masivas.codigo_institucion', session('institution')->codigo_institucion)
+                            // ->where('codigo_asesoria', )
+                            ->orderBy('codigo_mentoria_masiva', 'asc')
+                            ->get();
 
-        return view('mentor.mentoria-masiva.list', compact('mentoriaMasiva'));
+            return Datatables::of( $mentoriaMasiva )->make(true);
+        }
+
+        return view('mentor.mentoria-masiva.list');
     }
 }

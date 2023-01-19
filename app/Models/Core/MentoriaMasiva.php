@@ -10,10 +10,8 @@ class MentoriaMasiva extends Model
 
 	protected $primaryKey = 'codigo_mentoria_masiva';
 
-    public function asesorias()
-    {
-        return $this->hasMany('App\Models\Core\Asesoria', 'codigo_asesoria', 'codigo_asesoria');
-    }
+
+    //relaciones
 
     public function usuarios()
     {

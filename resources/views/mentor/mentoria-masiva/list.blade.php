@@ -2,7 +2,7 @@
 @extends('mentor.mentor')
 
 @section('mentor.content')
-	<div class="col-xs-12" id="mentoria-masiva">
+	<div class="col-xs-12" id="mentoria-masiva-lista">
 		<div class="x_panel">
 			<div class="x_title">
 				<h2>Mentorías masivas<small>Lista</small></h2>

@@ -1,6 +1,6 @@
 /**
 * Class MentoriaMasivaView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
+* @author TuProyecto || Desarrollador : @ayn
 * @link http://TuProyecto.com
 */
 
