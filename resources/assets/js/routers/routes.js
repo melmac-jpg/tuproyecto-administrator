@@ -51,6 +51,7 @@ app || (app = {});
             'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
             'marketplace/promociones(/)': 'getMarketplacePromotionsMain',
             'mentorias/masivas': 'viewMentoriasMasivas',
+            'mentoria/masiva/lista': 'ListaMentoriaMasivaView',
 
             'usuario/profesion(/)' : 'getProfessionMain',
             'usuario/profesion/create': 'getProfessionCreate',
@@ -1817,6 +1818,16 @@ app || (app = {});
             this.MentoriaMasivaView.render();
 
 
+        },
+
+        /**
+         * view Lista de Mentorias Masivas
+         */
+        ListaMentoriaMasivaView: function () {
+
+            //get projectos
+            this.ListaMentoriaMasivaView = new app.ListaMentoriaMasivaView();
+            this.ListaMentoriaMasivaView.render();
         },
 
         /**
