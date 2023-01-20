@@ -246,10 +246,18 @@ class MentoriaMasivaController extends Controller
 
             $mentoriaMasiva = Asesoria::select(
                                             'codigo_asesoria',
-                                            'fecha_asesoria'
+                                            'fecha_asesoria',
+                                            'usuario_entidad.nombre_usuario as nombre_entidad',
+                                            DB::raw("CONCAT( usuario.nombre_usuario, ' ', p_usuario.primer_apellido_persona ) as nombre_usuario"),
+                                            'usuario.correo_electronico as correo_usuario'
                                         )
-                                        ->whereIn('codigo_asesoria', $codigos_asesorias)
-                                        ->get();
+                                ->join('core.entidad', 'entidad.codigo_entidad', '=', 'asesoria.codigo_entidad')
+                                ->join('seguridad.usuario as usuario_entidad', 'usuario_entidad.codigo_usuario', '=', 'entidad.codigo_usuario')
+                                ->join('seguridad.usuario as usuario', 'usuario.codigo_usuario', '=', 'asesoria.codigo_usuario')
+                                ->join('core.persona as p_usuario', 'usuario.codigo_usuario', '=', 'p_usuario.codigo_usuario')
+
+                                ->whereIn('codigo_asesoria', $codigos_asesorias)
+                                ->get();
             return Datatables::of( $mentoriaMasiva )->make(true);
         }
 

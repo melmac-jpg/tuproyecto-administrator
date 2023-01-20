@@ -80,27 +80,27 @@ app || (app = {});
                         targets: 0,
                         width: '8%',
                         render: function ( data, type, full, row ) {
-                                    console.log(full);
                                     return '<a href="' + window.Misc.urlFull( Route.route('mentorias.masivas.show', {mentoria: full.codigo_mentoria_masiva})) + '" title="Ver mentorías">'+full.codigo_mentoria_masiva+'</a>';
                                 }
                     },
-                    // {
-                    //     targets: 1,
-                    //     render: function ( data, type, full, row ) {
-                    //         return '<a href="' + window.Misc.urlFull( Route.route('entidad.show', {entidad: full.nickname_usuario})) + '" title="Ver proyecto">'+full.nombre_usuario+'</a>';
-                    //     }
-                    // },
-                    // {
-                    //     targets: 5,
-                    //     width: '10%',
-                    //     orderable: false,
-                    //     className: 'text-center',
-                    //     render: function ( data, type, full, row ) {
-                    //         var number_row = row.row;
-                    //         // console.log('Full', number_row)
-                    //         return _this.templateButtonsAction( {full: full, row: row} )
-                    //     }
-                    // }
+                    {
+                        targets: 2,
+                        render: function ( data, type, full, row ){
+                            console.log();
+                            var codigo_asesoria = full.codigos_asesorias.split(',')
+                            return codigo_asesoria.length;
+                        }
+                    },
+                    {
+                        targets: 3,
+                        render: function ( data, type, full, row ) {
+                            return moment(full.fecha_creacion).format('LL');
+                        }
+                    },
+                    {
+                        targets: [0, 1, 2, 3],
+                        className: 'text-center',
+                    }
                 ]
             });
 
