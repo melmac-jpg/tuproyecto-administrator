@@ -13,12 +13,12 @@
 				<br/>
 				{{-- Lista de proyectos para procesos de mentoria --}}
 				<div class="table-responsive">
-					<table id="mentoria-masiva-table" class="table table-striped table-bordered" data-page-length="15">
+					<table id="mentoria-masiva-table" class="table table-striped table-bordered " data-page-length="15">
 						<thead>
 						<tr class="headings">
 							<th class="column-title">id</th>
 							<th class="column-title">Mentor</th>
-							<th class="column-title"># entidades</th>
+							<th class="column-title"># entidades asignadas</th>
 							<th class="column-title">Fecha creación</th>
 						</tr>
 						</thead>

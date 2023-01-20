@@ -19,6 +19,9 @@
 						<thead>
 						<tr class="headings">
 							<th class="column-title"># mentoría</th>
+							<th class="column-title">Entidad</th>
+							<th class="column-title">Usuario</th>
+							<th class="column-title">Correo Usuario</th>
 							<th class="column-title">Fecha mentoría</th>
 						</tr>
 						</thead>

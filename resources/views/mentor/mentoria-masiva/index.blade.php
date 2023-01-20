@@ -5,7 +5,7 @@
 	<div class="col-xs-12" id="mentoria-masiva">
 		<div class="x_panel">
 			<div class="x_title">
-				<h2>Mentoría masiva<small>Lista</small></h2>
+				<h2>Mentorías masivas</h2>
 				<div class="clearfix"></div>
 			</div>
 			<div class="x_content ">

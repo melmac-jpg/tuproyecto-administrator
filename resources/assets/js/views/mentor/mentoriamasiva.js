@@ -142,6 +142,10 @@ app || (app = {});
                             // console.log('Full', number_row)
                             return _this.templateButtonsAction( {full: full, row: row} )
                         }
+                    },
+                    {
+                        targets: [0, 1, 2, 3, 4],
+                        className: 'text-center',
                     }
                 ]
             });
