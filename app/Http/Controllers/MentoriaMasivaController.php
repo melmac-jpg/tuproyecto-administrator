@@ -261,7 +261,8 @@ class MentoriaMasivaController extends Controller
             return Datatables::of( $mentoriaMasiva )->make(true);
         }
 
-        $mentor = $mentoriaMasiva->usuario->nombre_usuario;
+        //obtengo nombre usuario y apellido usuario mediante las relaciones
+        $mentor = $mentoriaMasiva->usuario->nombre_usuario . " " . $mentoriaMasiva->usuario->persona->primer_apellido_persona;
         $codigo_mentoria_masiva = $mentoriaMasiva->codigo_mentoria_masiva;
 
         return view('mentor.mentoria-masiva.show', compact('mentor', 'codigo_mentoria_masiva'));

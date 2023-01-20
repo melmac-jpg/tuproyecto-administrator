@@ -11,7 +11,7 @@
 
 			<div class="x_content">
 				<br/>
-				<p>Mentor: {{ $mentor }}</p>
+				<h4><b>Mentor:</b> {{ $mentor }}</h4>
 				<input type="hidden" id="mentoria_masiva" value="{{ $codigo_mentoria_masiva }}">
 				{{-- Lista de proyectos para procesos de mentoria --}}
 				<div class="table-responsive">
