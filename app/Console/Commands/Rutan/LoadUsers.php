@@ -159,6 +159,21 @@ class LoadUsers extends Command
                             $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
                             if (!$user_identification instanceof Usuario) {
 
+                                //Allows you to identify the fields to be loaded by institution
+                                $data_require = ["correo_electronico" => true,
+                                                "nombre_usuario" => true,
+                                                "primer_apellido" => true,
+                                                "segundo_apellido" => true,
+                                                "sexo" => true,
+                                                "ciudad_nacimiento" => true,
+                                                "fecha_nacimiento" => true,
+                                                "tipo_identificacion" => true,
+                                                "numero_identificacion" => true,
+                                                "celular" => true,
+                                                "telefono" => true,
+                                                "nivel_academico" => true,
+                                ];
+
                                 $user = CargaUsuarios::store($data_user, $data_require);
                                 $codigo_usuario = $user->codigo_usuario;
                                 $password = $user->password;
