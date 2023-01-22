@@ -118,7 +118,22 @@ use App\Models\Seguridad\Usuario,
 
                                 if (!$user_identification instanceof Usuario) {
 
-                                    $user = CargaUsuarios::store($data_user);
+                                //Allows you to identify the fields to be loaded by institution
+                                $data_require = ["correo_electronico" => true,
+                                                "nombre_usuario" => true,
+                                                "primer_apellido" => true,
+                                                "segundo_apellido" => true,
+                                                "sexo" => true,
+                                                "ciudad_nacimiento" => true,
+                                                "fecha_nacimiento" => true,
+                                                "tipo_identificacion" => true,
+                                                "numero_identificacion" => true,
+                                                "celular" => true,
+                                                "telefono" => false,
+                                                "nivel_academico" => false,
+                                ];
+
+                                    $user = CargaUsuarios::store($data_user, $data_require);
                                     $codigo_usuario = $user->codigo_usuario;
                                     $password = $user->password;
                                     $log['usuario'] = "Se crea el usuario";
