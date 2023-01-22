@@ -91,7 +91,7 @@ use App\Models\Seguridad\Usuario,
                     $data_user['primer_apellido']       = ucwords(trim($resul['primer_apellido'])); //user first lastname
                     $data_user['segundo_apellido']      = ucwords(trim($resul['segundo_apellido'])); //user second lastname
                     $data_user['sexo']                  = $this->getIdOption(trim($resul['sexo']), 2); //user sex
-                    $data_user['ciudad_nacimiento']     = $this->getIdOption(trim($resul['ciudad']), 4); //city of birth
+                    $data_user['ciudad_nacimiento']     = $this->getIdOption(trim($resul['ciudad_nacimiento']), 4); //city of birth
                     $data_user['fecha_nacimiendo']      = substr(trim($resul['fecha_nacimiento']),0,10); //user date birth
                     $data_user['tipo_identificacion']   = $this->getIdOption(trim($resul['tipo_identificacion']), 2); //user type identification
                     $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //user id number
@@ -310,8 +310,8 @@ use App\Models\Seguridad\Usuario,
                 $data_user['segundo_apellido']      = ucwords(trim($resul['segundo_apellido']));
                 $user_sex                           = trim($resul['sexo']); //OBLIGAROTIO
                 $data_user['sexo']                  = $this->getIdOption($user_sex, 2);
-                $user_city_birth                    = trim($resul['ciudad']); //OBLIGAROTIO
-                $data_user['ciudad']                = $this->getIdOption($user_city_birth, 4);
+                $user_city_birth                    = trim($resul['ciudad_nacimiento']); //OBLIGAROTIO
+                $data_user['ciudad_nacimiento']     = $this->getIdOption($user_city_birth, 4);
                 $data_user['fecha_nacimiento']      = substr(trim($resul['fecha_nacimiento']),0,10);
                 $user_identification_type           = trim($resul['tipo_identificacion']);//OBLIGAROTIO
                 $data_user['tipo_identificacion']   = $this->getIdOption($user_identification_type, 2);
@@ -322,32 +322,36 @@ use App\Models\Seguridad\Usuario,
                     array_push($history, "- La fila " . ($key + 2). " tiene correo incorecto" . "\n");
                 }
 
-                if (empty($data_user['nombre_usuario']) or empty($data_user['primer_apellido'])) {
-                    array_push($history, "- La fila " . ($key + 2). " tiene nombre o pellidos incompletos" . "\n");
+                if (empty($data_user['nombre_usuario'])) {
+                    array_push($history, "- La fila " . ($key + 2). " no tiene nombre_usuario" . "\n");
+                }
+
+                if (empty($data_user['primer_apellido'])) {
+                    array_push($history, "- La fila " . ($key + 2). "  no tiene primer_apellido" . "\n");
                 }
 
                 if (is_null($data_user['sexo'])) {
-                    array_push($history, "- La fila " . ($key + 2). " tiene sexo incorrecto" . "\n");
+                    array_push($history, "- La fila " . ($key + 2). " no tiene sexo o el dato es incorrecto" . "\n");
                 }
 
-                if (is_null($data_user['ciudad'])) {
-                    array_push($history, "- La fila " . ($key + 2). " tiene ciudad incorrecta" . "\n");
+                if (is_null($data_user['ciudad_nacimiento'])) {
+                    array_push($history, "- La fila " . ($key + 2). " no tiene ciudad_nacimiento o el dato es incorrecta" . "\n");
                 }
 
                 if (!$this->validateDate($data_user['fecha_nacimiento'])) {
-                    array_push($history, "- La fila " . ($key + 2). " tiene fecha_nacimiento incorrecta" . "\n");
+                    array_push($history, "- La fila " . ($key + 2). " no tiene fecha_nacimiento o el dato es incorrecta" . "\n");
                 }
 
                 if (is_null($data_user['tipo_identificacion'])) {
-                    array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion incompleto" . "\n");
+                    array_push($history, "- La fila " . ($key + 2). " no tiene tipo_identificacion o el dato es incorrecto" . "\n");
                 }
 
                 if (empty($data_user['numero_identificacion'])) {
-                    array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion incompleto" . "\n");
+                    array_push($history, "- La fila " . ($key + 2). " no tiene numero_identificacion" . "\n");
                 }
 
                 if (empty($data_user['celular'])) {
-                    array_push($history, "- La fila " . ($key + 2). " tiene celular incompleto" . "\n");
+                    array_push($history, "- La fila " . ($key + 2). " no tiene celular" . "\n");
                 }
             }
 
@@ -357,7 +361,7 @@ use App\Models\Seguridad\Usuario,
                 \Log::info("Finalizó la validación de datos...");
 
                 if (count($history) > 0) {
-                    \Log::info("Hay datos incorrectos en excel, valida archivo Log en Storage/app/LogSiinova/LoadData.txt");
+                    \Log::info("Hay datos incorrectos en el excel, valida el archivo Log en Storage/app/LogSiinova/LoadData.txt");
                     die;
                 }
                 \Log::info("No hay errrores en la validacion...");
