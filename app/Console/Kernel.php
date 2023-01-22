@@ -134,6 +134,8 @@ class Kernel extends ConsoleKernel
         Commands\Rutan\ReportConvocatoriaRutaEmprendimiento::class,
         Commands\Rutan\LoadUsers::class,
 
+        //Siinova Bolivar
+        Commands\SiinovaBolivar\LoadData::class,
     ];
 
     /**
