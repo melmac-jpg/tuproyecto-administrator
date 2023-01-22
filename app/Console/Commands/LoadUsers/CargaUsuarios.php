@@ -20,7 +20,7 @@ class CargaUsuarios
      * @param  array $data_user
      * @return Usuario
      */
-    public static function store($data_user): Usuario
+    public static function store($data_user, $data_require = []): Usuario
     {
         try {
             // Validate unique nickname
