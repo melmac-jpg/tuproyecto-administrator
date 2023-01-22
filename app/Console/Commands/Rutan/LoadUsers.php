@@ -93,7 +93,7 @@ class LoadUsers extends Command
                 $data_user['segundo_apellido']      = trim($resul['segundo_apellido']); //user second lastname
                 $data_user['sexo']                  = $this->getIdOption(trim($resul['sexo']), 2); //user sex
                 $data_user['ciudad_nacimiento']     =  $this->getIdOption(trim($resul['ciudad_nacimiento']), 4); //city of birth
-                $data_user['fecha_nacimiendo']      =  substr(trim($resul['fecha_de_nacimiento']),0,10); //user date birth
+                $data_user['fecha_nacimiendo']      =  substr(trim($resul['fecha_nacimiento']),0,10); //user date birth
                 $data_user['tipo_identificacion']   =  $this->getIdOption(trim($resul['tipo_identificacion']), 2); //user type identification
                 $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //user id number
                 $data_user['movil']                 = trim($resul['celular']); //user cellphone
@@ -601,9 +601,9 @@ class LoadUsers extends Command
             $data_user['sexo']                  = $this->getIdOption($user_sex, 2);
             $user_city_birth                    = trim($resul['ciudad_nacimiento']); //OBLIGAROTIO
             $data_user['ciudad_nacimiento']     =  $this->getIdOption($user_city_birth, 4);
-            //$date_birth                       = substr(trim($resul['fecha_de_nacimiento']),0,10);//OBLIGAROTIO
-            //$data_user['fecha_de_nacimiento'] =  $this->getDateBirth($date_birth);
-            $data_user['fecha_de_nacimiento']   =  substr(trim($resul['fecha_de_nacimiento']),0,10);
+            //$date_birth                       = substr(trim($resul['fecha_nacimiento']),0,10);//OBLIGAROTIO
+            //$data_user['fecha_nacimiento'] =  $this->getDateBirth($date_birth);
+            $data_user['fecha_nacimiento']   =  substr(trim($resul['fecha_nacimiento']),0,10);
             $user_identification_type           = trim($resul['tipo_identificacion']);//OBLIGAROTIO
             $data_user['tipo_identificacion']   =  $this->getIdOption($user_identification_type, 2);
             $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); ////OBLIGAROTIO
@@ -628,8 +628,8 @@ class LoadUsers extends Command
                 array_push($history, "- La fila " . ($key + 2). " tiene ciudad incorrecta" . "\n");
             }
 
-            if (!$this->validateDate($data_user['fecha_de_nacimiento'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene fecha_de_nacimiento incorrecta" . "\n");
+            if (!$this->validateDate($data_user['fecha_nacimiento'])) {
+                array_push($history, "- La fila " . ($key + 2). " tiene fecha_nacimiento incorrecta" . "\n");
             }
 
             if (is_null($data_user['tipo_identificacion'])) {
