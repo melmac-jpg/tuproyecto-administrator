@@ -64,6 +64,8 @@ use App\Models\Seguridad\Usuario,
             define("ID_ROL_INSTITUTION", 83);
             define("ID_ROL_ASSOCIATED", 39);
             define("ID_ROL_USER", 3);
+            define("ID_ENTREPRENEURSHIP_CLASS", 63);
+            define("ID_IDENTIFICATION_TYPE", 3);
             //define("CODIGO_ENCUESTA", 249);
             //define("CODIGO_CONVOCATORIA", 634);
 
@@ -86,19 +88,22 @@ use App\Models\Seguridad\Usuario,
 
                     //user data
                     $data_user = [];
-                    $data_user['correo_electronico']    = strtolower(trim($resul['correo_electronico'])); //user email
-                    $data_user['nombre_usuario']        = ucwords(trim($resul['nombre_usuario'])); //user name
-                    $data_user['primer_apellido']       = ucwords(trim($resul['primer_apellido'])); //user first lastname
-                    $data_user['segundo_apellido']      = ucwords(trim($resul['segundo_apellido'])); //user second lastname
-                    $data_user['sexo']                  = $this->getIdOption(trim($resul['sexo']), 2); //user sex
-                    $data_user['ciudad_nacimiento']     = $this->getIdOption(trim($resul['ciudad_nacimiento']), 4); //city of birth
-                    $data_user['fecha_nacimiento']      = substr(trim($resul['fecha_nacimiento']),0,10); //user date birth
-                    $data_user['tipo_identificacion']   = $this->getIdOption(trim($resul['tipo_identificacion']), 2); //user type identification
-                    $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //user id number
-                    $data_user['movil']                 = trim($resul['celular']); //user cellphone
-                    $data_user['id_institucion']        = ID_INSTITUTION;
-                    $data_user['id_rol_institucion']    = ID_ROL_INSTITUTION;
-                    $data_user['id_rol_associated']     = ID_ROL_ASSOCIATED;
+                    $data_user['correo_electronico']           = strtolower(trim($resul['correo_electronico'])); //user email
+                    $data_user['nombre_usuario']               = ucwords(trim($resul['nombre_usuario'])); //user name
+                    $data_user['primer_apellido']              = ucwords(trim($resul['primer_apellido'])); //user first lastname
+                    $data_user['segundo_apellido']             = ucwords(trim($resul['segundo_apellido'])); //user second lastname
+                    $data_user['sexo']                         = $this->getIdOption(trim($resul['sexo']), 2); //user sex
+                    $data_user['ciudad_nacimiento']            = $this->getIdOption(trim($resul['ciudad_nacimiento']), 4); //city of birth
+                    $data_user['fecha_nacimiento']             = substr(trim($resul['fecha_nacimiento']),0,10); //user date birth
+                    $data_user['tipo_identificacion']          = $this->getIdOption(trim($resul['tipo_identificacion']), 2); //user type identification
+                    $data_user['numero_identificacion']        = trim($resul['numero_identificacion']); //user id number
+                    $data_user['movil']                        = trim($resul['celular']); //user cellphone
+                    $data_user['id_institucion']               = ID_INSTITUTION;
+                    $data_user['id_rol_institucion']           = ID_ROL_INSTITUTION;
+                    $data_user['id_rol_associated']            = ID_ROL_ASSOCIATED;
+                    $data_user['id_entrepreneurship_class']    = ID_ENTREPRENEURSHIP_CLASS;
+                    $data_user['id_identification_type']       = ID_IDENTIFICATION_TYPE;
+
 
                      //Allows you to identify the fields to be loaded by institution
                     $data_require = ["correo_electronico" => true,
@@ -116,6 +121,28 @@ use App\Models\Seguridad\Usuario,
                     ];
 
                     //entity data
+                    $data_entity = [];
+                    $data_entity['codigo_clase_empre_insti']    = $data_user['id_entrepreneurship_class']; //company or project
+                    $data_entity['codigo_tipo_identificacion']  = $data_user['id_identification_type'];
+                    $data_entity['identificacion_usuario']      = trim($resul['numero_identificacion']);
+                    $data_entity['nombre_usuario']              = trim($resul['nombre_entidad']);
+                    $data_entity['codigo_ciudad']               = $this->getIdOption(trim($resul['ciudad_entidad']), 4);
+                    $data_entity['fecha_nacimiento_usuario']    = trim($resul['fecha_inicio_operacion']); //only applies to business
+                    $data_entity['codigo_categoria_proyecto']   = $this->getIdOption(trim($resul['industria']), 3); //company or project
+                    $data_entity['codigo_etapa_proyecto']       =  $this->getIdOption(trim($resul['etapa']), 2);
+                    $data_entity['codigo_sector_interes']       =  $this->getIdOption(trim($resul['ciuu']), 2);
+                    $data_entity['codigo_tipo_sociedad']        =  $this->getIdOption(trim($resul['naturaleza_juridica']), 2);
+                    $data_entity['cubrimiento_entidad']         =  $this->getIdOption(trim($resul['tamanio_empresa']), 2);
+                    $data_entity['correo_contacto']             = trim($resul['correo_entidad']);
+                    $data_entity['biografia_usuario']           = trim($resul['descripcion_entidad']); //user bio
+                    $data_entity['pagina_web_usuario']          = trim($resul['pagina_web']);
+                    $data_entity['facebook_usuario']            = trim($resul['facebook']);
+                    $data_entity['twitter_usuario']             = trim($resul['twitter']);
+                    $data_entity['linkedin_usuario']            = trim($resul['linkedin']);
+                    $data_entity['instagram_usuario']           = trim($resul['instagram']);
+                    $data_entity['telefono_usuario']            = trim($resul['telefono_entidad']);
+                    $data_entity['numero_whatsapp']             = trim($resul['celular_entidad']);
+
                     $codigo_usuario = '';
                     $codigo_usuario_institucion = "";
 
@@ -161,12 +188,13 @@ use App\Models\Seguridad\Usuario,
                             //accept terms
                             CargaUsuarios::acceptTerms($user, ID_INSTITUTION);
 
-                            //codigo usuario of new entity
+                            //user id of new entity
                             $codigo_usuario_entidad = '';
+
                             //create entity
-                          /*   if (isset($codigo_usuario) && !empty($codigo_usuario)) {
+                            if (isset($codigo_usuario) && !empty($codigo_usuario)) {
                                 $response = $this->createEntity($codigo_usuario, $data_entity, ID_INSTITUTION);
-                                // array_push($history, $response[1] . "\n");
+
                                 Log::warning($response[1]);
                                 $log['entidad'] = $response[1];
 
@@ -182,7 +210,7 @@ use App\Models\Seguridad\Usuario,
                                     ];
                                     continue;
                                 }
-                            } */
+                            }
 
                             // Send notification to new user
                             $data = [];
@@ -312,7 +340,7 @@ use App\Models\Seguridad\Usuario,
          * @param $str_id is a string
          * @return array or null
          */
-        public static function getOption($str_id)
+        private static function getOption($str_id)
         {
             if (strlen($str_id) < 1) return null;
 
@@ -323,7 +351,7 @@ use App\Models\Seguridad\Usuario,
         }
 
          //get date of birth
-        public static function getDateBirth($date)
+        private static function getDateBirth($date)
         {
             if($date!= ""){
                 $items = explode("-", $date);
@@ -338,11 +366,11 @@ use App\Models\Seguridad\Usuario,
             }
         }
 
-        public static function getEmailUsuario($email) {
+        private static function getEmailUsuario($email) {
             return Usuario::where('correo_electronico', '=',  trim($email))->first();
         }
 
-        public static function getIdentificationUser($identification)
+        private static function getIdentificationUser($identification)
         {
             $query = Usuario::query();
             $query->select();
@@ -353,20 +381,27 @@ use App\Models\Seguridad\Usuario,
             return $data;
         }
 
-        public static function getusuarioInstitucion($id_user, $id_institution)
+        private static function getusuarioInstitucion($id_user, $id_institution)
         {
             return UsuarioInstitucion::where('codigo_usuario', '=', $id_user)
                                         ->where('codigo_institucion', '=', $id_institution)
                                         ->first();
         }
 
-        public static function validateDate($date, $format = 'Y-m-d')
+        private static function validateDate($date, $format = 'Y-m-d')
         {
             $d = DateTime::createFromFormat($format, $date);
             return $d && $d->format($format) == $date;
         }
 
-        public static function createEntity($codigo_usuario, $data, $codigo_institucion)
+        private static function validateDataEntity($data_entity)
+        {
+
+        }
+
+
+
+        private static function createEntity($codigo_usuario, $data, $codigo_institucion)
         {
             //User
             $user = new Usuario;
@@ -497,4 +532,138 @@ use App\Models\Seguridad\Usuario,
             //retorna codigo_usuario de la entidad creada
             return [true, $message, $user->codigo_usuario];
         }
+
+/*         public static function createEntity($codigo_usuario, $data, $codigo_institucion)
+        {
+            //User
+            $user = new Usuario;
+            $user->codigo_estado = Estado::getState('active');
+            $user->nombre_usuario = $data['nombre_usuario'];
+            $user->biografia_usuario = $data['biografia_usuario'];
+            $user->codigo_ciudad = $data['codigo_ciudad'];
+            $user->tipo_usuario = Usuario::typeUser('entity');
+            $user->imagen_usuario = Config::get('tuproyecto.no_image');
+            $username = TuProyecto::unwantedCharacters($data['nombre_usuario']);
+            // Validate unique nickname
+            $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
+            $user->nickname_usuario = $usernickname;
+            if($data['identificacion_usuario'] != ''){
+                // Valid User
+                $userValid = Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+                    ->where('identificacion_usuario', $data['identificacion_usuario'])
+                    ->where('tipo_usuario', Usuario::typeUser('entity'))
+                    ->where('usuario_institucion.codigo_institucion', '=', $codigo_institucion)
+                    ->first();
+    
+                if($userValid instanceof Usuario) {
+    
+                    Log::info(sprintf('%s:%s', 'LoadUser rutan:store', 'Ya existe una empresa con esa identificacion'));
+                    $message = "Ya existe una entidad con esa identificación: {$data['identificacion_usuario']}";
+    
+                    //retorna bool para validar si se crea usuario
+                    //retorna el mensaje
+                    //retorna null para que no dé error al intentar recuperar 3er elemento del array
+                    return [false, $message, null];
+                }
+    
+                $user->identificacion_usuario = $data['identificacion_usuario'];
+            }
+    
+            if($data['pagina_web_usuario'] != '' ){
+                $user->pagina_web_usuario = $data['pagina_web_usuario'];
+            }
+    
+            if($data['facebook_usuario'] != '' ){
+                $user->facebook_usuario = $data['facebook_usuario'];
+            }
+    
+            if($data['twitter_usuario'] != '' ){
+                $user->twitter_usuario = $data['twitter_usuario'];
+            }
+    
+            if($data['linkedin_usuario'] != '' ){
+                $user->linkedin_usuario = $data['linkedin_usuario'];
+            }
+    
+            if($data['instagram_usuario'] != '' ){
+                $user->instagram_usuario = $data['instagram_usuario'];
+            }
+    
+            if($data['telefono_usuario'] != '' ){
+                $user->telefono_usuario = $data['telefono_usuario'];
+            }
+    
+            if($data['numero_whatsapp'] != '' ){
+                $user->numero_whatsapp = $data['numero_whatsapp'];
+            }
+    
+            if($data['fecha_nacimiento_usuario'] && preg_replace("/[^a-zA-Z0-9]/", "", $data['fecha_nacimiento_usuario']) != '' ){
+                $user->fecha_nacimiento_usuario = $data['fecha_nacimiento_usuario'];
+            }
+    
+            $user->save();
+    
+            //user Institution
+            $userInstitution = new UsuarioInstitucion;
+            $userInstitution->codigo_usuario = $user->codigo_usuario;
+            $userInstitution->codigo_institucion = $codigo_institucion;
+            $userInstitution->codigo_estado = Estado::getState('active');
+            $userInstitution->fecha_registro_usuario = date('Y-m-d');
+            $userInstitution->hora_registro_usuario = date('H:i:s');
+            $userInstitution->codigo_rol = Rol::getRoleId('user');
+            $userInstitution->save();
+    
+            // Entity
+            $entity = new Entidad;
+            $entity->fill($data);
+            $entity->codigo_usuario = $user->codigo_usuario;
+            $entity->seg_codigo_usuario = $codigo_usuario;
+            $entity->codigo_clase_empre_insti = $data['codigo_clase_empre_insti'];
+            $entity->codigo_tipo_identificacion = $data['codigo_tipo_identificacion'];
+    
+            if ( $data['correo_contacto'] != '' ) {
+                $entity->correo_contacto_entidad = $data['correo_contacto'];
+            }
+    
+            $entity->save();
+    
+            //Data Entity
+            $dataEntity = new DatoEntidad;
+            $dataEntity->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+            $dataEntity->codigo_privacidad_contenido = PrivacidadContenido::getPrivacy('public');
+            $dataEntity->codigo_estado = Estado::getState('active');
+            if($data['codigo_categoria_proyecto'] != 0){
+                $dataEntity->codigo_categoria_proyecto = $data['codigo_categoria_proyecto'];
+            }
+    
+            $classEntrepreneurship = ClaseEmprendimientoInstitucion::find($entity->codigo_clase_empre_insti);
+            if(!$classEntrepreneurship instanceof ClaseEmprendimientoInstitucion) {
+                Log::info('No se encuentra ClaseEmprendimientoInstitucion');
+                die;
+            }
+    
+            switch ($classEntrepreneurship->codigo_clase_emprendimiento) {
+                case ClaseEmprendimiento::getClass('project'):
+                    if($data['codigo_etapa_proyecto'] != ''){
+                        $dataEntity->codigo_etapa_proyecto = $data['codigo_etapa_proyecto'];
+                    }
+                break;
+    
+                case ClaseEmprendimiento::getClass('enterprise'):
+                    if($data['codigo_etapa_proyecto']){
+                        $dataEntity->codigo_etapa_proyecto = $data['codigo_etapa_proyecto'];
+                    }
+                break;
+            }
+    
+            $dataEntity->save();
+            $message = "Se creó la entidad: " . $data['nombre_usuario'];
+    
+            //retorna bool para validar si se crea usuario
+            //retorna el mensaje
+            //retorna codigo_usuario de la entidad creada
+            return [true, $message, $user->codigo_usuario];
+        } */
+
+        
     }
