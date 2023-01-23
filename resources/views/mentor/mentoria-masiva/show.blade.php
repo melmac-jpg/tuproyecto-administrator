@@ -52,7 +52,7 @@
 <script type="text/template" id="create-request-mentoring-tpl">
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-create-calendar-event') ) !!}
 		<div class="row">
-			<div class="col-sm">
+			<div class="col-md-12">
 				<select
 					id="codigo_tipo_evento"
 					name="codigo_tipo_evento"
@@ -67,7 +67,7 @@
 			</div>
 		</div>
 		<div class="row">
-			<div class="col">
+			<div class="col-md-12">
 				<select
 					id="codigo_asesoria"
 					name="codigo_asesoria"
@@ -83,7 +83,7 @@
 			</div>
 		</div>
 		<div class="row">
-			<div class="col">
+			<div class="col-md-6">
 				<label for="start-event">Fecha Inicio</label>
 				<input
 					type="text"
@@ -93,13 +93,19 @@
 					class="form-control"
 					required>
 			</div>
-			<div class="col">
+			<div class="col-md-6">
 				<label for="end-event">Fecha Fin</label>
-				<input type="text" name="fecha_fin" id="end-event" value="<%- typeof end !== 'undefined' ? end : ''%>" class="datetimepk" required>
+				<input
+					type="text"
+					name="fecha_fin"
+					id="end-event"
+					value="<%- typeof end !== 'undefined' ? end : ''%>"
+					class="form-control"
+					required>
 			</div>
 		</div>
 		<div class="row">
-			<div class="col">
+			<div class="col-md-12">
 				<select
 					name="codigo_ciudad"
 					id="codigo_ciudad"
@@ -114,7 +120,7 @@
 			</div>
 		</div>
 		<div class="row">
-			<div class="col">
+			<div class="col-md-12">
 				<select
 					name="codigo_tema_principal_evento"
 					id="codigo_tema_principal_evento"
@@ -129,7 +135,8 @@
 			</div>
 		</div>
 		<div class="row">
-			<div class="col">
+			<div class="col-md-12">
+				<label for="lugar_evento">Lugar</label>
 				<input
 					type="text"
 					name="lugar_evento"
@@ -137,11 +144,11 @@
 					value="<%- typeof lugar_evento !== 'undefined' ? lugar_evento : '' %>"
 					required
 					class="validate form-control">
-				<label for="lugar_evento">Lugar</label>
 			</div>
 		</div>
 		<div class="row can-readonly-field">
-			<div class="tablet-12 columns input-field">
+			<div class="col-md-12 tablet-12 columns input-field">
+				<label for="nombre_evento">Título del evento</label>
 				<input
 					type="text"
 					name="nombre_evento"
@@ -150,30 +157,29 @@
 					value="<%- typeof nombre_evento !== 'undefined' ? nombre_evento : '' %>"
 					required
 					class="validate form-control">
-				<label for="nombre_evento">Título del evento</label>
 			</div>
 		</div>
 		<div class="row can-readonly-field">
-			<div class="small-12 columns input-field">
+			<div class="col-md-12 small-12 columns input-field">
 				<label>Descripción</label>
 				<textarea
 					name="descripcion_evento"
 					area-default="{{ Lang::get('event.mentoring.description.event') }}"
-					rows="2" required
+					rows="2"
+					required
+					class="form-control">
 					{{-- class="materialize-textarea validate"> --}}
-					class="form-control"
 					<%- typeof descripcion_evento !== 'undefined' ? descripcion_evento : '' %>
 				</textarea>
 			</div>
 		</div>
 		<div class="row save-section">
-			
-			<div class="small-12 medium-3 columns">
+			<div class="col-md-12 small-12 medium-3 columns">
 				{{--  <p><% codigo_evento %></p>  --}}
 				{{--  <input class="button small sky-blue btn-bold radius btn-clean-margin expand" value="<%- (_.isUndefined(typeof(codigo_evento)) || _.isNull(codigo_evento)) ? 'Crear': 'Editar' %>" type="submit">  --}}
 				<input
-					{{-- class="button small sky-blue btn-bold radius btn-clean-margin expand" --}}
-					class="form-control"
+					class="button small sky-blue btn-bold radius btn-clean-margin expand"
+					{{-- class="form-control" --}}
 					value="Crear"
 					type="submit">
 			</div>

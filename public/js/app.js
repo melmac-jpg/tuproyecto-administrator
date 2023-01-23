@@ -18887,103 +18887,6 @@ app || (app = {});
     new app.ListOrganizer()
 })(jQuery, this, this.document);
 /**
-* Class DashboardView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.DashboardView = Backbone.View.extend({
-        el: '#dashboard-content',
-        // template: _.template( ($('#dashboard-list-tpl').html() || '') ),
-        events: {
-            //
-        },
-        parameters: {
-			dataFilter: {}
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function (opts) {
-            var _this = this;
-
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ){
-
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
-            }
-
-            this.$rowContent = this.$('.tp_row-content');
-            this.$wrapDashboard = this.$('#dashboard-list');
-
-            // Events Listeners
-			this.listenTo( this.model, 'change', this.render );
-			this.listenTo( this.model, 'request', this.loadSpinner);
-			this.listenTo( this.model, 'sync', this.responseServer);
-        },
-
-        render: function () {
-            // Initialize Attributes
-            var _this = this,
-                attributes = this.model.toJSON();
-
-            $.each(attributes, function(key, value){
-                var view = new app.EchartsView({
-                    parameters: {
-                        data: {
-                            title: !_.isUndefined(value['name']) ? value['name'] : key,
-                            elementId: key,
-                            type: value.type,
-                            values: value['data'],
-                            colors: value['colors']
-                        }
-                    }
-                });
-                // view.render();
-                // _this.$el.append( view.render() );
-                _this.$wrapDashboard.append( view.render().el );
-                view.referenceChartsViews();
-            });
-        },
-
-        /**
-		* fires libraries js and functions
-		*/
-        ready: function () {
-            if( typeof window.initComponent.configEllipsis == 'function' ){
-                window.initComponent.configEllipsis();
-            }
-        },
-
-        /**
-		* Load spinner on the request
-		*/
-		loadSpinner: function ( target, xhr, opts ) {
-
-			window.Misc.setSpinner( this.$rowContent );
-		},
-
-        /**
-		* response of the server
-		*/
-		responseServer: function ( target, resp, opts ) {
-
-			window.Misc.removeSpinner({
-				'wrap': this.$rowContent,
-				'direct': false
-			});
-		}
-    });
-
-})(jQuery, this, this.document);
-
-/**
 * Class DiscussionView of Backbone View
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
@@ -20742,6 +20645,103 @@ app || (app = {});
             this.$editFieldTxt.trigger('autoresize');
         }
 	});
+
+})(jQuery, this, this.document);
+
+/**
+* Class DashboardView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.DashboardView = Backbone.View.extend({
+        el: '#dashboard-content',
+        // template: _.template( ($('#dashboard-list-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+			dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            var _this = this;
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            this.$rowContent = this.$('.tp_row-content');
+            this.$wrapDashboard = this.$('#dashboard-list');
+
+            // Events Listeners
+			this.listenTo( this.model, 'change', this.render );
+			this.listenTo( this.model, 'request', this.loadSpinner);
+			this.listenTo( this.model, 'sync', this.responseServer);
+        },
+
+        render: function () {
+            // Initialize Attributes
+            var _this = this,
+                attributes = this.model.toJSON();
+
+            $.each(attributes, function(key, value){
+                var view = new app.EchartsView({
+                    parameters: {
+                        data: {
+                            title: !_.isUndefined(value['name']) ? value['name'] : key,
+                            elementId: key,
+                            type: value.type,
+                            values: value['data'],
+                            colors: value['colors']
+                        }
+                    }
+                });
+                // view.render();
+                // _this.$el.append( view.render() );
+                _this.$wrapDashboard.append( view.render().el );
+                view.referenceChartsViews();
+            });
+        },
+
+        /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
+
+        /**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+
+			window.Misc.setSpinner( this.$rowContent );
+		},
+
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+
+			window.Misc.removeSpinner({
+				'wrap': this.$rowContent,
+				'direct': false
+			});
+		}
+    });
 
 })(jQuery, this, this.document);
 
@@ -36004,10 +36004,10 @@ app || (app = {});
     app.MentoriaMasivaShowView = Backbone.View.extend({
 
         el: '#mentoria-masiva-show',
-        //template: _.template( ($('#projects-list-tpl').html() || '') ),
+        templateCreateMentoring: _.template( ($('#create-request-mentoring-tpl').html() || '') ),
 
         events: {
-
+            'click #crear-sesiones' : 'onModalCreateSesion'
         },
 
         parameters: {
@@ -36028,8 +36028,6 @@ app || (app = {});
             // Initialize attributes
             this.$mentoriaMasivaShowTable = this.$('#mentoria-masiva-show-table');
             this.$mentoria_masiva = this.$('#mentoria_masiva').val();
-
-            // this.$searchIdentificacion  = this.$('#numero_identificacion');
 
             // overwrite model id attribute
             this.referenceViews();
@@ -36091,6 +36089,84 @@ app || (app = {});
                 ]
             });
 
+        },
+
+        /**
+         * modal para creación de sesiones
+         * @param {event target} e 
+         */
+        onModalCreateSesion: function (e) {
+            e.preventDefault();
+            // this.projectModel = new app.ProjectModel();
+            // this.listenToOnce( this.projectModel, 'request', this.loadSpinner );
+
+            // var _this = this,
+                // action = $(e.currentTarget).attr('data-action'),
+                // project_name = $(e.currentTarget).attr('data-name'),
+                // data = {
+                //     'codigo_usuario': $(e.currentTarget).attr('data-id'),
+                //     'state': $(e.currentTarget).attr('data-state') == window._tp.getState['active'] ? window._tp.getState['inactive'] : window._tp.getState['active'],
+                //     'change_state': true
+                // };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateCreateMentoring(),
+                    titleConfirm: "Creación de sesión",
+                    onConfirm: function () {
+                        // _this.projectModel.save(data, {wait: true, patch: true,
+                        //     success: function (model, resp) {
+                        //         // complete proccess
+                        //         window.Misc.removeSpinner({
+                        //             'wrap': _this.$el,
+                        //             'direct': false
+                        //         });
+
+                        //         // response success or error
+                        //         var type = resp.success ? 'success' : 'alert',
+                        //             text = resp.success ?
+                        //                 (resp.message !== undefined ? resp.message : '...')
+                        //                 : resp.errors;
+
+                        //         if( _.isObject( resp.errors ) ){
+
+                        //             var listError = '<ul>';
+
+                        //             $.each(resp.errors, function(field, item) {
+                        //                     listError += '<li>'+ item[0] +'</li>';
+                        //             });
+                        //             listError += '</ul>';
+
+                        //             text = listError;
+                        //         }
+
+                        //         var config = {
+                        //             'text': text,
+                        //             'type': type
+                        //         }
+                        //         confCrop =  $.extend({}, _this.configAlert, config);
+
+                        //         //complete proccess
+                        //         if( resp.success !== undefined ){
+                        //             if( resp.success ){
+                        //                 window.Misc.showAlertBox( confCrop );
+                        //                 _this.projectsListTable.ajax.reload( null, false );
+                        //             }else{
+                        //                 window.Misc.showAlertBox( confCrop );
+                        //             }
+                        //         }
+                        //     }
+                        // });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
         },
 
     });
