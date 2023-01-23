@@ -159,8 +159,6 @@ use App\Console\Commands\LoadSurvey\CargaEncuesta,
 
                                 if (!$user_identification instanceof Usuario) {
 
-<<<<<<< HEAD
-=======
                                 //Allows you to identify the fields to be loaded by institution
                                 $data_require = ["correo_electronico" => true,
                                                 "nombre_usuario" => true,
@@ -176,7 +174,6 @@ use App\Console\Commands\LoadSurvey\CargaEncuesta,
                                                 "nivel_academico" => false,
                                 ];
 
->>>>>>> 3f2265f2 (Se agregan los datos que se van a tener presente en el cargue por institución)
                                     $user = CargaUsuarios::store($data_user, $data_require);
                                     $codigo_usuario = $user->codigo_usuario;
                                     $password = $user->password;
