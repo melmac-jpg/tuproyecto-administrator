@@ -234,7 +234,9 @@ use App\Models\Seguridad\Usuario,
                 $data_user['primer_apellido']       = ucwords(trim($resul['primer_apellido'])); //OBLIGAROTIO
                 $data_user['segundo_apellido']      = ucwords(trim($resul['segundo_apellido']));
                 $user_sex                           = trim($resul['sexo']); //OBLIGAROTIO
-                $data_user['sexo']                  = $this->getIdOption($user_sex, 2);
+                $data_user['sexo']                  = self::getIdOption($user_sex, 2);
+                Log::info("Paso");
+                die;
                 $user_city_birth                    = trim($resul['ciudad_nacimiento']); //OBLIGAROTIO
                 $data_user['ciudad_nacimiento']     = $this->getIdOption($user_city_birth, 4);
                 $data_user['fecha_nacimiento']      = substr(trim($resul['fecha_nacimiento']),0,10);
@@ -294,7 +296,7 @@ use App\Models\Seguridad\Usuario,
         }
 
         //get id from option
-        public static function getIdOption($str_id, int $count)
+        private static function getIdOption($str_id, int $count)
         {
             if (strlen($str_id) < 1) return null;
 
