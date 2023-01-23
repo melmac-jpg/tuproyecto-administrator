@@ -46,7 +46,7 @@ class CargaUsuarios
             if($data_require['tipo_identificacion'])
                 $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
 
-            if($data_requiere['numero_identificacion'])
+            if($data_require['numero_identificacion'])
                 $user->identificacion_usuario = $data_user['numero_identificacion'];
 
             if($data_require['ciudad_nacimiento'])

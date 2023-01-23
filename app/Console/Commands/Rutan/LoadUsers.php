@@ -93,7 +93,7 @@ class LoadUsers extends Command
                 $data_user['segundo_apellido']      = trim($resul['segundo_apellido']); //user second lastname
                 $data_user['sexo']                  = $this->getIdOption(trim($resul['sexo']), 2); //user sex
                 $data_user['ciudad_nacimiento']     =  $this->getIdOption(trim($resul['ciudad_nacimiento']), 4); //city of birth
-                $data_user['fecha_nacimiendo']      =  substr(trim($resul['fecha_nacimiento']),0,10); //user date birth
+                $data_user['fecha_nacimiento']      =  substr(trim($resul['fecha_nacimiento']),0,10); //user date birth
                 $data_user['tipo_identificacion']   =  $this->getIdOption(trim($resul['tipo_identificacion']), 2); //user type identification
                 $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //user id number
                 $data_user['movil']                 = trim($resul['celular']); //user cellphone
@@ -105,18 +105,18 @@ class LoadUsers extends Command
 
                 //Allows you to identify the fields to be loaded by institution
                 $data_require = ["correo_electronico" => true,
-                                "nombre_usuario" => true,
-                                "primer_apellido" => true,
-                                "segundo_apellido" => true,
-                                "sexo" => true,
-                                "ciudad_nacimiento" => true,
-                                "fecha_nacimiento" => true,
-                                "tipo_identificacion" => true,
-                                "numero_identificacion" => true,
-                                "movil" => true,
-                                "telefono" => true,
-                                "nivel_academico" => true,
-                                ];
+                                    "nombre_usuario" => true,
+                                    "primer_apellido" => true,
+                                    "segundo_apellido" => true,
+                                    "sexo" => true,
+                                    "ciudad_nacimiento" => true,
+                                    "fecha_nacimiento" => true,
+                                    "tipo_identificacion" => true,
+                                    "numero_identificacion" => true,
+                                    "movil" => true,
+                                    "telefono" => true,
+                                    "nivel_academico" => true,
+                    ];
 
                 //datos entidad
                 $data_entity = [];
