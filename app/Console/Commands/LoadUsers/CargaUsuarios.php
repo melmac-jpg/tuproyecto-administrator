@@ -23,7 +23,7 @@ class CargaUsuarios
      * @param  array $data_user
      * @return Usuario
      */
-    public static function store($data_user, $data_require = []): Usuario
+    public static function store($data_user, $data_require = [], $usernickname): Usuario
     {
         try {
 
@@ -54,6 +54,8 @@ class CargaUsuarios
 
             $password = str_random(8);
             $user->password = Hash::make($password);
+            $user->nickname_usuario = $usernickname;
+
             $user->save();
 
             $user->password = $password;
