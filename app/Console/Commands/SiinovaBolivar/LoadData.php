@@ -92,7 +92,7 @@ use App\Models\Seguridad\Usuario,
                     $data_user['segundo_apellido']      = ucwords(trim($resul['segundo_apellido'])); //user second lastname
                     $data_user['sexo']                  = $this->getIdOption(trim($resul['sexo']), 2); //user sex
                     $data_user['ciudad_nacimiento']     = $this->getIdOption(trim($resul['ciudad_nacimiento']), 4); //city of birth
-                    $data_user['fecha_nacimiendo']      = substr(trim($resul['fecha_nacimiento']),0,10); //user date birth
+                    $data_user['fecha_nacimiento']      = substr(trim($resul['fecha_nacimiento']),0,10); //user date birth
                     $data_user['tipo_identificacion']   = $this->getIdOption(trim($resul['tipo_identificacion']), 2); //user type identification
                     $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //user id number
                     $data_user['movil']                 = trim($resul['celular']); //user cellphone
@@ -100,8 +100,22 @@ use App\Models\Seguridad\Usuario,
                     $data_user['id_rol_institucion']    = ID_ROL_INSTITUTION;
                     $data_user['id_rol_associated']     = ID_ROL_ASSOCIATED;
 
-                    //entity data
+                     //Allows you to identify the fields to be loaded by institution
+                    $data_require = ["correo_electronico" => true,
+                                    "nombre_usuario" => true,
+                                    "primer_apellido" => true,
+                                    "segundo_apellido" => true,
+                                    "sexo" => true,
+                                    "ciudad_nacimiento" => true,
+                                    "fecha_nacimiento" => true,
+                                    "tipo_identificacion" => true,
+                                    "numero_identificacion" => true,
+                                    "movil" => true,
+                                    "telefono" => false,
+                                    "nivel_academico" => false,
+                    ];
 
+                    //entity data
                     $codigo_usuario = '';
                     $codigo_usuario_institucion = "";
 
@@ -117,21 +131,6 @@ use App\Models\Seguridad\Usuario,
                                 $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
 
                                 if (!$user_identification instanceof Usuario) {
-
-                                //Allows you to identify the fields to be loaded by institution
-                                $data_require = ["correo_electronico" => true,
-                                                "nombre_usuario" => true,
-                                                "primer_apellido" => true,
-                                                "segundo_apellido" => true,
-                                                "sexo" => true,
-                                                "ciudad_nacimiento" => true,
-                                                "fecha_nacimiento" => true,
-                                                "tipo_identificacion" => true,
-                                                "numero_identificacion" => true,
-                                                "celular" => true,
-                                                "telefono" => false,
-                                                "nivel_academico" => false,
-                                ];
 
                                     $user = CargaUsuarios::store($data_user, $data_require);
                                     $codigo_usuario = $user->codigo_usuario;
@@ -154,83 +153,9 @@ use App\Models\Seguridad\Usuario,
                                 //update user
                                 $codigo_usuario = $user->codigo_usuario;
 
-                                if($data_user['tipo_identificacion'] != "")
-                                    $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
-                                if($data_user['movil'] != "")
-                                    $user->movil_usuario = $data_user['movil'];
-                                if($data_user['numero_identificacion'] != "")
-                                    $user->identificacion_usuario = $data_user['numero_identificacion'];
-                                if($data_user['ciudad_nacimiento'] != "")
-                                    $user->codigo_ciudad = $data_user['ciudad_nacimiento'];
+                                CargaUsuarios::update($data_user, $data_require, $codigo_usuario);
+                                $log['usuario'] = "Se actualiza el usuario";
 
-                                $password = str_random(8);
-                                $user->password = Hash::make($password);
-                                $user->save();
-
-                                $user_institution = $this->getusuarioInstitucion($codigo_usuario, ID_INSTITUTION);
-                                if(!$user_institution instanceof UsuarioInstitucion){
-                                    $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
-                                    if (!$user_identification instanceof Usuario) {
-                                        $n_user_institution = new UsuarioInstitucion;
-                                        $n_user_institution->codigo_usuario = $codigo_usuario;
-                                        $n_user_institution->codigo_institucion = ID_INSTITUTION;
-                                        $n_user_institution->codigo_estado = Estado::getState('active');
-                                        $n_user_institution->codigo_rol = ID_ROL_USER;
-                                        $n_user_institution->fecha_registro_usuario = date('Y-m-d');
-                                        $n_user_institution->hora_registro_usuario = date('H:m:i');
-                                        $n_user_institution->save();
-                                        $id_user_institution = $n_user_institution->codigo_usuario_institucion;
-
-                                        $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
-                                                                    ->where('role_id', ID_ROL_INSTITUTION)
-                                                                    ->where('user_id', $codigo_usuario)
-                                                                    ->first();
-                                        if(!$user_rol instanceof RolUsuario) {
-                                            $user_rol = new RolUsuario;
-                                            $user_rol->role_id = ID_ROL_INSTITUTION;
-                                            $user_rol->user_id = $codigo_usuario;
-                                            $user_rol->codigo_institucion = ID_INSTITUTION;
-                                            $user_rol->save();
-                                        }
-
-                                        $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
-                                                                            ->where('role_id', ID_ROL_ASSOCIATED)
-                                                                            ->where('user_id', $codigo_usuario)
-                                                                            ->first();
-                                        if(!$user_rol_associated instanceof RolUsuario) {
-                                            $user_rol_associated = new RolUsuario;
-                                            $user_rol_associated->role_id = ID_ROL_ASSOCIATED;
-                                            $user_rol_associated->user_id = $codigo_usuario;
-                                            $user_rol_associated->codigo_institucion = ID_INSTITUTION;
-                                            $user_rol_associated->save();
-                                        }
-
-                                        $log['usuario'] = "Se actualiza el usuario";
-
-                                    } else {
-                                        DB::rollback();
-
-                                        $log['usuario'] = "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
-                                        $history[] = [
-                                            'correo'        => $data_user['correo_electronico'],
-                                            'usuario'       => $log['usuario'],
-                                            'entidad'       => '',
-                                            'convocatoria'  => ''
-                                        ];
-                                        continue;
-                                    }
-                                } else {
-                                    $id_user_institution = $user_institution->codigo_usuario_institucion;
-                                    $log['usuario'] = 'Usuario ya existe';
-                                    DB::rollback();
-                                    $history[] = [
-                                        'correo'        => $data_user['correo_electronico'],
-                                        'usuario'       => $log['usuario'],
-                                        'entidad'       => '',
-                                        'convocatoria'  => ''
-                                    ];
-                                    continue;
-                                }
                             }
 
                             //accept terms
@@ -239,7 +164,7 @@ use App\Models\Seguridad\Usuario,
                             //codigo usuario of new entity
                             $codigo_usuario_entidad = '';
                             //create entity
-                            if (isset($codigo_usuario) && !empty($codigo_usuario)) {
+                          /*   if (isset($codigo_usuario) && !empty($codigo_usuario)) {
                                 $response = $this->createEntity($codigo_usuario, $data_entity, ID_INSTITUTION);
                                 // array_push($history, $response[1] . "\n");
                                 Log::warning($response[1]);
@@ -257,7 +182,7 @@ use App\Models\Seguridad\Usuario,
                                     ];
                                     continue;
                                 }
-                            }
+                            } */
 
                             // Send notification to new user
                             $data = [];
@@ -272,19 +197,19 @@ use App\Models\Seguridad\Usuario,
 
                             DB::commit();
 
-                    } catch (\Exception $e) {
+                        } catch (\Exception $e) {
                         DB::rollback();
                         Log::info('Error catch LoadData Siinova');
                         Log::error($e->getMessage());
                         die;
-                    }
+                        }
 
-                    $history[] = [
-                        'correo'        => $data_user['correo_electronico'],
-                        'usuario'       => $log['usuario'],
-                        'entidad'       => $log['entidad'],
-                        'convocatoria'  => $log['convocatoria']
-                    ];
+                        $history[] = [
+                            'correo'        => $data_user['correo_electronico'],
+                            'usuario'       => $log['usuario'],
+                            'entidad'       => $log['entidad'],
+                            'convocatoria'  => $log['convocatoria']
+                        ];
 
                 }
 
@@ -294,7 +219,7 @@ use App\Models\Seguridad\Usuario,
             \Log::info("Finalizo");
         }
 
-        private function validateData($results): void
+        private static function validateData($results): void
         {
             Log::info('Validando datos...');
 
@@ -369,7 +294,7 @@ use App\Models\Seguridad\Usuario,
         }
 
         //get id from option
-        private function getIdOption($str_id, int $count)
+        public static function getIdOption($str_id, int $count)
         {
             if (strlen($str_id) < 1) return null;
 
@@ -385,7 +310,7 @@ use App\Models\Seguridad\Usuario,
          * @param $str_id is a string
          * @return array or null
          */
-        private function getOption($str_id)
+        public static function getOption($str_id)
         {
             if (strlen($str_id) < 1) return null;
 
@@ -396,7 +321,7 @@ use App\Models\Seguridad\Usuario,
         }
 
          //get date of birth
-        private function getDateBirth($date)
+        public static function getDateBirth($date)
         {
             if($date!= ""){
                 $items = explode("-", $date);
@@ -411,11 +336,11 @@ use App\Models\Seguridad\Usuario,
             }
         }
 
-        private function getEmailUsuario($email) {
+        public static function getEmailUsuario($email) {
             return Usuario::where('correo_electronico', '=',  trim($email))->first();
         }
 
-        private function getIdentificationUser($identification)
+        public static function getIdentificationUser($identification)
         {
             $query = Usuario::query();
             $query->select();
@@ -426,20 +351,20 @@ use App\Models\Seguridad\Usuario,
             return $data;
         }
 
-        private function getusuarioInstitucion($id_user, $id_institution)
+        public static function getusuarioInstitucion($id_user, $id_institution)
         {
             return UsuarioInstitucion::where('codigo_usuario', '=', $id_user)
                                         ->where('codigo_institucion', '=', $id_institution)
                                         ->first();
         }
 
-        private function validateDate($date, $format = 'Y-m-d')
+        public static function validateDate($date, $format = 'Y-m-d')
         {
             $d = DateTime::createFromFormat($format, $date);
             return $d && $d->format($format) == $date;
         }
 
-        private function createEntity($codigo_usuario, $data, $codigo_institucion)
+        public static function createEntity($codigo_usuario, $data, $codigo_institucion)
         {
             //User
             $user = new Usuario;

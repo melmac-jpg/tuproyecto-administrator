@@ -12,6 +12,9 @@ use App\Models\Core\Estado,
     App\Models\Param\TerminosCondiciones,
     App\Models\Seguridad\AceptacionTerminos;
 
+use App\Console\Commands\SiinovaBolivar\LoadData;
+
+
 class CargaUsuarios
 {
 
@@ -28,12 +31,11 @@ class CargaUsuarios
             $user->correo_electronico = $data_user['correo_electronico'];
             $user->codigo_estado = Estado::getState('active');
 
-
             if($data_require['nombre_usuario'])
                 $user->nombre_usuario = $data_user['nombre_usuario'];
 
-            if($data_require['fecha_nacimiendo'])
-                $user->fecha_nacimiento_usuario = $data_user['fecha_nacimiendo'];
+            if($data_require['fecha_nacimiento'])
+                $user->fecha_nacimiento_usuario = $data_user['fecha_nacimiento'];
 
             if($data_require['movil'])
                 $user->movil_usuario = $data_user['movil'];
@@ -44,7 +46,7 @@ class CargaUsuarios
             if($data_require['tipo_identificacion'])
                 $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
 
-            if($data_user['numero_identificacion'] != "")
+            if($data_requiere['numero_identificacion'])
                 $user->identificacion_usuario = $data_user['numero_identificacion'];
 
             if($data_require['ciudad_nacimiento'])
@@ -93,7 +95,7 @@ class CargaUsuarios
                 $user_rol->role_id = $data_user['id_rol_institucion'];
                 $user_rol->user_id = $user->codigo_usuario;
                 $user_rol->codigo_institucion = $data_user['id_institucion'];
-                $user_rol->save();
+            $user_rol->save();
             }
 
             $user_rol_associated = RolUsuario::where('codigo_institucion', $data_user['id_institucion'])
@@ -106,7 +108,7 @@ class CargaUsuarios
                 $user_rol_associated->role_id = $data_user['id_rol_associated'];
                 $user_rol_associated->user_id = $user->codigo_usuario;
                 $user_rol_associated->codigo_institucion = $data_user['id_institucion'];
-                $user_rol_associated->save();
+            $user_rol_associated->save();
             }
 
             return $user;
@@ -123,9 +125,105 @@ class CargaUsuarios
      * @param  array $data_user
      * @return int $codigo_usuario
      */
-    public static function update($data_user)
+    public static function update($data_user, $data_require, $id_user)
     {
 
+        Log::info($data_user);
+        $codigo_usuario = $id_user;
+        $password = str_random(8);
+        $password = Hash::make($password);
+
+        if ($data_require['nombre_usuario'] == true && $data_require['fecha_nacimiento'] == true && $data_require['movil'] == true &&
+            $data_require['tipo_identificacion'] == true && $data_user['numero_identificacion'] == true && $data_require['sexo'] == true &&
+            $data_require['primer_apellido'] == true && $data_require['segundo_apellido'])
+        {
+
+            Usuario::where('codigo_usuario', $codigo_usuario)
+                ->update(['nombre_usuario' => $data_user['nombre_usuario'],
+                        'fecha_nacimiento_usuario' => $data_user['fecha_nacimiento'],
+                        'telefono_usuario' => $data_user['movil'],
+                        'tipo_identificacion_usuario' => $data_user['tipo_identificacion'] ,
+                        'identificacion_usuario' => $data_user['numero_identificacion'],
+                        'codigo_ciudad' => $data_user['ciudad_nacimiento'],
+                        'password' => $password
+                    ]);
+
+            Persona::where('codigo_usuario', $codigo_usuario)
+                ->update(['genero_persona' => $data_user['sexo'],
+                        'primer_apellido_persona' => $data_user['primer_apellido'],
+                        'segundo_apellido_persona' => $data_user['segundo_apellido'],
+                        ]);
+
+        }
+
+        Log::info("Se actualiza el usuario...");
+
+        $user_institution = LoadData::getusuarioInstitucion($codigo_usuario, ID_INSTITUTION);
+
+        if(!$user_institution instanceof UsuarioInstitucion){
+            $user_identification = LoadData::getIdentificationUser($data_user['numero_identificacion']);
+            if (!$user_identification instanceof Usuario) {
+                $n_user_institution = new UsuarioInstitucion;
+                $n_user_institution->codigo_usuario = $codigo_usuario;
+                $n_user_institution->codigo_institucion = ID_INSTITUTION;
+                $n_user_institution->codigo_estado = Estado::getState('active');
+                $n_user_institution->codigo_rol = ID_ROL_USER;
+                $n_user_institution->fecha_registro_usuario = date('Y-m-d');
+                $n_user_institution->hora_registro_usuario = date('H:m:i');
+                $n_user_institution->save();
+
+                $id_user_institution = $n_user_institution->codigo_usuario_institucion;
+
+                $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
+                                        ->where('role_id', ID_ROL_INSTITUTION)
+                                        ->where('user_id', $codigo_usuario)
+                                        ->first();
+
+                if(!$user_rol instanceof RolUsuario) {
+                    $user_rol = new RolUsuario;
+                    $user_rol->role_id = ID_ROL_INSTITUTION;
+                    $user_rol->user_id = $codigo_usuario;
+                    $user_rol->codigo_institucion = ID_INSTITUTION;
+                    $user_rol->save();
+                }
+
+                $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
+                                                ->where('role_id', ID_ROL_ASSOCIATED)
+                                                ->where('user_id', $codigo_usuario)
+                                                ->first();
+
+                if(!$user_rol_associated instanceof RolUsuario) {
+                    $user_rol_associated = new RolUsuario;
+                    $user_rol_associated->role_id = ID_ROL_ASSOCIATED;
+                    $user_rol_associated->user_id = $codigo_usuario;
+                    $user_rol_associated->codigo_institucion = ID_INSTITUTION;
+                    $user_rol_associated->save();
+                }
+
+            } else {
+                    DB::rollback();
+
+                    $log['usuario'] = "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
+                    $history[] = [
+                        'correo'        => $data_user['correo_electronico'],
+                        'usuario'       => $log['usuario'],
+                        'entidad'       => '',
+                        'convocatoria'  => ''
+                    ];
+                    //continue;
+            }
+        } else {
+            $id_user_institution = $user_institution->codigo_usuario_institucion;
+            $log['usuario'] = 'Usuario ya existe';
+            DB::rollback();
+            $history[] = [
+                'correo'        => $data_user['correo_electronico'],
+                'usuario'       => $log['usuario'],
+                'entidad'       => '',
+                'convocatoria'  => ''
+            ];
+                //continue;
+        }
     }
 
     /**

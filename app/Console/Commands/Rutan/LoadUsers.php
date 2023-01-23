@@ -103,6 +103,21 @@ class LoadUsers extends Command
                 $data_user['id_rol_institucion']    = ID_ROL_INSTITUTION;
                 $data_user['id_rol_associated']     = ID_ROL_ASSOCIATED;
 
+                //Allows you to identify the fields to be loaded by institution
+                $data_require = ["correo_electronico" => true,
+                                "nombre_usuario" => true,
+                                "primer_apellido" => true,
+                                "segundo_apellido" => true,
+                                "sexo" => true,
+                                "ciudad_nacimiento" => true,
+                                "fecha_nacimiento" => true,
+                                "tipo_identificacion" => true,
+                                "numero_identificacion" => true,
+                                "movil" => true,
+                                "telefono" => true,
+                                "nivel_academico" => true,
+                                ];
+
                 //datos entidad
                 $data_entity = [];
                 $data_entity['codigo_clase_empre_insti'] = $this->getIdOption(trim($resul['tipo_entidad']), 2); //empresa o proyecto
@@ -137,21 +152,6 @@ class LoadUsers extends Command
                         if(!$user instanceof Usuario){
                             $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
                             if (!$user_identification instanceof Usuario) {
-
-                                //Allows you to identify the fields to be loaded by institution
-                                $data_require = ["correo_electronico" => true,
-                                                "nombre_usuario" => true,
-                                                "primer_apellido" => true,
-                                                "segundo_apellido" => true,
-                                                "sexo" => true,
-                                                "ciudad_nacimiento" => true,
-                                                "fecha_nacimiento" => true,
-                                                "tipo_identificacion" => true,
-                                                "numero_identificacion" => true,
-                                                "celular" => true,
-                                                "telefono" => true,
-                                                "nivel_academico" => true,
-                                ];
 
                                 $user = CargaUsuarios::store($data_user, $data_require);
                                 $codigo_usuario = $user->codigo_usuario;
