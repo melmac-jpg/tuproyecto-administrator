@@ -159,6 +159,10 @@ class LoadUsers extends Command
                             $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
                             if (!$user_identification instanceof Usuario) {
 
+                                 // Validate unique nickname
+                                $username = TuProyecto::unwantedCharacters($data_user['nombre_usuario']);
+                                $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
+
                                 $user = CargaUsuarios::store($data_user, $data_require, $usernickname);
                                 $codigo_usuario = $user->codigo_usuario;
                                 $password = $user->password;
