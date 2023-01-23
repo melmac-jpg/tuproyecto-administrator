@@ -53,6 +53,7 @@
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-create-calendar-event') ) !!}
 		<div class="row">
 			<div class="col-md-12">
+				<label for="codigo_tipo_evento">Tipo:</label>
 				<select
 					id="codigo_tipo_evento"
 					name="codigo_tipo_evento"
@@ -63,111 +64,120 @@
 					readonly>
 					<option value="1"  selected>Sesión de mentoría</option>
 				</select>
-				<label>Tipo:</label>
 			</div>
 		</div>
 		<div class="row">
 			<div class="col-md-12">
+				<label for="codigo_asesoria">Emprendimiento</label>
 				<select
+					class="form-control"
+					class="validate"
 					id="codigo_asesoria"
 					name="codigo_asesoria"
-					class="form-control"
 					required
-					class="validate">
+					>
 					<option value="" selected> Selecciona </option>
-					{{-- @foreach (App\Asesoria::getAdvisoryMentor(Auth::user()->identificacion_usuario) as $item)
-						<option value={{ $item->codigo_asesoria }}> {{ $item->nombre_emprendimiento }} </option>
-					@endforeach --}}
+					{{-- @foreach (App\Asesoria::getAdvisoryMentor(Auth::user()->identificacion_usuario) as $item)--}}
+						<option value="1"> Emprendimiento 1 </option>
+						<option value="1">  Emprendimiento 2</option>
+						<option value="1">  Emprendimiento 3</option>
+
+						{{-- @endforeach --}}
 				</select>
-				<label> Emprendimiento</label>
 			</div>
 		</div>
 		<div class="row">
 			<div class="col-md-6">
 				<label for="start-event">Fecha Inicio</label>
 				<input
-					type="text"
-					name="fecha_inicio"
+					class="form-control datetimepicker_start_event"
 					id="start-event"
-					value="<%- typeof start !== 'undefined' ? start : '' %>"
-					class="form-control"
-					required>
+					name="fecha_inicio"
+					required
+					type="text"
+					value="">
 			</div>
 			<div class="col-md-6">
 				<label for="end-event">Fecha Fin</label>
 				<input
-					type="text"
-					name="fecha_fin"
+					class="form-control datetimepicker_end_event"
 					id="end-event"
+					name="fecha_fin"
+					required
+					type="text"
 					value="<%- typeof end !== 'undefined' ? end : ''%>"
-					class="form-control"
-					required>
+					>
 			</div>
 		</div>
 		<div class="row">
 			<div class="col-md-12">
+				<label for="codigo_ciudad">Ciudad</label>
 				<select
-					name="codigo_ciudad"
-					id="codigo_ciudad"
 					class="browser-default choice-select-autocomplete change-choice"
 					data-ajax--url="<%- window.Misc.urlFull( Route.route('ciudades.index') ) %>"
 					data-initial-value="<%- typeof(codigo_ciudad) !== 'undefined' ? codigo_ciudad : '' %>"
 					data-placeholder="Seleccione"
+					id="codigo_ciudad"
+					name="codigo_ciudad"
 					placeholder="Seleccione"
-					required>
+					required
+					>
 				</select>
-				<label for="codigo_ciudad">Ciudad</label>
 			</div>
 		</div>
 		<div class="row">
 			<div class="col-md-12">
+				<label for="codigo_tema_principal_evento">Tema Principal del Evento</label>
 				<select
-					name="codigo_tema_principal_evento"
-					id="codigo_tema_principal_evento"
 					class="browser-default choice-select-autocomplete change-choice"
 					data-ajax--url="<%- window.Misc.urlFull( Route.route('calendario.evento.tema') ) %>"
 					data-initial-value="<%- typeof(codigo_tema_principal_evento) !== 'undefined' ? codigo_tema_principal_evento : 0 %>"
 					data-placeholder="Seleccione"
+					id="codigo_tema_principal_evento"
+					name="codigo_tema_principal_evento"
 					placeholder="Seleccione"
-					required>
+					required
+					>
 				</select>
-				<label for="codigo_tema_principal_evento">Tema Principal del Evento</label>
 			</div>
 		</div>
 		<div class="row">
 			<div class="col-md-12">
 				<label for="lugar_evento">Lugar</label>
 				<input
-					type="text"
-					name="lugar_evento"
+					class="validate form-control"
 					id="lugar_evento"
-					value="<%- typeof lugar_evento !== 'undefined' ? lugar_evento : '' %>"
+					name="lugar_evento"
 					required
-					class="validate form-control">
+					type="text"
+					value="<%- typeof lugar_evento !== 'undefined' ? lugar_evento : '' %>"
+					>
 			</div>
 		</div>
 		<div class="row can-readonly-field">
 			<div class="col-md-12 tablet-12 columns input-field">
 				<label for="nombre_evento">Título del evento</label>
 				<input
-					type="text"
-					name="nombre_evento"
-					id="nombre_evento"
 					area-default="{{ trans('event.mentoring.name.event') }}"
-					value="<%- typeof nombre_evento !== 'undefined' ? nombre_evento : '' %>"
+					class="validate form-control"
+					id="nombre_evento"
+					name="nombre_evento"
 					required
-					class="validate form-control">
+					type="text"
+					value="<%- typeof nombre_evento !== 'undefined' ? nombre_evento : '' %>"
+					>
 			</div>
 		</div>
 		<div class="row can-readonly-field">
 			<div class="col-md-12 small-12 columns input-field">
 				<label>Descripción</label>
 				<textarea
-					name="descripcion_evento"
 					area-default="{{ Lang::get('event.mentoring.description.event') }}"
-					rows="2"
+					class="form-control"
+					name="descripcion_evento"
 					required
-					class="form-control">
+					rows="2"
+					>
 					{{-- class="materialize-textarea validate"> --}}
 					<%- typeof descripcion_evento !== 'undefined' ? descripcion_evento : '' %>
 				</textarea>
