@@ -15,7 +15,7 @@ app || (app = {});
         templateCreateMentoring: _.template( ($('#create-request-mentoring-tpl').html() || '') ),
 
         events: {
-            'click #crear-sesiones' : 'onModalCreateSesion'
+            'click #crear-sesiones' : 'onModalCreateSesion',
         },
 
         parameters: {
@@ -175,6 +175,46 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
+
+            this.onDatepicker();
+            // console.log('antes datetime');
+            // $('.datetimepicker').datetimepicker({
+            //     format: 'YYYY-MM-DD HH:mm a',
+            //     minDate: -20,
+            //     maxDate: "+1M +10D"
+            // });
+        },
+
+
+        /**
+         * permite formatear campo para datetimepicker
+         */
+        onDatepicker: function () {
+
+            //capturar elementos
+            var start_event = $('.datetimepicker_start_event');
+            var end_event = $('.datetimepicker_end_event');
+
+
+            start_event.datetimepicker({
+                minDate: new Date(),
+                format: 'YYYY-MM-DD HH:mm a',
+
+            });
+            end_event.datetimepicker({
+                useCurrent: false,
+                minDate: new Date(),
+                format: 'YYYY-MM-DD HH:mm a',
+            });
+
+            //se establece configuración Linked Pickers: https://getdatepicker.com/4/#linked-pickers
+            start_event.on("dp.change", function (e) {
+                console.log(e.date);
+                end_event.data("DateTimePicker").minDate(e.date);
+            });
+            end_event.on("dp.change", function (e) {
+                start_event.data("DateTimePicker").maxDate(e.date);
+            });
         },
 
     });
