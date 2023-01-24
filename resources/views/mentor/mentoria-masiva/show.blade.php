@@ -33,23 +33,13 @@
 				<br/>
 
 			</div>
-			<div class="x_content">
+			<div class="x_content well">
 				<div class="row">
-					<div class="col-md-12 col-sm-12 col-xs-12 text-center well">
-						<p>Crear sesiones</p>
-						<button
-							class="btn btn-success"
-							id="crear-sesiones"
-							{{-- href="{{ route('mentoria.masiva.lista') }}" --}}
-							type="button">
-							Crear
-						</button>
-					</div>
+					<h2 class="mx-auto mb-4 mt-5" title="Crear evento de mentoría"><b>Crear sesión masiva</b></h2>
 				</div>
-
 				<div class="row">
 					<div class="col-md-12 col-sm-12 col-xs-12">
-					<div id="form-create-session" class="mx-auto"  style="width: 500px;">
+						<div id="form-create-session" class="mx-auto"  style="width: 500px;">
 						{{-- create-request-mentoring-tpl --}}
 					</div>
 				</div>
