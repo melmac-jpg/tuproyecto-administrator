@@ -15,7 +15,7 @@ app || (app = {});
         templateCreateMentoring: _.template( ($('#create-request-mentoring-tpl').html() || '') ),
 
         events: {
-            'click #crear-sesiones' : 'onModalCreateSesion',
+            'click #crear-sesiones' : 'onCreateSession',
         },
 
         parameters: {
@@ -44,6 +44,8 @@ app || (app = {});
             // Initialize attributes
             this.$mentoriaMasivaShowTable = this.$('#mentoria-masiva-show-table');
             this.$mentoria_masiva = this.$('#mentoria_masiva').val();
+
+            this.$form_create_session = this.$('#form-create-session');
 
             // overwrite model id attribute
             this.referenceViews();
@@ -104,6 +106,15 @@ app || (app = {});
                     }
                 ]
             });
+
+        },
+
+        onCreateSession: function (e) {
+            console.log(e.target);
+
+            this.$form_create_session.html( this.templateCreateMentoring );
+            //deshabilitar boton
+            // $( "#crear-sesiones" ).prop( "disabled", true );
 
         },
 

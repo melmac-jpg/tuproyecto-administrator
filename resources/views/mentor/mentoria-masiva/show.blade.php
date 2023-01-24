@@ -33,16 +33,26 @@
 				<br/>
 
 			</div>
-			<div class="x_content ">
-				<div class="col-md-12 col-sm-12 col-xs-12 text-center well">
-					<p>Crear sesiones</p>
-					<a
-						class="btn btn-success"
-						id="crear-sesiones"
-						{{-- href="{{ route('mentoria.masiva.lista') }}" --}}
-						type="button">
-						Crear
-					</a>
+			<div class="x_content">
+				<div class="row">
+					<div class="col-md-12 col-sm-12 col-xs-12 text-center well">
+						<p>Crear sesiones</p>
+						<button
+							class="btn btn-success"
+							id="crear-sesiones"
+							{{-- href="{{ route('mentoria.masiva.lista') }}" --}}
+							type="button">
+							Crear
+						</button>
+					</div>
+				</div>
+
+				<div class="row">
+					<div class="col-md-12 col-sm-12 col-xs-12">
+					<div id="form-create-session" class="mx-auto"  style="width: 500px;">
+						{{-- create-request-mentoring-tpl --}}
+					</div>
+				</div>
 				</div>
 			</div>
 		</div>
