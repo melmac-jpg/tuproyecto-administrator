@@ -2,18 +2,23 @@
 
 namespace App\Console\Commands\LoadEntities;
 
-use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto, DateTime, Config;
+use Log, DB, Hash, TuProyecto, Config;
 
-use App\Models\Core\Estado,
-    App\Models\Seguridad\Usuario,
+use App\Models\Core\DatoEntidad,
+    App\Models\Core\ClaseEmprendimientoInstitucion,
+    App\Models\Core\ClaseEmprendimiento,
+    App\Models\Core\Entidad,
+    App\Models\Core\Estado,
     App\Models\Core\UsuarioInstitucion,
     App\Models\Core\Persona,
+    App\Models\Core\PrivacidadContenido,
+    App\Models\Seguridad\Usuario,
+    App\Models\Seguridad\Rol,
     App\Models\Seguridad\RolUsuario,
-    App\Models\Param\TerminosCondiciones,
-    App\Models\Seguridad\AceptacionTerminos;
+    App\Models\Seguridad\AceptacionTerminos,
+    App\Models\Param\TerminosCondiciones;
 
 use App\Console\Commands\SiinovaBolivar\LoadData;
-
 
 class CargaEntidad
 {
@@ -23,19 +28,23 @@ class CargaEntidad
      * @param  array $data_entity
      * @return Entity
      */
-    public static function store($id_user, $data_entity = [], $id_institution): Entity
+    public static function store($id_user, $data_entity = [], $id_institution)
     {
         try {
 
             //User
             $user = new Usuario;
             $user->codigo_estado = Estado::getState('active');
-            $user->nombre_usuario = $data_entity['razon_social'];
+            $user->nombre_usuario = $data_entity['nombre_usuario'];
             $user->biografia_usuario = $data_entity['biografia_usuario'];
             $user->codigo_ciudad = $data_entity['codigo_ciudad'];
             $user->tipo_usuario = Usuario::typeUser('entity');
             $user->imagen_usuario = Config::get('tuproyecto.no_image');
-            $username = TuProyecto::unwantedCharacters($data_entity['razon_social']);
+            $user->telefono_usuario = $data_entity['telefono_usuario'];
+            $user->numero_whatsapp = $data_entity['numero_whatsapp'];
+            $user->fecha_nacimiento_usuario = $data_entity['fecha_nacimiento_usuario'];
+
+            $username = TuProyecto::unwantedCharacters($data_entity['nombre_usuario']);
 
             // Validate unique nickname
             $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
@@ -43,7 +52,7 @@ class CargaEntidad
 
             if($data_entity['identificacion_usuario'] != ''){
 
-                    // Validate User
+                // Validate User
                 $validate_user= Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
                     ->where('identificacion_usuario', $data_entity['identificacion_usuario'])
                     ->where('tipo_usuario', Usuario::typeUser('entity'))
@@ -70,7 +79,7 @@ class CargaEntidad
             //user Institution
             $userInstitution = new UsuarioInstitucion;
             $userInstitution->codigo_usuario = $user->codigo_usuario;
-            $userInstitution->codigo_institucion = $codigo_institucion;
+            $userInstitution->codigo_institucion = $id_institution;
             $userInstitution->codigo_estado = Estado::getState('active');
             $userInstitution->fecha_registro_usuario = date('Y-m-d');
             $userInstitution->hora_registro_usuario = date('H:i:s');
@@ -116,7 +125,7 @@ class CargaEntidad
             }
 
             $dataEntity->save();
-            $message = "Se creó la entidad: " . $data_entity['razon_social'];
+            $message = "Se creó la entidad: " . $data_entity['nombre_usuario'];
 
             /* retorna bool para validar si se crea usuario
             retorna el mensaje
@@ -135,104 +144,31 @@ class CargaEntidad
      * @param  array $data_user
      * @return int $codigo_usuario
      */
- /*    public static function update($data_user, $data_require, $id_user)
+    public static function update($id_entity, $data_entity = [])
     {
 
-        Log::info($data_user);
-        $codigo_usuario = $id_user;
-        $password = str_random(8);
-        $password = Hash::make($password);
+        Usuario::where('codigo_usuario', $id_entity)
+        ->update(['nombre_usuario'              => $data_entity['nombre_usuario'],
+                'identificacion_usuario'        => $data_entity['identificacion_usuario'],
 
-        if ($data_require['nombre_usuario'] == true && $data_require['fecha_nacimiento'] == true && $data_require['movil'] == true &&
-            $data_require['tipo_identificacion'] == true && $data_user['numero_identificacion'] == true && $data_require['sexo'] == true &&
-            $data_require['primer_apellido'] == true && $data_require['segundo_apellido'])
-        {
+                /* 'biografia_usuario'             => $data_entity['biografia_usuario'],
+                'telefono_usuario'              => $data_entity['telefono_usuario'],
+                'numero_whatsapp'               => $data_entity['numero_whatsapp'],
+                'tipo_identificacion_usuario'   => $data_entity['codigo_tipo_identificacion'] ,
+                'identificacion_usuario'        => $data_entity['identificacion_usuario'],
+                'codigo_tipo_sociedad'          => $data_entity['codigo_tipo_sociedad'],
+                'pagina_web_usuario'            => $data_entity['pagina_web_usuario'], */
+            ]);
 
-            Usuario::where('codigo_usuario', $codigo_usuario)
-                ->update(['nombre_usuario' => $data_user['nombre_usuario'],
-                        'fecha_nacimiento_usuario' => $data_user['fecha_nacimiento'],
-                        'telefono_usuario' => $data_user['movil'],
-                        'tipo_identificacion_usuario' => $data_user['tipo_identificacion'] ,
-                        'identificacion_usuario' => $data_user['numero_identificacion'],
-                        'codigo_ciudad' => $data_user['ciudad_nacimiento'],
-                        'password' => $password
-                    ]);
+        Entidad::where('codigo_usuario', $id_entity)
+        ->update(['codigo_tipo_sociedad'              => $data_entity['codigo_tipo_sociedad'],
+                'cubrimiento_entidad'               => $data_entity['cubrimiento_entidad'],
+                /* 'pagina_web_usuario'                => $data_entity['pagina_web_usuario'],
+                'numero_whatsapp'                   => $data_entity['numero_whatsapp'],
+                'correo_contacto'                   => $data_entity['correo_contacto'], */
+            ]);
 
-            Persona::where('codigo_usuario', $codigo_usuario)
-                ->update(['genero_persona' => $data_user['sexo'],
-                        'primer_apellido_persona' => $data_user['primer_apellido'],
-                        'segundo_apellido_persona' => $data_user['segundo_apellido'],
-                        ]);
+        Log::info("Se actualiza la entidad...");
 
-        }
-
-        Log::info("Se actualiza el usuario...");
-
-        $user_institution = LoadData::getusuarioInstitucion($codigo_usuario, ID_INSTITUTION);
-
-        if(!$user_institution instanceof UsuarioInstitucion){
-            $user_identification = LoadData::getIdentificationUser($data_user['numero_identificacion']);
-            if (!$user_identification instanceof Usuario) {
-                $n_user_institution = new UsuarioInstitucion;
-                $n_user_institution->codigo_usuario = $codigo_usuario;
-                $n_user_institution->codigo_institucion = ID_INSTITUTION;
-                $n_user_institution->codigo_estado = Estado::getState('active');
-                $n_user_institution->codigo_rol = ID_ROL_USER;
-                $n_user_institution->fecha_registro_usuario = date('Y-m-d');
-                $n_user_institution->hora_registro_usuario = date('H:m:i');
-                $n_user_institution->save();
-
-                $id_user_institution = $n_user_institution->codigo_usuario_institucion;
-
-                $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
-                                        ->where('role_id', ID_ROL_INSTITUTION)
-                                        ->where('user_id', $codigo_usuario)
-                                        ->first();
-
-                if(!$user_rol instanceof RolUsuario) {
-                    $user_rol = new RolUsuario;
-                    $user_rol->role_id = ID_ROL_INSTITUTION;
-                    $user_rol->user_id = $codigo_usuario;
-                    $user_rol->codigo_institucion = ID_INSTITUTION;
-                    $user_rol->save();
-                }
-
-                $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
-                                                ->where('role_id', ID_ROL_ASSOCIATED)
-                                                ->where('user_id', $codigo_usuario)
-                                                ->first();
-
-                if(!$user_rol_associated instanceof RolUsuario) {
-                    $user_rol_associated = new RolUsuario;
-                    $user_rol_associated->role_id = ID_ROL_ASSOCIATED;
-                    $user_rol_associated->user_id = $codigo_usuario;
-                    $user_rol_associated->codigo_institucion = ID_INSTITUTION;
-                    $user_rol_associated->save();
-                }
-
-            } else {
-                    DB::rollback();
-
-                    $log['usuario'] = "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
-                    $history[] = [
-                        'correo'        => $data_user['correo_electronico'],
-                        'usuario'       => $log['usuario'],
-                        'entidad'       => '',
-                        'convocatoria'  => ''
-                    ];
-                    //continue;
-            }
-        } else {
-            $id_user_institution = $user_institution->codigo_usuario_institucion;
-            $log['usuario'] = 'Usuario ya existe';
-            DB::rollback();
-            $history[] = [
-                'correo'        => $data_user['correo_electronico'],
-                'usuario'       => $log['usuario'],
-                'entidad'       => '',
-                'convocatoria'  => ''
-            ];
-                //continue;
-        }
-    } */
+    }
 }
