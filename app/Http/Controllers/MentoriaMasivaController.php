@@ -240,9 +240,9 @@ class MentoriaMasivaController extends Controller
         // dd($id);
         //si la solicitud es ajax o desde datatable
         $mentoriaMasiva = MentoriaMasiva::find($id);
+        $codigos_asesorias = explode(",", $mentoriaMasiva->codigos_asesorias);
         
         if($request->ajax()){
-            $codigos_asesorias = explode(",", $mentoriaMasiva->codigos_asesorias);
 
             $mentoriaMasiva = Asesoria::select(
                                             'codigo_asesoria',
@@ -264,8 +264,9 @@ class MentoriaMasivaController extends Controller
         //obtengo nombre usuario y apellido usuario mediante las relaciones
         $mentor = $mentoriaMasiva->usuario->nombre_usuario . " " . $mentoriaMasiva->usuario->persona->primer_apellido_persona;
         $codigo_mentoria_masiva = $mentoriaMasiva->codigo_mentoria_masiva;
+        $count_asesorias = count($codigos_asesorias);
 
-        return view('mentor.mentoria-masiva.show', compact('mentor', 'codigo_mentoria_masiva'));
+        return view('mentor.mentoria-masiva.show', compact('mentor', 'codigo_mentoria_masiva', 'count_asesorias'));
     }
 
     /**

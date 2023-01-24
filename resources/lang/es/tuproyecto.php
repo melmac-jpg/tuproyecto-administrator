@@ -43,7 +43,11 @@ return [
 	],
 		'processMassive' => [
 			'request' => 'Nos alegra informarte que te hemos asignado las siguientes empresas, ya puedes iniciar el proceso de acompañamiento con los(a) respectivos empresarios(a):'
-		]
+		],
+		'event' => [
+			'description' => 'Espacio disponible sesión de mentoría.'
+		],
+
     ],
 
 	'dashboard' => [
