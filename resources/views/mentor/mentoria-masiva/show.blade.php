@@ -13,6 +13,7 @@
 				<br/>
 				<h4><b>Mentor:</b> {{ $mentor }}</h4>
 				<input type="hidden" id="mentoria_masiva" value="{{ $codigo_mentoria_masiva }}">
+				<input type="hidden" id="count_asesorias" value="{{ $count_asesorias }}">
 				{{-- Lista de proyectos para procesos de mentoria --}}
 				<div class="table-responsive">
 					<table id="mentoria-masiva-show-table" class="table table-striped table-bordered" data-page-length="15">
@@ -48,7 +49,7 @@
 		</div>
 	</div>
 
-{{-- modal creacion de sesiones template --}}
+{{-- formulario para creacion de sesiones template --}}
 <script type="text/template" id="create-request-mentoring-tpl">
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-create-calendar-event') ) !!}
 		<div class="row mt-3">
@@ -59,16 +60,15 @@
 					name="codigo_tipo_evento"
 					class="form-control"
 					required
-					data-placeholder="Tipo evento"
 					placeholder="Elige un tipo evento"
 					readonly>
 					<option value="1"  selected>Sesión de mentoría</option>
 				</select>
 			</div>
 		</div>
-		<div class="row mt-3">
+		{{-- <div class="row mt-3">
 			<div class="col-md-12">
-				<label for="codigo_asesoria">Emprendimiento</label>
+				<label for="codigo_asesoria">Emprendimientos</label>
 				<select
 					class="form-control"
 					id="codigo_asesoria"
@@ -76,15 +76,12 @@
 					required
 					>
 					<option value="" selected> Selecciona </option>
-					{{-- @foreach (App\Asesoria::getAdvisoryMentor(Auth::user()->identificacion_usuario) as $item)--}}
 						<option value="1"> Emprendimiento 1 </option>
 						<option value="1">  Emprendimiento 2</option>
 						<option value="1">  Emprendimiento 3</option>
-
-						{{-- @endforeach --}}
 				</select>
 			</div>
-		</div>
+		</div> --}}
 		<div class="row mt-3">
 			<div class="col-md-6">
 				<label for="start-event">Fecha Inicio</label>
@@ -118,7 +115,7 @@
 					placeholder="Seleccione..."
 					required
 					style="width: 100%"
-					>
+					readonly>
 					<option value="2259" selected>Medellín - Antioquia - COL</option>
 				</select>
 			</div>
@@ -133,12 +130,14 @@
 					placeholder="Seleccione"
 					required
 					>
+					<option value="1"  selected>Financiero</option>
+
 				</select>
 			</div>
 		</div>
 		<div class="row mt-3">
 			<div class="col-md-12">
-				<label for="lugar_evento">Lugar de reunión</label>
+				<label for="lugar_evento">Link o lugar de reunión</label>
 				<input
 					class="form-control"
 					id="lugar_evento"
@@ -167,13 +166,11 @@
 			<div class="col-md-12 small-12 columns input-field">
 				<label>Descripción de la sesión</label>
 				<textarea
-					area-default="{{ Lang::get('event.mentoring.description.event') }}"
+					area-default="{{ Lang::get('tuproyecto.mentoring.event.description') }}"
 					class="form-control"
 					name="descripcion_evento"
-					required
 					rows="2"
-					>
-				</textarea>
+					value=""></textarea>
 			</div>
 		</div>
 		<div class="row my-3">
@@ -193,6 +190,11 @@
 			</div>
 		</div>
 	{!! Form::close() !!}
+</script>
+
+{{-- modal confirms messages templates --}}
+<script type="text/template" id="confirm-create-sessions-tpl">
+	<div>¿Estás seguro de <strong>crear <%- count_asesorias %></strong> sesión/sesiones?</div>
 </script>
 
 @stop

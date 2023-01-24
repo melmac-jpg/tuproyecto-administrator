@@ -14229,6 +14229,103 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+* Class DashboardView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.DashboardView = Backbone.View.extend({
+        el: '#dashboard-content',
+        // template: _.template( ($('#dashboard-list-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+			dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            var _this = this;
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            this.$rowContent = this.$('.tp_row-content');
+            this.$wrapDashboard = this.$('#dashboard-list');
+
+            // Events Listeners
+			this.listenTo( this.model, 'change', this.render );
+			this.listenTo( this.model, 'request', this.loadSpinner);
+			this.listenTo( this.model, 'sync', this.responseServer);
+        },
+
+        render: function () {
+            // Initialize Attributes
+            var _this = this,
+                attributes = this.model.toJSON();
+
+            $.each(attributes, function(key, value){
+                var view = new app.EchartsView({
+                    parameters: {
+                        data: {
+                            title: !_.isUndefined(value['name']) ? value['name'] : key,
+                            elementId: key,
+                            type: value.type,
+                            values: value['data'],
+                            colors: value['colors']
+                        }
+                    }
+                });
+                // view.render();
+                // _this.$el.append( view.render() );
+                _this.$wrapDashboard.append( view.render().el );
+                view.referenceChartsViews();
+            });
+        },
+
+        /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
+
+        /**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+
+			window.Misc.setSpinner( this.$rowContent );
+		},
+
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+
+			window.Misc.removeSpinner({
+				'wrap': this.$rowContent,
+				'direct': false
+			});
+		}
+    });
+
+})(jQuery, this, this.document);
+
+/**
 * Class CategoryCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -22310,103 +22407,6 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
-* Class DashboardView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.DashboardView = Backbone.View.extend({
-        el: '#dashboard-content',
-        // template: _.template( ($('#dashboard-list-tpl').html() || '') ),
-        events: {
-            //
-        },
-        parameters: {
-			dataFilter: {}
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function (opts) {
-            var _this = this;
-
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ){
-
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
-            }
-
-            this.$rowContent = this.$('.tp_row-content');
-            this.$wrapDashboard = this.$('#dashboard-list');
-
-            // Events Listeners
-			this.listenTo( this.model, 'change', this.render );
-			this.listenTo( this.model, 'request', this.loadSpinner);
-			this.listenTo( this.model, 'sync', this.responseServer);
-        },
-
-        render: function () {
-            // Initialize Attributes
-            var _this = this,
-                attributes = this.model.toJSON();
-
-            $.each(attributes, function(key, value){
-                var view = new app.EchartsView({
-                    parameters: {
-                        data: {
-                            title: !_.isUndefined(value['name']) ? value['name'] : key,
-                            elementId: key,
-                            type: value.type,
-                            values: value['data'],
-                            colors: value['colors']
-                        }
-                    }
-                });
-                // view.render();
-                // _this.$el.append( view.render() );
-                _this.$wrapDashboard.append( view.render().el );
-                view.referenceChartsViews();
-            });
-        },
-
-        /**
-		* fires libraries js and functions
-		*/
-        ready: function () {
-            if( typeof window.initComponent.configEllipsis == 'function' ){
-                window.initComponent.configEllipsis();
-            }
-        },
-
-        /**
-		* Load spinner on the request
-		*/
-		loadSpinner: function ( target, xhr, opts ) {
-
-			window.Misc.setSpinner( this.$rowContent );
-		},
-
-        /**
-		* response of the server
-		*/
-		responseServer: function ( target, resp, opts ) {
-
-			window.Misc.removeSpinner({
-				'wrap': this.$rowContent,
-				'direct': false
-			});
-		}
-    });
-
-})(jQuery, this, this.document);
-
-/**
 * Class EditingView extends of Backbone View
 * @author TuProyecto || Desarrollador : @danielortegon
 * @link http://TuProyecto.com
@@ -23121,7 +23121,7 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
-* Class ProgramCreateEditView extends of Backbone View
+* Class FormCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -23131,30 +23131,36 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.InstitutionCreateEdit = Backbone.View.extend({
-        el: '#institution-content',
-        templateParametersIntitution: _.template( ($('#template-parameters-institution-tpl').html() || '') ),
-        templateMetaIntitution: _.template( ( $('#template-meta-institution-tpl').html() || '' ) ),
-        templateModulesInstitution: _.template( ( $('#template-accordion-models-institution-tpl').html() || '' ) ),
+    app.FormCreateEditView = Backbone.View.extend({
+        el: '#form-content',
+        formVersionsTpl: _.template( $('#form-versions-tpl').html() || '' ),
+        formPaginationTpl: _.template( $('#form-pagination-tpl').html() || '' ),
+        templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
+        formPaginationTypeTpl: _.template( $('#form-questions-edit-tpl').html() || '' ),
+        templatePage: _.template( $('#container-pages-tpl').html() || ''),
         events: {
-            'submit #form-create-institution': 'addInstitution',
-            'submit #form-create-homepage-institution': 'addHomePage',
-            'submit #form-create-modules-institution': 'addModules',
-            'submit #form-create-terms-institution': 'addTerms',
+            'click .round-button': 'onModalNewVersion',
+            'submit #form-survey': 'addSurvey',
+            'select2:select #codigo_version_encuesta': 'onChangeFormVersion',
+            'click .add-group': 'onCreateGroup',
+            'click .add-question' : 'onCreateQuestion',
+            'click .add-page': 'onAddPages',
+            'click .edit-group': 'onEditGroup',
+            'click .remove-group': 'onDeleteGroup',
         },
         parameters: {
-            'codigo_convocatoria': null,
-            'data': []
+            pages: [],
+            action: false,
         },
 
         /**
         * Constructor Method
         */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onCompleteFetchLogoFiles', 'onCompleteFetchLogoMailFiles', 'onCompleteFetchImageAdminFiles', 'onCompleteFetchImageReportFiles', 'onCompleteFetchLogoHeaderFiles', 'onCompleteFetchFaviconFiles', 'onCompleteFetchContentNetworkSocialsFiles', 'onCompleteFetchImageModuleFiles');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
 
@@ -23178,9 +23184,37 @@ app || (app = {});
                 return _this;
             });
 
-            this.listenTo( this.model, 'change', this.render );
+            // reference to elements
+            this.$contentx = this.$('.content-x');
+            this.$formCreate = this.$('#form-survey');
+            this.$pagination = this.$('#pagination');
+            this.$paginationForm = this.$('#pagination-form');
+            this.$versionContent = this.$('#form-versions-content');
+            this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
+
+            // Intance new model
+            this.formVersionModel = new app.FormVersionModel();
+            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
+            this.PageModel = Backbone.Model.extend({ idAttribute: 'pagina_grupo_pregunta' });
+            this.formQuestion = new app.FormQuestionModel();
+            this.formPages = new app.PagesModel();
+
+            //Instance new collection
+            this.formQuestionsList = new app.FormQuestionsList();
+            this.formQuestionGroup = new app.FormQuestionGroupsList();
+            this.pageList = new app.PageList();
+            this.formQuestionList = new app.FormQuestionsList();
+
+            // Events Listener
+            this.listenTo( this.model, 'change:codigo_encuesta', this.referenceViews );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
+            this.listenTo( this.formVersionModel, "change", this.onChangeVersion );
+            // this.listenTo( this.formQuestionGroup, "sync", this.referenceViews );
+            // this.listenTo( this.formQuestionsList, 'change', this.onRenderListGroup );
+
+            this.on( 'edit', this.onViewModal );
+            this.on( 'create', this.onAddGroup );
 
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
@@ -23191,1390 +23225,8 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-
-            // references
-            this.$formCreateInstitution = this.$('#form-create-institution');
-            this.$parametersInstitution = this.$('#render-parameters-institution-tpl');
-            this.$metaInstitution = this.$('#render-meta-institution-tpl');
-            this.$accordionModules = this.$('#render-accordion-modules-institution-tpl');
-
-            this.ready();
-            this.referenceViews();
+            //
         },
-      
-        referenceViews: function(){
-            var attributes = this.model.toJSON(), _this = this;
-            
-            this.$parametersInstitution.html(this.templateParametersIntitution( { parameters: attributes.parametros } ));
-            this.$metaInstitution.html( this.templateMetaIntitution ( { meta: attributes.meta } ) );
-            this.$accordionModules.html( this.templateModulesInstitution( { modulos: attributes.modulo, 'parametros': attributes.parametrosPlataforma, 'valueParameters': attributes.valorParametros } ) );
-            this.$uploaderLogoHeaderFile = this.$('#logo_header');
-            this.$uploaderFavIconFile = this.$('#favicon_meta_institucion');
-            this.$uploaderSocialImageFile = this.$('#social_image_meta_institucion');
-
-            if (this.$uploaderLogoHeaderFile.length > 0) {
-                // render uploader plugin
-                this.renderImageLogoHeaderUploaderFile();
-            }
-
-            if (this.$uploaderFavIconFile.length > 0) {
-                
-                // Render Uploader
-                this.renderImageFaviconUploaderFile();
-            }
-
-            if (this.$uploaderSocialImageFile.length > 0) {
-                
-                // Render Uploader
-                this.renderSocialImageUploaderFile();
-            }
-
-            if (!_.isEmpty(attributes.modulo)) {
-                attributes.modulo.forEach(function(element) {
-                    var code_module = element.codigo_modulo;
-
-                    _this.$uploaderImageModule = _this.$('#imagen_modulos_institucion_' + element.codigo_modulo);
-                    
-                    _this.renderImageModuleUploaderFile(code_module);
-                });
-            }
-        },
-
-        addInstitution: function(e) {
-            e.preventDefault();
-            var data = window.Misc.formToJson(e.target), attributes = this.model.toJSON(), _this = this;
-
-            this.stopListening(this.model, 'change');
-
-            this.model.clear().set(this.model.defaults);
-
-            this.model.set({'codigo_institucion': this.parameters.institution})
-
-            if (attributes.codigo_institucion) {
-                data.update = true;
-                data.tab = 'home';
-            }
-
-            this.model.save(data, { wait: true, success: function() {
-                _this.listenTo(this.model, 'change');
-            } });
-        },
-
-        addHomePage: function(e) {
-            e.preventDefault();
-            var data = window.Misc.formToJson(e.target);
-
-            this.stopListening(this.model, 'change');
-
-            this.model.clear().set(this.model.defaults);
-            this.model.set({'codigo_institucion': this.parameters.institution})
-            
-            
-
-            this.sendDatatoUpdateHomePage(data);
-        },
-
-        addModules: function(e) {
-            e.preventDefault();
-            var data = window.Misc.formToJson(e.target);
-
-            this.stopListening(this.model, 'change');
-
-            this.model.clear().set(this.model.defaults);
-            this.model.set({'codigo_institucion': this.parameters.institution})
-            
-            this.senDatatoModule(data);
-        },
-
-        addTerms: function(e) {
-            e.preventDefault();
-            var data = window.Misc.formToJson(e.target), _this = this;
-
-            this.stopListening(this.model, 'change');
-
-            this.model.clear().set(this.model.defaults);
-            
-            this.model.set({'codigo_institucion': this.parameters.institution});
-
-            data.terms = true;
-
-            this.model.save(data, { wait: true, success: function() {
-                _this.listenTo(this.model, 'change');
-            } });
-        },
-
-        senDatatoModule: function(data) {
-            var _this = this, dataFormed = [], dataSending = [], termColorTitle = 'color_title-', termBackground = 'background-', termColorHover = 'color_hover-', termColorIcon = 'color_icon-',
-            termBackgroundHover = 'background_hover-', termColorBefore = 'color_before-', backgroundIcon = 'background_icon-', color = 'color-', termFontSize = 'fontsize-', termText = 'text-',
-            termFontSizeTitle = 'fontsize_title-', termPosition = 'position-', termTitle = 'title-', termEstado = '_estado-';
-
-            $.each( data, function( key, value ) {
-                dataFormed.push(key + '-:' + value);
-            });
-            
-            
-            var dataColorTitle = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorTitle) > -1 }),
-            dataBackground = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termBackground) > -1 }),
-            dataColorHover =  _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorHover) > -1 }),
-            dataColorIcon = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorIcon) > -1 }),
-            dataBackgroundHover = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termBackgroundHover) > -1 }),
-            dataColorBefore = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorBefore) > -1 }),
-            dataBackgroundIcon = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(backgroundIcon) > -1 }),
-            dataColor = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(color) > -1 }),
-            dataFontSize =  _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termFontSize) > -1 }),
-            dataText = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termText) > -1 }),
-            dataFontSizeTitle = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termFontSizeTitle) > -1 }),
-            dataPosition = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termPosition) > -1 }),
-            dataTitle = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termTitle) > -1 }),
-            dataEstado = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termEstado) > -1 });     
-
-            dataSending['color_title'] = dataColorTitle;
-            dataSending['background'] = dataBackground;
-            dataSending['color_hover'] = dataColorHover;
-            dataSending['color_icon'] = dataColorIcon;
-            dataSending['background_hover'] = dataBackgroundHover;
-            dataSending['color_before'] = dataColorBefore;
-            dataSending['background_icon'] = dataBackgroundIcon;
-            dataSending['color'] = dataColor;
-            dataSending['fontsize'] = dataFontSize;
-            dataSending['text'] = dataText;
-            dataSending['font_size_title'] = dataFontSizeTitle;
-            dataSending['position'] = dataPosition;
-            dataSending['title'] = dataTitle;
-            dataSending['estado'] = dataEstado;
- 
-            dataSending.update = true;
-            dataSending.tab = 'module'
-
-            this.model.save(dataSending, { wait: true, success: function() {
-                _this.listenTo(this.model, 'change');
-            } });
-
-            this.ready();
-        },
-
-        sendDatatoUpdateHomePage: function(data) {
-            var _this = this, dataFormed = [], dataSending = [], termParameters = 'parameters_', termSocial = 'social_';
-
-            $.each( data, function( key, value ) {
-                dataFormed.push(key + '-:' + value);
-            });
-            
-            
-            var dataParameters = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termParameters) > -1 });
-            var dataSocial = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termSocial) > -1 });
-            
-            dataSending['parameters'] = dataParameters;
-            dataSending['social'] = dataSocial;
-            
-
-            dataSending.update = true;
-            dataSending.tab = 'homepage'
-
-            this.model.save(dataSending, { wait: true, success: function() {
-                _this.listenTo(this.model, 'change');
-            } });
-
-            this.ready();
-
-        },
-
-		/**
-		* render files uploader
-		*/
-		renderImageLogoHeaderUploaderFile: function () {
-            var _this = this, parametro = this.$uploaderLogoHeaderFile.data('parametro');
-            this.uploaderFileLogoReport = $('#logo_header');
-
-			this.$uploaderLogoHeaderFile.fineUploader({
-				debug: false,
-                template: 'qq-attachments-template',
-                session: {
-                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
-                    params: {
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageLogoHeader',
-                        'codigo_parametro': parametro,
-                    },
-                    refreshOnRequest: false
-                },
-				request: {
-                    inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'codigo_parametro': parametro,
-                        'type': 'imageLogoHeader'
-                    }
-                },
-                // deleteFile: {
-                //     enabled: true,
-                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_institucion': _this.model.get('codigo_institucion'),
-                //         'type': 'imageLogoHeader',
-                //         'codigo_parametro': parametro,
-                //     }
-                // },
-				thumbnails: {
-					placeholders: {
-						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-					}
-				},
-				autoUpload: true,
-				multiple: false,
-				validation: {
-					allowedExtensions: window._tp.inDocs,
-					itemLimit: 0,
-					stopOnFirstInvalidFile: false,
-					sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
-				},
-				// Events handlers
-				callbacks: {
-                    onSessionRequestComplete: _this.onCompleteFetchLogoHeaderFiles,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFileLogoReport.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-				},
-				dragAndDrop: {
-					extraDropzones: []
-				},
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...'
-                },
-                messages: window._tp.messages,
-				showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-				},
-				showConfirm: function (message) {
-					var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-					return promise;
-				},
-				showPrompt: function (message, defaultValue) {
-					var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-					return promise;
-				}
-			});
-        },
-
-        renderSocialImageUploaderFile: function () {
-            var _this = this, meta = this.$uploaderSocialImageFile.data('meta');
-            this.uploaderSocialImageFile = $('#social_image_meta_institucion');
-
-			this.$uploaderSocialImageFile.fineUploader({
-				debug: false,
-                template: 'qq-attachments-template',
-                session: {
-                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
-                    params: {
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageMeta',
-                        'codigo_meta': meta,
-                    },
-                    refreshOnRequest: false
-                },
-				request: {
-                    inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'codigo_meta': meta,
-                        'type': 'imageMeta'
-                    }
-                },
-                // deleteFile: {
-                //     enabled: true,
-                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_institucion': _this.model.get('codigo_institucion'),
-                //         'type': 'imageMeta',
-                //         'codigo_meta': meta,
-                //     }
-                // },
-				thumbnails: {
-					placeholders: {
-						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-					}
-				},
-				autoUpload: true,
-				multiple: false,
-				validation: {
-					allowedExtensions: ['jpg', 'png'],
-					itemLimit: 0,
-					stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
-                    image: {
-                        maxHeight: 870,
-                        maxWidth: 1850,
-                    }
-				},
-				// Events handlers
-				callbacks: {
-                    onSessionRequestComplete: _this.onCompleteFetchContentNetworkSocialsFiles,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderSocialImageFile.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-				},
-				dragAndDrop: {
-					extraDropzones: []
-				},
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...'
-                },
-                messages: window._tp.messages,
-				showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-				},
-				showConfirm: function (message) {
-					var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-					return promise;
-				},
-				showPrompt: function (message, defaultValue) {
-					var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-					return promise;
-				}
-			});
-        },
-
-        renderImageModuleUploaderFile: function () {
-            var _this = this, modulo = this.$uploaderImageModule.data('modulo'), parametro = this.$uploaderImageModule.data('parametro');
-            this.uploaderImageModule = $('#imagen_modulos_institucion_' + modulo);
-        
-			this.$uploaderImageModule.fineUploader({
-				debug: false,
-                template: 'qq-attachments-template',
-                session: {
-                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
-                    params: {
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageModule',
-                        'codigo_modulo': modulo,
-                        'codigo_parametro': parametro,
-                    },
-                    refreshOnRequest: false
-                },
-				request: {
-                    inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'codigo_modulo': modulo,
-                        'codigo_parametro': parametro,
-                        'type': 'imageModule'
-                    }
-                },
-                // deleteFile: {
-                //     enabled: true,
-                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_institucion': _this.model.get('codigo_institucion'),
-                //         'type': 'imageMeta',
-                //         'codigo_meta': meta,
-                //     }
-                // },
-				thumbnails: {
-					placeholders: {
-						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-					}
-				},
-				autoUpload: true,
-				multiple: false,
-				validation: {
-					allowedExtensions: ['jpg', 'png'],
-					itemLimit: 0,
-					stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
-                    image: {
-                        maxHeight: 355,
-                        maxWidth: 590,
-                    }
-				},
-				// Events handlers
-				callbacks: {
-                    onSessionRequestComplete: _this.onCompleteFetchImageModuleFiles,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderImageModule.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-				},
-				dragAndDrop: {
-					extraDropzones: []
-				},
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...'
-                },
-                messages: window._tp.messages,
-				showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-				},
-				showConfirm: function (message) {
-					var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-					return promise;
-				},
-				showPrompt: function (message, defaultValue) {
-					var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-					return promise;
-				}
-			});
-        },
-        
-        renderImageFaviconUploaderFile: function () {
-            var _this = this, meta = this.$uploaderFavIconFile.data('meta');
-            this.uploaderFavIconFile = $('#favicon_meta_institucion');
-            
-			this.$uploaderFavIconFile.fineUploader({
-				debug: false,
-                template: 'qq-attachments-template',
-                session: {
-                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
-                    params: {
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageMeta',
-                        'codigo_meta': meta,
-                    },
-                    refreshOnRequest: false
-                },
-				request: {
-                    inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'codigo_meta': meta,
-                        'type': 'imageMeta'
-                    }
-                },
-                // deleteFile: {
-                //     enabled: true,
-                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_institucion': _this.model.get('codigo_institucion'),
-                //         'type': 'imageMeta',
-                //         'codigo_meta': meta,
-                //     }
-                // },
-				thumbnails: {
-					placeholders: {
-						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-					}
-				},
-				autoUpload: true,
-				multiple: false,
-				validation: {
-					allowedExtensions: ['png'],
-					itemLimit: 0,
-					stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
-                    image: {
-                        maxHeight: 16,
-                        maxWidth: 16,
-                    }
-				},
-				// Events handlers
-				callbacks: {
-                    onSessionRequestComplete: _this.onCompleteFetchFaviconFiles,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFavIconFile.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-				},
-				dragAndDrop: {
-					extraDropzones: []
-				},
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...'
-                },
-                messages: window._tp.messages,
-				showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-				},
-				showConfirm: function (message) {
-					var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-					return promise;
-				},
-				showPrompt: function (message, defaultValue) {
-					var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-					return promise;
-				}
-			});
-		},
-
-        renderUploaderFileLogo: function () {
-            var _this = this;
-
-            this.uploaderFileLogo = $('#upload_logo_institucion');
-
-            this.uploaderFileLogo.fineUploader({
-                debug: false,
-                template: 'qq-attachments-template',
-                session: {
-                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
-                    params: {
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'logo'
-                    },
-                    refreshOnRequest: false
-                },
-                request: {
-                    inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'logo'
-                    }
-                },
-                // deleteFile: {
-                //     enabled: true,
-                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'id': _this.model.get('codigo_institucion'),
-                //         'type': 'logo'
-                //     }
-                // },
-                thumbnails: {
-                    placeholders: {
-                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-                    }
-                },
-                autoUpload: true,
-                multiple: true,
-                validation: {
-                    allowedExtensions: ['jpg', 'png'],
-                    itemLimit: 0,
-                    stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
-                    image: {
-                        maxHeight: 80,
-                        maxWidth: 270,
-                    }
-                },
-                // Events handlers
-                callbacks: {
-                    onSessionRequestComplete: _this.onCompleteFetchLogoFiles,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFileLogo.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-                },
-                dragAndDrop: {
-                    extraDropzones: []
-                },
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...',
-                },
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-                },
-                showConfirm: function (message) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-                    return promise;
-                },
-                showPrompt: function (message, defaultValue) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-                    return promise;
-                }
-            });
-        },
-
-        renderUploaderFileImageMail: function () {
-            var _this = this;
-
-            this.uploaderFileLogoImageMail = $('#upload_imagen_mail_institucion');
-
-            this.uploaderFileLogoImageMail.fineUploader({
-                debug: false,
-                template: 'qq-attachments-template',
-                session: {
-                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
-                    params: {
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'logoMail'
-                    },
-                    refreshOnRequest: false
-                },
-                request: {
-                    inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'logoMail'
-                    }
-                },
-                // deleteFile: {
-                //     enabled: true,
-                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_institucion': _this.model.get('codigo_institucion'),
-                //         'type': 'logoMail'
-                //     }
-                // },
-                thumbnails: {
-                    placeholders: {
-                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-                    }
-                },
-                autoUpload: true,
-                multiple: false,
-                validation: {
-                    allowedExtensions: ['jpg', 'png'],
-                    itemLimit: 0,
-                    stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024,
-                    image: {
-                        maxHeight: 80,
-                        maxWidth: 270,
-                    } // 8 MB = (8 * 1024) * 1024 bytes
-                },
-                // Events handlers
-                callbacks: {
-                    onSessionRequestComplete: _this.onCompleteFetchLogoMailFiles,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFileLogoImageMail.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-                },
-                dragAndDrop: {
-                    extraDropzones: []
-                },
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...',
-                },
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-                },
-                showConfirm: function (message) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-                    return promise;
-                },
-                showPrompt: function (message, defaultValue) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-                    return promise;
-                }
-            });
-        },
-        
-        renderUploaderFileImageAdmin: function () {
-            var _this = this;
-
-            this.uploaderFileLogoAdmin = $('#upload_imagen_administrador_institucion');
-
-            this.uploaderFileLogoAdmin.fineUploader({
-                debug: false,
-                template: 'qq-attachments-template',
-                session: {
-                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
-                    params: {
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageAdmin'
-                    },
-                    refreshOnRequest: false
-                },
-                request: {
-                    inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageAdmin'
-                    }
-                },
-                // deleteFile: {
-                //     enabled: true,
-                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_institucion': _this.model.get('codigo_institucion'),
-                //         'type': 'imageAdmin'
-                //     }
-                // },
-                thumbnails: {
-                    placeholders: {
-                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-                    }
-                },
-                autoUpload: true,
-                multiple: false,
-                validation: {
-                    allowedExtensions: ['jpg', 'png'],
-                    itemLimit: 0,
-                    stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
-                    image: {
-                        maxHeight: 30,
-                        maxWidth: 50,
-                    } 
-                },
-                // Events handlers
-                callbacks: {
-                    onSessionRequestComplete: _this.onCompleteFetchImageAdminFiles,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFileLogoAdmin.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-                },
-                dragAndDrop: {
-                    extraDropzones: []
-                },
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...',
-                },
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-                },
-                showConfirm: function (message) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-                    return promise;
-                },
-                showPrompt: function (message, defaultValue) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-                    return promise;
-                }
-            });
-        },
-
-        renderUploaderFileImageReport: function () {
-            var _this = this;
-
-            this.uploaderFileLogoReport = $('#upload_imagen_reporte_institucion');
-
-            this.uploaderFileLogoReport.fineUploader({
-                debug: false,
-                template: 'qq-attachments-template',
-                session: {
-                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
-                    params: {
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageReport'
-                    },
-                    refreshOnRequest: false
-                },
-                request: {
-                    inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageReport'
-                    }
-                },
-                // deleteFile: {
-                //     enabled: true,
-                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_institucion': _this.model.get('codigo_institucion'),
-                //         'type': 'imageReport'
-                //     }
-                // },
-                thumbnails: {
-                    placeholders: {
-                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-                    }
-                },
-                autoUpload: true,
-                multiple: false,
-                validation: {
-                    allowedExtensions: ['jpg', 'png'],
-                    itemLimit: 0,
-                    stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
-                    image: {
-                        maxWidth: 600,
-                    } 
-                },
-                // Events handlers
-                callbacks: {
-                    onSessionRequestComplete: _this.onCompleteFetchImageReportFiles,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFileLogoReport.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-                },
-                dragAndDrop: {
-                    extraDropzones: []
-                },
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...',
-                },
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-                },
-                showConfirm: function (message) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-                    return promise;
-                },
-                showPrompt: function (message, defaultValue) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-                    return promise;
-                }
-            });
-        },
-
-        onCompleteFetchLogoFiles: function (resp, success) {
-            this.uploaderFileLogo = $('#upload_logo_institucion');
-            if (Array.isArray(resp)) {
-                this.parameters.data = resp;
-            } else {
-                return false
-            }
-            var _this = this,
-                count = 0;
-            if( success ) {
-                _.each(resp, function(file) {
-
-                    var $itemFile = this.uploaderFileLogo.fineUploader('getItemByFileId', count);
-                    this.itemLogoWasLoaded($itemFile, file);
-
-                    count++;
-                }, this);
-            }
-        },
-
-        itemLogoWasLoaded: function ($itemFile, fileObj) {
-            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
-            // reload plugins function
-            this.ready();
-
-            $itemFile.find('select').addClass('qq-hide')
-                .next('.select2-container').addClass('qq-hide');
-        },
-
-        onCompleteFetchLogoMailFiles: function (resp, success) {
-            this.uploaderFileLogoImageMail = $('#upload_imagen_mail_institucion');
-            if (Array.isArray(resp)) {
-                this.parameters.data = resp;
-            } else {
-                return false
-            }
-            var _this = this,
-                count = 0;
-            if( success ) {
-                _.each(resp, function(file) {
-
-                    var $itemFile = this.uploaderFileLogoImageMail.fineUploader('getItemByFileId', count);
-                    this.itemLogoMailWasLoaded($itemFile, file);
-
-                    count++;
-                }, this);
-            }
-        },
-
-        itemLogoMailWasLoaded: function ($itemFile, fileObj) {
-            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
-            // reload plugins function
-            this.ready();
-
-            $itemFile.find('select').addClass('qq-hide')
-                .next('.select2-container').addClass('qq-hide');
-        },
-
-        onCompleteFetchImageAdminFiles: function (resp, success) {
-            this.uploaderFileLogoAdmin = $('#upload_imagen_administrador_institucion');
-            if (Array.isArray(resp)) {
-                this.parameters.data = resp;
-            } else {
-                return false
-            }
-            var _this = this,
-                count = 0;
-            if( success ) {
-                _.each(resp, function(file) {
-
-                    var $itemFile = this.uploaderFileLogoAdmin.fineUploader('getItemByFileId', count);
-                    this.itemImageAdminWasLoaded($itemFile, file);
-
-                    count++;
-                }, this);
-            }
-        },
-
-        itemImageAdminWasLoaded: function ($itemFile, fileObj) {
-            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
-            // reload plugins function
-            this.ready();
-
-            $itemFile.find('select').addClass('qq-hide')
-                .next('.select2-container').addClass('qq-hide');
-        },
-
-        onCompleteFetchImageReportFiles: function (resp, success) {
-            this.uploaderFileLogoReport = $('#upload_imagen_reporte_institucion');
-            if (Array.isArray(resp)) {
-                this.parameters.data = resp;
-            } else {
-                return false
-            }
-            var _this = this,
-                count = 0;
-            if( success ) {
-                _.each(resp, function(file) {
-
-                    var $itemFile = this.uploaderFileLogoReport.fineUploader('getItemByFileId', count);
-                    this.itemImageReportWasLoaded($itemFile, file);
-
-                    count++;
-                }, this);
-            }
-        },
-
-        itemImageReportWasLoaded: function ($itemFile, fileObj) {
-            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
-            // reload plugins function
-            this.ready();
-
-            $itemFile.find('select').addClass('qq-hide')
-                .next('.select2-container').addClass('qq-hide');
-        },
-
-        onCompleteFetchLogoHeaderFiles: function (resp, success) {
-            this.uploaderLogoHeaderFile = $('#logo_header');
-            if (Array.isArray(resp)) {
-                this.parameters.data = resp;
-            } else {
-                return false
-            }
-            var _this = this,
-                count = 0;
-            if( success ) {
-                _.each(resp, function(file) {
-
-                    var $itemFile = this.uploaderLogoHeaderFile.fineUploader('getItemByFileId', count);
-                    this.itemLogoHeaderWasLoaded($itemFile, file);
-
-                    count++;
-                }, this);
-            }
-        },
-
-        itemLogoHeaderWasLoaded: function ($itemFile, fileObj) {
-            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
-            // reload plugins function
-            this.ready();
-
-            $itemFile.find('select').addClass('qq-hide')
-                .next('.select2-container').addClass('qq-hide');
-        },
-
-        onCompleteFetchFaviconFiles: function (resp, success) {
-            this.uploaderFavIconFile = $('#favicon_meta_institucion');
-            if (Array.isArray(resp)) {
-                this.parameters.data = resp;
-            } else {
-                return false
-            }
-            var _this = this,
-                count = 0;
-            if( success ) {
-                _.each(resp, function(file) {
-
-                    var $itemFile = this.uploaderFavIconFile.fineUploader('getItemByFileId', count);
-                    this.itemFaviconWasLoaded($itemFile, file);
-
-                    count++;
-                }, this);
-            }
-        },
-
-        itemFaviconWasLoaded: function ($itemFile, fileObj) {
-            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
-            // reload plugins function
-            this.ready();
-
-            $itemFile.find('select').addClass('qq-hide')
-                .next('.select2-container').addClass('qq-hide');
-        },
-
-        onCompleteFetchContentNetworkSocialsFiles: function (resp, success) {
-            this.uploaderSocialImageFile = $('#social_image_meta_institucion');
-            if (Array.isArray(resp)) {
-                this.parameters.data = resp;
-            } else {
-                return false
-            }
-            var _this = this,
-                count = 0;
-            if( success ) {
-                _.each(resp, function(file) {
-
-                    var $itemFile = this.uploaderSocialImageFile.fineUploader('getItemByFileId', count);
-                    this.itemNetworkSocialFilesWasLoaded($itemFile, file);
-
-                    count++;
-                }, this);
-            }
-        },
-
-
-        onCompleteFetchImageModuleFiles: function (resp, success) {
-            if (!_.isEmpty(resp)) {
-                this.uploaderImageModule = $('#imagen_modulos_institucion_' + resp[0].codigo_modulo);
-                if (Array.isArray(resp)) {
-                    this.parameters.data = resp;
-                } else {
-                    return false
-                }
-                var _this = this,
-                    count = 0;
-                if( success ) {
-                    _.each(resp, function(file) {
-
-                        var $itemFile = this.uploaderImageModule.fineUploader('getItemByFileId', count);
-                        this.itemImageModuleWasLoaded($itemFile, file);
-
-                        count++;
-                    }, this);
-                }
-            }
-        },
-
-        itemImageModuleWasLoaded: function ($itemFile, fileObj) {
-            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
-            // reload plugins function
-            this.ready();
-
-            $itemFile.find('select').addClass('qq-hide')
-                .next('.select2-container').addClass('qq-hide');
-        },
-
-
-        itemNetworkSocialFilesWasLoaded: function ($itemFile, fileObj) {
-            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
-            // reload plugins function
-            this.ready();
-
-            $itemFile.find('select').addClass('qq-hide')
-                .next('.select2-container').addClass('qq-hide');
-        },
-
 
         /**
         * Fires before of run render function
@@ -24588,6 +23240,9 @@ app || (app = {});
         */
         afterRender: function () {
             this.ready();
+
+            // render uploader and cropper of image
+            this.setImgUploaderCrop();
         },
 
         /**
@@ -24596,58 +23251,139 @@ app || (app = {});
         ready: function () {
             var _this = this;
 
-            // reload plugins
-            if( typeof window.initComponent.select2Trigger == 'function' ){
-                window.initComponent.select2Trigger();
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
             }
-
-            if( typeof(window.initComponent.autosizeTrigger) == 'function')
-                window.initComponent.autosizeTrigger();
 
             if( typeof window.initComponent.icheckTrigger == 'function' ){
                 window.initComponent.icheckTrigger();
             }
 
-            if(typeof window.initComponent.multiselectTrigger == 'function' ){
-                window.initComponent.multiselectTrigger();
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
             }
 
-            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
-                window.initComponent.colorpickerTrigger();
-            }
             // input mask
             this.$(":input").inputmask();
         },
+
+        referenceElements: function () {
+            this.$formQuestions = this.$('#form-questions');
+            this.$wrapperPages = this.$('#content-pages');
+            this.$wrapperQuestions = this.$('#content-questions');
+        },
+
+        // Render new version
+        onChangeVersion: function (version) {
+            var data = {
+                change_version: true,
+                formulario: version.get('codigo_encuesta'),
+                codigo_version_encuesta: version.get('codigo_version_encuesta')
+            };
+
+            this.formQuestionsList.remove(this.model.get('preguntas'));
+            this.model.save(data, {wait: true, patch: true});
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function (model) {
+            var attributes = model.toJSON();
+
+            this.$versionContent.html( this.formVersionsTpl(attributes) );
+
+            // Pagination
+
+            if (this.parameters.action == false) {
+                this.onPagination(model);
+            } else {
+                this.onPaginationCreate(model);
+            }
+
+            this.ready();
+        },
+
+        // On Pagination without Create
+
+        onPagination: function(model) {
+            var attributes = model.toJSON();
+
+            this.formQuestionGroup.set(this.model.get('agrupaciones'));
+            this.formQuestionsList.set(this.model.get('preguntas'));
+
+            var view = new app.FormPagesList({
+              el: '#pagination',
+              model: model,
+              collection: this.pageList,
+              parameters: {
+                data: attributes
+              }
+            });
+
+            this.pageList.reset(attributes);
+
+            view.render();
+        },
+
+        // On Pagination Create
+
+        onPaginationCreate: function(model) {
+            var attributes = model.toJSON();
+
+            var view = new app.FormPagesList({
+                el: '#pagination',
+                model: model,
+                collection: this.pageList,
+                parameters: {
+                    data: attributes
+                }
+            });
+
+            view.render();
+        },
+
+        // Select version
+        onChangeFormVersion: function (e) {
+            e.preventDefault();
+
+            this.onModalChangeVersion({
+                change_version: true,
+                formulario: this.model.get('codigo_encuesta'),
+                codigo_version_encuesta: $(e.target).find('option:selected').val()
+            });
+        },
+
 
         /**
         * Load spinner on the request
         */
         loadSpinner: function () {
-            window.Misc.setSpinner( this.$('#section-content') )
+            window.Misc.setSpinner( this.$contentx );
         },
 
         /**
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
-            var _this = this;
+
             window.Misc.removeSpinner({
-                wrap: this.$('#section-content'),
+                wrap: this.$contentx,
                 direct: false
             });
 
             // response success or error
             var type = resp.success ? 'success' : 'alert',
                 text = resp.success ?
-                    (resp.message !== undefined ? resp.message : '...')
-                    : resp.errors;
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
 
             if( _.isObject( resp.errors ) ) {
 
                 var listError = '<ul>';
 
                 $.each(resp.errors, function(field, item) {
-                    listError += '<li>'+ item[0] +'</li>';
+                     listError += '<li>'+ item[0] +'</li>';
                 });
                 listError += '</ul>';
 
@@ -24663,13 +23399,10 @@ app || (app = {});
             //complete proccess
             if( resp.success !== undefined ) {
                 if( resp.success ){
-                    window.setTimeout(function() {
-                        window.Misc.showAlertBox(_this.configAlert);
-                    }, 2000);
-                    if(resp.redirect) {
-                        window.setTimeout(function() {
-                            window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: _this.model.get('codigo_convocatoria')}) ) )
-                        }, 3000);
+                    window.Misc.showAlertBox(this.configAlert);
+                    this.referenceViews(model);
+                    if(resp.redirect){
+                       window.Misc.redirect( app.AppRouter.navigate( Route.route('formulario.edit',{formulario: this.model.get('codigo_encuesta')}) ) );
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
@@ -24678,67 +23411,441 @@ app || (app = {});
             }
         },
 
-        /**
-        * Load spinner on the request
+        /*
+         * Add survey
         */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$('#section-content') )
+        addSurvey: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+            this.parameters.action = true;
+
+            this.model.save( data, {wait: true} );
         },
 
-        /**
-        * response of the server
-        */
-       responseServer: function ( model, resp, opts ) {
-        var _this = this;
-        window.Misc.removeSpinner({
-            wrap: this.$('#section-content'),
-            direct: false
-        });
+        // ===============================================================
+		//              start of image uploader crop
+		// ===============================================================
 
-        // response success or error
-        var type = resp.success ? 'success' : 'alert',
-            text = resp.success ?
-                (resp.message !== undefined ? resp.message : '...')
-                : resp.errors;
+		/**
+		* set image uploader crop
+		*/
+		setImgUploaderCrop: function () {
 
-        if( _.isObject( resp.errors ) ) {
+			var _this = this;
 
-            var listError = '<ul>';
+			this.$wrapperImgToCrop.imageUploaderCrop({
+				formCrop: this.$('#form-survey'),
+				imgCrop: this.$('#img-form-tocrop'),
+				previewImg: this.$('#form-preview-tocrop'),
+				uploaderImg: this.$('#uploader-form-image'),
+				templateImgUploader: 'qq-img-uploader-crop-template',
+                btnToCrop: this.$('#btn-to-crop'),
+				configImg: {
+					maxWidthImg : 780 * 4,
+					maxHeightImg : 520 * 4,
+					minWidthImg : 780,
+					minHeightImg : 520
+				},
+				uploadding: {
+					inputName: 'file',
+					endpoint: document.url + Route.route('file.temp'),
+					customHeaders: {
+						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+					},
+					params: {
+						'_token': $('meta[name="csrf-token"]').attr('content')
+					}
+				},
+				cropping: {
+					endpoint: document.url + Route.route('file.crop'),
+					params: {}
+				},
+				extraDropzones: [this.$('#image-crop-form')],
+				// Events handlers
+				callbacks: {
+					onLoadImg: function ($uploaderImg, id, name) {
 
-            $.each(resp.errors, function(field, item) {
-                listError += '<li>'+ item[0] +'</li>';
+						window.Misc.setSpinner( $uploaderImg );
+					},
+					onCompleteLoad: function ($uploaderImg, id, name, res) {
+						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
+
+						window.Misc.removeSpinner({
+							'wrap': $uploaderImg,
+							'direct': false
+						});
+
+                        if(res.success){
+                            window.Misc.showAlertBox({
+                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
+                                type: 'info'
+                            });
+                        }
+					},
+					onCropping: function (jcrop_img) {
+						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
+					},
+					onCropComplete: function (jcrop_img, resp, jqXHR) {
+						// response success or error
+						var confCrop = {},
+							type = resp.success ? 'success' : 'alert',
+							text = resp.success ?
+								(resp.message !== undefined ? resp.message : '')
+								: resp.errors;
+
+						if( _.isObject( resp.errors ) ){
+
+							var listError = '<ul>';
+
+							$.each(resp.errors, function(field, item) {
+								 listError += '<li>'+ item[0] +'</li>';
+							});
+							listError += '</ul>';
+
+							text = listError;
+						}
+
+						var conf = {
+							wrapper: this.$element.find('.iuc__content-image-to-crop'),
+							text: text,
+							type: type
+						};
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						if( resp.success !== undefined ) {
+							if( resp.success ){
+								_this.model.set('imagen_encuesta', resp.file_path);
+                                _this.$('[name="imagen_encuesta"]').val(resp.file_path);
+                                window.Misc.showAlertBox( confCrop );
+							}else{
+								window.Misc.showAlertBox( confCrop );
+							}
+						}
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+					},
+					onCropError: function (jcrop_img, jqXHR, error) {
+						var confCrop = {},
+							conf = {
+								wrapper: this.$element.find('.iuc__content-image-to-crop'),
+								text: 'La imagen no puede ser ajustada.',
+								type: 'alert',
+								close: true
+							};
+
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+						window.Misc.showAlertBox( confCrop );
+					}
+				},
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+		},
+
+        // Open modal new version
+        onModalNewVersion: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.modalFormVersion = new app.FormSampleWindow({
+                model: this.formVersionModel,
+                parameters: {
+                    title: 'Agregar versión',
+                    codigo_encuesta: this.model.get('codigo_encuesta'),
+                    template: _.template( ($('#form-modal-tpl').html() || '') )
+                }
             });
-            listError += '</ul>';
 
-            text = listError;
-        }
+            this.modalFormVersion.render();
+        },
 
-        var conf = {
-            'text': text,
-            'type': type
-        };
-        _.extend(this.configAlert, conf);
-
-            //complete proccess
-            if( resp.success !== undefined ) {
-                if( resp.success ){
-                    window.Misc.showAlertBox(_this.configAlert);
-                    if(resp.redirect) {
-                        window.setTimeout(function() {
-                            window.Misc.redirect( app.AppRouter.navigate( Route.route('institucion.edit',{institucion: _this.model.get('codigo_institucion')}) ) )
-                        }, 3000);
-                    }
-                }else {
-                    window.Misc.showAlertBox(this.configAlert);
-                    return false;
+        // Open modal change version
+        onModalChangeVersion: function (data) {
+            this.modalChangeVersion = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    titleConfirm: "Confirmación",
+                    codigo_encuesta: this.model.get('codigo_encuesta'),
+                    template: _.template( ($('#form-modal-change-version-tpl').html() || '') ),
+                    onConfirm: function () {
+                        this.formQuestionsList.remove(this.model.get('preguntas'));
+                        this.model.save(data, {wait: true, patch: true});
+                    }.bind(this)
                 }
+            });
+
+            this.modalChangeVersion.render();
+        },
+
+        // onAddGroupNew: function (e) {
+        //     e.preventDefault();
+        //
+        //     this.onAddGroup(this.formQuestionGroupModel);
+        // },
+
+        // Open modal view add group
+        // onAddGroup: function (model, collection, data) {
+        onAddGroup: function (e) {
+            e.preventDefault();
+            // this.formQuestionGroup.add(model);
+
+            this.modalFormGroup = new app.FormWindow({
+                model: this.formQuestionGroupModel,
+                collection: this.formQuestionGroup,
+                parameters: {
+                    title: 'Agregar grupo',
+                    template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+                    data: {
+                        codigo_encuesta: this.model.get('codigo_encuesta'),
+                        pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+                    },
+                }
+            });
+
+            this.modalFormGroup.render();
+        },
+
+        // Add question
+        onAddQuestion: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Intance new model
+            this.formQuestionModel = new app.FormQuestionModel();
+            this.onViewModal(this.formQuestionModel, {codigo_pregunta_encuesta: $(e.currentTarget).attr('data-question'), codigo_grupo_pregunta_encuesta: $(e.currentTarget).attr('data-group')}, this.parameters.view);
+        },
+
+        // View modal by questions
+        onViewModal: function (model, data) {
+            var codigo_pregunta_encuesta = '',
+                codigo_grupo_pregunta_encuesta = model.get('codigo_grupo_pregunta_encuesta');
+
+            if(!_.isUndefined(data)){
+                codigo_pregunta_encuesta = data.codigo_pregunta_encuesta;
+                codigo_grupo_pregunta_encuesta = data.codigo_grupo_pregunta_encuesta;
             }
+
+            if ( this.modalQuestionForm instanceof Backbone.View ){
+                this.modalQuestionForm.stopListening();
+                this.modalQuestionForm.undelegateEvents();
+            }
+
+            this.modalQuestionForm = new app.QuestionFormWindow({
+                model: model,
+                collection: this.formQuestionsList,
+                parameters: {
+                    data: {
+                        codigo_encuesta: this.model.get('codigo_encuesta'),
+                        codigo_pregunta_encuesta: codigo_pregunta_encuesta,
+                        codigo_grupo_pregunta_encuesta: codigo_grupo_pregunta_encuesta,
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                    },
+                    view: this,
+                }
+            });
+            this.modalQuestionForm.render();
+        },
+
+        onCreateGroup: function (e) {
+            e.preventDefault();
+
+            if ( this.modalFormGroup instanceof Backbone.View ){
+                this.modalFormGroup.stopListening();
+                this.modalFormGroup.undelegateEvents();
+            }
+
+            this.formQuestionGroupModel.clear().set(this.formQuestionGroupModel.defaults);
+            this.modalFormGroup = new app.FormWindow({
+                model: this.formQuestionGroupModel,
+                collection: this.formQuestionGroup,
+                parameters: {
+                    title: 'Agregar grupo',
+                    template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+                    data: {
+                        codigo_encuesta: this.model.get('codigo_encuesta'),
+                        pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
+                        num_page: $(e.currentTarget).attr('data-numpage'),
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        update: false,
+                    },
+                    page: $(e.target).data('page'),
+                }
+            });
+
+            this.modalFormGroup.render();
+        },
+
+        onCreateQuestion: function(e) {
+            e.preventDefault();
+
+            if ( this.modalQuestionForm instanceof Backbone.View ){
+                this.modalQuestionForm.stopListening();
+                this.modalQuestionForm.undelegateEvents();
+              }
+
+            this.modalQuestionForm = new app.QuestionFormWindow({
+                model: this.formQuestion,
+                collection: this.formQuestionsList,
+                parameters: {
+                    group: $(e.currentTarget).data('group'),
+                    page: $(e.currentTarget).data('page'),
+                    version: $('#codigo_version_encuesta').find('option:selected').val(),
+                    encuesta: this.model.get('codigo_encuesta'),
+                },
+           });
+
+            this.modalQuestionForm.render();
+        },
+
+        onAddPages: function(e) {
+            e.preventDefault();
+
+            var attributes = this.model.toJSON(),
+                _this = this;
+
+            var page = 0;
+            if (!this.parameters.pages.length) {
+                if (attributes.paginas.length) {
+                    for (var i = 1; i <= attributes.paginas.length; i++) {
+                        _this.parameters.pages.push(1);
+                    }
+                    this.parameters.pages.push(1);
+                } else {
+                    this.parameters.pages.push(1);
+                }
+                page = this.parameters.pages.length;
+            } else {
+                this.parameters.pages.push(1);
+                page = this.parameters.pages.length;
+            }
+
+            this.formPages.clear().set(this.formPages.defaults);
+            this.formPages.save( {codigo_encuesta: attributes.codigo_encuesta, page: page}, {wait: true, success: function(model) {
+                var view = new app.FormPagesList({
+                    el: '#pagination',
+                    model: model,
+                    parameters: {
+                        page: page,
+                        data: {
+                            codigo_encuesta: attributes.codigo_encuesta,
+                        }
+                    }
+                });
+    
+                view.stopListening();
+                view.onAddPages();
+             }
+            });
+        },
+
+        onEditGroup: function(e) {
+            e.preventDefault();
+
+            var group = $(e.currentTarget).data('group');
+
+            this.formQuestionGroup.fetch({ data: { grupo: group }, success: function(model) {
+
+                   var modelJSON = model.models[0].toJSON();
+
+                    if ( this.modalFormGroup instanceof Backbone.View ){
+                        this.modalFormGroup.stopListening();
+                        this.modalFormGroup.undelegateEvents();
+                    }
+
+                    this.modalFormGroup = new app.FormWindow({
+                        model: model.models[0],
+                        parameters: {
+                            title: 'Actualizar grupo',
+                            template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+                            data: {
+                                codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                                group: group,
+                                codigo_encuesta: modelJSON.codigo_encuesta,
+                                update: true,
+                            },
+                        }
+                    });
+
+                    this.modalFormGroup.render();
+                }
+            });
+        },
+
+        onDeleteGroup: function(e) {
+		     e.preventDefault();
+
+		     var _this = this, group = $(e.currentTarget).data('group');
+
+            if ( this.modalFormGroup instanceof Backbone.View ){
+                this.modalFormGroup.stopListening();
+                this.modalFormGroup.undelegateEvents();
+            }
+
+            this.modalFormGroup = new app.FormWindow({
+                model: this.formQuestionGroupModel,
+                parameters: {
+                    title: 'Eliminar grupo',
+                    template: _.template( ($('#confirmation-remove-group-tpl').html() || '') ),
+                    data: {
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        group: group,
+                        codigo_encuesta: _this.model.get('codigo_encuesta'),
+                        remove: true,
+                    },
+                }
+            });
+
+            this.modalFormGroup.render();
         },
     });
 })(jQuery, this, this.document);
 
 /**
-* Class ProgramListView extends of Backbone View
+* Class FormDetailView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -24748,29 +23855,172 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.InstitutionListView = Backbone.View.extend({
+    app.FormDetailView = Backbone.View.extend({
 
-        el: '#institution-content',
+        el: '#form-content',
+        template: _.template( ($('#form-detail-tpl').html() || '') ),
+        templateUsersAnswer: _.template( ($('#users-answer-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
-            'click .btn-search': 'onSearch',
-            'click .btn-clear': 'onClear'
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'submit #form-filter-user-answer': 'search',
+            'click .data-export': 'onFilterExport'
         },
         parameters: {
-            dataFilter: {}
+            dataFilter: {},
+            tab: 'answers'
         },
 
         /**
-        * Constructor Method
-        */
+         * Constructor Method
+         */
         initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+            // extends parameters
+            if(!_.isUndefined(opts) && _.isObject(opts.parameters)){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+            console.log(".FormDetailView!");
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+         * Render View Element
+         */
+        render: function() {
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            this.$('#grid-container').html( this.templateUsersAnswer( this.model.toJSON()) );
+
+            // Initialize attributes
+            this.$searchNombre  = this.$('#nombre_usuario');
+            this.$formFilters   = this.$('#form-filter-user-answer');
+            this.$usersAnswerListSearchTable = this.$('#users-answer-search-table');
+
+            // overwrite model id attribute
+            this.renderUsersAnswer();
+        },
+
+        /**
+         * reference to views
+         */
+        renderUsersAnswer: function () {
+
+            var _this = this;
+            this.usersAnswerListSearchTable = this.$usersAnswerListSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('formulario.respuesta.index') ),
+                    data: function( data ) {
+                        data.survey = _this.model.get('codigo_encuesta');
+                        data.nombre_usuario = _this.$searchNombre.val();
+                    },
+                },
+                columns: [
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'fecha_usuario_encuesta',  name: 'fecha_usuario_encuesta' },
+                    { data: 'fecha_fin_usuario_encuesta',  name: 'fecha_fin_usuario_encuesta' },
+                    { data: 'nombre_modulo',  name: 'nombre_modulo' },
+                    { data: 'nombre_estado',  name: 'nombre_estado' },
+                ],
+                order: [
+                    [ 1, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: [1, 2],
+                        className: 'nowrap'
+                    },
+                    {
+                        targets: 5,
+                        width: '10%',
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} )
+                        }
+                    }
+                ]
+            });
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$gridSearchTable );
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.usersAnswerListSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchNombre.val('');
+            this.usersAnswerListSearchTable.ajax.reload();
+        },
+
+        /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            data = window.Misc.formToJson(this.$formFilters);
+            data.evaluation = this.model.get('codigo_encuesta');
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'formulario.evaluacion.exportar.index', data) ) );
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+ * Class FormGroup extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+    app.FormGroup = Backbone.View.extend({
+        templateGroup: _.template( $('#container-group-tpl').html() || ''),
+        templateActionsGroups: _.template( $('#actions-question-tpl').html() || ''),
+        events: {
+            //
+        },
+        parameters: {
+            //
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'addOne');
 
             // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
+            }
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -24784,218 +24034,1249 @@ app || (app = {});
                 return _this;
             });
 
+            // Instance of Models
+
+            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
+
+            // Instance of Collections
+
+            this.formQuestionGroup = new app.FormQuestionGroupsList();
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+
         },
 
-        render: function () {
-            var _this = this;
-            
-            // Reference Elements
-            this.$institutionsListSearchTable = this.$('#institution-search-table');
-            this.$institutionName = this.$('#nombre_institucion');
-            this.$institutionState = this.$('#estado_institucion');
+        /*
+             * Render View Element
+            */
+        render: function() {
+            var attributes = {};
+            _.extend(attributes, this.parameters.grupos);
+            attributes.editable = true;
 
-            this.renderInsitutionsTable();
+            this.$el.html( this.templateGroup( attributes ) );
 
-            this.ready();
-        },
-
-        renderInsitutionsTable: function() {
-            var _this = this;
-            
-            this.institutionsListSearchTable = this.$institutionsListSearchTable.DataTable({
-                dom: "<'row'<'col-sm-5'l><'col-sm-7'p>>" +
-                "<'row'<'col-sm-12'tr>>" + "<'row'<'col-sm-11'i><'col-sm-1'>>",
-                "lengthMenu": [[15, 25, 50, 100], [15, 25, 50, 100]],
-                processing: true,
-                serverSide: true,
-                language: window.Misc.dataTableES(),
-                searching: true,
-                ajax: {
-                    url: window.Misc.urlFull( Route.route('institucion.index') ),
-                    data: function( data ) {
-                        data.institution_name =  _this.$institutionName.val();
-                        data.institution_state =  _this.$institutionState.val();
-                    }
-                },
-                columns: [
-                    { data: 'codigo_institucion',     name: 'codigo_institucion'    },
-                    { data: 'nombre_institucion',     name: 'nombre_institucion'    },
-                    { data: 'codigo_estado',          name: 'codigo_estado'         },
-                ],
-                order: [
-                    [ 2, 'asc' ]
-                ],
-                columnDefs: [
-                    {
-                        targets: 3,
-                        orderable: false,
-                        className: 'text-center',
-                        render: function ( data, type, full, row ) {
-                            return _this.templateButtonsAction( {full: full} );
-                        }
-                    },
-                ],
-                fnRowCallback: function( row, data ) {
-                }
-            });        
-        },
-
-        onSearch: function(e) {
-            e.preventDefault();
-
-            this.institutionsListSearchTable.ajax.reload();
-        },
-
-        onClear: function(e) {
-            e.preventDefault();
-
-            this.$institutionName.val('');
-            this.$institutionState.val('');
-            this.institutionsListSearchTable.ajax.reload();
+            return this;
         },
 
         /**
-        * Fires before of run render function
-        */
+         * Fires before of run render function
+         */
         beforeRender: function () {
             //
         },
 
-        /**
-        * Fires before of run render function
-        */
         afterRender: function () {
-
             this.ready();
         },
 
         /**
-        * fires libraries js
-        */
+         * fires libraries js
+         */
         ready: function () {
-
             var _this = this;
 
-            // reload plugins
-            if(typeof window.initComponent.select2Trigger == 'function' ){
-                window.initComponent.select2Trigger();
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
             }
-
-            if( typeof(window.initComponent.datepickerTrigger) == 'function'){
-                window.initComponent.datepickerTrigger();
-            }
-
-            if( typeof window.initComponent.configEllipsis == 'function' ){
-                window.initComponent.configEllipsis();
-            }
-
-            if( typeof(window.initComponent.autosizeTrigger) == 'function')
-                window.initComponent.autosizeTrigger();
 
             if( typeof window.initComponent.icheckTrigger == 'function' ){
                 window.initComponent.icheckTrigger();
             }
 
-            if(typeof window.initComponent.multiselectTrigger == 'function' ){
-                window.initComponent.multiselectTrigger();
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
             }
+
             // input mask
             this.$(":input").inputmask();
         },
 
+        addOne: function(model) {
+           var attributes = model.toJSON();
+           attributes.editable = true;
+
+           this.$el.find('#page_' + model.get('codigo_pagina_encuesta')).children('.container-group').append(this.templateGroup( attributes ));
+           this.$el.find('.group_' + model.get('codigo_grupo_pregunta_encuesta')).html(this.templateActionsGroups( { group: model.get('codigo_grupo_pregunta_encuesta'), page: model.get('pagina_grupo_pregunta') } ))
+        },
+
+        addAll: function(collection) {
+            
+            if (collection.length > 0) {
+                var group = collection.at(0).toJSON();
+                group.editable = true;
+
+                this.$el.find('#group_' + group.codigo_grupo_pregunta_encuesta).children('#title_' + group.codigo_grupo_pregunta_encuesta).children('h2').html('<strong>' + group.nombre_grupo_pregunta_encuesta + '</strong>');
+
+                this.$el.find('.group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups({ group: group.codigo_grupo_pregunta_encuesta, page: group.codigo_pagina_encuesta }));
+            }
+        },
+
+        onDelete: function(group) {
+            if (group) {
+                this.$el.find('#group_' + group).remove('');
+            }
+        },
+
+        loadSpinner: function() {
+            // console.log('Load Spinner');
+        },
+
+        responseServer: function(model, resp, opts) {
+            // console.log('Response server');
+        }
+    });
+})(jQuery, this, this.document);
+
+/**
+ * Class FormGroupItem extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+    app.FormGroupItem = Backbone.View.extend({
+        templateActionQuestion: _.template( $('#actions-question-tpl').html() || ''),
+        events: {
+            //
+        },
+        parameters: {
+            //
+        },
+
         /**
-		* Render view comment by model
-		* @param Object programModel Model instance
-		*/
-		addOne: function (programModel) {
+         * Constructor Method
+         */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
-		   var view = new app.ProgramItemView({
-				model: programModel,
-				parameters: {
-					dataFilter: this.parameters.dataFilter
-				}
-			});
-
-			this.$postsWrap.append( view.render().el );
-
-            if( (this.collection.indexOf(programModel) + 1) >= this.collection.length ) {
-                this.ready();
-            }
-		},
-
-		/**
-		* Render all view Course of the collection
-		*/
-		addAll: function () {
-            if(!this.collection.length) {
-                this.$noResults.show();
-                window.Misc.removeSpinner({'wrap': this.$postsWrap});
-            }else {
-                this.$noResults.hide();
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
 
-			this.$postsWrap.html('');
-			this.collection.forEach( this.addOne, this );
-		},
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+        },
+
+        /*
+        * Render View Element
+       */
+        render: function() {
+            this.$el.find('.actions-question-container').html(this.templateActionQuestion( { group: this.parameters.group, page: this.parameters.page } ))
+        },
+
+        /**
+         * Fires before of run render function
+         */
+        beforeRender: function () {
+            //
+        },
+
+        afterRender: function () {
+            this.ready();
+        },
+
+        /**
+         * fires libraries js
+         */
+        ready: function () {
+            var _this = this;
+
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
+            }
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+    });
+})(jQuery, this, this.document);
+
+/**
+* Class FormListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.FormListView = Backbone.View.extend({
+
+        el: '#form-content',
+        templateConfirm: _.template( ($('#confirm-form-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'click .success': 'onModalConfirm',
+            'click .danger': 'onModalConfirm'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize : function(opts) {
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+         * Render View Element
+         */
+        render: function() {
+
+            // Initialize attributes
+            this.$formFilters   = this.$('#form-filter');
+            this.$searchState   = this.$('#codigo_estado');
+            this.$searchNombre  = this.$('#nombre_encuesta');
+            this.$formListSearchTable   = this.$('#form-list-search-table');
+
+            // overwrite model id attribute
+            this.referenceViews();
+        },
+
+        /**
+         * reference to views
+         */
+        referenceViews: function () {
+
+            var _this = this;
+            this.formListSearchTable = this.$formListSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" +
+                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('formulario.index') ),
+                    data: function( data ) {
+                        data.nombre_encuesta  = _this.$searchNombre.val();
+                        data.codigo_estado  = _this.$searchState.val();
+                    },
+                },
+                columns: [
+                    { data: 'nombre_encuesta', name: 'nombre_encuesta' },
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            var ucFirst = full.nombre_encuesta.charAt(0).toUpperCase() + full.nombre_encuesta.slice(1);
+
+                            return '<a href="' + window.Misc.urlFull(Route.route('formulario.show', {formulario: full.codigo_encuesta}) ) + '" title="Ver formulario" style="color:#3FC1A5">'+full.nombre_encuesta+'</a>';
+                        }
+                    },
+                    {
+                        targets: 1,
+                        width: '10%',
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} )
+                        }
+                    }
+                ]
+            });
+        },
 
         /**
         * Load spinner on the request
         */
         loadSpinner: function () {
-            window.Misc.setSpinner( this.$postsWrap );
+            window.Misc.setSpinner( this.$gridSearchTable );
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.formListSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchState.val('');
+            this.$searchNombre.val('');
+
+            this.formListSearchTable.ajax.reload();
+        },
+
+        // Modal confirm
+        onModalConfirm: function (e) {
+            e.preventDefault();
+            this.formModel = new app.FormModel();
+            this.listenToOnce( this.formModel, 'request', this.loadSpinner );
+
+            var _this = this,
+                action = $(e.currentTarget).attr('data-action'),
+                form_name = $(e.currentTarget).attr('data-name'),
+                data = {
+                    'id': $(e.currentTarget).data('id'),
+                    'change_state': true
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm({
+                        action : action,
+                        form_name: form_name
+                    }),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.formModel.save(data, {wait: true, patch: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( confCrop );
+                                        _this.formListSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+ * Class FormPagesList extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+    app.FormPagesList = Backbone.View.extend({
+        templateCreatePagination: _.template( $('#container-btn-pages-tpl').html() || ''),
+        templateActions: _.template( $('#actions-group-tpl').html() || ''),
+        templatePage: _.template( $('#container-pages-tpl').html() || ''),
+        templateActionsGroups: _.template( $('#actions-question-tpl').html() || ''),
+        templateOptionsQuestions: _.template( ($('#question-block-options-tpl').html() || '' ) ),
+        templateAddOptions: _.template( ($('#actions-sub-question-tpl').html() || '' ) ),
+        events: {
+            'click .add-page': 'onAddPages',
+        },
+        parameters: {
+            pages: [],
+            codigo_encuesta: '',
         },
 
         /**
-		* response of the server
-		*/
-		responseServer: function ( target, resp, opts ) {
+         * Constructor Method
+         */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
-			window.Misc.removeSpinner({
-				'wrap': this.$postsWrap,
-				'direct': false
-			});
-
-			window.Misc.removeSpinner({'wrap': this.$postsWrap})
-
-			// set result count
-			this.resultCount(this.collection.state);
-		},
-
-		/**
-		* set result count
-		* @param Object states
-		*/
-		resultCount: function (states) {
-            var fromResult = 0,
-                toResult = 0;
-
-			if( !(this.collection instanceof Backbone.PageableCollection) )
-				return;
-
-            if(this.collection.state.totalPages){
-                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
 
-			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
 
-			this.$('.wrap-result-count').html(this.templateResultCount({
-				'from': fromResult,
-				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
-				'totalRecords': this.collection.state.totalRecords
-			}));
-		},
+                _this.trigger('beforeRender');
 
-		/**
-		* change order by
-		*/
-		onOrdering: function (e) {
-			var orderBy = $(e.target).find('option:selected').val();
-			// filter new data
-			this.trigger('getdata', {
-				orderBy: orderBy
-			});
-		}
-   });
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+
+            // Collections
+
+            this.formQuestionGroup = new app.FormQuestionGroupsList();
+            this.formQuestionGroup.fetch({data: {formulario: this.parameters.data.codigo_encuesta}, reset: true});
+
+            this.formQuestionsList = new app.FormQuestionsList();
+            this.formQuestionsList.getFirstPage({ reset: true }).then(function() {
+                if (!this.parameters.page) {
+                    this.FormSubquestions = new app.FormSubquestionsList();
+                    this.FormSubquestions.fetch({ data: { codigo_encuesta: this.parameters.data.codigo_encuesta, 'codigo_version_encuesta': $('#codigo_version_encuesta').find('option:selected').val() }, success: function(model) {
+                            this.onResetSubQuestions(model);
+                        }.bind(this)
+                    });
+                }
+            }.bind(this));
+
+
+
+            // Init Wrappers
+
+            this.$titlePagination = $('.title-pagination');
+
+            this.listenTo( this.collection, 'add', this.render );
+            this.listenTo( this.collection, 'reset', this.onReset );
+
+            this.listenTo(this.formQuestionGroup, 'reset', this.onResetGroups );
+
+            this.listenTo(this.formQuestionsList, 'reset', this.onResetQuestions );
+        },
+
+        /*
+       * Render View Element
+       */
+        render: function() {
+            this.$titlePagination.html( this.templateCreatePagination );
+
+            return this;
+        },
+
+        /**
+         * Fires before of run render function
+         */
+        beforeRender: function () {
+            //
+        },
+
+        afterRender: function () {
+            this.ready();
+        },
+
+        /**
+         * fires libraries js
+         */
+        ready: function () {
+            var _this = this;
+
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
+            }
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        onAddPages: function() {
+            var page = this.parameters.page, attributes = this.model.toJSON();
+
+            console.log(attributes);
+
+            this.$el.append(this.templatePage({ pagina: page, codigo_page: attributes.codigo_pagina_encuesta }));
+
+            this.$el.find('.page_' + attributes.codigo_pagina_encuesta).html(this.templateActions( {pagina: page, codigo_page: attributes.codigo_pagina_encuesta } ))
+        },
+
+        onAdd: function (model) {
+            var page = model.pagina_grupo_pregunta, code_page =  model.codigo_pagina_encuesta;
+
+            this.$el.append(this.templatePage({ pagina: page, codigo_page: code_page }));
+            this.$el.find('.page_' + code_page).html( this.templateActions({ pagina: page, codigo_page: code_page }) );
+        },
+
+        onReset: function(collection) {
+            var paginas = collection.models[0].attributes.paginas;
+            this.$el.html('');
+            paginas.forEach(this.onAdd, this);
+        },
+
+        onAddGroups: function(model) {
+            var page = model.get('pagina_grupo_pregunta'), code_page = model.get('codigo_pagina_encuesta'), dataGroup = model.toJSON();
+
+            var view = new app.FormGroup({
+                model: model,
+                tagName: 'section',
+                collection: this.formQuestionGroup,
+                parameters: {
+                    page: page,
+                    grupos: dataGroup,
+                }
+            });
+
+            this.$el.find('#page_' + code_page).children('.container-group').append(view.render().el);
+            this.$el.find('.group_' + dataGroup.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups( { group: dataGroup.codigo_grupo_pregunta_encuesta, page: dataGroup.codigo_pagina_encuesta } ));
+        },
+
+        onResetGroups: function(collection) {
+
+            collection.forEach(this.onAddGroups, this);
+        },
+
+        onAddQuestion: function(model) {
+            var view = new app.FormQuestion({
+               model: model,
+               className: 'question_render_' + model.codigo_pregunta_encuesta,
+               collection: this.formQuestionsList,
+                parameters:{ data: this.parameters.data.preguntas }
+            });
+
+            this.$el.find('#page_' + model.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + model.codigo_grupo_pregunta_encuesta).children('.container-questions').append(view.render().el);
+            this.$el.find('.question_options_' + model.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( model ));
+        },
+
+        onResetQuestions: function() {
+            var questions = this.parameters.data.preguntas;
+
+            questions.forEach(this.onAddQuestion, this);
+        },
+
+        onAddSubQuestions: function(model) {
+            var attributes = model.toJSON();
+
+            var view = new app.FormSubquestion({
+                model: model,
+                collection: this.FormSubquestions
+            });
+
+            this.$el.find('.question_render_' + model.get('cor_codigo_pregunta_encuesta')).append(view.render().el);
+            this.$el.find('.subquestion_options_' + model.get('codigo_pregunta_encuesta') ).html(this.templateOptionsQuestions( attributes ));
+        },
+
+        onResetSubQuestions: function(collection) {
+            console.log('Subpreguntas');
+            collection.forEach(this.onAddSubQuestions, this);
+        }
+    });
+})(jQuery, this, this.document);
+
+/**
+ * Class FormQuestion extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+    app.FormQuestion = Backbone.View.extend({
+        templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
+        templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
+        templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
+        templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
+        templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
+        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
+        events: {
+            'click .edit-question': 'onModalEditQuestion',
+            'click .delete-question': 'onModalDeleteQuestion',
+        },
+        parameters: {
+            //
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Collections
+
+            this.formQuestionsList = new app.FormQuestionsList();
+
+            // Models
+
+            this.FormQuestionModel = new app.FormQuestionModel();
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            // this.listenTo( this.collection, 'sync', this.responseServer );
+        },
+
+        /*
+       * Render View Element
+      */
+        render: function() {
+            var renderQuestion = '';
+
+            switch( parseInt(this.model.tipo_pregunta_encuesta) ) {
+                case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenQuestion'; break;
+                case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSingleQuestion'; break;
+                case window._tp.typeQuestionSurvey['multiple']: renderQuestion = 'templateMultipleQuestion'; break;
+                case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadQuestion'; break;
+                case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizQuestion'; break;
+                default: renderQuestion = 'templateOpenQuestion'; break;
+            } 
+
+            this.$el.html(this[renderQuestion]( this.model ));
+
+            return this;
+        },
+
+        /**
+         * Fires before of run render function
+         */
+        beforeRender: function () {
+            //
+        },
+
+        afterRender: function () {
+            this.ready();
+        },
+
+        /**
+         * fires libraries js
+         */
+        ready: function () {
+            var _this = this;
+
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
+            }
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        addOne: function(model) {
+            // var attributes = model.toJSON();
+            
+            // this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + model.get('codigo_grupo_pregunta_encuesta')).children('.container-questions').append(this.templateOpenQuestion( attributes ));
+            // console.log(this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.codigo_pregunta_' + attributes.codigo_pregunta_encuesta));
+            
+            // if (this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.codigo_pregunta_' + attributes.codigo_pregunta_encuesta).length > 0) {
+            //     this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + model.get('codigo_grupo_pregunta_encuesta')).children('.container-questions').append(this.templateOpenQuestion( attributes ));
+            // }
+        },
+
+        addAll: function(model) {
+
+            // model.forEach(this.addOne, this);
+        },
+
+        onModalEditQuestion: function(e) {
+          e.preventDefault();
+
+          this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
+
+          this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
+
+                if ( this.modalQuestionForm instanceof Backbone.View ){
+                    this.modalQuestionForm.stopListening();
+                    this.modalQuestionForm.undelegateEvents();
+                }
+
+                this.modalQuestionForm = new app.QuestionFormWindow({
+                      model: model,
+                      collection: this.formQuestionsList,
+                      parameters: {
+                          data: {
+                              codigo_pagina: $(e.currentTarget).data('page'),
+                              codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
+                              codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
+                              codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                              update: true
+                          },
+                          view: this,
+                      }
+                });
+                this.modalQuestionForm.render();
+              }
+          });
+
+            // var attributes = new Backbone.Model({});
+            //
+            // attributes.set(this.model);
+        },
+
+        onModalDeleteQuestion: function(e) {
+          e.preventDefault();
+
+            var question = $(e.currentTarget).data('question'), _this = this;
+
+            // console.log(this.modalFormQuestionDestroy);
+
+            // this.modalFormQuestionDestroy.stopListening();
+            // this.modalFormQuestionDestroy.undelegateEvents();   
+
+            this.modalFormQuestionDestroy = new app.FormWindow({
+                model: this.FormQuestionModel,
+                parameters: {
+                    title: 'Eliminar pregunta',
+                    template: _.template( ($('#confirmation-remove-question-tpl').html() || '') ),
+                    data: {
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        question: question,
+                        removeQuestion: true,
+                    },
+                }
+            });
+
+            this.modalFormQuestionDestroy.render();
+            
+            // console.log(this);
+        },
+
+        loadSpinner: function() {
+            console.log('Load');
+        },
+
+        responseServer: function () {
+            console.log('Response');
+        }
+    });
+})(jQuery, this, this.document);
+
+/**
+ * Class FormQuestionItem extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+    app.FormQuestionItem = Backbone.View.extend({
+        el: '#pagination',
+        templateOptionsQuestions: _.template( ($('#question-block-options-tpl').html() || '' ) ),
+        events: {
+            'click .edit-question': 'onModalEditQuestion',
+            'click .delete-question': 'onModalDeleteQuestion',
+        },
+        parameters: {
+            //
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Models
+
+            this.FormQuestionModel = new app.FormQuestionModel();
+
+              // Events Listener
+              this.listenTo( this.collection, 'add', this.addOne );
+              this.listenTo( this.collection, 'reset', this.addAll );
+              this.listenTo( this.collection, 'request', this.loadSpinner );
+        },
+
+        /*
+      * Render View Element
+     */
+        render: function() {
+            // var group = this.parameters.group,
+            //     renderQuestion= '',
+            //     tp_question = this.parameters.data.tipo_pregunta_encuesta.split("_"),
+            //     attributes = {};
+
+            // $.extend(attributes, this.parameters.data);
+
+            // attributes.tipo_campo_pregunta = tp_question[1];
+            // attributes.codigo_pregunta_encuesta = 0;
+
+            // switch( parseInt(tp_question[0]) ) {
+            //     case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenQuestion'; break;
+            //     case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSingleQuestion'; break;
+            //     case window._tp.typeQuestionSurvey['multiple']: renderQuestion = 'templateMultipleQuestion'; break;
+            //     case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadQuestion'; break;
+            //     case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizQuestion'; break;
+            //     default: renderQuestion = 'templateOpenQuestion'; break;
+            // }
+
+            // this.$el.find('#group_' + group).children('.container-questions').append(this[renderQuestion](attributes));
+            // this.$('#question-block-options').html( this.templateQuestionBlockOptions() );
+
+            // this.ready();
+            // // return this;
+
+            // console.log('Item');
+        },
+
+        /**
+         * Fires before of run render function
+         */
+        beforeRender: function () {
+            //
+        },
+
+        afterRender: function () {
+            this.ready();
+        },
+
+        /**
+         * fires libraries js
+         */
+
+        ready: function () {
+
+            // reload plugins
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+        },
+
+        addAll: function(model) {
+            var attributes = model.models[0].toJSON();
+            
+            if (attributes.clase_pregunta_encuesta_v1 == 1) {
+                var view = new app.FormQuestion({
+                    model: attributes,
+                });
+
+                this.$el.find('#codigo_pregunta_' + attributes.codigo_pregunta_encuesta).html( view.render().el );
+    
+                this.$el.find('.question_options_' + attributes.codigo_pregunta_encuesta).html( this.templateOptionsQuestions( attributes ) );
+            } else {
+
+                var view = new app.FormSubquestion({
+                    model: model.models[0]
+                });
+
+                this.$el.find('#codigo_pregunta_' + attributes.codigo_pregunta_encuesta).remove();
+
+                this.$el.find('.question_render_' + attributes.cor_codigo_pregunta_encuesta).append(view.render().el);
+
+                this.$el.find('.subquestion_options_' + attributes.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( attributes ));
+            }
+            
+        },
+
+        addOne: function(model) {
+            var attributes = model.toJSON();
+            
+            console.log(attributes);
+
+            if (!attributes.pregunta_padre) {
+                
+                var view = new app.FormQuestion({
+                    model: attributes,
+                    className: 'question_render_' + attributes.codigo_pregunta_encuesta,
+                });
+
+                this.$el.find('#page_' + attributes.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.container-questions').append( view.render().el );
+                this.$el.find('.question_options_' + attributes.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( attributes ));
+            } else {
+                var view = new app.FormSubquestion({
+                    model: model
+                });
+
+                this.$el.find('#page_' + attributes.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.container-questions').find('.question_render_' + attributes.pregunta_padre).append(view.render().el);
+                this.$el.find('.subquestion_options_' + attributes.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( attributes ));
+            }
+        
+        },
+
+        onModalEditQuestion: function(e) {
+            // e.preventDefault();
+
+            // console.log('Entra a Form Question Item');
+
+            // this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
+
+            // this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
+
+            //     if ( this.modalQuestionForm instanceof Backbone.View ){
+            //         this.modalQuestionForm.stopListening();
+            //         this.modalQuestionForm.undelegateEvents();
+            //     }
+
+            //       this.modalQuestionForm = new app.QuestionFormWindow({
+            //             model: model,
+            //             collection: this.formQuestionsList,
+            //             parameters: {
+            //                 data: {
+            //                     codigo_pagina: $(e.currentTarget).data('page'),
+            //                     codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
+            //                     codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
+            //                     codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+            //                     update: true
+            //                 },
+            //                 view: this,
+            //             }
+            //       });
+            //       this.modalQuestionForm.render();
+            //     }
+            // });
+        },
+
+        // onModalDeleteQuestion: function(e) {
+        //     e.preventDefault();
+
+        //     var question = $(e.currentTarget).data('question'), _this = this;
+
+        //     if ( this.modalFormQuestionDelete instanceof Backbone.View ){
+        //         // console.log('');
+        //         this.modalFormQuestionDelete.stopListening();
+        //         this.modalFormQuestionDelete.undelegateEvents();
+        //     }
+
+        //     this.modalFormQuestionDelete = new app.FormWindow({
+        //         model: this.FormQuestionModel,
+        //         parameters: {
+        //             title: 'Eliminar pregunta',
+        //             template: _.template( ($('#confirmation-remove-question-tpl').html() || '') ),
+        //             data: {
+        //                 codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+        //                 question: question,
+        //                 removeQuestion: true,
+        //             },
+        //         }
+        //     });
+
+        //     this.modalFormQuestionDelete.render();
+        // },
+
+        onDeleteQuestion: function(model) {
+            var attributes = model.toJSON();
+
+            console.log('Eliminando pregunta...');
+
+            if (this.parameters.respDestroy.class_question == 1) {
+                this.$el.find('.question_render_' + attributes.codigo_pregunta_encuesta).remove();
+            } else {
+                this.$el.find('#codigo_pregunta_' + attributes.codigo_pregunta_encuesta).remove();
+            }
+            
+        },
+
+        // Render modal for question
+        onModalQuestionEdit: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.parameters.view.trigger('edit', this.model);
+            // this.onViewModal(this.model);
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+/**
+ * Class FormSubquestion extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+    app.FormSubquestion = Backbone.View.extend({
+        templateOpenSubQuestion: _.template( ($('#form-open-subquestion-tpl').html() || '') ),
+        templateSubSingleQuestion: _.template( ($('#form-sub-single-answer-tpl').html() || '') ),
+        templateMultipleSubQuestion: _.template( ($('#form-multiple-sub-answer-tpl').html() || '') ),
+        templateUploadSubQuestion: _.template( ($('#form-upload-subquestion-tpl').html() || '') ),
+        templateMatrizSubQuestion: _.template( ($('#form-matriz-subquestion-tpl').html() || '') ),
+        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
+        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
+        events: {
+            //
+        },
+        parameters: {
+            //
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+        },
+
+        /*
+            * Render View Element
+        */
+        render: function() {
+            var attributes = this.model.toJSON();
+
+            switch( parseInt(attributes.tipo_pregunta_encuesta) ) {
+                case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenSubQuestion'; break;
+                case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSubSingleQuestion'; break;
+                case window._tp.typeQuestionSurvey['multiple']: renderQuestion = 'templateMultipleSubQuestion'; break;
+                case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadSubQuestion'; break;
+                case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizSubQuestion'; break;
+                default: renderQuestion = 'templateOpenQuestion'; break;
+            }
+
+            this.$el.html(this[renderQuestion]( attributes ));
+
+            return this;
+        },
+
+        /**
+         * Fires before of run render function
+         */
+        beforeRender: function () {
+            //
+        },
+
+        afterRender: function () {
+            this.ready();
+        },
+
+        /**
+         * fires libraries js
+         */
+
+        ready: function () {
+
+            // reload plugins
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+        },
+    });
+})(jQuery, this, this.document);
+
+/**
+ * Class OptionsQuestionsListView extends of Backbone View
+ * @author TuProyecto || Desarrollador : @dortegon
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.OptionsQuestionsListView = Backbone.View.extend({
+        tagName: 'tr',
+        templateOption: _.template( ( $('#field-option-tpl').html()  || '' ) ),
+        templateOptionMatriz: _.template( ($('#field-option-matriz-tpl').html() || '' ) ),
+        events: {
+            'click .btn-inactive': 'onDelete'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize: function (opts) {
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Events Listeners
+            this.listenTo( this.model, 'change', this.render );
+        },
+
+        render: function () {
+            var attributes = this.model.toJSON();
+            if (attributes.matrizOption) {
+                this.$el.html( this.templateOptionMatriz(attributes) );
+            } else {
+                this.$el.html( this.templateOption(attributes) );
+            }
+
+            return this;
+        },
+
+        // Inactive option question
+        onDelete: function (e) {
+            e.preventDefault();
+
+            var _this = this, dataOption = $(e.currentTarget).data('option');
+
+            if(dataOption > 10 && !this.model.get('codigo_encuesta')){
+                this.model.destroy({wait: true, silent: true,
+                    success: function (model, resp) {
+                        // complete proccess
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
+                        });
+
+                        // response success or error
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
+
+                        if( _.isObject( resp.errors ) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop =  $.extend({}, _this.configAlert, config);
+
+                        //complete proccess
+                        if( resp.success !== undefined ){
+                            if( resp.success ){
+                                _this.$el.closest('tr').remove();
+                                window.Misc.showAlertBox( confCrop );
+                            }else{
+                                window.Misc.showAlertBox( confCrop );
+                            }
+                        }
+                    }
+                });
+            }else{
+                $(e.target).closest('tr').remove();
+
+                var config = {
+                    'text': 'La opción ha sido removida correctamente!!',
+                    'type': 'success'
+                }
+                confCrop =  $.extend({}, _this.configAlert, config);
+                window.Misc.showAlertBox( confCrop );
+            }
+        }
+    });
 
 })(jQuery, this, this.document);
 
@@ -29580,6 +29861,1885 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+* Class ProgramCreateEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.InstitutionCreateEdit = Backbone.View.extend({
+        el: '#institution-content',
+        templateParametersIntitution: _.template( ($('#template-parameters-institution-tpl').html() || '') ),
+        templateMetaIntitution: _.template( ( $('#template-meta-institution-tpl').html() || '' ) ),
+        templateModulesInstitution: _.template( ( $('#template-accordion-models-institution-tpl').html() || '' ) ),
+        events: {
+            'submit #form-create-institution': 'addInstitution',
+            'submit #form-create-homepage-institution': 'addHomePage',
+            'submit #form-create-modules-institution': 'addModules',
+            'submit #form-create-terms-institution': 'addTerms',
+        },
+        parameters: {
+            'codigo_convocatoria': null,
+            'data': []
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onCompleteFetchLogoFiles', 'onCompleteFetchLogoMailFiles', 'onCompleteFetchImageAdminFiles', 'onCompleteFetchImageReportFiles', 'onCompleteFetchLogoHeaderFiles', 'onCompleteFetchFaviconFiles', 'onCompleteFetchContentNetworkSocialsFiles', 'onCompleteFetchImageModuleFiles');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            // references
+            this.$formCreateInstitution = this.$('#form-create-institution');
+            this.$parametersInstitution = this.$('#render-parameters-institution-tpl');
+            this.$metaInstitution = this.$('#render-meta-institution-tpl');
+            this.$accordionModules = this.$('#render-accordion-modules-institution-tpl');
+
+            this.ready();
+            this.referenceViews();
+        },
+      
+        referenceViews: function(){
+            var attributes = this.model.toJSON(), _this = this;
+            
+            this.$parametersInstitution.html(this.templateParametersIntitution( { parameters: attributes.parametros } ));
+            this.$metaInstitution.html( this.templateMetaIntitution ( { meta: attributes.meta } ) );
+            this.$accordionModules.html( this.templateModulesInstitution( { modulos: attributes.modulo, 'parametros': attributes.parametrosPlataforma, 'valueParameters': attributes.valorParametros } ) );
+            this.$uploaderLogoHeaderFile = this.$('#logo_header');
+            this.$uploaderFavIconFile = this.$('#favicon_meta_institucion');
+            this.$uploaderSocialImageFile = this.$('#social_image_meta_institucion');
+
+            if (this.$uploaderLogoHeaderFile.length > 0) {
+                // render uploader plugin
+                this.renderImageLogoHeaderUploaderFile();
+            }
+
+            if (this.$uploaderFavIconFile.length > 0) {
+                
+                // Render Uploader
+                this.renderImageFaviconUploaderFile();
+            }
+
+            if (this.$uploaderSocialImageFile.length > 0) {
+                
+                // Render Uploader
+                this.renderSocialImageUploaderFile();
+            }
+
+            if (!_.isEmpty(attributes.modulo)) {
+                attributes.modulo.forEach(function(element) {
+                    var code_module = element.codigo_modulo;
+
+                    _this.$uploaderImageModule = _this.$('#imagen_modulos_institucion_' + element.codigo_modulo);
+                    
+                    _this.renderImageModuleUploaderFile(code_module);
+                });
+            }
+        },
+
+        addInstitution: function(e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target), attributes = this.model.toJSON(), _this = this;
+
+            this.stopListening(this.model, 'change');
+
+            this.model.clear().set(this.model.defaults);
+
+            this.model.set({'codigo_institucion': this.parameters.institution})
+
+            if (attributes.codigo_institucion) {
+                data.update = true;
+                data.tab = 'home';
+            }
+
+            this.model.save(data, { wait: true, success: function() {
+                _this.listenTo(this.model, 'change');
+            } });
+        },
+
+        addHomePage: function(e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target);
+
+            this.stopListening(this.model, 'change');
+
+            this.model.clear().set(this.model.defaults);
+            this.model.set({'codigo_institucion': this.parameters.institution})
+            
+            
+
+            this.sendDatatoUpdateHomePage(data);
+        },
+
+        addModules: function(e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target);
+
+            this.stopListening(this.model, 'change');
+
+            this.model.clear().set(this.model.defaults);
+            this.model.set({'codigo_institucion': this.parameters.institution})
+            
+            this.senDatatoModule(data);
+        },
+
+        addTerms: function(e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target), _this = this;
+
+            this.stopListening(this.model, 'change');
+
+            this.model.clear().set(this.model.defaults);
+            
+            this.model.set({'codigo_institucion': this.parameters.institution});
+
+            data.terms = true;
+
+            this.model.save(data, { wait: true, success: function() {
+                _this.listenTo(this.model, 'change');
+            } });
+        },
+
+        senDatatoModule: function(data) {
+            var _this = this, dataFormed = [], dataSending = [], termColorTitle = 'color_title-', termBackground = 'background-', termColorHover = 'color_hover-', termColorIcon = 'color_icon-',
+            termBackgroundHover = 'background_hover-', termColorBefore = 'color_before-', backgroundIcon = 'background_icon-', color = 'color-', termFontSize = 'fontsize-', termText = 'text-',
+            termFontSizeTitle = 'fontsize_title-', termPosition = 'position-', termTitle = 'title-', termEstado = '_estado-';
+
+            $.each( data, function( key, value ) {
+                dataFormed.push(key + '-:' + value);
+            });
+            
+            
+            var dataColorTitle = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorTitle) > -1 }),
+            dataBackground = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termBackground) > -1 }),
+            dataColorHover =  _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorHover) > -1 }),
+            dataColorIcon = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorIcon) > -1 }),
+            dataBackgroundHover = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termBackgroundHover) > -1 }),
+            dataColorBefore = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorBefore) > -1 }),
+            dataBackgroundIcon = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(backgroundIcon) > -1 }),
+            dataColor = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(color) > -1 }),
+            dataFontSize =  _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termFontSize) > -1 }),
+            dataText = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termText) > -1 }),
+            dataFontSizeTitle = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termFontSizeTitle) > -1 }),
+            dataPosition = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termPosition) > -1 }),
+            dataTitle = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termTitle) > -1 }),
+            dataEstado = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termEstado) > -1 });     
+
+            dataSending['color_title'] = dataColorTitle;
+            dataSending['background'] = dataBackground;
+            dataSending['color_hover'] = dataColorHover;
+            dataSending['color_icon'] = dataColorIcon;
+            dataSending['background_hover'] = dataBackgroundHover;
+            dataSending['color_before'] = dataColorBefore;
+            dataSending['background_icon'] = dataBackgroundIcon;
+            dataSending['color'] = dataColor;
+            dataSending['fontsize'] = dataFontSize;
+            dataSending['text'] = dataText;
+            dataSending['font_size_title'] = dataFontSizeTitle;
+            dataSending['position'] = dataPosition;
+            dataSending['title'] = dataTitle;
+            dataSending['estado'] = dataEstado;
+ 
+            dataSending.update = true;
+            dataSending.tab = 'module'
+
+            this.model.save(dataSending, { wait: true, success: function() {
+                _this.listenTo(this.model, 'change');
+            } });
+
+            this.ready();
+        },
+
+        sendDatatoUpdateHomePage: function(data) {
+            var _this = this, dataFormed = [], dataSending = [], termParameters = 'parameters_', termSocial = 'social_';
+
+            $.each( data, function( key, value ) {
+                dataFormed.push(key + '-:' + value);
+            });
+            
+            
+            var dataParameters = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termParameters) > -1 });
+            var dataSocial = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termSocial) > -1 });
+            
+            dataSending['parameters'] = dataParameters;
+            dataSending['social'] = dataSocial;
+            
+
+            dataSending.update = true;
+            dataSending.tab = 'homepage'
+
+            this.model.save(dataSending, { wait: true, success: function() {
+                _this.listenTo(this.model, 'change');
+            } });
+
+            this.ready();
+
+        },
+
+		/**
+		* render files uploader
+		*/
+		renderImageLogoHeaderUploaderFile: function () {
+            var _this = this, parametro = this.$uploaderLogoHeaderFile.data('parametro');
+            this.uploaderFileLogoReport = $('#logo_header');
+
+			this.$uploaderLogoHeaderFile.fineUploader({
+				debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageLogoHeader',
+                        'codigo_parametro': parametro,
+                    },
+                    refreshOnRequest: false
+                },
+				request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'codigo_parametro': parametro,
+                        'type': 'imageLogoHeader'
+                    }
+                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageLogoHeader',
+                //         'codigo_parametro': parametro,
+                //     }
+                // },
+				thumbnails: {
+					placeholders: {
+						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+					}
+				},
+				autoUpload: true,
+				multiple: false,
+				validation: {
+					allowedExtensions: window._tp.inDocs,
+					itemLimit: 0,
+					stopOnFirstInvalidFile: false,
+					sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+				},
+				// Events handlers
+				callbacks: {
+                    onSessionRequestComplete: _this.onCompleteFetchLogoHeaderFiles,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFileLogoReport.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+				},
+				dragAndDrop: {
+					extraDropzones: []
+				},
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...'
+                },
+                messages: window._tp.messages,
+				showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+        },
+
+        renderSocialImageUploaderFile: function () {
+            var _this = this, meta = this.$uploaderSocialImageFile.data('meta');
+            this.uploaderSocialImageFile = $('#social_image_meta_institucion');
+
+			this.$uploaderSocialImageFile.fineUploader({
+				debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageMeta',
+                        'codigo_meta': meta,
+                    },
+                    refreshOnRequest: false
+                },
+				request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'codigo_meta': meta,
+                        'type': 'imageMeta'
+                    }
+                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageMeta',
+                //         'codigo_meta': meta,
+                //     }
+                // },
+				thumbnails: {
+					placeholders: {
+						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+					}
+				},
+				autoUpload: true,
+				multiple: false,
+				validation: {
+					allowedExtensions: ['jpg', 'png'],
+					itemLimit: 0,
+					stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxHeight: 870,
+                        maxWidth: 1850,
+                    }
+				},
+				// Events handlers
+				callbacks: {
+                    onSessionRequestComplete: _this.onCompleteFetchContentNetworkSocialsFiles,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderSocialImageFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+				},
+				dragAndDrop: {
+					extraDropzones: []
+				},
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...'
+                },
+                messages: window._tp.messages,
+				showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+        },
+
+        renderImageModuleUploaderFile: function () {
+            var _this = this, modulo = this.$uploaderImageModule.data('modulo'), parametro = this.$uploaderImageModule.data('parametro');
+            this.uploaderImageModule = $('#imagen_modulos_institucion_' + modulo);
+        
+			this.$uploaderImageModule.fineUploader({
+				debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageModule',
+                        'codigo_modulo': modulo,
+                        'codigo_parametro': parametro,
+                    },
+                    refreshOnRequest: false
+                },
+				request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'codigo_modulo': modulo,
+                        'codigo_parametro': parametro,
+                        'type': 'imageModule'
+                    }
+                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageMeta',
+                //         'codigo_meta': meta,
+                //     }
+                // },
+				thumbnails: {
+					placeholders: {
+						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+					}
+				},
+				autoUpload: true,
+				multiple: false,
+				validation: {
+					allowedExtensions: ['jpg', 'png'],
+					itemLimit: 0,
+					stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxHeight: 355,
+                        maxWidth: 590,
+                    }
+				},
+				// Events handlers
+				callbacks: {
+                    onSessionRequestComplete: _this.onCompleteFetchImageModuleFiles,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderImageModule.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+				},
+				dragAndDrop: {
+					extraDropzones: []
+				},
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...'
+                },
+                messages: window._tp.messages,
+				showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+        },
+        
+        renderImageFaviconUploaderFile: function () {
+            var _this = this, meta = this.$uploaderFavIconFile.data('meta');
+            this.uploaderFavIconFile = $('#favicon_meta_institucion');
+            
+			this.$uploaderFavIconFile.fineUploader({
+				debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageMeta',
+                        'codigo_meta': meta,
+                    },
+                    refreshOnRequest: false
+                },
+				request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'codigo_meta': meta,
+                        'type': 'imageMeta'
+                    }
+                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageMeta',
+                //         'codigo_meta': meta,
+                //     }
+                // },
+				thumbnails: {
+					placeholders: {
+						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+					}
+				},
+				autoUpload: true,
+				multiple: false,
+				validation: {
+					allowedExtensions: ['png'],
+					itemLimit: 0,
+					stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxHeight: 16,
+                        maxWidth: 16,
+                    }
+				},
+				// Events handlers
+				callbacks: {
+                    onSessionRequestComplete: _this.onCompleteFetchFaviconFiles,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFavIconFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+				},
+				dragAndDrop: {
+					extraDropzones: []
+				},
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...'
+                },
+                messages: window._tp.messages,
+				showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+		},
+
+        renderUploaderFileLogo: function () {
+            var _this = this;
+
+            this.uploaderFileLogo = $('#upload_logo_institucion');
+
+            this.uploaderFileLogo.fineUploader({
+                debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'logo'
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'logo'
+                    }
+                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'id': _this.model.get('codigo_institucion'),
+                //         'type': 'logo'
+                //     }
+                // },
+                thumbnails: {
+                    placeholders: {
+                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+                    }
+                },
+                autoUpload: true,
+                multiple: true,
+                validation: {
+                    allowedExtensions: ['jpg', 'png'],
+                    itemLimit: 0,
+                    stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxHeight: 80,
+                        maxWidth: 270,
+                    }
+                },
+                // Events handlers
+                callbacks: {
+                    onSessionRequestComplete: _this.onCompleteFetchLogoFiles,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFileLogo.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+                },
+                dragAndDrop: {
+                    extraDropzones: []
+                },
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...',
+                },
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+                },
+                showConfirm: function (message) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+                    return promise;
+                },
+                showPrompt: function (message, defaultValue) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+                    return promise;
+                }
+            });
+        },
+
+        renderUploaderFileImageMail: function () {
+            var _this = this;
+
+            this.uploaderFileLogoImageMail = $('#upload_imagen_mail_institucion');
+
+            this.uploaderFileLogoImageMail.fineUploader({
+                debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'logoMail'
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'logoMail'
+                    }
+                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'logoMail'
+                //     }
+                // },
+                thumbnails: {
+                    placeholders: {
+                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+                    }
+                },
+                autoUpload: true,
+                multiple: false,
+                validation: {
+                    allowedExtensions: ['jpg', 'png'],
+                    itemLimit: 0,
+                    stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024,
+                    image: {
+                        maxHeight: 80,
+                        maxWidth: 270,
+                    } // 8 MB = (8 * 1024) * 1024 bytes
+                },
+                // Events handlers
+                callbacks: {
+                    onSessionRequestComplete: _this.onCompleteFetchLogoMailFiles,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFileLogoImageMail.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+                },
+                dragAndDrop: {
+                    extraDropzones: []
+                },
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...',
+                },
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+                },
+                showConfirm: function (message) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+                    return promise;
+                },
+                showPrompt: function (message, defaultValue) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+                    return promise;
+                }
+            });
+        },
+        
+        renderUploaderFileImageAdmin: function () {
+            var _this = this;
+
+            this.uploaderFileLogoAdmin = $('#upload_imagen_administrador_institucion');
+
+            this.uploaderFileLogoAdmin.fineUploader({
+                debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageAdmin'
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageAdmin'
+                    }
+                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageAdmin'
+                //     }
+                // },
+                thumbnails: {
+                    placeholders: {
+                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+                    }
+                },
+                autoUpload: true,
+                multiple: false,
+                validation: {
+                    allowedExtensions: ['jpg', 'png'],
+                    itemLimit: 0,
+                    stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxHeight: 30,
+                        maxWidth: 50,
+                    } 
+                },
+                // Events handlers
+                callbacks: {
+                    onSessionRequestComplete: _this.onCompleteFetchImageAdminFiles,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFileLogoAdmin.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+                },
+                dragAndDrop: {
+                    extraDropzones: []
+                },
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...',
+                },
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+                },
+                showConfirm: function (message) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+                    return promise;
+                },
+                showPrompt: function (message, defaultValue) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+                    return promise;
+                }
+            });
+        },
+
+        renderUploaderFileImageReport: function () {
+            var _this = this;
+
+            this.uploaderFileLogoReport = $('#upload_imagen_reporte_institucion');
+
+            this.uploaderFileLogoReport.fineUploader({
+                debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageReport'
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageReport'
+                    }
+                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageReport'
+                //     }
+                // },
+                thumbnails: {
+                    placeholders: {
+                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+                    }
+                },
+                autoUpload: true,
+                multiple: false,
+                validation: {
+                    allowedExtensions: ['jpg', 'png'],
+                    itemLimit: 0,
+                    stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxWidth: 600,
+                    } 
+                },
+                // Events handlers
+                callbacks: {
+                    onSessionRequestComplete: _this.onCompleteFetchImageReportFiles,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFileLogoReport.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+                },
+                dragAndDrop: {
+                    extraDropzones: []
+                },
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...',
+                },
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+                },
+                showConfirm: function (message) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+                    return promise;
+                },
+                showPrompt: function (message, defaultValue) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+                    return promise;
+                }
+            });
+        },
+
+        onCompleteFetchLogoFiles: function (resp, success) {
+            this.uploaderFileLogo = $('#upload_logo_institucion');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderFileLogo.fineUploader('getItemByFileId', count);
+                    this.itemLogoWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemLogoWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        onCompleteFetchLogoMailFiles: function (resp, success) {
+            this.uploaderFileLogoImageMail = $('#upload_imagen_mail_institucion');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderFileLogoImageMail.fineUploader('getItemByFileId', count);
+                    this.itemLogoMailWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemLogoMailWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        onCompleteFetchImageAdminFiles: function (resp, success) {
+            this.uploaderFileLogoAdmin = $('#upload_imagen_administrador_institucion');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderFileLogoAdmin.fineUploader('getItemByFileId', count);
+                    this.itemImageAdminWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemImageAdminWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        onCompleteFetchImageReportFiles: function (resp, success) {
+            this.uploaderFileLogoReport = $('#upload_imagen_reporte_institucion');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderFileLogoReport.fineUploader('getItemByFileId', count);
+                    this.itemImageReportWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemImageReportWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        onCompleteFetchLogoHeaderFiles: function (resp, success) {
+            this.uploaderLogoHeaderFile = $('#logo_header');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderLogoHeaderFile.fineUploader('getItemByFileId', count);
+                    this.itemLogoHeaderWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemLogoHeaderWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        onCompleteFetchFaviconFiles: function (resp, success) {
+            this.uploaderFavIconFile = $('#favicon_meta_institucion');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderFavIconFile.fineUploader('getItemByFileId', count);
+                    this.itemFaviconWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemFaviconWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        onCompleteFetchContentNetworkSocialsFiles: function (resp, success) {
+            this.uploaderSocialImageFile = $('#social_image_meta_institucion');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderSocialImageFile.fineUploader('getItemByFileId', count);
+                    this.itemNetworkSocialFilesWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+
+        onCompleteFetchImageModuleFiles: function (resp, success) {
+            if (!_.isEmpty(resp)) {
+                this.uploaderImageModule = $('#imagen_modulos_institucion_' + resp[0].codigo_modulo);
+                if (Array.isArray(resp)) {
+                    this.parameters.data = resp;
+                } else {
+                    return false
+                }
+                var _this = this,
+                    count = 0;
+                if( success ) {
+                    _.each(resp, function(file) {
+
+                        var $itemFile = this.uploaderImageModule.fineUploader('getItemByFileId', count);
+                        this.itemImageModuleWasLoaded($itemFile, file);
+
+                        count++;
+                    }, this);
+                }
+            }
+        },
+
+        itemImageModuleWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+
+        itemNetworkSocialFilesWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // reload plugins
+            if( typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+                window.initComponent.autosizeTrigger();
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
+
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
+            }
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$('#section-content') )
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+            var _this = this;
+            window.Misc.removeSpinner({
+                wrap: this.$('#section-content'),
+                direct: false
+            });
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                    (resp.message !== undefined ? resp.message : '...')
+                    : resp.errors;
+
+            if( _.isObject( resp.errors ) ) {
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                    listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.setTimeout(function() {
+                        window.Misc.showAlertBox(_this.configAlert);
+                    }, 2000);
+                    if(resp.redirect) {
+                        window.setTimeout(function() {
+                            window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: _this.model.get('codigo_convocatoria')}) ) )
+                        }, 3000);
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                    return false;
+                }
+            }
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$('#section-content') )
+        },
+
+        /**
+        * response of the server
+        */
+       responseServer: function ( model, resp, opts ) {
+        var _this = this;
+        window.Misc.removeSpinner({
+            wrap: this.$('#section-content'),
+            direct: false
+        });
+
+        // response success or error
+        var type = resp.success ? 'success' : 'alert',
+            text = resp.success ?
+                (resp.message !== undefined ? resp.message : '...')
+                : resp.errors;
+
+        if( _.isObject( resp.errors ) ) {
+
+            var listError = '<ul>';
+
+            $.each(resp.errors, function(field, item) {
+                listError += '<li>'+ item[0] +'</li>';
+            });
+            listError += '</ul>';
+
+            text = listError;
+        }
+
+        var conf = {
+            'text': text,
+            'type': type
+        };
+        _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.Misc.showAlertBox(_this.configAlert);
+                    if(resp.redirect) {
+                        window.setTimeout(function() {
+                            window.Misc.redirect( app.AppRouter.navigate( Route.route('institucion.edit',{institucion: _this.model.get('codigo_institucion')}) ) )
+                        }, 3000);
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                    return false;
+                }
+            }
+        },
+    });
+})(jQuery, this, this.document);
+
+/**
+* Class ProgramListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.InstitutionListView = Backbone.View.extend({
+
+        el: '#institution-content',
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        events: {
+            'click .btn-search': 'onSearch',
+            'click .btn-clear': 'onClear'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+        },
+
+        render: function () {
+            var _this = this;
+            
+            // Reference Elements
+            this.$institutionsListSearchTable = this.$('#institution-search-table');
+            this.$institutionName = this.$('#nombre_institucion');
+            this.$institutionState = this.$('#estado_institucion');
+
+            this.renderInsitutionsTable();
+
+            this.ready();
+        },
+
+        renderInsitutionsTable: function() {
+            var _this = this;
+            
+            this.institutionsListSearchTable = this.$institutionsListSearchTable.DataTable({
+                dom: "<'row'<'col-sm-5'l><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" + "<'row'<'col-sm-11'i><'col-sm-1'>>",
+                "lengthMenu": [[15, 25, 50, 100], [15, 25, 50, 100]],
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: true,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('institucion.index') ),
+                    data: function( data ) {
+                        data.institution_name =  _this.$institutionName.val();
+                        data.institution_state =  _this.$institutionState.val();
+                    }
+                },
+                columns: [
+                    { data: 'codigo_institucion',     name: 'codigo_institucion'    },
+                    { data: 'nombre_institucion',     name: 'nombre_institucion'    },
+                    { data: 'codigo_estado',          name: 'codigo_estado'         },
+                ],
+                order: [
+                    [ 2, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 3,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} );
+                        }
+                    },
+                ],
+                fnRowCallback: function( row, data ) {
+                }
+            });        
+        },
+
+        onSearch: function(e) {
+            e.preventDefault();
+
+            this.institutionsListSearchTable.ajax.reload();
+        },
+
+        onClear: function(e) {
+            e.preventDefault();
+
+            this.$institutionName.val('');
+            this.$institutionState.val('');
+            this.institutionsListSearchTable.ajax.reload();
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function'){
+                window.initComponent.datepickerTrigger();
+            }
+
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+
+            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+                window.initComponent.autosizeTrigger();
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        /**
+		* Render view comment by model
+		* @param Object programModel Model instance
+		*/
+		addOne: function (programModel) {
+
+		   var view = new app.ProgramItemView({
+				model: programModel,
+				parameters: {
+					dataFilter: this.parameters.dataFilter
+				}
+			});
+
+			this.$postsWrap.append( view.render().el );
+
+            if( (this.collection.indexOf(programModel) + 1) >= this.collection.length ) {
+                this.ready();
+            }
+		},
+
+		/**
+		* Render all view Course of the collection
+		*/
+		addAll: function () {
+            if(!this.collection.length) {
+                this.$noResults.show();
+                window.Misc.removeSpinner({'wrap': this.$postsWrap});
+            }else {
+                this.$noResults.hide();
+            }
+
+			this.$postsWrap.html('');
+			this.collection.forEach( this.addOne, this );
+		},
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$postsWrap );
+        },
+
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+
+			window.Misc.removeSpinner({
+				'wrap': this.$postsWrap,
+				'direct': false
+			});
+
+			window.Misc.removeSpinner({'wrap': this.$postsWrap})
+
+			// set result count
+			this.resultCount(this.collection.state);
+		},
+
+		/**
+		* set result count
+		* @param Object states
+		*/
+		resultCount: function (states) {
+            var fromResult = 0,
+                toResult = 0;
+
+			if( !(this.collection instanceof Backbone.PageableCollection) )
+				return;
+
+            if(this.collection.state.totalPages){
+                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
+            }
+
+			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
+
+			this.$('.wrap-result-count').html(this.templateResultCount({
+				'from': fromResult,
+				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
+				'totalRecords': this.collection.state.totalRecords
+			}));
+		},
+
+		/**
+		* change order by
+		*/
+		onOrdering: function (e) {
+			var orderBy = $(e.target).find('option:selected').val();
+			// filter new data
+			this.trigger('getdata', {
+				orderBy: orderBy
+			});
+		}
+   });
+
+})(jQuery, this, this.document);
+
+/**
 * Class ListaMentoriaMasivaView extends of Backbone View
 * @author TuProyecto || Desarrollador : @ayn
 * @link http://TuProyecto.com
@@ -30409,9 +32569,10 @@ app || (app = {});
 
         el: '#mentoria-masiva-show',
         templateCreateMentoring: _.template( ($('#create-request-mentoring-tpl').html() || '') ),
+        templateConfirmCreateSessions: _.template( ($('#confirm-create-sessions-tpl').html() || '') ),
 
         events: {
-            // 'click #crear-sesiones' : 'onCreateSession',
+            'submit #form-create-calendar-event' : 'onCreateSession',
         },
 
         parameters: {
@@ -30440,6 +32601,8 @@ app || (app = {});
             // Initialize attributes
             this.$mentoriaMasivaShowTable = this.$('#mentoria-masiva-show-table');
             this.$mentoria_masiva = this.$('#mentoria_masiva').val();
+            this.$count_asesorias = this.$('#count_asesorias').val();
+
 
             // overwrite model id attribute
             this.referenceViews();
@@ -30507,28 +32670,101 @@ app || (app = {});
             //cargamos datepicker para campo fecha
             this.onDatepicker();
 
-            //carga de ciudades
-            this.onCiudad();
+        },
 
+
+        /**
+         * permite formatear campo para datetimepicker
+         */
+        onDatepicker: function () {
+
+            //capturar elementos
+            var start_event = $('.datetimepicker_start_event');
+            var end_event = $('.datetimepicker_end_event');
+
+
+            start_event.datetimepicker({
+                minDate: new Date(),
+                format: 'YYYY-MM-DD HH:mm a',
+
+            });
+            end_event.datetimepicker({
+                useCurrent: false,
+                minDate: new Date(),
+                format: 'YYYY-MM-DD HH:mm a',
+            });
+
+            //se establece configuración Linked Pickers: https://getdatepicker.com/4/#linked-pickers
+            start_event.on("dp.change", function (e) {
+                end_event.data("DateTimePicker").minDate(e.date);
+            });
+            end_event.on("dp.change", function (e) {
+                start_event.data("DateTimePicker").maxDate(e.date);
+            });
         },
 
         /**
-         * modal para creación de sesiones
-         * @param {event target} e 
+         * para cargar ciudades en el formulario
+         * @return void
          */
-        onModalCreateSesion: function (e) {
-            e.preventDefault();
-            // this.projectModel = new app.ProjectModel();
-            // this.listenToOnce( this.projectModel, 'request', this.loadSpinner );
+        onCiudad: function (e) {
+            console.log('ciudad');
 
-            // var _this = this,
-                // action = $(e.currentTarget).attr('data-action'),
-                // project_name = $(e.currentTarget).attr('data-name'),
-                // data = {
-                //     'codigo_usuario': $(e.currentTarget).attr('data-id'),
-                //     'state': $(e.currentTarget).attr('data-state') == window._tp.getState['active'] ? window._tp.getState['inactive'] : window._tp.getState['active'],
-                //     'change_state': true
-                // };
+            var _this = this;
+
+            $.ajax({
+                url: window.Misc.urlFull(Route.route('ciudades.index')),
+                type: 'GET',
+                // data: { email: userSearch, role: role },
+                // beforeSend: function() {
+                //     _this.$inputName.val('');
+                //     window.Misc.setSpinner( _this.$wraperConten );
+                // }
+            })
+            .success (function (data, textStatus, jqXHR ) {
+                console.log('success', data[0] );
+
+                const text = data.success ? data.message : data.errors;
+                const type = data.success ? 'success' : 'alert';
+
+                _.each(data, function(ciudad) {
+
+                    $('#codigo_ciudad').append(function(){
+                        return '<option value="'+ ciudad.id +'">'+ ciudad.text +'</option>'
+                    });
+                }, this);
+
+            })
+            .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+                console.log('error');
+                const text = 'Contacte con el administrador';
+                const type = 'alert';
+
+                var config = {
+                    'text': text,
+                    'type': type
+                };
+
+                _.extend( _this.configAlert, config );
+
+                window.Misc.showAlertBox( _this.configAlert );
+            });
+        },
+
+        onCreateSesssion: function (e){
+            e.preventDefault();
+            var data = window.Misc.formToJson( e.target );
+
+            console.log(data);
+        },
+
+        // Modal confirm
+        onCreateSession: function (e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson( e.target );
+
+ 
+            var _this = this;
 
             if( this.acceptConfirm instanceof Backbone.View ) {
                 this.acceptConfirm.stopListening();
@@ -30537,8 +32773,10 @@ app || (app = {});
 
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
-                    template: this.templateCreateMentoring(),
-                    titleConfirm: "Creación de sesión",
+                    template: this.templateConfirmCreateSessions({
+                        count_asesorias: _this.$count_asesorias
+                    }),
+                    titleConfirm: "Confirmación",
                     onConfirm: function () {
                         // _this.projectModel.save(data, {wait: true, patch: true,
                         //     success: function (model, resp) {
@@ -30588,91 +32826,6 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
-
-            this.onDatepicker();
-
-            //carga de ciudades
-            this.onCiudad();
-
-        },
-
-
-        /**
-         * permite formatear campo para datetimepicker
-         */
-        onDatepicker: function () {
-
-            //capturar elementos
-            var start_event = $('.datetimepicker_start_event');
-            var end_event = $('.datetimepicker_end_event');
-
-
-            start_event.datetimepicker({
-                minDate: new Date(),
-                format: 'YYYY-MM-DD HH:mm a',
-
-            });
-            end_event.datetimepicker({
-                useCurrent: false,
-                minDate: new Date(),
-                format: 'YYYY-MM-DD HH:mm a',
-            });
-
-            //se establece configuración Linked Pickers: https://getdatepicker.com/4/#linked-pickers
-            start_event.on("dp.change", function (e) {
-                end_event.data("DateTimePicker").minDate(e.date);
-            });
-            end_event.on("dp.change", function (e) {
-                start_event.data("DateTimePicker").maxDate(e.date);
-            });
-        },
-
-        /**
-         * 
-         * @param {*} e 
-         */
-        onCiudad: function (e) {
-            console.log('ciudad');
-
-            var _this = this;
-
-            $.ajax({
-                url: window.Misc.urlFull(Route.route('ciudades.index')),
-                type: 'GET',
-                // data: { email: userSearch, role: role },
-                // beforeSend: function() {
-                //     _this.$inputName.val('');
-                //     window.Misc.setSpinner( _this.$wraperConten );
-                // }
-            })
-            .success (function (data, textStatus, jqXHR ) {
-                console.log('success', data[0] );
-
-                const text = data.success ? data.message : data.errors;
-                const type = data.success ? 'success' : 'alert';
-
-                _.each(data, function(ciudad) {
-
-                    $('#codigo_ciudad').append(function(){
-                        return '<option value="'+ ciudad.id +'">'+ ciudad.text +'</option>'
-                    });
-                }, this);
-
-            })
-            .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-                console.log('error');
-                const text = 'Contacte con el administrador';
-                const type = 'alert';
-
-                var config = {
-                    'text': text,
-                    'type': type
-                };
-
-                _.extend( _this.configAlert, config );
-
-                window.Misc.showAlertBox( _this.configAlert );
-            });
         },
 
     });
@@ -31333,6 +33486,755 @@ app || (app = {});
 
 
     });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ActivitiesLogListView extend of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+	app.ActivitiesLogListView = Backbone.View.extend({
+		tagName: 'ul',
+		className: 'list-activities-log',
+        events: {
+            //
+        },
+		attributes: {
+			'data-srcparams': ''
+		},
+		parameters: {
+			'subject': '',
+			'subject_type': '',
+            'causer': '',
+			'type': 'basic'
+		},
+		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
+
+		/**
+		* Constructor Method
+		*/
+		initialize : function(opts){
+			_.bindAll(this, 'showMore');
+
+			// Extend attributes
+			if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+				_.extend( this.parameters, opts.parameters );
+			}else{
+				_.extend( this.parameters, this.attributes );
+			}
+
+			//Init Attributes
+			this.$elmSpinner = this.$el;
+			this.collection = new window.app.ActivitiesLogList();
+			this.$wrapViewMore = $( this.templateBtnMore() );
+			this.$spinnerActivitiesLog = $('<div>').attr('id','spinner-load-userlikes');
+
+			// Events Listener
+			this.listenTo( this.collection, 'add', this.addOne );
+			this.listenTo( this.collection, 'reset', this.addAll );
+			this.listenTo( this.collection, 'request', this.loadSpinner);
+			this.listenTo( this.collection, 'sync', this.responseServer);
+			this.$wrapViewMore.on( 'click', '.btn-view-more', this.showMore);
+		},
+
+		/*
+		* Render View Element
+		*/
+		render: function(){
+
+			this.$wrapViewMore.hide();
+			this.collection.getFirstPage( {data: {
+				'subject': this.parameters['subject'],
+				'subject_type': this.parameters['subject_type'],
+				'causer': this.parameters['causer'],
+				'type': this.parameters['type']
+			}, reset: true });
+
+			return this;
+		},
+
+		/**
+		* Render view comment by model
+		* @param Object activityLogModel Model instance
+		*/
+		addOne: function (activityLogModel) {
+			var view = new app.ActivityLogItemView( {model: activityLogModel} );
+			this.$el.append( view.render().el );
+		},
+
+		/**
+		* Render all view comment of the collection
+		*/
+		addAll: function () {
+			this.$el.html('');
+			this.collection.forEach( this.addOne, this );
+		},
+
+		/**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+			if( this.collection.state.currentPage >= this.collection.state.lastPage ){
+				this.$elmSpinner = this.$el;
+			}else{
+				this.$elmSpinner = this.$wrapViewMore;
+				this.$spinnerActivitiesLog.appendTo( this.$elmSpinner );
+			}
+
+			window.Misc.setSpinner( this.$elmSpinner );
+		},
+
+		/**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+
+			// complete process
+			window.Misc.removeSpinner({
+				'wrap': this.$elmSpinner,
+				'direct': false
+			});
+
+			if( this.collection.state.currentPage >= this.collection.state.lastPage ){
+				this.$wrapViewMore.hide();
+			}else{
+				this.$wrapViewMore.show();
+			}
+
+		},
+
+		/**
+		* Show more activities log it
+		*/
+		showMore: function (e) {
+			e.preventDefault();
+
+			if( this.collection.hasNextPage() ){
+				this.collection.getNextPage( {
+                    data: {
+    					'subject': this.parameters['subject'],
+    					'subject_type': this.parameters['subject_type'],
+    					'causer': this.parameters['causer'],
+    					'type': this.parameters['type']
+                    }, wait:true
+				});
+			}
+		}
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ActivityLogItemView extend of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ActivityLogItemView = Backbone.View.extend({
+
+        tagName: 'li',
+        template: _.template( ($('#activities-log-tpl').html() || '') ),
+        events: {
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(){
+            //Init Attributes
+
+            //Events Listener
+            this.listenTo( this.model, 'change', this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            return this;
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class BaseMenuView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function  ($, window, document, undefined) {
+
+    app.BaseMenuView = Backbone.View.extend({
+
+        el: '#menu-content',
+        template: _.template( ($('#menu-list-tpl').html() || '') ),
+        events: {
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function ( ) {
+            // Init Attributes
+            this.menuList = new app.MenuList();
+            this.menuSitemapList = new app.MenuList();
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+
+            // Initialize Attributes
+            var attributes = {};
+            this.$el.html( this.template(attributes) );
+
+          // reference to views
+            this.referenceViews();
+        }, 
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+
+            if( this.menuPlatformListView instanceof Backbone.View ) {
+                this.menuPlatformListView.stopListening();
+                this.menuPlatformListView.undelegateEvents();
+            } 
+
+            // Intance and get Data of Menu Platform list view
+            this.menuPlatformListView = new app.MenuPlatformListView( {
+                collection: this.menuList,
+                parameters: {
+                    dataFilter: {} 
+               }
+            } );
+            this.menuPlatformListView.render();
+            this.menuPlatformListView.trigger('getdata');
+            this.menuList.fetch( {data: {'type': 2}, reset:true} );
+
+
+            // if( this.menuSitemapListView instanceof Backbone.View ) {
+            //     this.menuSitemapListView.stopListening();
+            //     this.menuSitemapListView.undelegateEvents();
+            // } 
+
+            // // Intance and get Data of Menu Platform list view
+            // this.menuSitemapListView = new app.MenuSitemapListView( {
+            //     collection: this.menuSitemapList,
+            //     parameters: {
+            //         dataFilter: {} 
+            //    }
+            // } );
+            // this.menuSitemapListView.render();
+            // this.menuSitemapListView.trigger('getdata');
+            // this.menuSitemapList.fetch({data: {'type': 3}, reset:true});
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class MenuHideView extend of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.MenuHideView = Backbone.View.extend({
+
+        el: '#menu-content',
+        template: _.template( ($('#menu-confirm-hide-tpl').html() || '') ),
+        parameters: {
+            'titleConfirm': 'Eliminar Menu'
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'render');   
+            // Init Attributes
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            _this = this;
+            var attributes = {};
+            this.$el.find('.content-modal').html( this.template(attributes) );
+
+            // Change modal title
+            this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
+            this.$el.modal('show');
+            // delegate events
+            $(this.el).off();
+            this.delegateEvents({
+                'click .confirm-action': 'onConfirm'
+            });
+     
+                (new PNotify({
+                    title: 'Eliminar Menu',
+                    text: this.template(attributes),
+                    icon: 'glyphicon glyphicon-question-sign',
+                    hide: false,
+                    confirm: {
+                        confirm: true,
+                        // buttons:[{
+                        //     text: "Confirmar", 
+                        //     addClass: "confirm-action", 
+                        //     // promptTrigger: true, 
+                        //     click: function(){ 
+                        //         this.onConfirm()
+                        //     }
+                        // },{
+                        //    text: "Cancelar",
+                        //    // addClass: "", 
+                        //    click: function(notice){ 
+                        //    notice.remove(); 
+                        //    // notice.removeAll();
+                        //    // notice.get().trigger("pnotify.cancel", notice); 
+                        //     }
+                        // }]
+                        buttons:[{
+                            text: "Ok", 
+                            addClass: "", 
+                            promptTrigger: true, 
+                            click: function(notice){ 
+                                alert('coso');
+                                // this.onConfirm();
+                                notice.remove(); 
+                                // notice.get().trigger("pnotify.confirm", [notice, value]); 
+                            }
+                            },{
+                                text: "Cancel", 
+                                addClass: "", 
+                                click: function(notice){ 
+                                notice.remove(); 
+                                notice.get().trigger("pnotify.cancel", notice); }
+                        }]
+                    },
+                    buttons: {
+                        closer: false,
+                        sticker: false
+                    },
+                    history: {
+                        history: false
+                    },
+                    addclass: 'stack-modal',
+                    stack: {'dir1': 'down', 'dir2': 'right', 'modal': false}
+                })).get().on('pnotify.confirm', function() {
+                    //
+                }).on('pnotify.cancel', function() {
+                     notice.pnotify_remove();
+                });
+
+
+            return this;
+        },
+
+        /**
+        * Menu cancel hide
+        */
+        onCancel: function (e) {
+            e.preventDefault();
+            // console.log( 'cancel' );
+            // this.$el.modal('hide');
+        },
+
+        /**
+        * Menu confirm hide
+        */
+        onConfirm: function (e) {
+            e.preventDefault();
+            this.$el.modal('hide');
+            this.model.destroy({
+                processData: true,
+                wait: true,
+                data: {
+                    '_token': $('meta[name="csrf-token"]').attr('content') 
+                }
+            });
+        }
+   });
+
+})(jQuery, this, this.document);
+/**
+* Class MenuPlatformItemView extend of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+ 	app.MenuPlatformItemView = Backbone.View.extend({
+        template: _.template( ($('#menu-item-list-tpl').html() || '') ),
+        events: {
+            'click .menu-post-hide': 'onHide'
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts){
+
+            // Extend options parameters
+            if( _.isObject(opts.parameters) ){
+                _.extend(this.parameters, opts.parameters);
+            }
+
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            //Init Attributes
+            this.confirmHide = new app.MenuHideView({ model:this.model });
+
+            // Events Listener
+            this.listenTo( this.model, "change", this.render );
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            // this.listenTo( this.model, 'destroy', this.remove );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+
+            //Init Attributes
+            var attributes = this.model.toJSON();
+
+            this.$el.html( this.template(attributes) );
+
+            return this;
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /*
+        * Remove View Element
+        */
+        remove: function(){
+
+            var _this = this;
+            this.$el.fadeOut('normal', function (){
+                _this.$el.remove();
+            });
+        },
+
+        /**
+        * hides item menu
+        */
+        onHide: function (e) {
+            e.preventDefault();  
+            this.confirmHide.render();
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function (target, resp, opts) {
+
+            // response success or error
+            var text = !resp.success ? resp.errors: '',
+                type = resp.success ? 'success' : 'alert';
+
+            if( _.isObject(resp.errors) ){
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var config = {
+                'text': text,
+                'type': type
+            };
+            _.extend( this.configAlert, config );
+
+            //complete proccess
+            this.$el.find('#spinner-load-posts').remove();
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+            if( resp.success !== undefined ){
+                if( resp.success ){
+                    this.remove();
+                }else if(!resp.success){
+                    new PNotify({
+                        title: "ADVERTENCIA",
+                        type: "info",
+                        text: this.configAlert.text,
+                        addclass: 'dark',
+                        styling: 'bootstrap3',
+                        hide: true,
+                        mobile: {
+                            swipe_dismiss: false
+                        }
+                    });
+                }
+            }
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class MenuPlatformListView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.MenuPlatformListView = Backbone.View.extend({
+
+        el: '#menu-content',
+        attributes: {
+           // 
+        },
+        events: {
+
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(){
+            // Init Attributes
+
+            
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+            this.listenTo( this.collection, 'all', this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+            
+            // Init Attributes
+            this.$menuplatform = this.$('#menu-list-platform');
+            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
+
+            return this;
+        },
+
+        /**
+        * Render view menu platform model
+        * @param Object menuModel Model instance
+        */
+        addOne: function (menuModel) {
+            var view = new app.MenuPlatformItemView({
+                model: menuModel, 
+                attributes: {}
+            });
+
+            this.$menuplatform.append( view.render().el );
+        },
+
+        /**
+        * Render all view category of the collection
+        */
+        addAll: function () {
+            this.$menuplatform.html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+
+            window.Misc.setSpinner( this.$spinnerPosts );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
+
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class MenuSitemapItemView extend of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+ 	app.MenuSitemapItemView = Backbone.View.extend({
+
+        tagName: 'dd',
+        className: 'accordion-navigation-theme',
+        template: _.template( ($('#menu-item-sitemap-list-tpl').html() || '') ),
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            //Init Attributes
+            return this;
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class MenuSitemapListView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.MenuSitemapListView = Backbone.View.extend({
+
+        el: '#menu-content',
+        attributes: {
+           // 
+        },
+        events: {
+
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(){
+            // Init Attributes
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+            this.listenTo( this.collection, 'all', this.render );
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+            // Init Attributes
+            this.$menusitemap = this.$('#menu-list-sitemap');
+
+            return this;
+        },
+
+        /**
+        * Render view menu platform model
+        * @param Object menuModel Model instance
+        */
+        addOne: function (menuModel) {
+            var view = new app.MenuSitemapItemView({
+                model: menuModel,
+                attributes: {}
+            });
+
+            this.$menusitemap.append( view.render().el );
+        },
+
+        /**
+        * Render all view category of the collection
+        */
+        addAll: function () {
+            this.$menusitemap.html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
+
+   });
 
 })(jQuery, this, this.document);
 
@@ -34478,2915 +37380,6 @@ app || (app = {});
         }
 
     });
-
-})(jQuery, this, this.document);
-
-/**
-* Class FormCreateEditView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.FormCreateEditView = Backbone.View.extend({
-        el: '#form-content',
-        formVersionsTpl: _.template( $('#form-versions-tpl').html() || '' ),
-        formPaginationTpl: _.template( $('#form-pagination-tpl').html() || '' ),
-        templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
-        formPaginationTypeTpl: _.template( $('#form-questions-edit-tpl').html() || '' ),
-        templatePage: _.template( $('#container-pages-tpl').html() || ''),
-        events: {
-            'click .round-button': 'onModalNewVersion',
-            'submit #form-survey': 'addSurvey',
-            'select2:select #codigo_version_encuesta': 'onChangeFormVersion',
-            'click .add-group': 'onCreateGroup',
-            'click .add-question' : 'onCreateQuestion',
-            'click .add-page': 'onAddPages',
-            'click .edit-group': 'onEditGroup',
-            'click .remove-group': 'onDeleteGroup',
-        },
-        parameters: {
-            pages: [],
-            action: false,
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-            }
-
-            //Init Attribute
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // reference to elements
-            this.$contentx = this.$('.content-x');
-            this.$formCreate = this.$('#form-survey');
-            this.$pagination = this.$('#pagination');
-            this.$paginationForm = this.$('#pagination-form');
-            this.$versionContent = this.$('#form-versions-content');
-            this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
-
-            // Intance new model
-            this.formVersionModel = new app.FormVersionModel();
-            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
-            this.PageModel = Backbone.Model.extend({ idAttribute: 'pagina_grupo_pregunta' });
-            this.formQuestion = new app.FormQuestionModel();
-            this.formPages = new app.PagesModel();
-
-            //Instance new collection
-            this.formQuestionsList = new app.FormQuestionsList();
-            this.formQuestionGroup = new app.FormQuestionGroupsList();
-            this.pageList = new app.PageList();
-            this.formQuestionList = new app.FormQuestionsList();
-
-            // Events Listener
-            this.listenTo( this.model, 'change:codigo_encuesta', this.referenceViews );
-            this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
-            this.listenTo( this.formVersionModel, "change", this.onChangeVersion );
-            // this.listenTo( this.formQuestionGroup, "sync", this.referenceViews );
-            // this.listenTo( this.formQuestionsList, 'change', this.onRenderListGroup );
-
-            this.on( 'edit', this.onViewModal );
-            this.on( 'create', this.onAddGroup );
-
-            // Events listener custom
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-            this.ready();
-
-            // render uploader and cropper of image
-            this.setImgUploaderCrop();
-        },
-
-        /**
-        * fires libraries js
-        */
-        ready: function () {
-            var _this = this;
-
-            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
-                window.initComponent.colorpickerTrigger();
-            }
-
-            if( typeof window.initComponent.icheckTrigger == 'function' ){
-                window.initComponent.icheckTrigger();
-            }
-
-            if(typeof window.initComponent.select2Trigger == 'function' ){
-                window.initComponent.select2Trigger();
-            }
-
-            // input mask
-            this.$(":input").inputmask();
-        },
-
-        referenceElements: function () {
-            this.$formQuestions = this.$('#form-questions');
-            this.$wrapperPages = this.$('#content-pages');
-            this.$wrapperQuestions = this.$('#content-questions');
-        },
-
-        // Render new version
-        onChangeVersion: function (version) {
-            var data = {
-                change_version: true,
-                formulario: version.get('codigo_encuesta'),
-                codigo_version_encuesta: version.get('codigo_version_encuesta')
-            };
-
-            this.formQuestionsList.remove(this.model.get('preguntas'));
-            this.model.save(data, {wait: true, patch: true});
-        },
-
-        /**
-        * reference to views
-        */
-        referenceViews: function (model) {
-            var attributes = model.toJSON();
-
-            this.$versionContent.html( this.formVersionsTpl(attributes) );
-
-            // Pagination
-
-            if (this.parameters.action == false) {
-                this.onPagination(model);
-            } else {
-                this.onPaginationCreate(model);
-            }
-
-            this.ready();
-        },
-
-        // On Pagination without Create
-
-        onPagination: function(model) {
-            var attributes = model.toJSON();
-
-            this.formQuestionGroup.set(this.model.get('agrupaciones'));
-            this.formQuestionsList.set(this.model.get('preguntas'));
-
-            var view = new app.FormPagesList({
-              el: '#pagination',
-              model: model,
-              collection: this.pageList,
-              parameters: {
-                data: attributes
-              }
-            });
-
-            this.pageList.reset(attributes);
-
-            view.render();
-        },
-
-        // On Pagination Create
-
-        onPaginationCreate: function(model) {
-            var attributes = model.toJSON();
-
-            var view = new app.FormPagesList({
-                el: '#pagination',
-                model: model,
-                collection: this.pageList,
-                parameters: {
-                    data: attributes
-                }
-            });
-
-            view.render();
-        },
-
-        // Select version
-        onChangeFormVersion: function (e) {
-            e.preventDefault();
-
-            this.onModalChangeVersion({
-                change_version: true,
-                formulario: this.model.get('codigo_encuesta'),
-                codigo_version_encuesta: $(e.target).find('option:selected').val()
-            });
-        },
-
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$contentx );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                wrap: this.$contentx,
-                direct: false
-            });
-
-            // response success or error
-            var type = resp.success ? 'success' : 'alert',
-                text = resp.success ?
-                        (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
-
-            if( _.isObject( resp.errors ) ) {
-
-                var listError = '<ul>';
-
-                $.each(resp.errors, function(field, item) {
-                     listError += '<li>'+ item[0] +'</li>';
-                });
-                listError += '</ul>';
-
-                text = listError;
-            }
-
-            var conf = {
-                'text': text,
-                'type': type
-            };
-            _.extend(this.configAlert, conf);
-
-            //complete proccess
-            if( resp.success !== undefined ) {
-                if( resp.success ){
-                    window.Misc.showAlertBox(this.configAlert);
-                    this.referenceViews(model);
-                    if(resp.redirect){
-                       window.Misc.redirect( app.AppRouter.navigate( Route.route('formulario.edit',{formulario: this.model.get('codigo_encuesta')}) ) );
-                    }
-                }else {
-                    window.Misc.showAlertBox(this.configAlert);
-                    return false;
-                }
-            }
-        },
-
-        /*
-         * Add survey
-        */
-        addSurvey: function (e) {
-            e.preventDefault();
-
-            var data = window.Misc.formToJson( e.target );
-            this.parameters.action = true;
-
-            this.model.save( data, {wait: true} );
-        },
-
-        // ===============================================================
-		//              start of image uploader crop
-		// ===============================================================
-
-		/**
-		* set image uploader crop
-		*/
-		setImgUploaderCrop: function () {
-
-			var _this = this;
-
-			this.$wrapperImgToCrop.imageUploaderCrop({
-				formCrop: this.$('#form-survey'),
-				imgCrop: this.$('#img-form-tocrop'),
-				previewImg: this.$('#form-preview-tocrop'),
-				uploaderImg: this.$('#uploader-form-image'),
-				templateImgUploader: 'qq-img-uploader-crop-template',
-                btnToCrop: this.$('#btn-to-crop'),
-				configImg: {
-					maxWidthImg : 780 * 4,
-					maxHeightImg : 520 * 4,
-					minWidthImg : 780,
-					minHeightImg : 520
-				},
-				uploadding: {
-					inputName: 'file',
-					endpoint: document.url + Route.route('file.temp'),
-					customHeaders: {
-						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-					},
-					params: {
-						'_token': $('meta[name="csrf-token"]').attr('content')
-					}
-				},
-				cropping: {
-					endpoint: document.url + Route.route('file.crop'),
-					params: {}
-				},
-				extraDropzones: [this.$('#image-crop-form')],
-				// Events handlers
-				callbacks: {
-					onLoadImg: function ($uploaderImg, id, name) {
-
-						window.Misc.setSpinner( $uploaderImg );
-					},
-					onCompleteLoad: function ($uploaderImg, id, name, res) {
-						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
-
-						window.Misc.removeSpinner({
-							'wrap': $uploaderImg,
-							'direct': false
-						});
-
-                        if(res.success){
-                            window.Misc.showAlertBox({
-                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
-                                type: 'info'
-                            });
-                        }
-					},
-					onCropping: function (jcrop_img) {
-						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
-					},
-					onCropComplete: function (jcrop_img, resp, jqXHR) {
-						// response success or error
-						var confCrop = {},
-							type = resp.success ? 'success' : 'alert',
-							text = resp.success ?
-								(resp.message !== undefined ? resp.message : '')
-								: resp.errors;
-
-						if( _.isObject( resp.errors ) ){
-
-							var listError = '<ul>';
-
-							$.each(resp.errors, function(field, item) {
-								 listError += '<li>'+ item[0] +'</li>';
-							});
-							listError += '</ul>';
-
-							text = listError;
-						}
-
-						var conf = {
-							wrapper: this.$element.find('.iuc__content-image-to-crop'),
-							text: text,
-							type: type
-						};
-						confCrop = $.extend({}, _this.configAlert, conf);
-
-						if( resp.success !== undefined ) {
-							if( resp.success ){
-								_this.model.set('imagen_encuesta', resp.file_path);
-                                _this.$('[name="imagen_encuesta"]').val(resp.file_path);
-                                window.Misc.showAlertBox( confCrop );
-							}else{
-								window.Misc.showAlertBox( confCrop );
-							}
-						}
-
-						window.Misc.removeSpinner({
-							'wrap': this.$element.find('.iuc__content-image-to-crop'),
-							'direct': false
-						});
-					},
-					onCropError: function (jcrop_img, jqXHR, error) {
-						var confCrop = {},
-							conf = {
-								wrapper: this.$element.find('.iuc__content-image-to-crop'),
-								text: 'La imagen no puede ser ajustada.',
-								type: 'alert',
-								close: true
-							};
-
-						confCrop = $.extend({}, _this.configAlert, conf);
-
-						window.Misc.removeSpinner({
-							'wrap': this.$element.find('.iuc__content-image-to-crop'),
-							'direct': false
-						});
-						window.Misc.showAlertBox( confCrop );
-					}
-				},
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-				},
-				showConfirm: function (message) {
-					var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-					return promise;
-				},
-				showPrompt: function (message, defaultValue) {
-					var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-					return promise;
-				}
-			});
-		},
-
-        // Open modal new version
-        onModalNewVersion: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            this.modalFormVersion = new app.FormSampleWindow({
-                model: this.formVersionModel,
-                parameters: {
-                    title: 'Agregar versión',
-                    codigo_encuesta: this.model.get('codigo_encuesta'),
-                    template: _.template( ($('#form-modal-tpl').html() || '') )
-                }
-            });
-
-            this.modalFormVersion.render();
-        },
-
-        // Open modal change version
-        onModalChangeVersion: function (data) {
-            this.modalChangeVersion = new app.ConfirmWindow({
-                model: this.model,
-                parameters: {
-                    titleConfirm: "Confirmación",
-                    codigo_encuesta: this.model.get('codigo_encuesta'),
-                    template: _.template( ($('#form-modal-change-version-tpl').html() || '') ),
-                    onConfirm: function () {
-                        this.formQuestionsList.remove(this.model.get('preguntas'));
-                        this.model.save(data, {wait: true, patch: true});
-                    }.bind(this)
-                }
-            });
-
-            this.modalChangeVersion.render();
-        },
-
-        // onAddGroupNew: function (e) {
-        //     e.preventDefault();
-        //
-        //     this.onAddGroup(this.formQuestionGroupModel);
-        // },
-
-        // Open modal view add group
-        // onAddGroup: function (model, collection, data) {
-        onAddGroup: function (e) {
-            e.preventDefault();
-            // this.formQuestionGroup.add(model);
-
-            this.modalFormGroup = new app.FormWindow({
-                model: this.formQuestionGroupModel,
-                collection: this.formQuestionGroup,
-                parameters: {
-                    title: 'Agregar grupo',
-                    template: _.template( ($('#form-modal-group-tpl').html() || '') ),
-                    data: {
-                        codigo_encuesta: this.model.get('codigo_encuesta'),
-                        pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
-                    },
-                }
-            });
-
-            this.modalFormGroup.render();
-        },
-
-        // Add question
-        onAddQuestion: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            // Intance new model
-            this.formQuestionModel = new app.FormQuestionModel();
-            this.onViewModal(this.formQuestionModel, {codigo_pregunta_encuesta: $(e.currentTarget).attr('data-question'), codigo_grupo_pregunta_encuesta: $(e.currentTarget).attr('data-group')}, this.parameters.view);
-        },
-
-        // View modal by questions
-        onViewModal: function (model, data) {
-            var codigo_pregunta_encuesta = '',
-                codigo_grupo_pregunta_encuesta = model.get('codigo_grupo_pregunta_encuesta');
-
-            if(!_.isUndefined(data)){
-                codigo_pregunta_encuesta = data.codigo_pregunta_encuesta;
-                codigo_grupo_pregunta_encuesta = data.codigo_grupo_pregunta_encuesta;
-            }
-
-            if ( this.modalQuestionForm instanceof Backbone.View ){
-                this.modalQuestionForm.stopListening();
-                this.modalQuestionForm.undelegateEvents();
-            }
-
-            this.modalQuestionForm = new app.QuestionFormWindow({
-                model: model,
-                collection: this.formQuestionsList,
-                parameters: {
-                    data: {
-                        codigo_encuesta: this.model.get('codigo_encuesta'),
-                        codigo_pregunta_encuesta: codigo_pregunta_encuesta,
-                        codigo_grupo_pregunta_encuesta: codigo_grupo_pregunta_encuesta,
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                    },
-                    view: this,
-                }
-            });
-            this.modalQuestionForm.render();
-        },
-
-        onCreateGroup: function (e) {
-            e.preventDefault();
-
-            if ( this.modalFormGroup instanceof Backbone.View ){
-                this.modalFormGroup.stopListening();
-                this.modalFormGroup.undelegateEvents();
-            }
-
-            this.formQuestionGroupModel.clear().set(this.formQuestionGroupModel.defaults);
-            this.modalFormGroup = new app.FormWindow({
-                model: this.formQuestionGroupModel,
-                collection: this.formQuestionGroup,
-                parameters: {
-                    title: 'Agregar grupo',
-                    template: _.template( ($('#form-modal-group-tpl').html() || '') ),
-                    data: {
-                        codigo_encuesta: this.model.get('codigo_encuesta'),
-                        pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
-                        num_page: $(e.currentTarget).attr('data-numpage'),
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                        update: false,
-                    },
-                    page: $(e.target).data('page'),
-                }
-            });
-
-            this.modalFormGroup.render();
-        },
-
-        onCreateQuestion: function(e) {
-            e.preventDefault();
-
-            if ( this.modalQuestionForm instanceof Backbone.View ){
-                this.modalQuestionForm.stopListening();
-                this.modalQuestionForm.undelegateEvents();
-              }
-
-            this.modalQuestionForm = new app.QuestionFormWindow({
-                model: this.formQuestion,
-                collection: this.formQuestionsList,
-                parameters: {
-                    group: $(e.currentTarget).data('group'),
-                    page: $(e.currentTarget).data('page'),
-                    version: $('#codigo_version_encuesta').find('option:selected').val(),
-                    encuesta: this.model.get('codigo_encuesta'),
-                },
-           });
-
-            this.modalQuestionForm.render();
-        },
-
-        onAddPages: function(e) {
-            e.preventDefault();
-
-            var attributes = this.model.toJSON(),
-                _this = this;
-
-            var page = 0;
-            if (!this.parameters.pages.length) {
-                if (attributes.paginas.length) {
-                    for (var i = 1; i <= attributes.paginas.length; i++) {
-                        _this.parameters.pages.push(1);
-                    }
-                    this.parameters.pages.push(1);
-                } else {
-                    this.parameters.pages.push(1);
-                }
-                page = this.parameters.pages.length;
-            } else {
-                this.parameters.pages.push(1);
-                page = this.parameters.pages.length;
-            }
-
-            this.formPages.clear().set(this.formPages.defaults);
-            this.formPages.save( {codigo_encuesta: attributes.codigo_encuesta, page: page}, {wait: true, success: function(model) {
-                var view = new app.FormPagesList({
-                    el: '#pagination',
-                    model: model,
-                    parameters: {
-                        page: page,
-                        data: {
-                            codigo_encuesta: attributes.codigo_encuesta,
-                        }
-                    }
-                });
-    
-                view.stopListening();
-                view.onAddPages();
-             }
-            });
-        },
-
-        onEditGroup: function(e) {
-            e.preventDefault();
-
-            var group = $(e.currentTarget).data('group');
-
-            this.formQuestionGroup.fetch({ data: { grupo: group }, success: function(model) {
-
-                   var modelJSON = model.models[0].toJSON();
-
-                    if ( this.modalFormGroup instanceof Backbone.View ){
-                        this.modalFormGroup.stopListening();
-                        this.modalFormGroup.undelegateEvents();
-                    }
-
-                    this.modalFormGroup = new app.FormWindow({
-                        model: model.models[0],
-                        parameters: {
-                            title: 'Actualizar grupo',
-                            template: _.template( ($('#form-modal-group-tpl').html() || '') ),
-                            data: {
-                                codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                                group: group,
-                                codigo_encuesta: modelJSON.codigo_encuesta,
-                                update: true,
-                            },
-                        }
-                    });
-
-                    this.modalFormGroup.render();
-                }
-            });
-        },
-
-        onDeleteGroup: function(e) {
-		     e.preventDefault();
-
-		     var _this = this, group = $(e.currentTarget).data('group');
-
-            if ( this.modalFormGroup instanceof Backbone.View ){
-                this.modalFormGroup.stopListening();
-                this.modalFormGroup.undelegateEvents();
-            }
-
-            this.modalFormGroup = new app.FormWindow({
-                model: this.formQuestionGroupModel,
-                parameters: {
-                    title: 'Eliminar grupo',
-                    template: _.template( ($('#confirmation-remove-group-tpl').html() || '') ),
-                    data: {
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                        group: group,
-                        codigo_encuesta: _this.model.get('codigo_encuesta'),
-                        remove: true,
-                    },
-                }
-            });
-
-            this.modalFormGroup.render();
-        },
-    });
-})(jQuery, this, this.document);
-
-/**
-* Class FormDetailView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.FormDetailView = Backbone.View.extend({
-
-        el: '#form-content',
-        template: _.template( ($('#form-detail-tpl').html() || '') ),
-        templateUsersAnswer: _.template( ($('#users-answer-tpl').html() || '') ),
-        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
-        events: {
-            'click .btn-search': 'search',
-            'click .btn-clear': 'clear',
-            'submit #form-filter-user-answer': 'search',
-            'click .data-export': 'onFilterExport'
-        },
-        parameters: {
-            dataFilter: {},
-            tab: 'answers'
-        },
-
-        /**
-         * Constructor Method
-         */
-        initialize : function(opts) {
-            // extends parameters
-            if(!_.isUndefined(opts) && _.isObject(opts.parameters)){
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-            }
-            console.log(".FormDetailView!");
-            // Events Listener
-            this.listenTo( this.model, 'change', this.render );
-            this.listenTo( this.model, 'sync', this.responseServer );
-
-            // Events Listener custome
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-
-        },
-
-        /*
-         * Render View Element
-         */
-        render: function() {
-
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-
-            this.$('#grid-container').html( this.templateUsersAnswer( this.model.toJSON()) );
-
-            // Initialize attributes
-            this.$searchNombre  = this.$('#nombre_usuario');
-            this.$formFilters   = this.$('#form-filter-user-answer');
-            this.$usersAnswerListSearchTable = this.$('#users-answer-search-table');
-
-            // overwrite model id attribute
-            this.renderUsersAnswer();
-        },
-
-        /**
-         * reference to views
-         */
-        renderUsersAnswer: function () {
-
-            var _this = this;
-            this.usersAnswerListSearchTable = this.$usersAnswerListSearchTable.DataTable({
-                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
-                processing: true,
-                serverSide: true,
-                language: window.Misc.dataTableES(),
-                ajax: {
-                    url: window.Misc.urlFull( Route.route('formulario.respuesta.index') ),
-                    data: function( data ) {
-                        data.survey = _this.model.get('codigo_encuesta');
-                        data.nombre_usuario = _this.$searchNombre.val();
-                    },
-                },
-                columns: [
-                    { data: 'nombre_usuario', name: 'nombre_usuario' },
-                    { data: 'fecha_usuario_encuesta',  name: 'fecha_usuario_encuesta' },
-                    { data: 'fecha_fin_usuario_encuesta',  name: 'fecha_fin_usuario_encuesta' },
-                    { data: 'nombre_modulo',  name: 'nombre_modulo' },
-                    { data: 'nombre_estado',  name: 'nombre_estado' },
-                ],
-                order: [
-                    [ 1, 'desc' ]
-                ],
-                columnDefs: [
-                    {
-                        targets: [1, 2],
-                        className: 'nowrap'
-                    },
-                    {
-                        targets: 5,
-                        width: '10%',
-                        orderable: false,
-                        className: 'text-center',
-                        render: function ( data, type, full, row ) {
-                            return _this.templateButtonsAction( {full: full} )
-                        }
-                    }
-                ]
-            });
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-             window.Misc.setSpinner( this.$gridSearchTable );
-        },
-
-        search: function(e) {
-            e.preventDefault();
-            this.usersAnswerListSearchTable.ajax.reload();
-        },
-
-        clear: function(e) {
-            e.preventDefault();
-
-            this.$searchNombre.val('');
-            this.usersAnswerListSearchTable.ajax.reload();
-        },
-
-        /**
-        * on filter export
-        */
-        onFilterExport: function (e) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            data = window.Misc.formToJson(this.$formFilters);
-            data.evaluation = this.model.get('codigo_encuesta');
-            window.Misc.redirect( window.Misc.urlFull( Route.route( 'formulario.evaluacion.exportar.index', data) ) );
-        }
-    });
-
-})(jQuery, this, this.document);
-
-/**
- * Class FormGroup extends of Backbone View
- * @author TuProyecto || Desarrollador : @backend01
- * @link http://TuProyecto.com
- */
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-    app.FormGroup = Backbone.View.extend({
-        templateGroup: _.template( $('#container-group-tpl').html() || ''),
-        templateActionsGroups: _.template( $('#actions-question-tpl').html() || ''),
-        events: {
-            //
-        },
-        parameters: {
-            //
-        },
-
-        /**
-         * Constructor Method
-         */
-        initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'addOne');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-            }
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Instance of Models
-
-            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
-
-            // Instance of Collections
-
-            this.formQuestionGroup = new app.FormQuestionGroupsList();
-
-            // Events Listener
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner );
-            this.listenTo( this.collection, 'sync', this.responseServer );
-
-        },
-
-        /*
-             * Render View Element
-            */
-        render: function() {
-            var attributes = {};
-            _.extend(attributes, this.parameters.grupos);
-            attributes.editable = true;
-
-            this.$el.html( this.templateGroup( attributes ) );
-
-            return this;
-        },
-
-        /**
-         * Fires before of run render function
-         */
-        beforeRender: function () {
-            //
-        },
-
-        afterRender: function () {
-            this.ready();
-        },
-
-        /**
-         * fires libraries js
-         */
-        ready: function () {
-            var _this = this;
-
-            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
-                window.initComponent.colorpickerTrigger();
-            }
-
-            if( typeof window.initComponent.icheckTrigger == 'function' ){
-                window.initComponent.icheckTrigger();
-            }
-
-            if(typeof window.initComponent.select2Trigger == 'function' ){
-                window.initComponent.select2Trigger();
-            }
-
-            // input mask
-            this.$(":input").inputmask();
-        },
-
-        addOne: function(model) {
-           var attributes = model.toJSON();
-           attributes.editable = true;
-
-           this.$el.find('#page_' + model.get('codigo_pagina_encuesta')).children('.container-group').append(this.templateGroup( attributes ));
-           this.$el.find('.group_' + model.get('codigo_grupo_pregunta_encuesta')).html(this.templateActionsGroups( { group: model.get('codigo_grupo_pregunta_encuesta'), page: model.get('pagina_grupo_pregunta') } ))
-        },
-
-        addAll: function(collection) {
-            
-            if (collection.length > 0) {
-                var group = collection.at(0).toJSON();
-                group.editable = true;
-
-                this.$el.find('#group_' + group.codigo_grupo_pregunta_encuesta).children('#title_' + group.codigo_grupo_pregunta_encuesta).children('h2').html('<strong>' + group.nombre_grupo_pregunta_encuesta + '</strong>');
-
-                this.$el.find('.group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups({ group: group.codigo_grupo_pregunta_encuesta, page: group.codigo_pagina_encuesta }));
-            }
-        },
-
-        onDelete: function(group) {
-            if (group) {
-                this.$el.find('#group_' + group).remove('');
-            }
-        },
-
-        loadSpinner: function() {
-            // console.log('Load Spinner');
-        },
-
-        responseServer: function(model, resp, opts) {
-            // console.log('Response server');
-        }
-    });
-})(jQuery, this, this.document);
-
-/**
- * Class FormGroupItem extends of Backbone View
- * @author TuProyecto || Desarrollador : @backend01
- * @link http://TuProyecto.com
- */
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-    app.FormGroupItem = Backbone.View.extend({
-        templateActionQuestion: _.template( $('#actions-question-tpl').html() || ''),
-        events: {
-            //
-        },
-        parameters: {
-            //
-        },
-
-        /**
-         * Constructor Method
-         */
-        initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-            }
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-        },
-
-        /*
-        * Render View Element
-       */
-        render: function() {
-            this.$el.find('.actions-question-container').html(this.templateActionQuestion( { group: this.parameters.group, page: this.parameters.page } ))
-        },
-
-        /**
-         * Fires before of run render function
-         */
-        beforeRender: function () {
-            //
-        },
-
-        afterRender: function () {
-            this.ready();
-        },
-
-        /**
-         * fires libraries js
-         */
-        ready: function () {
-            var _this = this;
-
-            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
-                window.initComponent.colorpickerTrigger();
-            }
-
-            if( typeof window.initComponent.icheckTrigger == 'function' ){
-                window.initComponent.icheckTrigger();
-            }
-
-            if(typeof window.initComponent.select2Trigger == 'function' ){
-                window.initComponent.select2Trigger();
-            }
-
-            // input mask
-            this.$(":input").inputmask();
-        },
-    });
-})(jQuery, this, this.document);
-
-/**
-* Class FormListView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.FormListView = Backbone.View.extend({
-
-        el: '#form-content',
-        templateConfirm: _.template( ($('#confirm-form-tpl').html() || '') ),
-        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
-        events: {
-            'click .btn-search': 'search',
-            'click .btn-clear': 'clear',
-            'click .success': 'onModalConfirm',
-            'click .danger': 'onModalConfirm'
-        },
-        parameters: {
-            dataFilter: {}
-        },
-
-        /**
-         * Constructor Method
-         */
-        initialize : function(opts) {
-
-            // Events Listener custome
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-
-        },
-
-        /*
-         * Render View Element
-         */
-        render: function() {
-
-            // Initialize attributes
-            this.$formFilters   = this.$('#form-filter');
-            this.$searchState   = this.$('#codigo_estado');
-            this.$searchNombre  = this.$('#nombre_encuesta');
-            this.$formListSearchTable   = this.$('#form-list-search-table');
-
-            // overwrite model id attribute
-            this.referenceViews();
-        },
-
-        /**
-         * reference to views
-         */
-        referenceViews: function () {
-
-            var _this = this;
-            this.formListSearchTable = this.$formListSearchTable.DataTable({
-                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row'<'col-sm-5'i><'col-sm-7'p>>",
-                processing: true,
-                serverSide: true,
-                language: window.Misc.dataTableES(),
-                ajax: {
-                    url: window.Misc.urlFull( Route.route('formulario.index') ),
-                    data: function( data ) {
-                        data.nombre_encuesta  = _this.$searchNombre.val();
-                        data.codigo_estado  = _this.$searchState.val();
-                    },
-                },
-                columns: [
-                    { data: 'nombre_encuesta', name: 'nombre_encuesta' },
-                ],
-                order: [
-                    [ 0, 'asc' ]
-                ],
-                columnDefs: [
-                    {
-                        targets: 0,
-                        render: function ( data, type, full, row ) {
-                            var ucFirst = full.nombre_encuesta.charAt(0).toUpperCase() + full.nombre_encuesta.slice(1);
-
-                            return '<a href="' + window.Misc.urlFull(Route.route('formulario.show', {formulario: full.codigo_encuesta}) ) + '" title="Ver formulario" style="color:#3FC1A5">'+full.nombre_encuesta+'</a>';
-                        }
-                    },
-                    {
-                        targets: 1,
-                        width: '10%',
-                        orderable: false,
-                        className: 'text-center',
-                        render: function ( data, type, full, row ) {
-                            return _this.templateButtonsAction( {full: full} )
-                        }
-                    }
-                ]
-            });
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$gridSearchTable );
-        },
-
-        search: function(e) {
-            e.preventDefault();
-            this.formListSearchTable.ajax.reload();
-        },
-
-        clear: function(e) {
-            e.preventDefault();
-
-            this.$searchState.val('');
-            this.$searchNombre.val('');
-
-            this.formListSearchTable.ajax.reload();
-        },
-
-        // Modal confirm
-        onModalConfirm: function (e) {
-            e.preventDefault();
-            this.formModel = new app.FormModel();
-            this.listenToOnce( this.formModel, 'request', this.loadSpinner );
-
-            var _this = this,
-                action = $(e.currentTarget).attr('data-action'),
-                form_name = $(e.currentTarget).attr('data-name'),
-                data = {
-                    'id': $(e.currentTarget).data('id'),
-                    'change_state': true
-                };
-
-            if( this.acceptConfirm instanceof Backbone.View ) {
-                this.acceptConfirm.stopListening();
-                this.acceptConfirm.undelegateEvents();
-            }
-
-            this.acceptConfirm = new app.ConfirmWindow({
-                parameters: {
-                    template: this.templateConfirm({
-                        action : action,
-                        form_name: form_name
-                    }),
-                    titleConfirm: "Confirmación",
-                    onConfirm: function () {
-                        _this.formModel.save(data, {wait: true, patch: true,
-                            success: function (model, resp) {
-                                // complete proccess
-                                window.Misc.removeSpinner({
-                                    'wrap': _this.$el,
-                                    'direct': false
-                                });
-
-                                // response success or error
-                                var type = resp.success ? 'success' : 'alert',
-                                    text = resp.success ?
-                                        (resp.message !== undefined ? resp.message : '...')
-                                        : resp.errors;
-
-                                if( _.isObject( resp.errors ) ){
-
-                                    var listError = '<ul>';
-
-                                    $.each(resp.errors, function(field, item) {
-                                         listError += '<li>'+ item[0] +'</li>';
-                                    });
-                                    listError += '</ul>';
-
-                                    text = listError;
-                                }
-
-                                var config = {
-                                    'text': text,
-                                    'type': type
-                                }
-                                confCrop =  $.extend({}, _this.configAlert, config);
-
-                                //complete proccess
-                                if( resp.success !== undefined ){
-                                    if( resp.success ){
-                                        window.Misc.showAlertBox( confCrop );
-                                        _this.formListSearchTable.ajax.reload( null, false );
-                                    }else{
-                                        window.Misc.showAlertBox( confCrop );
-                                    }
-                                }
-                            }
-                        });
-                    }
-                }
-            });
-
-            this.acceptConfirm.render();
-        }
-    });
-
-})(jQuery, this, this.document);
-
-/**
- * Class FormPagesList extends of Backbone View
- * @author TuProyecto || Desarrollador : @backend01
- * @link http://TuProyecto.com
- */
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-    app.FormPagesList = Backbone.View.extend({
-        templateCreatePagination: _.template( $('#container-btn-pages-tpl').html() || ''),
-        templateActions: _.template( $('#actions-group-tpl').html() || ''),
-        templatePage: _.template( $('#container-pages-tpl').html() || ''),
-        templateActionsGroups: _.template( $('#actions-question-tpl').html() || ''),
-        templateOptionsQuestions: _.template( ($('#question-block-options-tpl').html() || '' ) ),
-        templateAddOptions: _.template( ($('#actions-sub-question-tpl').html() || '' ) ),
-        events: {
-            'click .add-page': 'onAddPages',
-        },
-        parameters: {
-            pages: [],
-            codigo_encuesta: '',
-        },
-
-        /**
-         * Constructor Method
-         */
-        initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-            }
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-
-            // Collections
-
-            this.formQuestionGroup = new app.FormQuestionGroupsList();
-            this.formQuestionGroup.fetch({data: {formulario: this.parameters.data.codigo_encuesta}, reset: true});
-
-            this.formQuestionsList = new app.FormQuestionsList();
-            this.formQuestionsList.getFirstPage({ reset: true }).then(function() {
-                if (!this.parameters.page) {
-                    this.FormSubquestions = new app.FormSubquestionsList();
-                    this.FormSubquestions.fetch({ data: { codigo_encuesta: this.parameters.data.codigo_encuesta, 'codigo_version_encuesta': $('#codigo_version_encuesta').find('option:selected').val() }, success: function(model) {
-                            this.onResetSubQuestions(model);
-                        }.bind(this)
-                    });
-                }
-            }.bind(this));
-
-
-
-            // Init Wrappers
-
-            this.$titlePagination = $('.title-pagination');
-
-            this.listenTo( this.collection, 'add', this.render );
-            this.listenTo( this.collection, 'reset', this.onReset );
-
-            this.listenTo(this.formQuestionGroup, 'reset', this.onResetGroups );
-
-            this.listenTo(this.formQuestionsList, 'reset', this.onResetQuestions );
-        },
-
-        /*
-       * Render View Element
-       */
-        render: function() {
-            this.$titlePagination.html( this.templateCreatePagination );
-
-            return this;
-        },
-
-        /**
-         * Fires before of run render function
-         */
-        beforeRender: function () {
-            //
-        },
-
-        afterRender: function () {
-            this.ready();
-        },
-
-        /**
-         * fires libraries js
-         */
-        ready: function () {
-            var _this = this;
-
-            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
-                window.initComponent.colorpickerTrigger();
-            }
-
-            if( typeof window.initComponent.icheckTrigger == 'function' ){
-                window.initComponent.icheckTrigger();
-            }
-
-            if(typeof window.initComponent.select2Trigger == 'function' ){
-                window.initComponent.select2Trigger();
-            }
-
-            // input mask
-            this.$(":input").inputmask();
-        },
-
-        onAddPages: function() {
-            var page = this.parameters.page, attributes = this.model.toJSON();
-
-            console.log(attributes);
-
-            this.$el.append(this.templatePage({ pagina: page, codigo_page: attributes.codigo_pagina_encuesta }));
-
-            this.$el.find('.page_' + attributes.codigo_pagina_encuesta).html(this.templateActions( {pagina: page, codigo_page: attributes.codigo_pagina_encuesta } ))
-        },
-
-        onAdd: function (model) {
-            var page = model.pagina_grupo_pregunta, code_page =  model.codigo_pagina_encuesta;
-
-            this.$el.append(this.templatePage({ pagina: page, codigo_page: code_page }));
-            this.$el.find('.page_' + code_page).html( this.templateActions({ pagina: page, codigo_page: code_page }) );
-        },
-
-        onReset: function(collection) {
-            var paginas = collection.models[0].attributes.paginas;
-            this.$el.html('');
-            paginas.forEach(this.onAdd, this);
-        },
-
-        onAddGroups: function(model) {
-            var page = model.get('pagina_grupo_pregunta'), code_page = model.get('codigo_pagina_encuesta'), dataGroup = model.toJSON();
-
-            var view = new app.FormGroup({
-                model: model,
-                tagName: 'section',
-                collection: this.formQuestionGroup,
-                parameters: {
-                    page: page,
-                    grupos: dataGroup,
-                }
-            });
-
-            this.$el.find('#page_' + code_page).children('.container-group').append(view.render().el);
-            this.$el.find('.group_' + dataGroup.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups( { group: dataGroup.codigo_grupo_pregunta_encuesta, page: dataGroup.codigo_pagina_encuesta } ));
-        },
-
-        onResetGroups: function(collection) {
-
-            collection.forEach(this.onAddGroups, this);
-        },
-
-        onAddQuestion: function(model) {
-            var view = new app.FormQuestion({
-               model: model,
-               className: 'question_render_' + model.codigo_pregunta_encuesta,
-               collection: this.formQuestionsList,
-                parameters:{ data: this.parameters.data.preguntas }
-            });
-
-            this.$el.find('#page_' + model.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + model.codigo_grupo_pregunta_encuesta).children('.container-questions').append(view.render().el);
-            this.$el.find('.question_options_' + model.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( model ));
-        },
-
-        onResetQuestions: function() {
-            var questions = this.parameters.data.preguntas;
-
-            questions.forEach(this.onAddQuestion, this);
-        },
-
-        onAddSubQuestions: function(model) {
-            var attributes = model.toJSON();
-
-            var view = new app.FormSubquestion({
-                model: model,
-                collection: this.FormSubquestions
-            });
-
-            this.$el.find('.question_render_' + model.get('cor_codigo_pregunta_encuesta')).append(view.render().el);
-            this.$el.find('.subquestion_options_' + model.get('codigo_pregunta_encuesta') ).html(this.templateOptionsQuestions( attributes ));
-        },
-
-        onResetSubQuestions: function(collection) {
-            console.log('Subpreguntas');
-            collection.forEach(this.onAddSubQuestions, this);
-        }
-    });
-})(jQuery, this, this.document);
-
-/**
- * Class FormQuestion extends of Backbone View
- * @author TuProyecto || Desarrollador : @backend01
- * @link http://TuProyecto.com
- */
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-    app.FormQuestion = Backbone.View.extend({
-        templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
-        templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
-        templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
-        templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
-        templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
-        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
-        events: {
-            'click .edit-question': 'onModalEditQuestion',
-            'click .delete-question': 'onModalDeleteQuestion',
-        },
-        parameters: {
-            //
-        },
-
-        /**
-         * Constructor Method
-         */
-        initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-            }
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Collections
-
-            this.formQuestionsList = new app.FormQuestionsList();
-
-            // Models
-
-            this.FormQuestionModel = new app.FormQuestionModel();
-
-            // Events Listener
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner );
-            // this.listenTo( this.collection, 'sync', this.responseServer );
-        },
-
-        /*
-       * Render View Element
-      */
-        render: function() {
-            var renderQuestion = '';
-
-            switch( parseInt(this.model.tipo_pregunta_encuesta) ) {
-                case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenQuestion'; break;
-                case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSingleQuestion'; break;
-                case window._tp.typeQuestionSurvey['multiple']: renderQuestion = 'templateMultipleQuestion'; break;
-                case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadQuestion'; break;
-                case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizQuestion'; break;
-                default: renderQuestion = 'templateOpenQuestion'; break;
-            } 
-
-            this.$el.html(this[renderQuestion]( this.model ));
-
-            return this;
-        },
-
-        /**
-         * Fires before of run render function
-         */
-        beforeRender: function () {
-            //
-        },
-
-        afterRender: function () {
-            this.ready();
-        },
-
-        /**
-         * fires libraries js
-         */
-        ready: function () {
-            var _this = this;
-
-            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
-                window.initComponent.colorpickerTrigger();
-            }
-
-            if( typeof window.initComponent.icheckTrigger == 'function' ){
-                window.initComponent.icheckTrigger();
-            }
-
-            if(typeof window.initComponent.select2Trigger == 'function' ){
-                window.initComponent.select2Trigger();
-            }
-
-            // input mask
-            this.$(":input").inputmask();
-        },
-
-        addOne: function(model) {
-            // var attributes = model.toJSON();
-            
-            // this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + model.get('codigo_grupo_pregunta_encuesta')).children('.container-questions').append(this.templateOpenQuestion( attributes ));
-            // console.log(this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.codigo_pregunta_' + attributes.codigo_pregunta_encuesta));
-            
-            // if (this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.codigo_pregunta_' + attributes.codigo_pregunta_encuesta).length > 0) {
-            //     this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + model.get('codigo_grupo_pregunta_encuesta')).children('.container-questions').append(this.templateOpenQuestion( attributes ));
-            // }
-        },
-
-        addAll: function(model) {
-
-            // model.forEach(this.addOne, this);
-        },
-
-        onModalEditQuestion: function(e) {
-          e.preventDefault();
-
-          this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
-
-          this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
-
-                if ( this.modalQuestionForm instanceof Backbone.View ){
-                    this.modalQuestionForm.stopListening();
-                    this.modalQuestionForm.undelegateEvents();
-                }
-
-                this.modalQuestionForm = new app.QuestionFormWindow({
-                      model: model,
-                      collection: this.formQuestionsList,
-                      parameters: {
-                          data: {
-                              codigo_pagina: $(e.currentTarget).data('page'),
-                              codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
-                              codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
-                              codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                              update: true
-                          },
-                          view: this,
-                      }
-                });
-                this.modalQuestionForm.render();
-              }
-          });
-
-            // var attributes = new Backbone.Model({});
-            //
-            // attributes.set(this.model);
-        },
-
-        onModalDeleteQuestion: function(e) {
-          e.preventDefault();
-
-            var question = $(e.currentTarget).data('question'), _this = this;
-
-            // console.log(this.modalFormQuestionDestroy);
-
-            // this.modalFormQuestionDestroy.stopListening();
-            // this.modalFormQuestionDestroy.undelegateEvents();   
-
-            this.modalFormQuestionDestroy = new app.FormWindow({
-                model: this.FormQuestionModel,
-                parameters: {
-                    title: 'Eliminar pregunta',
-                    template: _.template( ($('#confirmation-remove-question-tpl').html() || '') ),
-                    data: {
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                        question: question,
-                        removeQuestion: true,
-                    },
-                }
-            });
-
-            this.modalFormQuestionDestroy.render();
-            
-            // console.log(this);
-        },
-
-        loadSpinner: function() {
-            console.log('Load');
-        },
-
-        responseServer: function () {
-            console.log('Response');
-        }
-    });
-})(jQuery, this, this.document);
-
-/**
- * Class FormQuestionItem extends of Backbone View
- * @author TuProyecto || Desarrollador : @backend01
- * @link http://TuProyecto.com
- */
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-    app.FormQuestionItem = Backbone.View.extend({
-        el: '#pagination',
-        templateOptionsQuestions: _.template( ($('#question-block-options-tpl').html() || '' ) ),
-        events: {
-            'click .edit-question': 'onModalEditQuestion',
-            'click .delete-question': 'onModalDeleteQuestion',
-        },
-        parameters: {
-            //
-        },
-
-        /**
-         * Constructor Method
-         */
-        initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-            }
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Models
-
-            this.FormQuestionModel = new app.FormQuestionModel();
-
-              // Events Listener
-              this.listenTo( this.collection, 'add', this.addOne );
-              this.listenTo( this.collection, 'reset', this.addAll );
-              this.listenTo( this.collection, 'request', this.loadSpinner );
-        },
-
-        /*
-      * Render View Element
-     */
-        render: function() {
-            // var group = this.parameters.group,
-            //     renderQuestion= '',
-            //     tp_question = this.parameters.data.tipo_pregunta_encuesta.split("_"),
-            //     attributes = {};
-
-            // $.extend(attributes, this.parameters.data);
-
-            // attributes.tipo_campo_pregunta = tp_question[1];
-            // attributes.codigo_pregunta_encuesta = 0;
-
-            // switch( parseInt(tp_question[0]) ) {
-            //     case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenQuestion'; break;
-            //     case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSingleQuestion'; break;
-            //     case window._tp.typeQuestionSurvey['multiple']: renderQuestion = 'templateMultipleQuestion'; break;
-            //     case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadQuestion'; break;
-            //     case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizQuestion'; break;
-            //     default: renderQuestion = 'templateOpenQuestion'; break;
-            // }
-
-            // this.$el.find('#group_' + group).children('.container-questions').append(this[renderQuestion](attributes));
-            // this.$('#question-block-options').html( this.templateQuestionBlockOptions() );
-
-            // this.ready();
-            // // return this;
-
-            // console.log('Item');
-        },
-
-        /**
-         * Fires before of run render function
-         */
-        beforeRender: function () {
-            //
-        },
-
-        afterRender: function () {
-            this.ready();
-        },
-
-        /**
-         * fires libraries js
-         */
-
-        ready: function () {
-
-            // reload plugins
-            if( typeof window.initComponent.icheckTrigger == 'function' ){
-                window.initComponent.icheckTrigger();
-            }
-
-        },
-
-        addAll: function(model) {
-            var attributes = model.models[0].toJSON();
-            
-            if (attributes.clase_pregunta_encuesta_v1 == 1) {
-                var view = new app.FormQuestion({
-                    model: attributes,
-                });
-
-                this.$el.find('#codigo_pregunta_' + attributes.codigo_pregunta_encuesta).html( view.render().el );
-    
-                this.$el.find('.question_options_' + attributes.codigo_pregunta_encuesta).html( this.templateOptionsQuestions( attributes ) );
-            } else {
-
-                var view = new app.FormSubquestion({
-                    model: model.models[0]
-                });
-
-                this.$el.find('#codigo_pregunta_' + attributes.codigo_pregunta_encuesta).remove();
-
-                this.$el.find('.question_render_' + attributes.cor_codigo_pregunta_encuesta).append(view.render().el);
-
-                this.$el.find('.subquestion_options_' + attributes.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( attributes ));
-            }
-            
-        },
-
-        addOne: function(model) {
-            var attributes = model.toJSON();
-            
-            console.log(attributes);
-
-            if (!attributes.pregunta_padre) {
-                
-                var view = new app.FormQuestion({
-                    model: attributes,
-                    className: 'question_render_' + attributes.codigo_pregunta_encuesta,
-                });
-
-                this.$el.find('#page_' + attributes.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.container-questions').append( view.render().el );
-                this.$el.find('.question_options_' + attributes.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( attributes ));
-            } else {
-                var view = new app.FormSubquestion({
-                    model: model
-                });
-
-                this.$el.find('#page_' + attributes.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.container-questions').find('.question_render_' + attributes.pregunta_padre).append(view.render().el);
-                this.$el.find('.subquestion_options_' + attributes.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( attributes ));
-            }
-        
-        },
-
-        onModalEditQuestion: function(e) {
-            // e.preventDefault();
-
-            // console.log('Entra a Form Question Item');
-
-            // this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
-
-            // this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
-
-            //     if ( this.modalQuestionForm instanceof Backbone.View ){
-            //         this.modalQuestionForm.stopListening();
-            //         this.modalQuestionForm.undelegateEvents();
-            //     }
-
-            //       this.modalQuestionForm = new app.QuestionFormWindow({
-            //             model: model,
-            //             collection: this.formQuestionsList,
-            //             parameters: {
-            //                 data: {
-            //                     codigo_pagina: $(e.currentTarget).data('page'),
-            //                     codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
-            //                     codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
-            //                     codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-            //                     update: true
-            //                 },
-            //                 view: this,
-            //             }
-            //       });
-            //       this.modalQuestionForm.render();
-            //     }
-            // });
-        },
-
-        // onModalDeleteQuestion: function(e) {
-        //     e.preventDefault();
-
-        //     var question = $(e.currentTarget).data('question'), _this = this;
-
-        //     if ( this.modalFormQuestionDelete instanceof Backbone.View ){
-        //         // console.log('');
-        //         this.modalFormQuestionDelete.stopListening();
-        //         this.modalFormQuestionDelete.undelegateEvents();
-        //     }
-
-        //     this.modalFormQuestionDelete = new app.FormWindow({
-        //         model: this.FormQuestionModel,
-        //         parameters: {
-        //             title: 'Eliminar pregunta',
-        //             template: _.template( ($('#confirmation-remove-question-tpl').html() || '') ),
-        //             data: {
-        //                 codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-        //                 question: question,
-        //                 removeQuestion: true,
-        //             },
-        //         }
-        //     });
-
-        //     this.modalFormQuestionDelete.render();
-        // },
-
-        onDeleteQuestion: function(model) {
-            var attributes = model.toJSON();
-
-            console.log('Eliminando pregunta...');
-
-            if (this.parameters.respDestroy.class_question == 1) {
-                this.$el.find('.question_render_' + attributes.codigo_pregunta_encuesta).remove();
-            } else {
-                this.$el.find('#codigo_pregunta_' + attributes.codigo_pregunta_encuesta).remove();
-            }
-            
-        },
-
-        // Render modal for question
-        onModalQuestionEdit: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            this.parameters.view.trigger('edit', this.model);
-            // this.onViewModal(this.model);
-        }
-
-    });
-
-})(jQuery, this, this.document);
-
-/**
- * Class FormSubquestion extends of Backbone View
- * @author TuProyecto || Desarrollador : @backend01
- * @link http://TuProyecto.com
- */
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-    app.FormSubquestion = Backbone.View.extend({
-        templateOpenSubQuestion: _.template( ($('#form-open-subquestion-tpl').html() || '') ),
-        templateSubSingleQuestion: _.template( ($('#form-sub-single-answer-tpl').html() || '') ),
-        templateMultipleSubQuestion: _.template( ($('#form-multiple-sub-answer-tpl').html() || '') ),
-        templateUploadSubQuestion: _.template( ($('#form-upload-subquestion-tpl').html() || '') ),
-        templateMatrizSubQuestion: _.template( ($('#form-matriz-subquestion-tpl').html() || '') ),
-        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
-        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
-        events: {
-            //
-        },
-        parameters: {
-            //
-        },
-
-        /**
-         * Constructor Method
-         */
-        initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-            }
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-        },
-
-        /*
-            * Render View Element
-        */
-        render: function() {
-            var attributes = this.model.toJSON();
-
-            switch( parseInt(attributes.tipo_pregunta_encuesta) ) {
-                case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenSubQuestion'; break;
-                case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSubSingleQuestion'; break;
-                case window._tp.typeQuestionSurvey['multiple']: renderQuestion = 'templateMultipleSubQuestion'; break;
-                case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadSubQuestion'; break;
-                case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizSubQuestion'; break;
-                default: renderQuestion = 'templateOpenQuestion'; break;
-            }
-
-            this.$el.html(this[renderQuestion]( attributes ));
-
-            return this;
-        },
-
-        /**
-         * Fires before of run render function
-         */
-        beforeRender: function () {
-            //
-        },
-
-        afterRender: function () {
-            this.ready();
-        },
-
-        /**
-         * fires libraries js
-         */
-
-        ready: function () {
-
-            // reload plugins
-            if( typeof window.initComponent.icheckTrigger == 'function' ){
-                window.initComponent.icheckTrigger();
-            }
-
-        },
-    });
-})(jQuery, this, this.document);
-
-/**
- * Class OptionsQuestionsListView extends of Backbone View
- * @author TuProyecto || Desarrollador : @dortegon
- * @link http://TuProyecto.com
- */
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.OptionsQuestionsListView = Backbone.View.extend({
-        tagName: 'tr',
-        templateOption: _.template( ( $('#field-option-tpl').html()  || '' ) ),
-        templateOptionMatriz: _.template( ($('#field-option-matriz-tpl').html() || '' ) ),
-        events: {
-            'click .btn-inactive': 'onDelete'
-        },
-        parameters: {
-            dataFilter: {}
-        },
-
-        /**
-         * Constructor Method
-         */
-        initialize: function (opts) {
-
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ){
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
-            }
-
-            // Events Listeners
-            this.listenTo( this.model, 'change', this.render );
-        },
-
-        render: function () {
-            var attributes = this.model.toJSON();
-            if (attributes.matrizOption) {
-                this.$el.html( this.templateOptionMatriz(attributes) );
-            } else {
-                this.$el.html( this.templateOption(attributes) );
-            }
-
-            return this;
-        },
-
-        // Inactive option question
-        onDelete: function (e) {
-            e.preventDefault();
-
-            var _this = this, dataOption = $(e.currentTarget).data('option');
-
-            if(dataOption > 10 && !this.model.get('codigo_encuesta')){
-                this.model.destroy({wait: true, silent: true,
-                    success: function (model, resp) {
-                        // complete proccess
-                        window.Misc.removeSpinner({
-                            'wrap': _this.$el,
-                            'direct': false
-                        });
-
-                        // response success or error
-                        var type = resp.success ? 'success' : 'alert',
-                            text = resp.success ?
-                                (resp.message !== undefined ? resp.message : '...')
-                                : resp.errors;
-
-                        if( _.isObject( resp.errors ) ){
-
-                            var listError = '<ul>';
-
-                            $.each(resp.errors, function(field, item) {
-                                listError += '<li>'+ item[0] +'</li>';
-                            });
-                            listError += '</ul>';
-
-                            text = listError;
-                        }
-
-                        var config = {
-                            'text': text,
-                            'type': type
-                        }
-                        confCrop =  $.extend({}, _this.configAlert, config);
-
-                        //complete proccess
-                        if( resp.success !== undefined ){
-                            if( resp.success ){
-                                _this.$el.closest('tr').remove();
-                                window.Misc.showAlertBox( confCrop );
-                            }else{
-                                window.Misc.showAlertBox( confCrop );
-                            }
-                        }
-                    }
-                });
-            }else{
-                $(e.target).closest('tr').remove();
-
-                var config = {
-                    'text': 'La opción ha sido removida correctamente!!',
-                    'type': 'success'
-                }
-                confCrop =  $.extend({}, _this.configAlert, config);
-                window.Misc.showAlertBox( confCrop );
-            }
-        }
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ActivitiesLogListView extend of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-	app.ActivitiesLogListView = Backbone.View.extend({
-		tagName: 'ul',
-		className: 'list-activities-log',
-        events: {
-            //
-        },
-		attributes: {
-			'data-srcparams': ''
-		},
-		parameters: {
-			'subject': '',
-			'subject_type': '',
-            'causer': '',
-			'type': 'basic'
-		},
-		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
-
-		/**
-		* Constructor Method
-		*/
-		initialize : function(opts){
-			_.bindAll(this, 'showMore');
-
-			// Extend attributes
-			if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
-				_.extend( this.parameters, opts.parameters );
-			}else{
-				_.extend( this.parameters, this.attributes );
-			}
-
-			//Init Attributes
-			this.$elmSpinner = this.$el;
-			this.collection = new window.app.ActivitiesLogList();
-			this.$wrapViewMore = $( this.templateBtnMore() );
-			this.$spinnerActivitiesLog = $('<div>').attr('id','spinner-load-userlikes');
-
-			// Events Listener
-			this.listenTo( this.collection, 'add', this.addOne );
-			this.listenTo( this.collection, 'reset', this.addAll );
-			this.listenTo( this.collection, 'request', this.loadSpinner);
-			this.listenTo( this.collection, 'sync', this.responseServer);
-			this.$wrapViewMore.on( 'click', '.btn-view-more', this.showMore);
-		},
-
-		/*
-		* Render View Element
-		*/
-		render: function(){
-
-			this.$wrapViewMore.hide();
-			this.collection.getFirstPage( {data: {
-				'subject': this.parameters['subject'],
-				'subject_type': this.parameters['subject_type'],
-				'causer': this.parameters['causer'],
-				'type': this.parameters['type']
-			}, reset: true });
-
-			return this;
-		},
-
-		/**
-		* Render view comment by model
-		* @param Object activityLogModel Model instance
-		*/
-		addOne: function (activityLogModel) {
-			var view = new app.ActivityLogItemView( {model: activityLogModel} );
-			this.$el.append( view.render().el );
-		},
-
-		/**
-		* Render all view comment of the collection
-		*/
-		addAll: function () {
-			this.$el.html('');
-			this.collection.forEach( this.addOne, this );
-		},
-
-		/**
-		* Load spinner on the request
-		*/
-		loadSpinner: function ( target, xhr, opts ) {
-			if( this.collection.state.currentPage >= this.collection.state.lastPage ){
-				this.$elmSpinner = this.$el;
-			}else{
-				this.$elmSpinner = this.$wrapViewMore;
-				this.$spinnerActivitiesLog.appendTo( this.$elmSpinner );
-			}
-
-			window.Misc.setSpinner( this.$elmSpinner );
-		},
-
-		/**
-		* response of the server
-		*/
-		responseServer: function ( target, resp, opts ) {
-
-			// complete process
-			window.Misc.removeSpinner({
-				'wrap': this.$elmSpinner,
-				'direct': false
-			});
-
-			if( this.collection.state.currentPage >= this.collection.state.lastPage ){
-				this.$wrapViewMore.hide();
-			}else{
-				this.$wrapViewMore.show();
-			}
-
-		},
-
-		/**
-		* Show more activities log it
-		*/
-		showMore: function (e) {
-			e.preventDefault();
-
-			if( this.collection.hasNextPage() ){
-				this.collection.getNextPage( {
-                    data: {
-    					'subject': this.parameters['subject'],
-    					'subject_type': this.parameters['subject_type'],
-    					'causer': this.parameters['causer'],
-    					'type': this.parameters['type']
-                    }, wait:true
-				});
-			}
-		}
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ActivityLogItemView extend of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ActivityLogItemView = Backbone.View.extend({
-
-        tagName: 'li',
-        template: _.template( ($('#activities-log-tpl').html() || '') ),
-        events: {
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(){
-            //Init Attributes
-
-            //Events Listener
-            this.listenTo( this.model, 'change', this.render );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-
-            return this;
-        }
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class BaseMenuView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function  ($, window, document, undefined) {
-
-    app.BaseMenuView = Backbone.View.extend({
-
-        el: '#menu-content',
-        template: _.template( ($('#menu-list-tpl').html() || '') ),
-        events: {
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function ( ) {
-            // Init Attributes
-            this.menuList = new app.MenuList();
-            this.menuSitemapList = new app.MenuList();
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function () {
-
-            // Initialize Attributes
-            var attributes = {};
-            this.$el.html( this.template(attributes) );
-
-          // reference to views
-            this.referenceViews();
-        }, 
-
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-
-            if( this.menuPlatformListView instanceof Backbone.View ) {
-                this.menuPlatformListView.stopListening();
-                this.menuPlatformListView.undelegateEvents();
-            } 
-
-            // Intance and get Data of Menu Platform list view
-            this.menuPlatformListView = new app.MenuPlatformListView( {
-                collection: this.menuList,
-                parameters: {
-                    dataFilter: {} 
-               }
-            } );
-            this.menuPlatformListView.render();
-            this.menuPlatformListView.trigger('getdata');
-            this.menuList.fetch( {data: {'type': 2}, reset:true} );
-
-
-            // if( this.menuSitemapListView instanceof Backbone.View ) {
-            //     this.menuSitemapListView.stopListening();
-            //     this.menuSitemapListView.undelegateEvents();
-            // } 
-
-            // // Intance and get Data of Menu Platform list view
-            // this.menuSitemapListView = new app.MenuSitemapListView( {
-            //     collection: this.menuSitemapList,
-            //     parameters: {
-            //         dataFilter: {} 
-            //    }
-            // } );
-            // this.menuSitemapListView.render();
-            // this.menuSitemapListView.trigger('getdata');
-            // this.menuSitemapList.fetch({data: {'type': 3}, reset:true});
-        }
-
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class MenuHideView extend of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.MenuHideView = Backbone.View.extend({
-
-        el: '#menu-content',
-        template: _.template( ($('#menu-confirm-hide-tpl').html() || '') ),
-        parameters: {
-            'titleConfirm': 'Eliminar Menu'
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-            _.bindAll(this, 'render');   
-            // Init Attributes
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-            _this = this;
-            var attributes = {};
-            this.$el.find('.content-modal').html( this.template(attributes) );
-
-            // Change modal title
-            this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
-            this.$el.modal('show');
-            // delegate events
-            $(this.el).off();
-            this.delegateEvents({
-                'click .confirm-action': 'onConfirm'
-            });
-     
-                (new PNotify({
-                    title: 'Eliminar Menu',
-                    text: this.template(attributes),
-                    icon: 'glyphicon glyphicon-question-sign',
-                    hide: false,
-                    confirm: {
-                        confirm: true,
-                        // buttons:[{
-                        //     text: "Confirmar", 
-                        //     addClass: "confirm-action", 
-                        //     // promptTrigger: true, 
-                        //     click: function(){ 
-                        //         this.onConfirm()
-                        //     }
-                        // },{
-                        //    text: "Cancelar",
-                        //    // addClass: "", 
-                        //    click: function(notice){ 
-                        //    notice.remove(); 
-                        //    // notice.removeAll();
-                        //    // notice.get().trigger("pnotify.cancel", notice); 
-                        //     }
-                        // }]
-                        buttons:[{
-                            text: "Ok", 
-                            addClass: "", 
-                            promptTrigger: true, 
-                            click: function(notice){ 
-                                alert('coso');
-                                // this.onConfirm();
-                                notice.remove(); 
-                                // notice.get().trigger("pnotify.confirm", [notice, value]); 
-                            }
-                            },{
-                                text: "Cancel", 
-                                addClass: "", 
-                                click: function(notice){ 
-                                notice.remove(); 
-                                notice.get().trigger("pnotify.cancel", notice); }
-                        }]
-                    },
-                    buttons: {
-                        closer: false,
-                        sticker: false
-                    },
-                    history: {
-                        history: false
-                    },
-                    addclass: 'stack-modal',
-                    stack: {'dir1': 'down', 'dir2': 'right', 'modal': false}
-                })).get().on('pnotify.confirm', function() {
-                    //
-                }).on('pnotify.cancel', function() {
-                     notice.pnotify_remove();
-                });
-
-
-            return this;
-        },
-
-        /**
-        * Menu cancel hide
-        */
-        onCancel: function (e) {
-            e.preventDefault();
-            // console.log( 'cancel' );
-            // this.$el.modal('hide');
-        },
-
-        /**
-        * Menu confirm hide
-        */
-        onConfirm: function (e) {
-            e.preventDefault();
-            this.$el.modal('hide');
-            this.model.destroy({
-                processData: true,
-                wait: true,
-                data: {
-                    '_token': $('meta[name="csrf-token"]').attr('content') 
-                }
-            });
-        }
-   });
-
-})(jQuery, this, this.document);
-/**
-* Class MenuPlatformItemView extend of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
- 	app.MenuPlatformItemView = Backbone.View.extend({
-        template: _.template( ($('#menu-item-list-tpl').html() || '') ),
-        events: {
-            'click .menu-post-hide': 'onHide'
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts){
-
-            // Extend options parameters
-            if( _.isObject(opts.parameters) ){
-                _.extend(this.parameters, opts.parameters);
-            }
-
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-
-            //Init Attributes
-            this.confirmHide = new app.MenuHideView({ model:this.model });
-
-            // Events Listener
-            this.listenTo( this.model, "change", this.render );
-            this.listenTo( this.model, 'request', this.loadSpinner );
-            // this.listenTo( this.model, 'destroy', this.remove );
-            this.listenTo( this.model, 'sync', this.responseServer );
-        },
-
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-
-            //Init Attributes
-            var attributes = this.model.toJSON();
-
-            this.$el.html( this.template(attributes) );
-
-            return this;
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function ( target, xhr, opts ) {
-
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /*
-        * Remove View Element
-        */
-        remove: function(){
-
-            var _this = this;
-            this.$el.fadeOut('normal', function (){
-                _this.$el.remove();
-            });
-        },
-
-        /**
-        * hides item menu
-        */
-        onHide: function (e) {
-            e.preventDefault();  
-            this.confirmHide.render();
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function (target, resp, opts) {
-
-            // response success or error
-            var text = !resp.success ? resp.errors: '',
-                type = resp.success ? 'success' : 'alert';
-
-            if( _.isObject(resp.errors) ){
-
-                var listError = '<ul>';
-
-                $.each(resp.errors, function(field, item) {
-                     listError += '<li>'+ item[0] +'</li>';
-                });
-                listError += '</ul>';
-
-                text = listError;
-            }
-
-            var config = {
-                'text': text,
-                'type': type
-            };
-            _.extend( this.configAlert, config );
-
-            //complete proccess
-            this.$el.find('#spinner-load-posts').remove();
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-            if( resp.success !== undefined ){
-                if( resp.success ){
-                    this.remove();
-                }else if(!resp.success){
-                    new PNotify({
-                        title: "ADVERTENCIA",
-                        type: "info",
-                        text: this.configAlert.text,
-                        addclass: 'dark',
-                        styling: 'bootstrap3',
-                        hide: true,
-                        mobile: {
-                            swipe_dismiss: false
-                        }
-                    });
-                }
-            }
-        }
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class MenuPlatformListView of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.MenuPlatformListView = Backbone.View.extend({
-
-        el: '#menu-content',
-        attributes: {
-           // 
-        },
-        events: {
-
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(){
-            // Init Attributes
-
-            
-            // Events Listener
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner );
-            this.listenTo( this.collection, 'sync', this.responseServer );
-            this.listenTo( this.collection, 'all', this.render );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-            
-            // Init Attributes
-            this.$menuplatform = this.$('#menu-list-platform');
-            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
-
-            return this;
-        },
-
-        /**
-        * Render view menu platform model
-        * @param Object menuModel Model instance
-        */
-        addOne: function (menuModel) {
-            var view = new app.MenuPlatformItemView({
-                model: menuModel, 
-                attributes: {}
-            });
-
-            this.$menuplatform.append( view.render().el );
-        },
-
-        /**
-        * Render all view category of the collection
-        */
-        addAll: function () {
-            this.$menuplatform.html('');
-            this.collection.forEach( this.addOne, this );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-
-            window.Misc.setSpinner( this.$spinnerPosts );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        }
-
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class MenuSitemapItemView extend of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
- 	app.MenuSitemapItemView = Backbone.View.extend({
-
-        tagName: 'dd',
-        className: 'accordion-navigation-theme',
-        template: _.template( ($('#menu-item-sitemap-list-tpl').html() || '') ),
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-
-            //Init Attributes
-            return this;
-        }
-
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class MenuSitemapListView of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.MenuSitemapListView = Backbone.View.extend({
-
-        el: '#menu-content',
-        attributes: {
-           // 
-        },
-        events: {
-
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(){
-            // Init Attributes
-
-            // Events Listener
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner );
-            this.listenTo( this.collection, 'sync', this.responseServer );
-            this.listenTo( this.collection, 'all', this.render );
-
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-            // Init Attributes
-            this.$menusitemap = this.$('#menu-list-sitemap');
-
-            return this;
-        },
-
-        /**
-        * Render view menu platform model
-        * @param Object menuModel Model instance
-        */
-        addOne: function (menuModel) {
-            var view = new app.MenuSitemapItemView({
-                model: menuModel,
-                attributes: {}
-            });
-
-            this.$menusitemap.append( view.render().el );
-        },
-
-        /**
-        * Render all view category of the collection
-        */
-        addAll: function () {
-            this.$menusitemap.html('');
-            this.collection.forEach( this.addOne, this );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        }
-
-   });
 
 })(jQuery, this, this.document);
 
@@ -48884,121 +48877,6 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
-* Class ProgramCreateEditView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ResponseEvaluationView = Backbone.View.extend({
-        el: '#response_evaluation_content',
-        events: {
-            'submit #form-key-access': 'onSubmit'
-        },
-        parameters: {
-            //
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function(opts){
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-            }
-
-            //Init Attribute
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-
-            this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-            console.log(this.parameters);
-        },
-
-
-        onSubmit: function(e) {
-            e.preventDefault();
-
-            var data = window.Misc.formToJson(e.target);
-            this.model.save(data);
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$('#tab_group_five') );
-        },
-
-        /**
-        * response of the server
-        */
-       responseServer: function ( model, resp, opts ) {
-            var _this = this;
-            window.Misc.removeSpinner({
-                wrap: this.$('#tab_group_five'),
-                direct: false
-            });
-
-            // response success or error
-            var type = resp.success ? 'success' : 'alert',
-                text = resp.success ?
-                    (resp.message !== undefined ? resp.message : '...')
-                    : resp.errors;
-
-            if( _.isObject( resp.errors ) ) {
-
-                var listError = '<ul>';
-
-                $.each(resp.errors, function(field, item) {
-                    listError += '<li>'+ item[0] +'</li>';
-                });
-                listError += '</ul>';
-
-                text = listError;
-            }
-
-            var conf = {
-                'text': text,
-                'type': type
-            };
-            _.extend(this.configAlert, conf);
-
-            //complete proccess
-            if( resp.success !== undefined ) {
-                if( resp.success ){
-                    window.Misc.showAlertBox(_this.configAlert);
-
-                    window.setTimeout(function() {
-                        window.Misc.redirect()
-                    }, 3000);
-                }else {
-                    window.Misc.showAlertBox(this.configAlert);
-                    return false;
-                }
-            }
-        },
-    });
-})(jQuery, this, this.document);
-
-/**
 * Class EditSaleAgreementView extends of Backbone View
 * @author TuProyecto || Desarrollador : @danielortegon
 * @link http://TuProyecto.com
@@ -49756,6 +49634,121 @@ app || (app = {});
 		}
 	});
 
+})(jQuery, this, this.document);
+
+/**
+* Class ProgramCreateEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ResponseEvaluationView = Backbone.View.extend({
+        el: '#response_evaluation_content',
+        events: {
+            'submit #form-key-access': 'onSubmit'
+        },
+        parameters: {
+            //
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function(opts){
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            console.log(this.parameters);
+        },
+
+
+        onSubmit: function(e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson(e.target);
+            this.model.save(data);
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$('#tab_group_five') );
+        },
+
+        /**
+        * response of the server
+        */
+       responseServer: function ( model, resp, opts ) {
+            var _this = this;
+            window.Misc.removeSpinner({
+                wrap: this.$('#tab_group_five'),
+                direct: false
+            });
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                    (resp.message !== undefined ? resp.message : '...')
+                    : resp.errors;
+
+            if( _.isObject( resp.errors ) ) {
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                    listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.Misc.showAlertBox(_this.configAlert);
+
+                    window.setTimeout(function() {
+                        window.Misc.redirect()
+                    }, 3000);
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                    return false;
+                }
+            }
+        },
+    });
 })(jQuery, this, this.document);
 
 /**

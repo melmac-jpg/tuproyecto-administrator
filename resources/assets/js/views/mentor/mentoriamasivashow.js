@@ -13,9 +13,10 @@ app || (app = {});
 
         el: '#mentoria-masiva-show',
         templateCreateMentoring: _.template( ($('#create-request-mentoring-tpl').html() || '') ),
+        templateConfirmCreateSessions: _.template( ($('#confirm-create-sessions-tpl').html() || '') ),
 
         events: {
-            // 'click #crear-sesiones' : 'onCreateSession',
+            'submit #form-create-calendar-event' : 'onCreateSession',
         },
 
         parameters: {
@@ -44,6 +45,8 @@ app || (app = {});
             // Initialize attributes
             this.$mentoriaMasivaShowTable = this.$('#mentoria-masiva-show-table');
             this.$mentoria_masiva = this.$('#mentoria_masiva').val();
+            this.$count_asesorias = this.$('#count_asesorias').val();
+
 
             // overwrite model id attribute
             this.referenceViews();
@@ -110,6 +113,7 @@ app || (app = {});
 
             //cargamos datepicker para campo fecha
             this.onDatepicker();
+
         },
 
 
@@ -189,6 +193,83 @@ app || (app = {});
 
                 window.Misc.showAlertBox( _this.configAlert );
             });
+        },
+
+        onCreateSesssion: function (e){
+            e.preventDefault();
+            var data = window.Misc.formToJson( e.target );
+
+            console.log(data);
+        },
+
+        // Modal confirm
+        onCreateSession: function (e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson( e.target );
+
+
+            var _this = this;
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirmCreateSessions({
+                        count_asesorias: _this.$count_asesorias
+                    }),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        // _this.projectModel.save(data, {wait: true, patch: true,
+                        //     success: function (model, resp) {
+                        //         // complete proccess
+                        //         window.Misc.removeSpinner({
+                        //             'wrap': _this.$el,
+                        //             'direct': false
+                        //         });
+
+                        //         // response success or error
+                        //         var type = resp.success ? 'success' : 'alert',
+                        //             text = resp.success ?
+                        //                 (resp.message !== undefined ? resp.message : '...')
+                        //                 : resp.errors;
+
+                        //         if( _.isObject( resp.errors ) ){
+
+                        //             var listError = '<ul>';
+
+                        //             $.each(resp.errors, function(field, item) {
+                        //                     listError += '<li>'+ item[0] +'</li>';
+                        //             });
+                        //             listError += '</ul>';
+
+                        //             text = listError;
+                        //         }
+
+                        //         var config = {
+                        //             'text': text,
+                        //             'type': type
+                        //         }
+                        //         confCrop =  $.extend({}, _this.configAlert, config);
+
+                        //         //complete proccess
+                        //         if( resp.success !== undefined ){
+                        //             if( resp.success ){
+                        //                 window.Misc.showAlertBox( confCrop );
+                        //                 _this.projectsListTable.ajax.reload( null, false );
+                        //             }else{
+                        //                 window.Misc.showAlertBox( confCrop );
+                        //             }
+                        //         }
+                        //     }
+                        // });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
         },
 
     });
