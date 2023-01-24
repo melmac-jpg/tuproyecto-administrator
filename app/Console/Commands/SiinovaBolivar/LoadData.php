@@ -5,23 +5,16 @@ namespace App\Console\Commands\SiinovaBolivar;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
-use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto, DateTime, Config;
+use DB, Excel, Log, Storage, SendEmail, TuProyecto;
 
-use App\Models\Seguridad\Usuario,
-    App\Models\Seguridad\Rol,
-    App\Models\Seguridad\RolUsuario,
-    App\Models\Core\UsuarioInstitucion,
-    App\Models\Core\Persona,
-    App\Models\Param\Institucion,
-    App\Models\Core\Estado,
-    App\Models\Core\ClaseEmprendimientoInstitucion,
-    App\Models\Core\ClaseEmprendimiento,
+use App\Models\Core\ClaseEmprendimiento,
     App\Models\Core\Entidad,
-    App\Models\Core\DatoEntidad,
-    App\Models\Core\PrivacidadContenido,
-    App\Models\Core\ProfesionPersona,
-    App\Models\Core\OcupacionPersona,
-    App\Console\Commands\LoadUsers\CargaUsuarios,
+    App\Models\Core\UsuarioInstitucion,
+    App\Models\Seguridad\Rol,
+    App\Models\Seguridad\Usuario,
+    App\Models\Param\Institucion;
+
+use App\Console\Commands\LoadUsers\CargaUsuarios,
     App\Console\Commands\LoadEntities\CargaEntidad;
 
     class LoadData extends Command
@@ -32,16 +25,16 @@ use App\Models\Seguridad\Usuario,
          * @var string
          */
         protected $signature = 'siinova:loadData';
-    
+
         /**
          * The console command description.
          *
          * @var string
          */
         protected $description = 'Cargue de usuarios, entidades, formulario y eveluacion';
-    
+
         protected $LogValidateResponses = '';
-    
+
         /**
          * Create a new command instance.
          *
@@ -160,7 +153,11 @@ use App\Models\Seguridad\Usuario,
 
                                 if (!$user_identification instanceof Usuario) {
 
-                                    $user = CargaUsuarios::store($data_user, $data_require);
+                                    // Validate unique nickname
+                                    $username = TuProyecto::unwantedCharacters($data_user['nombre_usuario']);
+                                    $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
+
+                                    $user = CargaUsuarios::store($data_user, $data_require, $usernickname);
                                     $codigo_usuario = $user->codigo_usuario;
                                     $password = $user->password;
                                     $log['usuario'] = "Se crea el usuario";
@@ -194,7 +191,21 @@ use App\Models\Seguridad\Usuario,
 
                             //create entity
                             if (isset($codigo_usuario) && !empty($codigo_usuario)) {
-                                $response = CargaEntidad::createEntity($codigo_usuario, $data_entity, ID_INSTITUTION);
+
+                                // Validate Entity
+                                $validate_entity = Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+                                ->where('identificacion_usuario', $data_entity['identificacion_usuario'])
+                                ->where('tipo_usuario', Usuario::typeUser('entity'))
+                                ->where('usuario_institucion.codigo_institucion', '=', ID_INSTITUTION)
+                                ->first();
+
+                                $id_entity = $validate_entity->codigo_usuario;
+
+                                if (!$validate_entity) {
+                                    $response = CargaEntidad::store($codigo_usuario, $data_entity, ID_INSTITUTION);
+                                }else {
+                                    $response = CargaEntidad::update($id_entity, $data_entity);
+                                }
 
                                 Log::warning($response[1]);
                                 $log['entidad'] = $response[1];
@@ -350,7 +361,7 @@ use App\Models\Seguridad\Usuario,
             return $data;
         }
 
-        private static function getusuarioInstitucion($id_user, $id_institution)
+        public static function getusuarioInstitucion($id_user, $id_institution)
         {
             return UsuarioInstitucion::where('codigo_usuario', '=', $id_user)
                                         ->where('codigo_institucion', '=', $id_institution)

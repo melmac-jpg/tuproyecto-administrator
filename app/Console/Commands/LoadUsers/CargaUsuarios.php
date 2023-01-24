@@ -131,7 +131,7 @@ class CargaUsuarios
     public static function update($data_user, $data_require, $id_user)
     {
 
-        Log::info($data_user);
+        //Log::info($data_user);
         $codigo_usuario = $id_user;
         $password = str_random(8);
         $password = Hash::make($password);
