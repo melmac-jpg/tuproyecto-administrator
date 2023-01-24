@@ -61,7 +61,7 @@
 {{-- modal creacion de sesiones template --}}
 <script type="text/template" id="create-request-mentoring-tpl">
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-create-calendar-event') ) !!}
-		<div class="row">
+		<div class="row mt-3">
 			<div class="col-md-12">
 				<label for="codigo_tipo_evento">Tipo:</label>
 				<select
@@ -76,12 +76,11 @@
 				</select>
 			</div>
 		</div>
-		<div class="row">
+		<div class="row mt-3">
 			<div class="col-md-12">
 				<label for="codigo_asesoria">Emprendimiento</label>
 				<select
 					class="form-control"
-					class="validate"
 					id="codigo_asesoria"
 					name="codigo_asesoria"
 					required
@@ -96,7 +95,7 @@
 				</select>
 			</div>
 		</div>
-		<div class="row">
+		<div class="row mt-3">
 			<div class="col-md-6">
 				<label for="start-event">Fecha Inicio</label>
 				<input
@@ -119,34 +118,26 @@
 					>
 			</div>
 		</div>
-		<div class="row">
+		<div class="row mt-3">
 			<div class="col-md-12">
 				<label for="codigo_ciudad">Ciudad</label>
 				<select
-					class="form-control choice-select-autocomplete"
-					data-ajax--url="{{ route('ciudades.index') }}"
-					{{-- data-initial-value="<%- typeof(codigo_ciudad) !== 'undefined' ? codigo_ciudad : '' %>" --}}
-					{{-- data-initial-value="2257" --}}
-					data-placeholder="Seleccione..."
+					class="form-control"
 					id="codigo_ciudad"
 					name="codigo_ciudad"
 					placeholder="Seleccione..."
 					required
 					style="width: 100%"
 					>
-					<option value="" selected> Selecciona </option>
-
+					<option value="2259" selected>Medellín - Antioquia - COL</option>
 				</select>
 			</div>
 		</div>
-		<div class="row">
+		<div class="row mt-3">
 			<div class="col-md-12">
 				<label for="codigo_tema_principal_evento">Tema Principal del Evento</label>
 				<select
-					class="browser-default choice-select-autocomplete change-choice"
-					data-ajax--url="<%- window.Misc.urlFull( Route.route('calendario.evento.tema') ) %>"
-					data-initial-value="<%- typeof(codigo_tema_principal_evento) !== 'undefined' ? codigo_tema_principal_evento : 0 %>"
-					data-placeholder="Seleccione"
+					class="form-control"
 					id="codigo_tema_principal_evento"
 					name="codigo_tema_principal_evento"
 					placeholder="Seleccione"
@@ -155,11 +146,11 @@
 				</select>
 			</div>
 		</div>
-		<div class="row">
+		<div class="row mt-3">
 			<div class="col-md-12">
-				<label for="lugar_evento">Lugar</label>
+				<label for="lugar_evento">Lugar de reunión</label>
 				<input
-					class="validate form-control"
+					class="form-control"
 					id="lugar_evento"
 					name="lugar_evento"
 					required
@@ -168,12 +159,12 @@
 					>
 			</div>
 		</div>
-		<div class="row can-readonly-field">
+		<div class="row mt-3">
 			<div class="col-md-12 tablet-12 columns input-field">
 				<label for="nombre_evento">Título del evento</label>
 				<input
 					area-default="{{ trans('event.mentoring.name.event') }}"
-					class="validate form-control"
+					class="form-control"
 					id="nombre_evento"
 					name="nombre_evento"
 					required
@@ -182,9 +173,9 @@
 					>
 			</div>
 		</div>
-		<div class="row can-readonly-field">
+		<div class="row mt-3">
 			<div class="col-md-12 small-12 columns input-field">
-				<label>Descripción</label>
+				<label>Descripción de la sesión</label>
 				<textarea
 					area-default="{{ Lang::get('event.mentoring.description.event') }}"
 					class="form-control"
@@ -192,20 +183,23 @@
 					required
 					rows="2"
 					>
-					{{-- class="materialize-textarea validate"> --}}
-					<%- typeof descripcion_evento !== 'undefined' ? descripcion_evento : '' %>
 				</textarea>
 			</div>
 		</div>
-		<div class="row save-section">
-			<div class="col-md-12 small-12 medium-3 columns">
-				{{--  <p><% codigo_evento %></p>  --}}
-				{{--  <input class="button small sky-blue btn-bold radius btn-clean-margin expand" value="<%- (_.isUndefined(typeof(codigo_evento)) || _.isNull(codigo_evento)) ? 'Crear': 'Editar' %>" type="submit">  --}}
-				<input
-					class="button small sky-blue btn-bold radius btn-clean-margin expand"
-					{{-- class="form-control" --}}
-					value="Crear"
+		<div class="row my-3">
+			<div class="small-12 col-md-6">
+				<button
+					class="btn btn-danger form-control"
+					type="reset">
+					Limpiar
+				</button>
+			</div>
+			<div class="small-12 col-md-6">
+				<button
+					class="btn btn-success form-control"
 					type="submit">
+					Crear
+				</button>
 			</div>
 		</div>
 	{!! Form::close() !!}
