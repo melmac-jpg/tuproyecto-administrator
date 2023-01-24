@@ -110,10 +110,6 @@ app || (app = {});
 
             //cargamos datepicker para campo fecha
             this.onDatepicker();
-
-            //carga de ciudades
-            this.onCiudad();
-
         },
 
 
@@ -148,8 +144,8 @@ app || (app = {});
         },
 
         /**
-         * 
-         * @param {*} e 
+         * para cargar ciudades en el formulario
+         * @return void
          */
         onCiudad: function (e) {
             console.log('ciudad');
