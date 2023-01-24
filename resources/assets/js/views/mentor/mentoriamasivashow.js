@@ -27,6 +27,14 @@ app || (app = {});
          */
         initialize : function(opts) {
 
+            //configuración de alerta
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 15000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
         },
 
         /*
@@ -177,12 +185,10 @@ app || (app = {});
             this.acceptConfirm.render();
 
             this.onDatepicker();
-            // console.log('antes datetime');
-            // $('.datetimepicker').datetimepicker({
-            //     format: 'YYYY-MM-DD HH:mm a',
-            //     minDate: -20,
-            //     maxDate: "+1M +10D"
-            // });
+
+            //carga de ciudades
+            this.onCiudad();
+
         },
 
 
@@ -209,11 +215,58 @@ app || (app = {});
 
             //se establece configuración Linked Pickers: https://getdatepicker.com/4/#linked-pickers
             start_event.on("dp.change", function (e) {
-                console.log(e.date);
                 end_event.data("DateTimePicker").minDate(e.date);
             });
             end_event.on("dp.change", function (e) {
                 start_event.data("DateTimePicker").maxDate(e.date);
+            });
+        },
+
+        /**
+         * 
+         * @param {*} e 
+         */
+        onCiudad: function (e) {
+            console.log('ciudad');
+
+            var _this = this;
+
+            $.ajax({
+                url: window.Misc.urlFull(Route.route('ciudades.index')),
+                type: 'GET',
+                // data: { email: userSearch, role: role },
+                // beforeSend: function() {
+                //     _this.$inputName.val('');
+                //     window.Misc.setSpinner( _this.$wraperConten );
+                // }
+            })
+            .success (function (data, textStatus, jqXHR ) {
+                console.log('success', data[0] );
+
+                const text = data.success ? data.message : data.errors;
+                const type = data.success ? 'success' : 'alert';
+
+                _.each(data, function(ciudad) {
+
+                    $('#codigo_ciudad').append(function(){
+                        return '<option value="'+ ciudad.id +'">'+ ciudad.text +'</option>'
+                    });
+                }, this);
+
+            })
+            .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+                console.log('error');
+                const text = 'Contacte con el administrador';
+                const type = 'alert';
+
+                var config = {
+                    'text': text,
+                    'type': type
+                };
+
+                _.extend( _this.configAlert, config );
+
+                window.Misc.showAlertBox( _this.configAlert );
             });
         },
 

@@ -105,7 +105,7 @@
 					name="fecha_fin"
 					required
 					type="text"
-					value="<%- typeof end !== 'undefined' ? end : ''%>"
+					value=""
 					>
 			</div>
 		</div>
@@ -113,15 +113,19 @@
 			<div class="col-md-12">
 				<label for="codigo_ciudad">Ciudad</label>
 				<select
-					class="browser-default choice-select-autocomplete change-choice"
-					data-ajax--url="<%- window.Misc.urlFull( Route.route('ciudades.index') ) %>"
-					data-initial-value="<%- typeof(codigo_ciudad) !== 'undefined' ? codigo_ciudad : '' %>"
-					data-placeholder="Seleccione"
+					class="form-control choice-select-autocomplete"
+					data-ajax--url="{{ route('ciudades.index') }}"
+					{{-- data-initial-value="<%- typeof(codigo_ciudad) !== 'undefined' ? codigo_ciudad : '' %>" --}}
+					{{-- data-initial-value="2257" --}}
+					data-placeholder="Seleccione..."
 					id="codigo_ciudad"
 					name="codigo_ciudad"
-					placeholder="Seleccione"
+					placeholder="Seleccione..."
 					required
+					style="width: 100%"
 					>
+					<option value="" selected> Selecciona </option>
+
 				</select>
 			</div>
 		</div>
