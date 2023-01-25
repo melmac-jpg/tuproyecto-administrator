@@ -14,7 +14,8 @@ use App\Models\Core\TemaMentoria,
     App\Models\Core\MentoriaMasiva,
     App\Models\Core\TipoEventoCalendario,
     App\Models\Core\Evento,
-    App\Models\Core\EventoInstitucion;
+    App\Models\Core\EventoInstitucion,
+    App\Models\Core\TemaPrincipalEvento;
 
 
 class MentoriaMasivaController extends Controller
@@ -457,4 +458,18 @@ class MentoriaMasivaController extends Controller
 		}
 		abort(404);
 	}
+
+    /**
+     * retorna la lista de temas para eventos o
+     * sesiones de mentorías
+     * @param Illuminate\Http\Request $request
+     * @return App\Models\Core\TemaPrincipalEvento
+     */
+    public function getTemasSesionList(Request $request)
+    {
+        if($request->ajax()){
+            return TemaPrincipalEvento::temasEventoList($request);
+        }
+        abort('404');
+    }
 }
