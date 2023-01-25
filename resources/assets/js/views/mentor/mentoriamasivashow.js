@@ -47,6 +47,7 @@ app || (app = {});
             this.$mentoria_masiva = this.$('#mentoria_masiva').val();
             this.$count_asesorias = this.$('#count_asesorias').val();
 
+            this.$form_create_session = this.$('#form-create-session');
 
             // overwrite model id attribute
             this.referenceViews();
@@ -109,7 +110,7 @@ app || (app = {});
             });
 
             //cargamos formulario creación de sesiones
-            $('#form-create-session').html( this.templateCreateMentoring );
+            this.$form_create_session.html( this.templateCreateMentoring );
 
             //cargamos datepicker para campo fecha
             this.onDatepicker();
@@ -195,18 +196,11 @@ app || (app = {});
             });
         },
 
-        onCreateSesssion: function (e){
-            e.preventDefault();
-            var data = window.Misc.formToJson( e.target );
-
-            console.log(data);
-        },
-
         // Modal confirm
         onCreateSession: function (e) {
             e.preventDefault();
             var data = window.Misc.formToJson( e.target );
-
+            _.extend(data, {codigo_mentoria_masiva: this.$mentoria_masiva});
 
             var _this = this;
 
@@ -222,49 +216,50 @@ app || (app = {});
                     }),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
-                        // _this.projectModel.save(data, {wait: true, patch: true,
-                        //     success: function (model, resp) {
-                        //         // complete proccess
-                        //         window.Misc.removeSpinner({
-                        //             'wrap': _this.$el,
-                        //             'direct': false
-                        //         });
 
-                        //         // response success or error
-                        //         var type = resp.success ? 'success' : 'alert',
-                        //             text = resp.success ?
-                        //                 (resp.message !== undefined ? resp.message : '...')
-                        //                 : resp.errors;
+                        $.ajax({
+                            url: window.Misc.urlFull(Route.route('mentorias.sesiones.store')),
+                            type: 'POST',
+                            data: data,
+                            beforeSend: function() {
+                                // _this.$inputName.val('');
+                                window.Misc.setSpinner( $('#form-create-calendar-event') );
+                            }
+                        })
+                        .success (function (data, textStatus, jqXHR ) {
 
-                        //         if( _.isObject( resp.errors ) ){
+                            window.Misc.removeSpinner({
+                                'wrap': $('#form-create-calendar-event'),
+                                'direct': false
+                            });
+            
+                            const text = data.success ? data.message : data.errors;
+                            const type = data.success ? 'success' : 'alert';
+            
+                            var config = {
+                                'text': text,
+                                'type': type
+                            };
+            
+                            _.extend( _this.configAlert, config );
+            
+                            window.Misc.showAlertBox( _this.configAlert );
+            
+                        })
+                        .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+                            const text = 'Contacte con el administrador';
+                            const type = 'alert';
+            
+                            var config = {
+                                'text': text,
+                                'type': type
+                            };
+            
+                            _.extend( _this.configAlert, config );
+            
+                            window.Misc.showAlertBox( _this.configAlert );
+                        });
 
-                        //             var listError = '<ul>';
-
-                        //             $.each(resp.errors, function(field, item) {
-                        //                     listError += '<li>'+ item[0] +'</li>';
-                        //             });
-                        //             listError += '</ul>';
-
-                        //             text = listError;
-                        //         }
-
-                        //         var config = {
-                        //             'text': text,
-                        //             'type': type
-                        //         }
-                        //         confCrop =  $.extend({}, _this.configAlert, config);
-
-                        //         //complete proccess
-                        //         if( resp.success !== undefined ){
-                        //             if( resp.success ){
-                        //                 window.Misc.showAlertBox( confCrop );
-                        //                 _this.projectsListTable.ajax.reload( null, false );
-                        //             }else{
-                        //                 window.Misc.showAlertBox( confCrop );
-                        //             }
-                        //         }
-                        //     }
-                        // });
                     }
                 }
             });

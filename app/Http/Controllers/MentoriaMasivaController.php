@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use SendEmail, TuProyecto, Log, DB, Auth, Datatables;
+use SendEmail, TuProyecto, Log, DB, Auth, Datatables, Lang;
 use App\Models\Core\TemaMentoria,
     App\Models\Core\Estado,
     App\Models\Core\Asesoria,
@@ -11,7 +11,10 @@ use App\Models\Core\TemaMentoria,
     App\Models\Param\TerminosCondiciones,
     App\Models\Aprende\AsesoriaInstitucion,
     App\Models\Core\Entidad,
-    App\Models\Core\MentoriaMasiva;
+    App\Models\Core\MentoriaMasiva,
+    App\Models\Core\TipoEventoCalendario,
+    App\Models\Core\Evento,
+    App\Models\Core\EventoInstitucion;
 
 
 class MentoriaMasivaController extends Controller
@@ -355,4 +358,103 @@ class MentoriaMasivaController extends Controller
 
         return view('mentor.mentoria-masiva.list');
     }
+
+    /**
+	 * almacena sesiones o eventos de mentoria
+	 *
+	 * @param  Request  $request
+	 * @return Response
+	 */
+	public function storeSessions(Request $request)
+	{
+		//dd('en store', $request->get('fecha_inicio'), $request->get('fecha_fin') );
+		if ($request->ajax()) {
+			// $data = $request->all();
+
+            //obtener tipo calendario
+			$typeEvenCalendar = TipoEventoCalendario::getCalendarInstitution($request->codigo_tipo_evento);
+
+			if(!$typeEvenCalendar instanceof TipoEventoCalendario) {
+				$message = "EL tipo de evento no es válido";
+				Log::error(sprintf('%s:%s', 'EventoController store',$message));
+				return response()->json(['success' => false, 'errors' => $message]);
+			}
+
+            // bien hasta aqui
+            //
+            //
+            //
+
+            $mentoriaMasiva = MentoriaMasiva::find($request->codigo_mentoria_masiva);
+            $codigos_asesorias = explode(",", $mentoriaMasiva->codigos_asesorias);
+
+            foreach ($codigos_asesorias as $key => $codigo_asesoria) {
+                $asesoria = Asesoria::find($codigo_asesoria);
+
+                DB::beginTransaction();
+                try {
+			        $event = new Evento;
+                    $event->fill($request->all());
+                    $event->codigo_calendario = $typeEvenCalendar->codigo_calendario;
+                    $event->codigo_usuario    = $mentoriaMasiva->usuario->codigo_usuario; //este codigo_usuario es del mentor
+                    $event->codigo_estado     = Estado::getState('active');
+                    $event->privacidad_evento = false;
+                    $event->codigo_tema_principal_evento = $request->has('codigo_tema_principal_evento')
+                                                            ? (int) $request->codigo_tema_principal_evento : null;
+
+                    $event->url_evento = slugtp($event->nombre_evento, 'core.evento', 'url_evento');
+
+                    // Date start event
+                    if($request->has('fecha_inicio') && !empty($request->fecha_inicio)) {
+                        list($date, $time)          = explode(' ', $request->fecha_inicio);
+                        $event->fecha_evento        = $date;
+                        $event->hora_inicio_evento  = $time;
+                    }
+
+                    // Date end event
+                    if($request->has('fecha_fin') && !empty($request->fecha_fin)) {
+                        list($date, $time) = explode(' ', $request->fecha_fin);
+                        $event->fecha_fin_evento = $date;
+                        $event->hora_fin_evento  = $time;
+                    }
+
+                    $event->asistencia_evento = false;
+                    $event->save();
+
+
+                    $eventInstitution = new EventoInstitucion;
+                    $eventInstitution->codigo_evento = $event->codigo_evento;
+                    $eventInstitution->codigo_tipo_evento_calendario = $typeEvenCalendar->codigo_tipo_evento_calendario;
+                    $eventInstitution->codigo_institucion = session('institution')->codigo_institucion;
+                    $eventInstitution->codigo_estado = Estado::getState('active');
+                    $eventInstitution->save();
+
+                    // bien hasta aqui
+                    //
+                    //
+                    //
+
+                    if ($codigo_asesoria != 0) {
+                        Evento::createMentoring($event, $asesoria->usuario->codigo_usuario, $codigo_asesoria, $request->all());
+                    }
+
+                    // confirmacion de mentoría
+                    // $eventMen = Evento::find($event->codigo_evento);
+                    Evento::confirmMentoring($event);
+
+                    // Commit Transaction
+                    DB::commit();
+
+                }catch(\Exception $e){
+                    DB::rollback();
+                    Log::error(sprintf('%s:%s', 'MentoriaMasivaController storeSessions', $e->getMessage()));
+                    return response()->json(['success' => false, 'errors' => Lang::get('tuproyecto.exception')]);
+                }
+            }
+
+            return response()->json(['success' => true, 'message' => 'Se han creado las sesiones satisfactoriamente']);
+
+		}
+		abort(404);
+	}
 }

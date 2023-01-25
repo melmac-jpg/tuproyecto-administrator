@@ -22,6 +22,9 @@ return [
 		]
 	],
 
+	'exception' => 'Ha ocurrido un error inesperado por favor recarga tu navegador.',
+
+
   // Mentorias
   'mentoring' => [
 	'subjectApplicationProcess' => 'Solicitud de proceso de acompañamiento',

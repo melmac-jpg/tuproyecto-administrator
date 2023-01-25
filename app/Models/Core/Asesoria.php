@@ -216,4 +216,9 @@ class Asesoria extends Model
 	{
 		return $this->belongsToMany('App\Models\Core\Adjunto', 'core.adjunto_asesoria', 'codigo_asesoria', 'codigo_adjunto')->where('codigo_estado', '=', Estado::getState('active'));
 	}
+
+	public function usuario ()
+	{
+		return $this->hasOne('App\Models\Seguridad\Usuario', 'codigo_usuario', 'codigo_usuario');
+	}
 }
