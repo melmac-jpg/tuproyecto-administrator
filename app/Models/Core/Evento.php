@@ -8,7 +8,13 @@ use App\Models\Seguridad\Usuario;
 use DateTime;
 use DB, Validator, Auth;
 
-use App\Models\Core\ClaseTipoEvento, App\Models\Seguridad\Modulo;
+use	App\Models\Aprende\Mentoria,
+	App\Models\Core\Estado,
+	App\Models\Core\TemaPrincipalEvento,
+	App\Models\Seguridad\Modulo,
+    App\Models\Aprende\MentoriaInstitucion,
+	App\Models\Core\ClaseTipoEvento,
+	App\Models\Aprende\ObjetivoMentoria;
 use TuProyecto;
 
 class Evento extends BaseModel
@@ -405,6 +411,77 @@ class Evento extends BaseModel
 			'event' => $eventData,
 			'institution' => session('institution')->codigo_institucion,
 		]);
+	}
+
+	/**
+	 * @param Event $evento
+	 * @param int $codigo_usuario del emprendedor
+	 * @param int $codigo_asesoria
+	 * @param array $data contiene datos del formulario de creación
+	 * 				de sesión masiva
+	 * @return void
+	 */
+	public static function createMentoring(Evento $event, $codigo_usuario, $codigo_asesoria, array $request)
+	{
+
+		DB::beginTransaction();
+		try {
+
+			$event->codigo_estado = Estado::getState('confirm');
+			$event->save();
+
+			$mentoring = new Mentoria;
+			$mentoring->codigo_usuario 		 = $codigo_usuario; //este codigo_usuario es del emprendedor
+			$mentoring->codigo_estado 		 = Estado::getState('pending');
+			$mentoring->descripcion_mentoria = $request['descripcion_evento'];
+			$mentoring->fecha_mentoria 		 = date('Y-m-d');
+			$mentoring->hora_mentoria 		 = date('H:i:s');
+			$mentoring->codigo_evento 		 = $event->codigo_evento;
+			$mentoring->seg_codigo_usuario 	 = $event->codigo_usuario;
+			$mentoring->codigo_asesoria 	 = $codigo_asesoria;
+			$mentoring->save();
+
+			$mentoringInstitution = new MentoriaInstitucion;
+			$mentoringInstitution->codigo_mentoria	  = $mentoring->codigo_mentoria;
+			$mentoringInstitution->codigo_institucion = session('institution')->codigo_institucion;
+			$mentoringInstitution->codigo_estado 	  = Estado::getState('active');
+			$mentoringInstitution->save();
+
+			$themeEvent = TemaPrincipalEvento::find($request['codigo_tema_principal_evento']);
+
+			$omentoring = new ObjetivoMentoria;
+			$omentoring->codigo_estado 		= Estado::getState('active');
+			$omentoring->codigo_mentoria 	= $mentoring->codigo_mentoria;
+			$omentoring->descripcion_objetivo_mentoria = $themeEvent->nombre_tema_principal_evento;
+			$omentoring->save();
+			// Commit Transaction
+			DB::commit();
+			\Log::info('La solicitud ha sido agendada');
+			return;
+		} catch (\Exception $e) {
+			DB::rollback();
+			\Log::error(sprintf('%s:%s', 'Evento createMentoring', $e->getMessage()));
+			throw new \Exception($e->getMessage());
+		}
+	}
+
+	/**
+	 * @param Evento $evento
+	 * @return void
+	 */
+	public static function confirmMentoring(Evento $event)
+	{
+		$mentoring = Mentoria::getMentoringEvent($event->codigo_evento);
+		if($mentoring instanceof Mentoria) {
+			$mentoring->codigo_estado = Estado::getState('active');
+			$mentoring->save();
+
+			$event->codigo_estado = Estado::getState('confirmed');
+			$event->save();
+
+			return;
+		}
+		throw new \Exception('Mentoring not found');
 	}
 
 	public function institutions ()

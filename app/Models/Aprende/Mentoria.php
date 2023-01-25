@@ -18,6 +18,15 @@ class Mentoria extends Model {
 
 	public $timestamps = false;
 
+	public static function getMentoringEvent($event) {
+		return Mentoria::select('mentoria.*','mi.codigo_institucion')
+							->where('mentoria.codigo_evento', '=', $event)
+							->join('aprende.mentoria_institucion as mi', 'mentoria.codigo_mentoria', '=', 'mi.codigo_mentoria')
+							->whereNotIn('mentoria.codigo_estado', [ Estado::getState('removed')] )
+							->orderBy('mentoria.codigo_evento','desc')
+							->first();
+    }
+
     /**
 	 * Defining Relations
 	*/
