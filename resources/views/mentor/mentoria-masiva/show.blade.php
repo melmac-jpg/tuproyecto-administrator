@@ -124,14 +124,14 @@
 			<div class="col-md-12">
 				<label for="codigo_tema_principal_evento">Tema Principal del Evento</label>
 				<select
-					class="form-control"
+					class="form-control choice-select-autocomplete"
+					data-ajax--url="{{ route('mentorias.gettemassesionlist') }}"
+					data-placeholder="Seleccione..."
 					id="codigo_tema_principal_evento"
 					name="codigo_tema_principal_evento"
 					placeholder="Seleccione"
 					required
 					>
-					<option value="1"  selected>Financiero</option>
-
 				</select>
 			</div>
 		</div>
