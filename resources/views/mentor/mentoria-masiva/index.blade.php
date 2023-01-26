@@ -169,7 +169,7 @@
 			</div>
 			<div class="x_content ">
 				<h4>3. Confirma entidades:</h4>
-				<div id="users-search-toggle" class="well">
+				<div id="confirm-entities" class="well">
 					{{-- {!! Form::open(array('route' => null, 'id' => 'form-user', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!} --}}
 					<div class="row">
 						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
