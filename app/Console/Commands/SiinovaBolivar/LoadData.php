@@ -164,6 +164,7 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                                     $log['usuario'] = "Se crea el usuario";
 
                                 }else {
+
                                     DB::rollback();
                                     $log['usuario'] = "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
                                     $history[] = [
@@ -200,11 +201,10 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                                 ->where('usuario_institucion.codigo_institucion', '=', ID_INSTITUTION)
                                 ->first();
 
-                                $id_entity = $validate_entity->codigo_usuario;
-
                                 if (!$validate_entity) {
                                     $response = CargaEntidad::store($codigo_usuario, $data_entity, ID_INSTITUTION);
                                 }else {
+                                    $id_entity = $validate_entity->codigo_usuario;
                                     $response = CargaEntidad::update($id_entity, $data_entity);
                                 }
 
@@ -389,109 +389,228 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                 $data_survey[6325][13733][13727] = trim($resul['nombre_integrante_4']);
                 $data_survey[6325][13733][13728] = trim($resul['telefono_integrante_4']);
                 $data_survey[6325][13733][13729] = trim($resul['correo_integrante_4']);
-             /* $data_survey[6326]['integrante_5']['nomnbre'] = trim($resul['nombre_integrante_5']);
-                $data_survey[6326]['integrante_5']['telefono'] = trim($resul['telefono_integrante_5']);
-                $data_survey[6326]['integrante_5']['correo'] = trim($resul['correo_integrante_5']);
-                $data_survey[6326]['integrante_6']['nomnbre'] = trim($resul['nombre_integrante_6']);
-                $data_survey[6326]['integrante_6']['telefono'] = trim($resul['telefono_integrante_6']);
-                $data_survey[6326]['integrante_6']['correo'] = trim($resul['correo_integrante_6']);
-                $data_survey[6326]['integrante_7']['nomnbre'] = trim($resul['nombre_integrante_7']);
-                $data_survey[6326]['integrante_7']['telefono'] = trim($resul['telefono_integrante_7']);
-                $data_survey[6326]['integrante_7']['correo'] = trim($resul['correo_integrante_7']);
-                $data_survey[6326]['integrante_8']['nomnbre'] = trim($resul['nombre_integrante_8']);
-                $data_survey[6326]['integrante_8']['telefono'] = trim($resul['telefono_integrante_8']);
-                $data_survey[6326]['integrante_8']['correo'] = trim($resul['correo_integrante_8']);
-                $data_survey[6327]['integrante_9']['nomnbre'] = trim($resul['nombre_integrante_9']);
-                $data_survey[6327]['integrante_9']['telefono'] = trim($resul['telefono_integrante_9']);
-                $data_survey[6327]['integrante_9']['correo'] = trim($resul['correo_integrante_9']);
-                $data_survey[6327]['integrante_10']['nomnbre'] = trim($resul['nombre_integrante_10']);
-                $data_survey[6327]['integrante_10']['telefono'] = trim($resul['telefono_integrante_10']);
-                $data_survey[6327]['integrante_10']['correo'] = trim($resul['correo_integrante_10']);
- */
+                $data_survey[6326][13737][13734] = trim($resul['nombre_integrante_5']);
+                $data_survey[6326][13737][13735] = trim($resul['telefono_integrante_5']);
+                $data_survey[6326][13737][13736] = trim($resul['correo_integrante_5']);
+                $data_survey[6326][13738][13734] = trim($resul['nombre_integrante_6']);
+                $data_survey[6326][13738][13735] = trim($resul['telefono_integrante_6']);
+                $data_survey[6326][13738][13736] = trim($resul['correo_integrante_6']);
+                $data_survey[6326][13739][13734] = trim($resul['nombre_integrante_7']);
+                $data_survey[6326][13739][13735] = trim($resul['telefono_integrante_7']);
+                $data_survey[6326][13739][13736] = trim($resul['correo_integrante_7']);
+                $data_survey[6326][13740][13734] = trim($resul['nombre_integrante_8']);
+                $data_survey[6326][13740][13735] = trim($resul['telefono_integrante_8']);
+                $data_survey[6326][13740][13736] = trim($resul['correo_integrante_8']);
+                $data_survey[6327][13744][13741] = trim($resul['nombre_integrante_9']);
+                $data_survey[6327][13744][13742] = trim($resul['telefono_integrante_9']);
+                $data_survey[6327][13744][13743] = trim($resul['correo_integrante_9']);
+                $data_survey[6327][13745][13741] = trim($resul['nombre_integrante_10']);
+                $data_survey[6327][13745][13742] = trim($resul['telefono_integrante_10']);
+                $data_survey[6327][13745][13743] = trim($resul['correo_integrante_10']);
+                //$data_survey[6327][13745][13741] = trim($resul['nombre_integrante_11']);
+                //$data_survey[6327][13745][13742] = trim($resul['telefono_integrante_11']);
+                //$data_survey[6327][13745][13743] = trim($resul['correo_integrante_11']);
+                //$data_survey[6327][13745][13741] = trim($resul['nombre_integrante_12']);
+                //$data_survey[6327][13745][13742] = trim($resul['telefono_integrante_12']);
+                //$data_survey[6327][13745][13743] = trim($resul['correo_integrante_12']);
+
                 if (empty($data_survey[6320])) {
                     Log::info("6320");
                     array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con dirección" . "\n");
                 }
-
+ 
                 if (empty($data_survey[6321])) {
                     Log::info("6321");
                     array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono" . "\n");
                 }
-
+ 
                 if (is_null($data_survey[6322])) {
                     //$data_survey[6323] = "No Registra";
                     array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con red social" . "\n");
                 } elseif ($data_survey[6322] == 13680) {
-
+ 
                     if (empty($data_survey[6323])) {
                         array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con usuario red social" . "\n");
                     }
                 }
-
+ 
                 if (is_null($data_survey[6324])) {
                     array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con zodes-municipio" . "\n");
                 }
-
+ 
+ 
                 if (empty($data_survey[6325][13730][13727])) {
                     $data_survey[6325][13730][13727] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 1" . "\n");
                 }
-
+ 
                 if (empty($data_survey[6325][13730][13728])) {
                     $data_survey[6325][13730][13728] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 1" . "\n");
                 }
-
+ 
                 if (empty($data_survey[6325][13730][13729])) {
                     $data_survey[6325][13730][13729] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
                 }
-
+ 
                 if (empty($data_survey[6325][13731][13727])) {
                     $data_survey[6325][13731][13727] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 2" . "\n");
                 }
-
+ 
                 if (empty($data_survey[6325][13731][13728])) {
                     $data_survey[6325][13731][13728] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 2" . "\n");
                 }
-
+ 
                 if (empty($data_survey[6325][13731][13729])) {
                     $data_survey[6325][13731][13729] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 2" . "\n");
                 }
-
+ 
                 if (empty($data_survey[6325][13732][13727])) {
                     $data_survey[6325][13732][13727] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 3" . "\n");
                 }
-
+ 
+ 
                 if (empty($data_survey[6325][13732][13728])) {
                     $data_survey[6325][13732][13728] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 3" . "\n");
                 }
-
+ 
                 if (empty($data_survey[6325][13732][13729])) {
                     $data_survey[6325][13732][13729] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 3" . "\n");
                 }
-
+ 
+ 
                 if (empty($data_survey[6325][13733][13727])) {
                     $data_survey[6325][13733][13727] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 4" . "\n");
                 }
-
+ 
+ 
                 if (empty($data_survey[6325][13733][13728])) {
                     $data_survey[6325][13733][13728] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 4" . "\n");
                 }
-
+ 
+ 
                 if (empty($data_survey[6325][13733][13729])) {
                     $data_survey[6325][13733][13729] = 'No Registra';
-                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 4" . "\n");
                 }
-
+ 
+ 
+                if (empty($data_survey[6326][13737][13734])) {
+                    $data_survey[6326][13737][13734] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 5" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6326][13737][13735])) {
+                    $data_survey[6326][13737][13735] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 5" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6326][13737][13736])) {
+                    $data_survey[6326][13737][13736] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 5" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6326][13738][13734])) {
+                    $data_survey[6326][13738][13734] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 6" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6326][13738][13735])) {
+                    $data_survey[6326][13738][13735] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 6" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6326][13738][13736])) {
+                    $data_survey[6326][13738][13736] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 6" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6326][13739][13734])) {
+                    $data_survey[6326][13739][13734] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 7" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6326][13739][13735])) {
+                    $data_survey[6326][13739][13735] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 7" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6326][13739][13736])) {
+                    $data_survey[6326][13739][13736] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 7" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6326][13740][13734])) {
+                    $data_survey[6326][13740][13734] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 8" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6326][13740][13735])) {
+                    $data_survey[6326][13740][13735] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 8" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6326][13740][13736])) {
+                    $data_survey[6326][13740][13736] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 8" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6327][13744][13741])) {
+                    $data_survey[6327][13744][13741] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 9" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6327][13744][13742])) {
+                    $data_survey[6327][13744][13742] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 9" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6327][13744][13743])) {
+                    $data_survey[6327][13744][13743] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 9" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6327][13745][13741])) {
+                    $data_survey[6327][13745][13741] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 10" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6327][13745][13742])) {
+                    $data_survey[6327][13745][13742] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 10" . "\n");
+                }
+ 
+ 
+                if (empty($data_survey[6327][13745][13743])) {
+                    $data_survey[6327][13745][13743] = 'No Registra';
+                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 10" . "\n");
+                }
+ 
                 $this->LogValidateResponses .= implode($history);
 
                 Storage::disk('local')->put("LogSiinova/LoarUserResponses.txt", $this->LogValidateResponses);
