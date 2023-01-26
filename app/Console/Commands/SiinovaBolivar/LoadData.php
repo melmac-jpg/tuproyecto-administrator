@@ -15,7 +15,8 @@ use App\Models\Core\ClaseEmprendimiento,
     App\Models\Param\Institucion;
 
 use App\Console\Commands\LoadUsers\CargaUsuarios,
-    App\Console\Commands\LoadEntities\CargaEntidad;
+    App\Console\Commands\LoadEntities\CargaEntidad,
+    App\Console\Commands\LoadSurvey\CargaEncuesta;
 
     class LoadData extends Command
     {
@@ -66,8 +67,8 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
             define("ID_STAGE", 141); // etapa = inicial
             define("ID_CATEGORY", 742); // categoria = General
             define("ID_CIIU", 99999); // ciuu = No Registra
-            //define("CODIGO_ENCUESTA", 249);
-            //define("CODIGO_CONVOCATORIA", 634);
+            define("ID_SURVEY", 287); // encuesta 287
+            define("ID_ANNOUNCEMENT", 648); //convocatoria 648 bolivar
 
             //$history keep record of actions then, send email
             $history = array();
@@ -224,6 +225,26 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                                 }
                             }
 
+                            //validate responses convocatory for register
+                            $inscription = $this->validateResponsesOfConvocatory($resul);
+
+                            if ($inscription[0]) {
+
+                                //upload of convocatory responses
+                                $data_for_inscription = new \stdClass();
+                                $data_for_inscription->codigo_usuario = $codigo_usuario_entidad;
+                                $data_for_inscription->codigo_encuesta = ID_SURVEY;
+                                $data_for_inscription->codigo_convocatoria = ID_ANNOUNCEMENT;
+                                $data_for_inscription->codigo_institucion = ID_INSTITUTION;
+                                $data_for_inscription->answers_form_convocatory = $inscription[1];
+
+                                CargaEncuesta::store($data_for_inscription);
+
+                                $log['convocatoria'] = 'Se inscribió a la convocatoria';
+                            } else {
+                                $log['convocatoria'] = 'No Se inscribió a la convocatoria por alguna respuesta';
+                            }
+
                             // Send notification to new user
                             $data = [];
                             $data['_inst'] = ID_INSTITUTION;
@@ -332,6 +353,158 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                 }
                 \Log::info("No hay errrores en la validacion...");
                 return;
+        }
+
+        private function validateResponsesOfConvocatory($resul): array
+        {
+            Log::info('Validando datos del formulario de inscripción...');
+
+            $name = ucwords(trim($resul['nombre_usuario']));
+            $first_lastname = ucwords(trim($resul['primer_apellido']));
+            $second_lastname = ucwords(trim($resul['segundo_apellido']));
+
+            $history = array();
+            // foreach($results as $key => $resul){
+                //user data
+                //$data_user[codigo_pregunta] = respuesta_usuario
+                $data_survey = [];
+                $data_survey[6319] = $name . " " . $first_lastname . " " . $second_lastname;
+                $data_survey[6320] = trim($resul['direccion']);
+                $data_survey[6321] = trim($resul['celular']);
+                $data_survey[6322] = $this->getIdOption($resul['red_social'], 2);
+                $data_survey[6323] = trim($resul['usuario_red_social']);
+                $data_survey[6324] = $this->getIdOption($resul['zodes_municipio'], 3);
+                //6325 pregunta integrantes 1-4
+                //13730 integrante 1 columna
+                //13727 nombre fila
+                $data_survey[6325][13730][13727] = trim($resul['nombre_integrante_1']);
+                $data_survey[6325][13730][13728] = trim($resul['telefono_integrante_1']);
+                $data_survey[6325][13730][13729] = trim($resul['correo_integrante_1']);
+                $data_survey[6325][13731][13727] = trim($resul['nombre_integrante_2']);
+                $data_survey[6325][13731][13728] = trim($resul['telefono_integrante_2']);
+                $data_survey[6325][13731][13729] = trim($resul['correo_integrante_2']);
+                $data_survey[6325][13732][13727] = trim($resul['nombre_integrante_3']);
+                $data_survey[6325][13732][13728] = trim($resul['telefono_integrante_3']);
+                $data_survey[6325][13732][13729] = trim($resul['correo_integrante_3']);
+                $data_survey[6325][13733][13727] = trim($resul['nombre_integrante_4']);
+                $data_survey[6325][13733][13728] = trim($resul['telefono_integrante_4']);
+                $data_survey[6325][13733][13729] = trim($resul['correo_integrante_4']);
+             /* $data_survey[6326]['integrante_5']['nomnbre'] = trim($resul['nombre_integrante_5']);
+                $data_survey[6326]['integrante_5']['telefono'] = trim($resul['telefono_integrante_5']);
+                $data_survey[6326]['integrante_5']['correo'] = trim($resul['correo_integrante_5']);
+                $data_survey[6326]['integrante_6']['nomnbre'] = trim($resul['nombre_integrante_6']);
+                $data_survey[6326]['integrante_6']['telefono'] = trim($resul['telefono_integrante_6']);
+                $data_survey[6326]['integrante_6']['correo'] = trim($resul['correo_integrante_6']);
+                $data_survey[6326]['integrante_7']['nomnbre'] = trim($resul['nombre_integrante_7']);
+                $data_survey[6326]['integrante_7']['telefono'] = trim($resul['telefono_integrante_7']);
+                $data_survey[6326]['integrante_7']['correo'] = trim($resul['correo_integrante_7']);
+                $data_survey[6326]['integrante_8']['nomnbre'] = trim($resul['nombre_integrante_8']);
+                $data_survey[6326]['integrante_8']['telefono'] = trim($resul['telefono_integrante_8']);
+                $data_survey[6326]['integrante_8']['correo'] = trim($resul['correo_integrante_8']);
+                $data_survey[6327]['integrante_9']['nomnbre'] = trim($resul['nombre_integrante_9']);
+                $data_survey[6327]['integrante_9']['telefono'] = trim($resul['telefono_integrante_9']);
+                $data_survey[6327]['integrante_9']['correo'] = trim($resul['correo_integrante_9']);
+                $data_survey[6327]['integrante_10']['nomnbre'] = trim($resul['nombre_integrante_10']);
+                $data_survey[6327]['integrante_10']['telefono'] = trim($resul['telefono_integrante_10']);
+                $data_survey[6327]['integrante_10']['correo'] = trim($resul['correo_integrante_10']);
+ */
+                if (empty($data_survey[6320])) {
+                    Log::info("6320");
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con dirección" . "\n");
+                }
+
+                if (empty($data_survey[6321])) {
+                    Log::info("6321");
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono" . "\n");
+                }
+
+                if (is_null($data_survey[6322])) {
+                    //$data_survey[6323] = "No Registra";
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con red social" . "\n");
+                } elseif ($data_survey[6322] == 13680) {
+
+                    if (empty($data_survey[6323])) {
+                        array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con usuario red social" . "\n");
+                    }
+                }
+
+                if (is_null($data_survey[6324])) {
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con zodes-municipio" . "\n");
+                }
+
+                if (empty($data_survey[6325][13730][13727])) {
+                    $data_survey[6325][13730][13727] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 1" . "\n");
+                }
+
+                if (empty($data_survey[6325][13730][13728])) {
+                    $data_survey[6325][13730][13728] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 1" . "\n");
+                }
+
+                if (empty($data_survey[6325][13730][13729])) {
+                    $data_survey[6325][13730][13729] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                }
+
+                if (empty($data_survey[6325][13731][13727])) {
+                    $data_survey[6325][13731][13727] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                }
+
+                if (empty($data_survey[6325][13731][13728])) {
+                    $data_survey[6325][13731][13728] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                }
+
+                if (empty($data_survey[6325][13731][13729])) {
+                    $data_survey[6325][13731][13729] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                }
+
+                if (empty($data_survey[6325][13732][13727])) {
+                    $data_survey[6325][13732][13727] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                }
+
+                if (empty($data_survey[6325][13732][13728])) {
+                    $data_survey[6325][13732][13728] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                }
+
+                if (empty($data_survey[6325][13732][13729])) {
+                    $data_survey[6325][13732][13729] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                }
+
+                if (empty($data_survey[6325][13733][13727])) {
+                    $data_survey[6325][13733][13727] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                }
+
+                if (empty($data_survey[6325][13733][13728])) {
+                    $data_survey[6325][13733][13728] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                }
+
+                if (empty($data_survey[6325][13733][13729])) {
+                    $data_survey[6325][13733][13729] = 'No Registra';
+                    array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 1" . "\n");
+                }
+
+                $this->LogValidateResponses .= implode($history);
+
+                Storage::disk('local')->put("LogSiinova/LoarUserResponses.txt", $this->LogValidateResponses);
+
+                \Log::info("Finaliza la validacion de datos formulario de convocatoria...");
+
+                if (count($history) > 0) {
+                    \Log::info("Hay datos erroneas en plantilla excel...");
+                    return [ false, $data_survey ];
+                }
+                \Log::info("No hay errrores en la validacion de datos formulario de convocatoria...");
+                return [ true, $data_survey ];
+            // }
         }
 
         //get id from option

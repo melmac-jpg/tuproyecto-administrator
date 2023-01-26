@@ -146,6 +146,9 @@ class CargaEntidad
      */
     public static function update($id_entity, $data_entity = [])
     {
+        $id_user = Entidad::query()
+                    ->where('codigo_usuario', $id_entity)
+                    ->first();
 
         Usuario::where('codigo_usuario', $id_entity)
         ->update(['nombre_usuario'              => $data_entity['nombre_usuario'],
@@ -169,6 +172,8 @@ class CargaEntidad
             ]);
 
         Log::info("Se actualiza la entidad...");
+        $message = "Se actualiza la entidad: " . $data_entity['nombre_usuario'];
 
+        return [true, $message, $id_user->codigo_usuario];
     }
 }

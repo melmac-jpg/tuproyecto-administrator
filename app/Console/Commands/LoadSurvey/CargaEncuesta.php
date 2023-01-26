@@ -78,7 +78,7 @@ class CargaEncuesta
                     $userSurvey->codigo_estado = Estado::getState('active');
                     $userSurvey->fecha_usuario_encuesta = date('Y-m-d');
                     $userSurvey->hora_usuario_encuesta = date('H:i:s');
-                    $userSurvey->save();
+                    //$userSurvey->save();
                 }
 
                 if(!$userSurvey instanceof UsuarioEncuesta) {
@@ -258,22 +258,27 @@ class CargaEncuesta
 
                         //por ahora no se utiliza éste método
                         case PreguntaEncuesta::getType('matriz'):
-                            // Y-Axis
-                            $choices = $question->choices()->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
-                                                            ->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))
-                                                            ->get();
 
-                            // X-Axis
+                            // Y-Axis
                             $fields = $question->choices()
                                                 ->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
-                                                ->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))
+                                                ->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))
+                                                ->orderBy('codigo_opcion_encuesta','asc')
                                                 ->get();
-                            
-                            dd($question->codigo_pregunta_encuesta);
+
+                            // X-Axis
+                            $choices = $question->choices()
+                                                ->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+                                                ->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))
+                                                ->orderBy('codigo_opcion_encuesta','asc')
+                                                ->get();
+
                             $answersMatriz = [];
-                            /*foreach ($choices as $choice) {
+                            foreach ($choices as $choice) {
                                 foreach ($fields as $field) {
-                                    if( $request->has(sprintf("pregunta_%s_opcion_%s_campo_%s", $question->codigo_pregunta_encuesta, $choice->codigo_opcion_encuesta, $field->codigo_opcion_encuesta)) ) {
+                                    //if( $data->has(sprintf("pregunta_%s_opcion_%s_campo_%s", $question->codigo_pregunta_encuesta, $choice->codigo_opcion_encuesta, $field->codigo_opcion_encuesta)) ) {
+                                    Log::info($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta]);
+                                        if(!empty($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta])) {
 
                                         $answer = RespuestaEncuesta::where('codigo_usuario', $user->codigo_usuario)
                                                                         ->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
@@ -281,25 +286,33 @@ class CargaEncuesta
                                                                         ->where('cor_codigo_opcion_encuesta', $field->codigo_opcion_encuesta)
                                                                         ->where('codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta)
                                                                         ->first();
+
                                         if(!$answer instanceof RespuestaEncuesta) {
                                             $answer = new RespuestaEncuesta;
                                             $answer->codigo_usuario_encuesta = $userSurvey->codigo_usuario_encuesta;
                                             $answer->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
                                             $answer->codigo_usuario = $user->codigo_usuario;
-                                            $answer->codigo_opcion_encuesta = $choice->codigo_opcion_encuesta;
-                                            $answer->cor_codigo_opcion_encuesta = $field->codigo_opcion_encuesta;
+                                            $answer->codigo_opcion_encuesta = $field->codigo_opcion_encuesta;
+                                            Log::info("fila: $answer->codigo_opcion_encuesta");
+                                            $answer->cor_codigo_opcion_encuesta = $choice->codigo_opcion_encuesta;
+                                            Log::info("columna: $answer->cor_codigo_opcion_encuesta");
                                         }
                                         $answer->codigo_estado = Estado::getState('active');
-                                        $answer->texto_respuesta_encuesta = $request->get(sprintf("pregunta_%s_opcion_%s_campo_%s", $question->codigo_pregunta_encuesta, $choice->codigo_opcion_encuesta, $field->codigo_opcion_encuesta));
+                                        $answer->texto_respuesta_encuesta = $data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta];
+                                        Log::info($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta]);
+                                        Log::info("answer->texto_respuesta_encuesta: $answer->texto_respuesta_encuesta");
                                         $answer->periodo_respuesta_encuesta = $question->periodo_pregunta_encuesta;
                                         $answer->fecha_respuesta_encuesta = date('Y-m-d');
                                         $answer->hora_respuesta_encuesta = date('H:i:s');
                                         $answer->save();
 
                                         $answersMatriz["{$choice->codigo_opcion_encuesta}_{$field->codigo_opcion_encuesta}"] = $answer->texto_respuesta_encuesta;
+                                    }else {
+                                        Log::info("else");
+                                        die;
                                     }
                                 }
-                            }*/
+                            }
 
                         break;
                     }
