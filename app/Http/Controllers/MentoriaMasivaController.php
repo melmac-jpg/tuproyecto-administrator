@@ -133,7 +133,9 @@ class MentoriaMasivaController extends Controller
                     $questionInstitution = new AsesoriaInstitucion;
                     $questionInstitution->codigo_asesoria = $asesoria->codigo_asesoria;
                     $questionInstitution->codigo_institucion = session('institution')->codigo_institucion;
-                    $questionInstitution->codigo_estado = Estado::getState('pending');
+
+                    //codigo_estado = activo para que el mentor no tenga que aceptar proceso de mentoria
+                    $questionInstitution->codigo_estado = Estado::getState('active');
                     $questionInstitution->save();
 
                     //guarda codigo_asesoria de asesorias creadas
@@ -217,17 +219,18 @@ class MentoriaMasivaController extends Controller
             $mentoriaMasiva->save();
 
             $response = [ 'success' => true, 'message' => 'Se han creado las asesorías correctamente'];
+            
+            //send email to mentor
+            $data = [];
+            $data['_template'] = 'emails.mentoring.requestprocessmassive';
+            $data['_inst'] = session('institution')->codigo_institucion;
+            $data['_subject'] = transtp('mentoring.subjectApplicationProcess');
+            $data['_to'] = $user_mentoring->correo_electronico;
+            $data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
+            $data['_history'] = $history;
+            SendEmail::notification($data);
         }
 
-        //send email to mentor
-        $data = [];
-        $data['_template'] = 'emails.mentoring.requestprocessmassive';
-        $data['_inst'] = session('institution')->codigo_institucion;
-        $data['_subject'] = transtp('mentoring.subjectApplicationProcess');
-        $data['_to'] = $user_mentoring->correo_electronico;
-        $data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
-        $data['_history'] = $history;
-        SendEmail::notification($data);
 
         return response()->json($response);
     }
