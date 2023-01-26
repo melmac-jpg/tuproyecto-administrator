@@ -140,7 +140,7 @@ class CargaUsuarios
         {
 
             Usuario::where('codigo_usuario', '=', $codigo_usuario)
-            ->update(['nombre_usuario'              => $data_entity['nombre_usuario'],
+            ->update(['nombre_usuario'              => $data_user['nombre_usuario'],
                     'fecha_nacimiento_usuario'      => $data_user['fecha_nacimiento'],
                     'telefono_usuario'              => $data_user['movil'],
                     'tipo_identificacion_usuario'   => $data_user['tipo_identificacion'] ,
@@ -155,6 +155,8 @@ class CargaUsuarios
                         'segundo_apellido_persona'  => $data_user['segundo_apellido'],
                 ]);
 
+                Log::info($codigo_usuario);
+                Log::info('***********************');
         }
 
         Log::info("Se actualiza el usuario...");
