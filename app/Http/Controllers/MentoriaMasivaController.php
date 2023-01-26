@@ -81,7 +81,6 @@ class MentoriaMasivaController extends Controller
                 abort(404);
             }
 
-            //
 
             // validation if mentor have mentoring active with the same project
             $validationMentoring = Asesoria::join('aprende.asesoria_institucion', 'asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
@@ -93,7 +92,7 @@ class MentoriaMasivaController extends Controller
 
             if($validationMentoring instanceof Asesoria){
                 // return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
-                array_push($history, "- El mentor <b>$user_mentoring->nombre_usuario</b> tiene una asesoría activa con el proyecto <b>$entity->nombre_usuario</b>." . "\n");
+                array_push($history, "- El mentor $user_mentoring->nombre_usuario ya tiene una asesoría activa con el proyecto $entity->nombre_usuario." . "\n");
                 continue;
             }
 
@@ -204,13 +203,21 @@ class MentoriaMasivaController extends Controller
                 abort(404);
             }
         }
-        
-        $codigos_asesorias = implode(",", $codigos_asesorias);
-        $mentoriaMasiva = new MentoriaMasiva;
-        $mentoriaMasiva->codigos_asesorias    = $codigos_asesorias;
-        $mentoriaMasiva->seg_codigo_usuario = $user_mentoring->codigo_usuario;
-        $mentoriaMasiva->codigo_institucion = session('institution')->codigo_institucion;
-        $mentoriaMasiva->save();
+
+        $response = [ 'success' => false, 'errors' => 'Los proyectos seleccionados ya tienen asesorías activas con el mentor'];
+
+        //si por lo menos un proyecto no tiene asesoría activa entonces
+        //su codigo_asesoria se guardará en codigos_asesorias
+        if (count($codigos_asesorias) > 0) {
+            $codigos_asesorias = implode(",", $codigos_asesorias);
+            $mentoriaMasiva = new MentoriaMasiva;
+            $mentoriaMasiva->codigos_asesorias    = $codigos_asesorias;
+            $mentoriaMasiva->seg_codigo_usuario = $user_mentoring->codigo_usuario;
+            $mentoriaMasiva->codigo_institucion = session('institution')->codigo_institucion;
+            $mentoriaMasiva->save();
+
+            $response = [ 'success' => true, 'message' => 'Se han creado las asesorías correctamente'];
+        }
 
         //send email to mentor
         $data = [];
@@ -219,18 +226,10 @@ class MentoriaMasivaController extends Controller
         $data['_subject'] = transtp('mentoring.subjectApplicationProcess');
         $data['_to'] = $user_mentoring->correo_electronico;
         $data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
-        // $data['_url_action'] = sprintf("/%s/%s", 'mentoria/preguntas/aceptar', TuProyecto::encryptSrcParams([$asesoria->codigo_asesoria]));
-        // $data['_requesting'] = ucwords(strtolower($user->nombre_usuario));
-        // $data['_entity'] = ucwords(strtolower($entity->nombre_usuario));
         $data['_history'] = $history;
-        // $data['_desc'] = $asesoria->descripcion_asesoria;
         SendEmail::notification($data);
 
-        $mentoring = new \stdClass();
-        $mentoring->success = true;
-        $mentoring->message = 'Se han creado las asesorías correctamente.';
-
-        return response()->json($mentoring);
+        return response()->json($response);
     }
 
     /**

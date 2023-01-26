@@ -39592,8 +39592,6 @@ app || (app = {});
             }).success (function (data, textStatus, jqXHR ) {
                 const text = data.success ? data.message : data.errors;
                 const type = data.success ? 'success' : 'alert';
-                console.log('success');
-
                 var config = {
                     'text': text,
                     'type': type
@@ -39614,8 +39612,7 @@ app || (app = {});
 
 
             }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-                console.log('error');
-                const text = 'Contacte con el administrador';
+                const text = data.errors ? 'Contacte con el administrador' : data.errors;
                 const type = 'alert';
 
                 var config = {
