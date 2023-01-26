@@ -69,6 +69,7 @@ class CargaEncuesta
                                                 ->where('id_recurso', $resource->resource)
                                                 ->where('codigo_estado', Estado::getState('active'))
                                                 ->first();
+
                 if(!$userSurvey instanceof UsuarioEncuesta) {
                     $userSurvey = new UsuarioEncuesta;
                     $userSurvey->codigo_encuesta = $survey->codigo_encuesta;
@@ -78,7 +79,7 @@ class CargaEncuesta
                     $userSurvey->codigo_estado = Estado::getState('active');
                     $userSurvey->fecha_usuario_encuesta = date('Y-m-d');
                     $userSurvey->hora_usuario_encuesta = date('H:i:s');
-                    //$userSurvey->save();
+                    $userSurvey->save();
                 }
 
                 if(!$userSurvey instanceof UsuarioEncuesta) {
