@@ -26,11 +26,9 @@ class CargaUsuarios
     public static function store($data_user, $data_require = []): Usuario
     {
         try {
-
             // Validate unique nickname
             $username = TuProyecto::unwantedCharacters($data_user['nombre_usuario']);
             $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
-
             $user = new Usuario;
             $user->correo_electronico = $data_user['correo_electronico'];
             $user->codigo_estado = Estado::getState('active');
