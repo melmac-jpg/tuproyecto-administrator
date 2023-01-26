@@ -154,11 +154,7 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
 
                                 if (!$user_identification instanceof Usuario) {
 
-                                    // Validate unique nickname
-                                    $username = TuProyecto::unwantedCharacters($data_user['nombre_usuario']);
-                                    $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
-
-                                    $user = CargaUsuarios::store($data_user, $data_require, $usernickname);
+                                    $user = CargaUsuarios::store($data_user, $data_require);
                                     $codigo_usuario = $user->codigo_usuario;
                                     $password = $user->password;
                                     $log['usuario'] = "Se crea el usuario";
