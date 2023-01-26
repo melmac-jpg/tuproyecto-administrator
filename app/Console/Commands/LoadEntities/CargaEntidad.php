@@ -149,11 +149,11 @@ class CargaEntidad
                     ->where('codigo_usuario', $id_entity)
                     ->first();
 
-        Usuario::where('codigo_usuario', $id_entity)
+        Usuario::where('codigo_usuario', '=', $id_entity)
         ->update(['nombre_usuario'              => $data_entity['nombre_usuario'],
                 'identificacion_usuario'        => $data_entity['identificacion_usuario'],
 
-                /* 'biografia_usuario'             => $data_entity['biografia_usuario'],
+                /* 'biografia_usuario'          => $data_entity['biografia_usuario'],
                 'telefono_usuario'              => $data_entity['telefono_usuario'],
                 'numero_whatsapp'               => $data_entity['numero_whatsapp'],
                 'tipo_identificacion_usuario'   => $data_entity['codigo_tipo_identificacion'] ,
@@ -162,8 +162,8 @@ class CargaEntidad
                 'pagina_web_usuario'            => $data_entity['pagina_web_usuario'], */
             ]);
 
-        Entidad::where('codigo_usuario', $id_entity)
-        ->update(['codigo_tipo_sociedad'              => $data_entity['codigo_tipo_sociedad'],
+        Entidad::where('codigo_usuario', '=', $id_entity)
+        ->update(['codigo_tipo_sociedad'             => $data_entity['codigo_tipo_sociedad'],
                 'cubrimiento_entidad'               => $data_entity['cubrimiento_entidad'],
                 /* 'pagina_web_usuario'                => $data_entity['pagina_web_usuario'],
                 'numero_whatsapp'                   => $data_entity['numero_whatsapp'],

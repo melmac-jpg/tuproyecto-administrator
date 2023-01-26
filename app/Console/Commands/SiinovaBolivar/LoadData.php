@@ -179,8 +179,9 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
 
                                 //update user
                                 $codigo_usuario = $user->codigo_usuario;
+                                $password = str_random(8);
 
-                                CargaUsuarios::update($data_user, $data_require, $codigo_usuario);
+                                CargaUsuarios::update($data_user, $data_require, $codigo_usuario, $password);
                                 $log['usuario'] = "Se actualiza el usuario";
 
                             }
