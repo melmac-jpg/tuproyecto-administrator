@@ -23,12 +23,14 @@ class CargaUsuarios
      * @param  array $data_user
      * @return Usuario
      */
-    public static function store($data_user, $data_require = [], $usernickname): Usuario
+    public static function store($data_user, $data_require = []): Usuario
     {
         try {
+
             // Validate unique nickname
             $username = TuProyecto::unwantedCharacters($data_user['nombre_usuario']);
             $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
+
             $user = new Usuario;
             $user->correo_electronico = $data_user['correo_electronico'];
             $user->codigo_estado = Estado::getState('active');
@@ -140,7 +142,7 @@ class CargaUsuarios
         {
 
             Usuario::where('codigo_usuario', '=', $codigo_usuario)
-            ->update(['nombre_usuario'              => $data_user['nombre_usuario'],
+            ->update(['nombre_usuario'              => "hola",//$data_user['nombre_usuario'],
                     'fecha_nacimiento_usuario'      => $data_user['fecha_nacimiento'],
                     'telefono_usuario'              => $data_user['movil'],
                     'tipo_identificacion_usuario'   => $data_user['tipo_identificacion'] ,
