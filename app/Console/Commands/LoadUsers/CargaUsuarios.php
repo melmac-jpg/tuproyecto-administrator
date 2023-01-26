@@ -52,6 +52,7 @@ class CargaUsuarios
 
             $password = str_random(8);
             $user->password = Hash::make($password);
+            $user->nickname_usuario = $usernickname;
             $user->save();
 
             $user->password = $password;
