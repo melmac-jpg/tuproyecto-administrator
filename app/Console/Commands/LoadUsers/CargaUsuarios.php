@@ -137,22 +137,22 @@ class CargaUsuarios
             $data_require['tipo_identificacion'] == true && $data_user['numero_identificacion'] == true && $data_require['sexo'] == true &&
             $data_require['primer_apellido'] == true && $data_require['segundo_apellido'])
         {
-Log::info("codigo usuario es:  $codigo_usuario");
+
             Usuario::where('codigo_usuario', '=', $codigo_usuario)
-            ->update(['nombre_usuario'              => 'prueba nombre',//$data_entity['nombre_usuario'],
-                    'fecha_nacimiento_usuario' => $data_user['fecha_nacimiento'],
-                    'telefono_usuario' => $data_user['movil'],
-                    'tipo_identificacion_usuario' => $data_user['tipo_identificacion'] ,
-                    'identificacion_usuario' => $data_user['numero_identificacion'],
-                    'codigo_ciudad' => $data_user['ciudad_nacimiento'],
-                    'password' => Hash::make($password),
+            ->update(['nombre_usuario'              => $data_entity['nombre_usuario'],
+                    'fecha_nacimiento_usuario'      => $data_user['fecha_nacimiento'],
+                    'telefono_usuario'              => $data_user['movil'],
+                    'tipo_identificacion_usuario'   => $data_user['tipo_identificacion'] ,
+                    'identificacion_usuario'        => $data_user['numero_identificacion'],
+                    'codigo_ciudad'                 => $data_user['ciudad_nacimiento'],
+                    'password'                      => Hash::make($password),
                 ]);
 
             Persona::where('codigo_usuario', '=', $codigo_usuario)
-                ->update(['genero_persona' => $data_user['sexo'],
-                        'primer_apellido_persona' => $data_user['primer_apellido'],
-                        'segundo_apellido_persona' => $data_user['segundo_apellido'],
-                        ]);
+                ->update(['genero_persona'          => $data_user['sexo'],
+                        'primer_apellido_persona'   => $data_user['primer_apellido'],
+                        'segundo_apellido_persona'  => $data_user['segundo_apellido'],
+                ]);
 
         }
 
