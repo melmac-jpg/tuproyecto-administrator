@@ -35761,28 +35761,18 @@ app || (app = {});
                 mentor : this.mentor
             }
 
-            $.post(document.url + Route.route('mentorias.masivas.store'), data, function(resp) {
-                // window.Misc.setSpinner( this.$el );
+            window.Misc.setSpinner( $('#confirm-entities') );
 
-                 // console.log('mentorin ', _this.mentoringSessionModel)
-                 /*_this.mentoringSessionModel.set({
-                         hour: fieldDurationHourMentoring,
-                         minutes: fieldDurationMinutesMentoring,
-                     })*/
-                  console.log(resp);
-                //  const text = resp.success ? resp.message : resp.errors;
-                //  const type = resp.success ? 'success' : 'alert';
 
-                //  var config = {
-                //      'text': text,
-                //      'type': type
-                //  };
+            $.post(document.url + Route.route('mentorias.masivas.store'), data,function(resp) {
 
-                //  _.extend( _this.configAlert, config );
-
-                //  window.Misc.showAlertBox( _this.configAlert );
-
+                // console.log();
             }).success (function (data, textStatus, jqXHR ) {
+                window.Misc.removeSpinner({
+                    'wrap': $('#confirm-entities'),
+                    'direct': false
+                });
+
                 const text = data.success ? data.message : data.errors;
                 const type = data.success ? 'success' : 'alert';
                 var config = {
@@ -35805,7 +35795,7 @@ app || (app = {});
 
 
             }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-                const text = data.errors ? 'Contacte con el administrador' : data.errors;
+                const text = 'Contacte con el administrador';
                 const type = 'alert';
 
                 var config = {
