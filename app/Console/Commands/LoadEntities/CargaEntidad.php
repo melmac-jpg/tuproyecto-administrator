@@ -31,7 +31,6 @@ class CargaEntidad
     public static function store($id_user, $data_entity = [], $id_institution)
     {
         try {
-
             //User
             $user = new Usuario;
             $user->codigo_estado = Estado::getState('active');
