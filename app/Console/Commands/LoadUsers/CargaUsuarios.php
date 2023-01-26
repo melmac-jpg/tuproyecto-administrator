@@ -125,32 +125,30 @@ class CargaUsuarios
     /**
      * actualiza usuario
      * @param  array $data_user
-     * @return int $codigo_usuario
+     * @return string $password
      */
-    public static function update($data_user, $data_require, $id_user)
+    public static function update($data_user, $data_require, $id_user, $password)
     {
 
-        //Log::info($data_user);
+        Log::info($password);
         $codigo_usuario = $id_user;
-        $password = str_random(8);
-        $password = Hash::make($password);
 
         if ($data_require['nombre_usuario'] == true && $data_require['fecha_nacimiento'] == true && $data_require['movil'] == true &&
             $data_require['tipo_identificacion'] == true && $data_user['numero_identificacion'] == true && $data_require['sexo'] == true &&
             $data_require['primer_apellido'] == true && $data_require['segundo_apellido'])
         {
+Log::info("codigo usuario es:  $codigo_usuario");
+            Usuario::where('codigo_usuario', '=', $codigo_usuario)
+            ->update(['nombre_usuario'              => 'prueba nombre',//$data_entity['nombre_usuario'],
+                    'fecha_nacimiento_usuario' => $data_user['fecha_nacimiento'],
+                    'telefono_usuario' => $data_user['movil'],
+                    'tipo_identificacion_usuario' => $data_user['tipo_identificacion'] ,
+                    'identificacion_usuario' => $data_user['numero_identificacion'],
+                    'codigo_ciudad' => $data_user['ciudad_nacimiento'],
+                    'password' => Hash::make($password),
+                ]);
 
-            Usuario::where('codigo_usuario', $codigo_usuario)
-                ->update(['nombre_usuario' => $data_user['nombre_usuario'],
-                        'fecha_nacimiento_usuario' => $data_user['fecha_nacimiento'],
-                        'telefono_usuario' => $data_user['movil'],
-                        'tipo_identificacion_usuario' => $data_user['tipo_identificacion'] ,
-                        'identificacion_usuario' => $data_user['numero_identificacion'],
-                        'codigo_ciudad' => $data_user['ciudad_nacimiento'],
-                        'password' => $password
-                    ]);
-
-            Persona::where('codigo_usuario', $codigo_usuario)
+            Persona::where('codigo_usuario', '=', $codigo_usuario)
                 ->update(['genero_persona' => $data_user['sexo'],
                         'primer_apellido_persona' => $data_user['primer_apellido'],
                         'segundo_apellido_persona' => $data_user['segundo_apellido'],
