@@ -39649,6 +39649,7 @@ app || (app = {});
                     correo_electronico: response.correo_electronico,
                     codigo_tipo_asesoria: data.codigo_tipo_asesoria
                 }
+                _this.mentor = [];
                 _this.mentor.push(dat);
                 console.log(_this.mentor);
 
