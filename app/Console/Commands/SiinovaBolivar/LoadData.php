@@ -83,6 +83,7 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                 $log['usuario']      = '';
                 $log['entidad']      = '';
                 $log['convocatoria'] = '';
+                $log['evaluacion'] = '';
 
                 foreach($results as $key => $resul){
                     Log::info('Registrando...');
@@ -244,6 +245,24 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
 
                             //validate responses convocatory for register
                             $evaluation = $this->validateResponsesEvaluation($resul);
+
+                            if ($evaluation[0]) {
+
+                                //upload of convocatory responses
+                                $data_for_evaluation = new \stdClass();
+                                $data_for_evaluation->codigo_usuario = $codigo_usuario_entidad;
+                                $data_for_evaluation->codigo_encuesta = ID_SURVEY;
+                                $data_for_evaluation->codigo_convocatoria = ID_ANNOUNCEMENT;
+                                $data_for_evaluation->codigo_institucion = ID_INSTITUTION;
+                                $data_for_evaluation->answers_form_convocatory = $inscription[1];
+
+                                //CargaEncuesta::store($data_for_inscription);
+
+                                $log['evaluacion'] = 'Se efectua la evaluación';
+                            } else {
+                                $log['evaluacion'] = 'No se efectua la evaluación';
+                            }
+
 
                             // Send notification to new user
                             $data = [];
