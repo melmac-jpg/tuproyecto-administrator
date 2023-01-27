@@ -443,7 +443,7 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                 if (is_null($data_survey[6322])) {
                     //$data_survey[6323] = "No Registra";
                     array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con red social" . "\n");
-                } elseif ($data_survey[6322] == 13680) {
+                } elseif ($data_survey[6322] != 13680) {
 
                     if (empty($data_survey[6323])) {
                         array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con usuario red social" . "\n");
