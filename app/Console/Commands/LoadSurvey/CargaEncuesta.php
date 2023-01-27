@@ -278,7 +278,7 @@ class CargaEncuesta
                             foreach ($choices as $choice) {
                                 foreach ($fields as $field) {
                                     //if( $data->has(sprintf("pregunta_%s_opcion_%s_campo_%s", $question->codigo_pregunta_encuesta, $choice->codigo_opcion_encuesta, $field->codigo_opcion_encuesta)) ) {
-                                    Log::info($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta]);
+                                    //Log::info($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta]);
                                         if(!empty($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta])) {
 
                                         $answer = RespuestaEncuesta::where('codigo_usuario', $user->codigo_usuario)
@@ -294,23 +294,20 @@ class CargaEncuesta
                                             $answer->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
                                             $answer->codigo_usuario = $user->codigo_usuario;
                                             $answer->codigo_opcion_encuesta = $field->codigo_opcion_encuesta;
-                                            Log::info("fila: $answer->codigo_opcion_encuesta");
+                                            //Log::info("fila: $answer->codigo_opcion_encuesta");
                                             $answer->cor_codigo_opcion_encuesta = $choice->codigo_opcion_encuesta;
-                                            Log::info("columna: $answer->cor_codigo_opcion_encuesta");
+                                            //Log::info("columna: $answer->cor_codigo_opcion_encuesta");
                                         }
                                         $answer->codigo_estado = Estado::getState('active');
                                         $answer->texto_respuesta_encuesta = $data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta];
-                                        Log::info($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta]);
-                                        Log::info("answer->texto_respuesta_encuesta: $answer->texto_respuesta_encuesta");
+                                        //Log::info($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta]);
+                                        //Log::info("answer->texto_respuesta_encuesta: $answer->texto_respuesta_encuesta");
                                         $answer->periodo_respuesta_encuesta = $question->periodo_pregunta_encuesta;
                                         $answer->fecha_respuesta_encuesta = date('Y-m-d');
                                         $answer->hora_respuesta_encuesta = date('H:i:s');
                                         $answer->save();
 
                                         $answersMatriz["{$choice->codigo_opcion_encuesta}_{$field->codigo_opcion_encuesta}"] = $answer->texto_respuesta_encuesta;
-                                    }else {
-                                        Log::info("else");
-                                        die;
                                     }
                                 }
                             }
