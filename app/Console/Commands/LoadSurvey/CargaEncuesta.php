@@ -22,6 +22,7 @@ use App\Models\Core\Adjunto,
     App\Models\Seguridad\Usuario,
     App\Models\Seguridad\Rol;
 
+
 class CargaEncuesta
 {
     /**
@@ -326,10 +327,12 @@ class CargaEncuesta
                 // custom actions after insert survey
                 $survey->callback($user, $data, $userSurvey);
 
-                if ($data->has_evaluation) {
-				    self::evaluatorAssignment($data, $userSurvey);
-                }
+                //assign evaluator
 
+                if ($data->has_evaluation) {
+				    $id_assignment_jury = self::evaluatorAssignment($data, $userSurvey);
+                    return $id_assignment_jury;
+                }
 
             } catch (\Exception $e){
                 Log::error(sprintf('%s:%s', 'CargaEncuesta store', $e->getMessage()));
@@ -339,7 +342,7 @@ class CargaEncuesta
 
 	}
 
-    private static function evaluatorAssignment($data, $user_survey)
+    private static function evaluatorAssignment($data, $user_survey) : int
     {
         if ($data->email_evaluator) {
             $user = self::getUserMail(['email' => $data->email_evaluator, 'id_institution' => $data->codigo_institucion]);
@@ -403,7 +406,7 @@ class CargaEncuesta
                 // Commit Transaction
                 DB::commit();
                 Log::info("Se ha asigando con éxito al evaluador registrado con correo $data->email_evaluator.'");
-                die;
+                return $assignment_jury->codigo_asignacion_jurado;
             }
             catch(\Exception $e){
                 DB::rollback();
