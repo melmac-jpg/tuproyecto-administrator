@@ -69,6 +69,8 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
             define("ID_CIIU", 99999); // ciuu = No Registra
             define("ID_SURVEY", 287); // encuesta 287
             define("ID_ANNOUNCEMENT", 648); //convocatoria 648 bolivar
+            define("ID_PHASE", 366); // fase registro 366
+            define("EMAIL_EVALUATOR", 'hartuproyecto@gmail.com'); //email del evaluador
 
             //$history keep record of actions then, send email
             $history = array();
@@ -231,9 +233,12 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                                 //upload of convocatory responses
                                 $data_for_inscription = new \stdClass();
                                 $data_for_inscription->codigo_usuario = $codigo_usuario_entidad;
+                                $data_for_inscription->email_evaluator = EMAIL_EVALUATOR;
                                 $data_for_inscription->codigo_encuesta = ID_SURVEY;
                                 $data_for_inscription->codigo_convocatoria = ID_ANNOUNCEMENT;
                                 $data_for_inscription->codigo_institucion = ID_INSTITUTION;
+                                $data_for_inscription->id_phase = ID_PHASE;
+                                $data_for_inscription->has_evaluation = true;
                                 $data_for_inscription->answers_form_convocatory = $inscription[1];
 
                                 CargaEncuesta::store($data_for_inscription);
@@ -246,7 +251,7 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                             //validate responses convocatory for register
                             $evaluation = $this->validateResponsesEvaluation($resul);
 
-                            if ($evaluation[0]) {
+ /*                            if ($evaluation[0]) {
 
                                 //upload of convocatory responses
                                 $data_for_evaluation = new \stdClass();
@@ -261,7 +266,7 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                                 $log['evaluacion'] = 'Se efectua la evaluación';
                             } else {
                                 $log['evaluacion'] = 'No se efectua la evaluación';
-                            }
+                            } */
 
 
                             // Send notification to new user
