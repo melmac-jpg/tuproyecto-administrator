@@ -7,6 +7,7 @@ use TuProyecto, DB, Log;
 use App\Models\Core\Adjunto,
     App\Models\Core\AdjuntoRespuestaEncuesta,
     App\Models\Core\AsignacionEvaluadores,
+    App\Models\Core\AsignacionJurado,
     App\Models\Core\Convocatoria,
     App\Models\Core\Encuesta,
     App\Models\Core\Estado,
@@ -340,7 +341,6 @@ class CargaEncuesta
 
     private static function evaluatorAssignment($data, $user_survey)
     {
-
         if ($data->email_evaluator) {
             $user = self::getUserMail(['email' => $data->email_evaluator, 'id_institution' => $data->codigo_institucion]);
 
@@ -354,161 +354,64 @@ class CargaEncuesta
                 if(!$user instanceof Usuario) {
                     Log::critical("ERROR => No existe evaluador asociado a ese numero de identificación.");
                     die;
+                    }
                 }
-            }
 
             // validate phase
-          /*   $record_phase = RegistroFaseUsuario::query();
-            $record_phase->join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria');
-            $record_phase->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
-            $record_phase->where('registro_fase_usuario.codigo_usuario', '=', $user_survey->codigo_usuario);
-            $record_phase->where('fase.codigo_fase', '=', $data->id_phase);
+            $id_user_record_phase = RegistroFaseUsuario::where('codigo_usuario', '=', $user_survey->codigo_usuario)->orderBy('codigo_registro_fase_usuario', 'desc')->first();
+
+            $record_phase = RegistroFaseUsuario::join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria')
+            ->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase')->find($id_user_record_phase->codigo_registro_fase_usuario);
 
             if(!$record_phase instanceof RegistroFaseUsuario) {
-                Log::critical("ERROR FATAL.");
-            	die;
-            } */
+                Log::critical("FATAL ERROR...");
+                die;
+            }
 
-             // Valid fase
-
-            $id_user_record_phase = RegistroFaseUsuario::where('codigo_usuario', '=', $user_survey->codigo_usuario)->orderBy('codigo_registro_fase_usuario', 'desc')->first();
-Log::info("id_user_record_phase: $id_user_record_phase->codigo_registro_fase_usuario");
-die;
-
-
-             $registroFase = RegistroFaseUsuario::join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria')
-             ->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase')->find($codigo_registro_fase_usuario);
-         Log::info($registroFase);
-         die;
-         if(!$registroFase instanceof RegistroFaseUsuario) {
-             return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-         }
-
-
-        DB::beginTransaction();
-        try {
-                $assignmentJury = AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)
-                    ->where('codigo_registro_fase_usuario', '=', $registroFase->codigo_registro_fase_usuario)
+            DB::beginTransaction();
+            try {
+                $assignment_jury = AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)
+                    ->where('codigo_registro_fase_usuario', '=', $record_phase->codigo_registro_fase_usuario)
                     ->whereIn('codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')])
                     ->first();
 
-                if( ($assignmentJury instanceof AsignacionJurado) && in_array($assignmentJury->codigo_estado, [Estado::getState('active'), Estado::getState('evaluated')]) ) {
-                    DB::rollback();
-                    return response()->json(['success' => false, 'errors' => 'Este jurado ya se encuentra asignado.']);
-                }
-
-                if(!$assignmentJury instanceof AsignacionJurado)
+                if( ($assignment_jury instanceof AsignacionJurado) && in_array($assignment_jury->codigo_estado, [Estado::getState('active'), Estado::getState('evaluated')]))
                 {
-                    $assignmentJury = new AsignacionJurado;
-                    $assignmentJury->codigo_usuario =  $user->codigo_usuario;
-                    $assignmentJury->codigo_registro_fase_usuario = $registroFase->codigo_registro_fase_usuario;
-                    $assignmentJury->asignacion_jurado_virtual = $request->tipo_evaluacion === "0" ? false : true;
+                    DB::rollback();
+                    Log::critical("Este jurado ya se encuentra asignado...");
+                    die;
                 }
 
-                if($request->has('codigo_especialidad') && !empty($request->codigo_especialidad)) {
-                    $assignmentJury->codigo_especialidad = $request->codigo_especialidad;
-                }
-                if($request->has('lugar_evaluacion_jurado') && !empty($request->lugar_evaluacion_jurado)) {
-                    $assignmentJury->lugar_evaluacion_jurado = $request->lugar_evaluacion_jurado;
-                }
-                if($request->has('fecha_evaluacion_jurado') && !empty($request->fecha_evaluacion_jurado)) {
-                    $assignmentJury->fecha_evaluacion_jurado = $request->fecha_evaluacion_jurado;
+                if(!$assignment_jury instanceof AsignacionJurado)
+                {
+                    $assignment_jury = new AsignacionJurado;
+                    $assignment_jury->codigo_usuario =  $user->codigo_usuario;
+                    $assignment_jury->codigo_registro_fase_usuario = $record_phase->codigo_registro_fase_usuario;
+                    $assignment_jury->asignacion_jurado_virtual = true;
                 }
 
-                $assignmentJury->codigo_estado = Estado::getState('active');
-                $assignmentJury->fecha_asignacion_jurado = date('Y-m-d');
-                $assignmentJury->hora_asignacion_jurado = date('H:i:s');
-                $assignmentJury->hora_desarrollo_asignacion = $request->hora_evaluacion;
-                $assignmentJury->save();
+                //$assignment_jury->codigo_especialidad = $request->codigo_especialidad;
 
-                // Prepare response
-                $response = AsignacionJurado::buildAssignment(AsignacionJurado::getDataJury($assignmentJury));
-                $response->success = true;
-                $response->message = 'Asignación realizada con éxito.';
-                switch ($registroFase->codigo_convocatoria) {
-                    case Innpulsa::$program_aldea20:
-                        switch ($registroFase->codigo_fase) {
-                            case Innpulsa::$stage_challenge4_aldea_2020:
-                                    $nameEvaluators = AsignacionJurado::select('usuario.correo_electronico', 'usuario.nombre_usuario', 'lugar_evaluacion_jurado', 'codigo_registro_fase_usuario')
-                                    ->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'asignacion_jurado.codigo_usuario')
-                                    ->where('asignacion_jurado.codigo_registro_fase_usuario', '=', $registroFase->codigo_registro_fase_usuario)
-                                    ->where('asignacion_jurado.codigo_estado', '!=', Estado::getState('removed'))
-                                    ->get();
+                $assignment_jury->lugar_evaluacion_jurado = trim('Virtual');
+                $assignment_jury->fecha_evaluacion_jurado = date('Y-m-d');
+                $assignment_jury->codigo_estado = Estado::getState('evaluated');
+                $assignment_jury->fecha_asignacion_jurado = date('Y-m-d');
+                $assignment_jury->hora_asignacion_jurado = date('H:i:s');
+                $assignment_jury->hora_desarrollo_asignacion = date('H:i:s');
+                $assignment_jury->save();
 
-                                    $finalCount = AsignacionJurado::where('codigo_registro_fase_usuario', '=', $registroFase->codigo_registro_fase_usuario)
-                                    ->where('codigo_estado', '!=', Estado::getState('removed'))
-                                    ->count();
-
-                                    if($finalCount === $registroFase->numero_maximo_evaluadores) {
-                                        $date = TuProyecto::dateFormat($assignmentJury->fecha_evaluacion_jurado, 'complete');
-                                        $objectUrl = 'http://static.tuproyecto.com/documents/asignaciones/Guia+Evaluadores-ALDEA-Conversa+con+expertos.pdf';
-                                        if ($request->tipo_evaluacion === "0") {
-                                            $data = [];
-                                            $data['_template'] = 'emails.program.innpulsa.moment__four__group_disscusion';
-                                            $data['_subject'] = 'Conversatorio Reto 2';
-                                            $data['_date'] = $date;
-                                            $data['_hour'] = $request->hora_evaluacion;
-                                            $data['_register'] = $registroFase->numero_registro_convocatoria;
-                                            $data['_place'] = $assignmentJury->lugar_evaluacion_jurado;
-                                            $data['_modality'] = 'Presencial';
-                                            $data['_inst'] = session('institution')->codigo_institucion;
-                                            $data['_meet'] = null;
-                                            $data['_url_action'] = $objectUrl;
-
-                                            foreach ($nameEvaluators as $evaluator) {
-                                                $data['_to_name'] = ucwords(strtolower($evaluator->user_name));
-                                                $data['_to'] = $evaluator->correo_electronico;
-
-                                                SendEmail::notification($data);
-                                            }
-                                        } else {
-                                            $hour = $request->hora_evaluacion;
-                                            AsignacionJurado::buildConversatoryMeet($registroFase, $assignmentJury, $nameEvaluators, $hour, $date);
-                                        }
-                                    }
-                            break;
-                        }
-                    break;
-                }
-
-                activity()
-                  ->performedOn($assignmentJury)
-                  ->withProperties([
-                    'attributes' => [
-                      'user' => $user->nombre_usuario,
-                      'user_id' => $user->codigo_usuario,
-                      'proyect' => $response->nombre_usuario_proyecto,
-                    ]
-                  ])
-                  ->log('activitylog.assign.evaluator');
-
-                  activity()
-                  ->performedOn($assignmentJury)
-                  ->causedBy($user)
-                  ->withProperties([
-                    'attributes' => [
-                      'user' => $user->nombre_usuario,
-                      'user_id' => $user->codigo_usuario,
-                      'user_responsable' => Auth::user()->nombre_usuario,
-                      'user_id_responsable' => Auth::user()->codigo_usuario,
-                      'proyect' => $response->nombre_usuario_proyecto
-                    ]
-                  ])
-                  ->log('activitylog.assign.received');
-
-
-              // Commit Transaction
+                // Commit Transaction
                 DB::commit();
-                return response()->json($response);
-
-            }catch(\Exception $e){
+                Log::info("Se ha asigando con éxito al evaluador registrado con correo $data->email_evaluator.'");
+                die;
+            }
+            catch(\Exception $e){
                 DB::rollback();
                 Log::error($e->getMessage());
-                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
-        abort(404);
+            abort(404);
+        }
     }
-}
 
     private static function getUserMail(array $filters = [])
 	{
