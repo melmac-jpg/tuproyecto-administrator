@@ -14,9 +14,10 @@ use App\Models\Core\ClaseEmprendimiento,
     App\Models\Seguridad\Usuario,
     App\Models\Param\Institucion;
 
-use App\Console\Commands\LoadUsers\CargaUsuarios,
+use App\Console\Commands\LoadSurvey\CargaEncuesta,
     App\Console\Commands\LoadEntities\CargaEntidad,
-    App\Console\Commands\LoadSurvey\CargaEncuesta;
+    App\Console\Commands\LoadEvaluation\CargaEvaluacion,
+    App\Console\Commands\LoadUsers\CargaUsuarios;
 
     class LoadData extends Command
     {
@@ -241,7 +242,11 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                                 $data_for_inscription->has_evaluation = true;
                                 $data_for_inscription->answers_form_convocatory = $inscription[1];
 
-                                CargaEncuesta::store($data_for_inscription);
+                                if ($data_for_inscription->has_evaluation) {
+                                    $id_assignment_jury = CargaEncuesta::store($data_for_inscription);
+                                }else {
+                                    CargaEncuesta::store($data_for_inscription);
+                                }
 
                                 $log['convocatoria'] = 'Se inscribió a la convocatoria';
                             } else {
@@ -251,22 +256,26 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
                             //validate responses convocatory for register
                             $evaluation = $this->validateResponsesEvaluation($resul);
 
- /*                            if ($evaluation[0]) {
+                            if ($evaluation[0]) {
+
+                                $user_evaluator = $this->getEmailUsuario(EMAIL_EVALUATOR);
 
                                 //upload of convocatory responses
                                 $data_for_evaluation = new \stdClass();
-                                $data_for_evaluation->codigo_usuario = $codigo_usuario_entidad;
-                                $data_for_evaluation->codigo_encuesta = ID_SURVEY;
-                                $data_for_evaluation->codigo_convocatoria = ID_ANNOUNCEMENT;
-                                $data_for_evaluation->codigo_institucion = ID_INSTITUTION;
-                                $data_for_evaluation->answers_form_convocatory = $inscription[1];
+                                $data_for_evaluation->codigo_asignacion_jurado = $id_assignment_jury;
+                                //$data_for_evaluation->codigo_usuario = $codigo_usuario_entidad;
+                                //$data_for_evaluation->codigo_encuesta = ID_SURVEY;
+                                //$data_for_evaluation->codigo_convocatoria = ID_ANNOUNCEMENT;
+                                //$data_for_evaluation->codigo_institucion = ID_INSTITUTION;
+                                $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
+                                $data_for_evaluation->answers_form_evaluation = $evaluation[1];
 
-                                //CargaEncuesta::store($data_for_inscription);
+                                CargaEvaluacion::update($data_for_evaluation);
 
                                 $log['evaluacion'] = 'Se efectua la evaluación';
                             } else {
                                 $log['evaluacion'] = 'No se efectua la evaluación';
-                            } */
+                            }
 
 
                             // Send notification to new user
@@ -634,266 +643,267 @@ use App\Console\Commands\LoadUsers\CargaUsuarios,
         private function validateResponsesEvaluation($resul): array
         {
             Log::info('Validando datos de la evaluación...');
-
+            // the keys would should the codigo_item_evaluacion
             $history = array();
             $data_evaluation= [];
-            $data_evaluation[157] = $this->getIdOption($resul['estado_rues'], 2);
-            $data_evaluation[158] = $this->getIdOption($resul['habilitacion_mipyme'], 2);
-            $data_evaluation[159] = $this->getIdOption($resul['etapa_proyecto'], 2);
-            $data_evaluation[160] = $this->getIdOption($resul['continuidad'], 2);
-            $data_evaluation[161] = $this->getIdOption($resul['foco_paed'], 2);
-            $data_evaluation[162] = $this->getIdOption($resul['inscripcion'], 2);
-            $data_evaluation[163] = $this->getIdOption($resul['cohorte_postulante_1'], 2);
-            $data_evaluation[164] = $this->getIdOption($resul['aprobacion_etrenamiento_1'], 2);
-            $data_evaluation[165] = $this->getIdOption($resul['aprobacion_talleres_1'], 2);
-            $data_evaluation[166] = $this->getIdOption($resul['cohorte_postulante_2'], 2);
-            $data_evaluation[167] = $this->getIdOption($resul['aprobacion_etrenamiento_2'], 2);
-            $data_evaluation[168] = $this->getIdOption($resul['aprobacion_talleres_2'], 2);
-            $data_evaluation[169] = $this->getIdOption($resul['cohorte_postulante_3'], 2);
-            $data_evaluation[170] = $this->getIdOption($resul['aprobacion_etrenamiento_3'], 2);
-            $data_evaluation[171] = $this->getIdOption($resul['aprobacion_talleres_3'], 2);
-            $data_evaluation[172] = $this->getIdOption($resul['cohorte_postulante_4'], 2);
-            $data_evaluation[173] = $this->getIdOption($resul['aprobacion_etrenamiento_4'], 2);
-            $data_evaluation[174] = $this->getIdOption($resul['aprobacion_talleres_4'], 2);
-            $data_evaluation[175] = $this->getIdOption($resul['cohorte_postulante_5'], 2);
-            $data_evaluation[176] = $this->getIdOption($resul['aprobacion_etrenamiento_5'], 2);
-            $data_evaluation[177] = $this->getIdOption($resul['aprobacion_talleres_5'], 2);
-            $data_evaluation[178] = $this->getIdOption($resul['cohorte_postulante_6'], 2);
-            $data_evaluation[179] = $this->getIdOption($resul['aprobacion_etrenamiento_6'], 2);
-            $data_evaluation[180] = $this->getIdOption($resul['aprobacion_talleres_6'], 2);
-            $data_evaluation[181] = $this->getIdOption($resul['cohorte_postulante_7'], 2);
-            $data_evaluation[182] = $this->getIdOption($resul['aprobacion_etrenamiento_7'], 2);
-            $data_evaluation[183] = $this->getIdOption($resul['aprobacion_talleres_7'], 2);
-            $data_evaluation[184] = $this->getIdOption($resul['cohorte_postulante_8'], 2);
-            $data_evaluation[185] = $this->getIdOption($resul['aprobacion_etrenamiento_8'], 2);
-            $data_evaluation[186] = $this->getIdOption($resul['aprobacion_talleres_8'], 2);
-            $data_evaluation[187] = $this->getIdOption($resul['cohorte_postulante_9'], 2);
-            $data_evaluation[188] = $this->getIdOption($resul['aprobacion_etrenamiento_9'], 2);
-            $data_evaluation[189] = $this->getIdOption($resul['aprobacion_talleres_9'], 2);
-            $data_evaluation[190] = $this->getIdOption($resul['cohorte_postulante_10'], 2);
-            $data_evaluation[191] = $this->getIdOption($resul['aprobacion_etrenamiento_10'], 2);
-            $data_evaluation[192] = $this->getIdOption($resul['aprobacion_talleres_10'], 2);
-            $data_evaluation[193] = $this->getIdOption($resul['entrenamiento_especializado_empresa'], 2);
-            $data_evaluation[194] = $this->getIdOption($resul['aprobacion_talleres_empresa'], 2);
-            $data_evaluation[195] = $this->getIdOption($resul['aprobacion_proyecto_empresa'], 2);
-            $data_evaluation[196] = $this->getIdOption($resul['diagnostico_innovacion'], 2);
-            $data_evaluation[197] = $this->getIdOption($resul['puntaje'], 2);
-            $data_evaluation[199] = $this->getIdOption($resul['concepto_evaluador'], 2);
-            $data_evaluation[200] = $this->getIdOption($resul['ejecucion_vaucher'], 2);
+            $data_evaluation[262] = $this->getIdOption($resul['estado_rues'], 2);
+            $data_evaluation[263] = $this->getIdOption($resul['habilitacion_mipyme'], 2);
+            $data_evaluation[264] = $this->getIdOption($resul['etapa_proyecto'], 2);
+            $data_evaluation[265] = $this->getIdOption($resul['continuidad'], 2);
+            $data_evaluation[266] = $this->getIdOption($resul['foco_paed'], 2);
+            $data_evaluation[267] = $this->getIdOption($resul['inscripcion'], 2);
+            $data_evaluation[268] = $this->getIdOption($resul['cohorte_postulante_1'], 2);
+            $data_evaluation[269] = $this->getIdOption($resul['aprobacion_etrenamiento_1'], 2);
+            $data_evaluation[270] = $this->getIdOption($resul['aprobacion_talleres_1'], 2);
+            $data_evaluation[271] = $this->getIdOption($resul['cohorte_postulante_2'], 2);
+            $data_evaluation[272] = $this->getIdOption($resul['aprobacion_etrenamiento_2'], 2);
+            $data_evaluation[273] = $this->getIdOption($resul['aprobacion_talleres_2'], 2);
+            $data_evaluation[274] = $this->getIdOption($resul['cohorte_postulante_3'], 2);
+            $data_evaluation[275] = $this->getIdOption($resul['aprobacion_etrenamiento_3'], 2);
+            $data_evaluation[276] = $this->getIdOption($resul['aprobacion_talleres_3'], 2);
+            $data_evaluation[277] = $this->getIdOption($resul['cohorte_postulante_4'], 2);
+            $data_evaluation[278] = $this->getIdOption($resul['aprobacion_etrenamiento_4'], 2);
+            $data_evaluation[279] = $this->getIdOption($resul['aprobacion_talleres_4'], 2);
+            $data_evaluation[280] = $this->getIdOption($resul['cohorte_postulante_5'], 2);
+            $data_evaluation[281] = $this->getIdOption($resul['aprobacion_etrenamiento_5'], 2);
+            $data_evaluation[282] = $this->getIdOption($resul['aprobacion_talleres_5'], 2);
+            $data_evaluation[283] = $this->getIdOption($resul['cohorte_postulante_6'], 2);
+            $data_evaluation[284] = $this->getIdOption($resul['aprobacion_etrenamiento_6'], 2);
+            $data_evaluation[285] = $this->getIdOption($resul['aprobacion_talleres_6'], 2);
+            $data_evaluation[286] = $this->getIdOption($resul['cohorte_postulante_7'], 2);
+            $data_evaluation[287] = $this->getIdOption($resul['aprobacion_etrenamiento_7'], 2);
+            $data_evaluation[288] = $this->getIdOption($resul['aprobacion_talleres_7'], 2);
+            $data_evaluation[289] = $this->getIdOption($resul['cohorte_postulante_8'], 2);
+            $data_evaluation[290] = $this->getIdOption($resul['aprobacion_etrenamiento_8'], 2);
+            $data_evaluation[291] = $this->getIdOption($resul['aprobacion_talleres_8'], 2);
+            $data_evaluation[292] = $this->getIdOption($resul['cohorte_postulante_9'], 2);
+            $data_evaluation[293] = $this->getIdOption($resul['aprobacion_etrenamiento_9'], 2);
+            $data_evaluation[294] = $this->getIdOption($resul['aprobacion_talleres_9'], 2);
+            $data_evaluation[295] = $this->getIdOption($resul['cohorte_postulante_10'], 2);
+            $data_evaluation[296] = $this->getIdOption($resul['aprobacion_etrenamiento_10'], 2);
+            $data_evaluation[297] = $this->getIdOption($resul['aprobacion_talleres_10'], 2);
+            $data_evaluation[298] = $this->getIdOption($resul['entrenamiento_especializado_empresa'], 2);
+            $data_evaluation[299] = $this->getIdOption($resul['aprobacion_talleres_empresa'], 2);
+            $data_evaluation[300] = $this->getIdOption($resul['aprobacion_proyecto_empresa'], 2);
+            $data_evaluation[301] = $this->getIdOption($resul['diagnostico_innovacion'], 2);
+            $data_evaluation[302] = $this->getIdOption($resul['puntaje'], 2);
+            $data_evaluation[303] = $this->getIdOption($resul['concepto_evaluador'], 2);
+            $data_evaluation[304] = $this->getIdOption($resul['ejecucion_vaucher'], 2);
+            $data_evaluation['comentario'] = trim($resul['observacion']) ? trim($resul['observacion']) : 'Sin Registro';
 
-            if (is_null($data_evaluation[157])) {
-                $data_evaluation[157] = 746; //Sin Registro
+            if (is_null($data_evaluation[262])) {
+                $data_evaluation[262] = 746; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con estado_rues" . "\n");
             }
 
-            if (is_null($data_evaluation[158])) {
-                $data_evaluation[158] = 747; //Sin Registro
+            if (is_null($data_evaluation[263])) {
+                $data_evaluation[263] = 747; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con habilitacion_mipyme" . "\n");
 
             }
 
-            if (is_null($data_evaluation[159])) {
-                $data_evaluation[159] = 748; //Sin Registro
+            if (is_null($data_evaluation[264])) {
+                $data_evaluation[264] = 748; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con etapa_proyecto" . "\n");
             }
 
-            if (is_null($data_evaluation[160])) {
-                $data_evaluation[160] = 749; //Sin Registro
+            if (is_null($data_evaluation[265])) {
+                $data_evaluation[265] = 749; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con continuidad" . "\n");
             }
 
-            if (is_null($data_evaluation[161])) {
-                $data_evaluation[161] = 750; //Sin Registro
+            if (is_null($data_evaluation[266])) {
+                $data_evaluation[266] = 750; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con foco_paed" . "\n");
             }
 
-            if (is_null($data_evaluation[162])) {
-                $data_evaluation[162] = 751; //Sin Registro
+            if (is_null($data_evaluation[267])) {
+                $data_evaluation[267] = 751; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con inscripcion" . "\n");
             }
 
-            if (is_null($data_evaluation[163])) {
-                $data_evaluation[163] = 752; //Sin Registro
+            if (is_null($data_evaluation[268])) {
+                $data_evaluation[268] = 752; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_1" . "\n");
             }
 
-            if (is_null($data_evaluation[164])) {
-                $data_evaluation[164] = 753; //Sin Registro
+            if (is_null($data_evaluation[269])) {
+                $data_evaluation[269] = 753; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_1" . "\n");
             }
 
-            if (is_null($data_evaluation[165])) {
-                $data_evaluation[165] = 754; //Sin Registro
+            if (is_null($data_evaluation[270])) {
+                $data_evaluation[270] = 754; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_1" . "\n");
             }
 
-            if (is_null($data_evaluation[166])) {
-                $data_evaluation[166] = 755; //Sin Registro
+            if (is_null($data_evaluation[271])) {
+                $data_evaluation[271] = 755; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_2" . "\n");
             }
 
-            if (is_null($data_evaluation[167])) {
-                $data_evaluation[167] = 756; //Sin Registro
+            if (is_null($data_evaluation[272])) {
+                $data_evaluation[272] = 756; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_2" . "\n");
             }
 
-            if (is_null($data_evaluation[168])) {
-                $data_evaluation[168] = 757; //Sin Registro
+            if (is_null($data_evaluation[273])) {
+                $data_evaluation[273] = 757; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_2" . "\n");
             }
 
-            if (is_null($data_evaluation[169])) {
-                $data_evaluation[169] = 758; //Sin Registro
+            if (is_null($data_evaluation[274])) {
+                $data_evaluation[274] = 758; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_3" . "\n");
             }
 
-            if (is_null($data_evaluation[170])) {
-                $data_evaluation[170] = 759; //Sin Registro
+            if (is_null($data_evaluation[275])) {
+                $data_evaluation[275] = 759; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_3" . "\n");
             }
 
-            if (is_null($data_evaluation[171])) {
-                $data_evaluation[171] = 760; //Sin Registro
+            if (is_null($data_evaluation[276])) {
+                $data_evaluation[276] = 760; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_3" . "\n");
             }
 
-            if (is_null($data_evaluation[172])) {
-                $data_evaluation[172] = 761; //Sin Registro
+            if (is_null($data_evaluation[277])) {
+                $data_evaluation[277] = 761; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_4" . "\n");
             }
 
-            if (is_null($data_evaluation[173])) {
-                $data_evaluation[173] = 762; //Sin Registro
+            if (is_null($data_evaluation[278])) {
+                $data_evaluation[278] = 762; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_4" . "\n");
             }
 
-            if (is_null($data_evaluation[174])) {
-                $data_evaluation[174] = 763; //Sin Registro
+            if (is_null($data_evaluation[279])) {
+                $data_evaluation[279] = 763; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_4" . "\n");
             }
 
-            if (is_null($data_evaluation[175])) {
-                $data_evaluation[175] = 764; //Sin Registro
+            if (is_null($data_evaluation[280])) {
+                $data_evaluation[280] = 764; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_5" . "\n");
             }
 
-            if (is_null($data_evaluation[176])) {
-                $data_evaluation[176] = 765; //Sin Registro
+            if (is_null($data_evaluation[281])) {
+                $data_evaluation[281] = 765; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_5" . "\n");
             }
 
-            if (is_null($data_evaluation[177])) {
-                $data_evaluation[177] = 766; //Sin Registro
+            if (is_null($data_evaluation[282])) {
+                $data_evaluation[282] = 766; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_5" . "\n");
             }
 
-            if (is_null($data_evaluation[178])) {
-                $data_evaluation[178] = 767; //Sin Registro
+            if (is_null($data_evaluation[283])) {
+                $data_evaluation[283] = 767; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_6" . "\n");
             }
 
-            if (is_null($data_evaluation[179])) {
-                $data_evaluation[179] = 768; //Sin Registro
+            if (is_null($data_evaluation[284])) {
+                $data_evaluation[284] = 768; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_6" . "\n");
             }
 
-            if (is_null($data_evaluation[180])) {
-                $data_evaluation[180] = 769; //Sin Registro
+            if (is_null($data_evaluation[285])) {
+                $data_evaluation[285] = 769; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_6" . "\n");
             }
 
-            if (is_null($data_evaluation[181])) {
-                $data_evaluation[181] = 770; //Sin Registro
+            if (is_null($data_evaluation[286])) {
+                $data_evaluation[286] = 770; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_7" . "\n");
             }
 
-            if (is_null($data_evaluation[182])) {
-                $data_evaluation[182] = 771; //Sin Registro
+            if (is_null($data_evaluation[287])) {
+                $data_evaluation[287] = 771; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_7" . "\n");
             }
 
-            if (is_null($data_evaluation[183])) {
-                $data_evaluation[183] = 772; //Sin Registro
+            if (is_null($data_evaluation[288])) {
+                $data_evaluation[288] = 772; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_7" . "\n");
             }
 
-            if (is_null($data_evaluation[184])) {
-                $data_evaluation[184] = 773; //Sin Registro
+            if (is_null($data_evaluation[289])) {
+                $data_evaluation[289] = 773; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_8" . "\n");
             }
 
-            if (is_null($data_evaluation[185])) {
-                $data_evaluation[185] = 774; //Sin Registro
+            if (is_null($data_evaluation[290])) {
+                $data_evaluation[290] = 774; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_8" . "\n");
             }
 
-            if (is_null($data_evaluation[186])) {
-                $data_evaluation[186] = 775; //Sin Registro
+            if (is_null($data_evaluation[291])) {
+                $data_evaluation[291] = 775; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_8" . "\n");
             }
 
-            if (is_null($data_evaluation[187])) {
-                $data_evaluation[187] = 776; //Sin Registro
+            if (is_null($data_evaluation[292])) {
+                $data_evaluation[292] = 776; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_9" . "\n");
             }
 
-            if (is_null($data_evaluation[188])) {
-                $data_evaluation[188] = 777; //Sin Registro
+            if (is_null($data_evaluation[293])) {
+                $data_evaluation[293] = 777; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_9" . "\n");
             }
 
-            if (is_null($data_evaluation[189])) {
-                $data_evaluation[189] = 778; //Sin Registro
+            if (is_null($data_evaluation[294])) {
+                $data_evaluation[294] = 778; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_9" . "\n");
             }
 
-            if (is_null($data_evaluation[190])) {
-                $data_evaluation[190] = 779; //Sin Registro
+            if (is_null($data_evaluation[295])) {
+                $data_evaluation[295] = 779; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_10" . "\n");
             }
 
-            if (is_null($data_evaluation[191])) {
-                $data_evaluation[191] = 780; //Sin Registro
+            if (is_null($data_evaluation[296])) {
+                $data_evaluation[296] = 780; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_10" . "\n");
             }
 
-            if (is_null($data_evaluation[192])) {
-                $data_evaluation[192] = 781; //Sin Registro
+            if (is_null($data_evaluation[297])) {
+                $data_evaluation[297] = 781; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_10" . "\n");
             }
 
-            if (is_null($data_evaluation[193])) {
-                $data_evaluation[193] = 782; //Sin Registro
+            if (is_null($data_evaluation[298])) {
+                $data_evaluation[298] = 782; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con entrenamiento_especializado_empresa" . "\n");
             }
 
-            if (is_null($data_evaluation[194])) {
-                $data_evaluation[194] = 783; //Sin Registro
+            if (is_null($data_evaluation[299])) {
+                $data_evaluation[299] = 783; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_empresa" . "\n");
             }
 
-            if (is_null($data_evaluation[195])) {
-                $data_evaluation[195] = 784; //Sin Registro
+            if (is_null($data_evaluation[300])) {
+                $data_evaluation[300] = 784; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_proyecto_empresa" . "\n");
             }
 
-            if (is_null($data_evaluation[196])) {
-                $data_evaluation[196] = 785; //Sin Registro
+            if (is_null($data_evaluation[301])) {
+                $data_evaluation[301] = 785; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con diagnostico_innovacion" . "\n");
             }
 
-            if (is_null($data_evaluation[197])) {
-                $data_evaluation[197] = 786; //Sin Registro
+            if (is_null($data_evaluation[302])) {
+                $data_evaluation[302] = 786; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con puntaje" . "\n");
             }
 
-            if (is_null($data_evaluation[199])) {
-                $data_evaluation[199] = 788; //Sin Registro
+            if (is_null($data_evaluation[303])) {
+                $data_evaluation[303] = 788; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con concepto_evaluador" . "\n");
             }
 
-            if (is_null($data_evaluation[200])) {
-                $data_evaluation[200] = 789; //Sin Registro
+            if (is_null($data_evaluation[304])) {
+                $data_evaluation[304] = 789; //Sin Registro
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con ejecucion_vaucher" . "\n");
             }
 
