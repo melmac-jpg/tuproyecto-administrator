@@ -71,7 +71,7 @@ class LoadUsers extends Command
         define("CODIGO_ENCUESTA", 249);
         define("CODIGO_CONVOCATORIA", 634);
         define("ID_PHASE", 366); // fase registro 366
-        define("EMAIL_EVALUATOR", 'hartuproyecto@gmail.com'); //email del evaluador
+        define("EMAIL_EVALUATOR", 'k.urdo@rutanmedellin.org'); //email del evaluador
 
         //$history guarda registro de acciones
         //para luego enviar información por correo
