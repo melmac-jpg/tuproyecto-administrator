@@ -107,9 +107,6 @@ class CargaEvaluacion
                     }
                 }
 
-				//se hace llamado de método con codigo de respuesta
-				//ResultadoEvaluacionEmprendimiento::sendNotificationsOfEvaluation($data, $user_project, $register->codigo_registro_convocatoria);
-
 				// Commit Transaction
 				DB::commit();
                 Log::info("Se ha cargado los datos de evaluación con éxito...");
