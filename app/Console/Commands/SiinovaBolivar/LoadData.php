@@ -264,10 +264,6 @@ use App\Console\Commands\LoadSurvey\CargaEncuesta,
                                 //upload of convocatory responses
                                 $data_for_evaluation = new \stdClass();
                                 $data_for_evaluation->codigo_asignacion_jurado = $id_assignment_jury;
-                                //$data_for_evaluation->codigo_usuario = $codigo_usuario_entidad;
-                                //$data_for_evaluation->codigo_encuesta = ID_SURVEY;
-                                //$data_for_evaluation->codigo_convocatoria = ID_ANNOUNCEMENT;
-                                //$data_for_evaluation->codigo_institucion = ID_INSTITUTION;
                                 $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
                                 $data_for_evaluation->answers_form_evaluation = $evaluation[1];
 
