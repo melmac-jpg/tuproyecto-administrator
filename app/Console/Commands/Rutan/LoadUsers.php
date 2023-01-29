@@ -22,6 +22,7 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\ProfesionPersona,
     App\Models\Core\OcupacionPersona,
     App\Console\Commands\LoadSurvey\CargaEncuesta,
+    App\Console\Commands\LoadEvaluation\CargaEvaluacion,
     App\Console\Commands\LoadUsers\CargaUsuarios;
 
 class LoadUsers extends Command
@@ -41,6 +42,8 @@ class LoadUsers extends Command
     protected $description = 'Cargue de usuarios y entidades de RutaN';
 
     protected $LogValidateResponses = '';
+    protected $LogValidateResponsesEval = '';
+
 
     /**
      * Create a new command instance.
@@ -67,6 +70,8 @@ class LoadUsers extends Command
         define("ID_ROL_USER", 3);
         define("CODIGO_ENCUESTA", 249);
         define("CODIGO_CONVOCATORIA", 634);
+        define("ID_PHASE", 366); // fase registro 366
+        define("EMAIL_EVALUATOR", 'hartuproyecto@gmail.com'); //email del evaluador
 
         //$history guarda registro de acciones
         //para luego enviar información por correo
@@ -153,7 +158,7 @@ class LoadUsers extends Command
                             $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
                             if (!$user_identification instanceof Usuario) {
 
-                                $user = CargaUsuarios::store($data_user, $data_require, $usernickname);
+                                $user = CargaUsuarios::store($data_user, $data_require);
                                 $codigo_usuario = $user->codigo_usuario;
                                 $password = $user->password;
 
@@ -297,13 +302,19 @@ class LoadUsers extends Command
                             //upload of convocatory responses
                             $data_for_inscription = new \stdClass();
                             $data_for_inscription->codigo_usuario = $codigo_usuario_entidad;
+                            $data_for_inscription->email_evaluator = EMAIL_EVALUATOR;
                             $data_for_inscription->codigo_encuesta = CODIGO_ENCUESTA;
                             $data_for_inscription->codigo_convocatoria = CODIGO_CONVOCATORIA;
                             $data_for_inscription->codigo_institucion = ID_INSTITUTION;
+                            $data_for_inscription->id_phase = ID_PHASE;
+                            $data_for_inscription->has_evaluation = true;
                             $data_for_inscription->answers_form_convocatory = $inscription[1];
-                            
 
-                            CargaEncuesta::store($data_for_inscription);
+                            if ($data_for_inscription->has_evaluation) {
+                                $id_assignment_jury = CargaEncuesta::store($data_for_inscription);
+                            }else {
+                                CargaEncuesta::store($data_for_inscription);
+                            }
 
                             // array_push($history, 'Se inscribió a la convocatoria' . "\n");
                             $log['convocatoria'] = 'Se inscribió a la convocatoria';
@@ -314,6 +325,27 @@ class LoadUsers extends Command
                             $log['convocatoria'] = 'No Se inscribió a la convocatoria por alguna respuesta';
                             // Log::info('No Se inscribió a la convocatoria por alguna respuesta');
                         }
+
+                        //validate responses convocatory for register
+                        $evaluation = $this->validateResponsesEvaluation($resul);
+
+                        if ($evaluation[0]) {
+
+                            $user_evaluator = $this->getEmailUsuario(EMAIL_EVALUATOR);
+
+                            //upload of convocatory responses
+                            $data_for_evaluation = new \stdClass();
+                            $data_for_evaluation->codigo_asignacion_jurado = $id_assignment_jury;
+                            $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
+                            $data_for_evaluation->answers_form_evaluation = $evaluation[1];
+
+                            CargaEvaluacion::update($data_for_evaluation);
+
+                            $log['evaluacion'] = 'Se efectua la evaluación';
+                            } else {
+                                $log['evaluacion'] = 'No se efectua la evaluación';
+                            }
+
                         // Send notification to new User
                         $data = [];
                         $data['_inst'] = ID_INSTITUTION;
@@ -1126,5 +1158,63 @@ class LoadUsers extends Command
             return [ true, $data_user ];
 
         // }
+    }
+
+    private function validateResponsesEvaluation($resul): array
+    {
+        Log::info('Validando datos de la evaluación...');
+        // the keys would should the codigo_item_evaluacion
+        $history_evaluation = array();
+        $data_evaluation= [];
+        $data_evaluation[255] = $this->getIdOption($resul['emprendedor_reside_medellin'], 2);
+        $data_evaluation[256] = $this->getIdOption($resul['emprendedor_mayor_edad'], 2);
+        $data_evaluation[257] = $this->getIdOption($resul['base_tecnologica'], 2);
+        $data_evaluation[258] = $this->getIdOption($resul['participo_ruta_emprendimiento'], 2);
+        $data_evaluation[259] = $this->getIdOption($resul['etapa_perfilar'], 2);
+        $data_evaluation[260] = $this->getIdOption($resul['economia_cultural_creativa'], 2);
+        $data_evaluation[261] = $this->getIdOption($resul['camara_comercio_medellin'], 2);
+        $data_evaluation['comentario'] = trim($resul['observaciones']) ? trim($resul['observaciones']) : 'Sin Registro';
+
+        if (is_null($data_evaluation[255])) {
+            array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con emprendedor_reside_medellin" . "\n");
+        }
+
+        if (is_null($data_evaluation[256])) {
+            array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con emprendedor_mayor_edad" . "\n");
+
+        }
+
+        if (is_null($data_evaluation[257])) {
+            array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con base_tecnologica" . "\n");
+        }
+
+        if (is_null($data_evaluation[258])) {
+            array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con participo_ruta_emprendimiento" . "\n");
+        }
+
+        if (is_null($data_evaluation[259])) {
+            array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con etapa_perfilar" . "\n");
+        }
+
+        if (is_null($data_evaluation[260])) {
+            array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con economia_cultural_creativa" . "\n");
+        }
+
+        if (is_null($data_evaluation[261])) {
+            array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con camara_comercio_medellin" . "\n");
+        }
+
+        $this->LogValidateResponsesEval .= implode($history_evaluation);
+
+        Storage::disk('local')->put("LogRutaN/LoadUserEvaluation.txt", $this->LogValidateResponsesEval);
+
+        \Log::info("Finaliza la validacion de datos de la evaluación...");
+
+        if (count($history_evaluation) > 0) {
+            \Log::critical("FATAL ERROR => Faltan datos de la evaluación en la plantilla excel...");
+            return [false, $data_evaluation ];
+        }
+        \Log::info("No se presentan errores en los datos de evaluación, procesando datos......");
+        return [ true, $data_evaluation ];
     }
 }
