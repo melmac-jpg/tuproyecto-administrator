@@ -36,6 +36,7 @@ use App\Console\Commands\LoadSurvey\CargaEncuesta,
         protected $description = 'Cargue de usuarios, entidades, formulario y eveluacion';
 
         protected $LogValidateResponses = '';
+        protected $LogValidateResponsesEval = '';
 
         /**
          * Create a new command instance.
@@ -455,12 +456,11 @@ use App\Console\Commands\LoadSurvey\CargaEncuesta,
                 }
 
                 if (is_null($data_survey[6322])) {
-                    //$data_survey[6323] = "No Registra";
                     array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con red social" . "\n");
                 } elseif ($data_survey[6322] != 13680) {
-
                     if (empty($data_survey[6323])) {
-                        array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con usuario red social" . "\n");
+                        $data_survey[6323] = "Sin Registro";
+                        //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con usuario red social" . "\n");
                     }
                 }
 
@@ -644,7 +644,7 @@ use App\Console\Commands\LoadSurvey\CargaEncuesta,
         {
             Log::info('Validando datos de la evaluación...');
             // the keys would should the codigo_item_evaluacion
-            $history = array();
+            $history_evaluation = array();
             $data_evaluation= [];
             $data_evaluation[262] = $this->getIdOption($resul['estado_rues'], 2);
             $data_evaluation[263] = $this->getIdOption($resul['habilitacion_mipyme'], 2);
@@ -693,227 +693,227 @@ use App\Console\Commands\LoadSurvey\CargaEncuesta,
 
             if (is_null($data_evaluation[262])) {
                 $data_evaluation[262] = 746; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con estado_rues" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con estado_rues" . "\n");
             }
 
             if (is_null($data_evaluation[263])) {
                 $data_evaluation[263] = 747; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con habilitacion_mipyme" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con habilitacion_mipyme" . "\n");
 
             }
 
             if (is_null($data_evaluation[264])) {
                 $data_evaluation[264] = 748; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con etapa_proyecto" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con etapa_proyecto" . "\n");
             }
 
             if (is_null($data_evaluation[265])) {
                 $data_evaluation[265] = 749; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con continuidad" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con continuidad" . "\n");
             }
 
             if (is_null($data_evaluation[266])) {
                 $data_evaluation[266] = 750; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con foco_paed" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con foco_paed" . "\n");
             }
 
             if (is_null($data_evaluation[267])) {
                 $data_evaluation[267] = 751; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con inscripcion" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con inscripcion" . "\n");
             }
 
             if (is_null($data_evaluation[268])) {
                 $data_evaluation[268] = 752; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_1" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_1" . "\n");
             }
 
             if (is_null($data_evaluation[269])) {
                 $data_evaluation[269] = 753; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_1" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_1" . "\n");
             }
 
             if (is_null($data_evaluation[270])) {
                 $data_evaluation[270] = 754; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_1" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_1" . "\n");
             }
 
             if (is_null($data_evaluation[271])) {
                 $data_evaluation[271] = 755; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_2" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_2" . "\n");
             }
 
             if (is_null($data_evaluation[272])) {
                 $data_evaluation[272] = 756; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_2" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_2" . "\n");
             }
 
             if (is_null($data_evaluation[273])) {
                 $data_evaluation[273] = 757; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_2" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_2" . "\n");
             }
 
             if (is_null($data_evaluation[274])) {
                 $data_evaluation[274] = 758; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_3" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_3" . "\n");
             }
 
             if (is_null($data_evaluation[275])) {
                 $data_evaluation[275] = 759; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_3" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_3" . "\n");
             }
 
             if (is_null($data_evaluation[276])) {
                 $data_evaluation[276] = 760; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_3" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_3" . "\n");
             }
 
             if (is_null($data_evaluation[277])) {
                 $data_evaluation[277] = 761; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_4" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_4" . "\n");
             }
 
             if (is_null($data_evaluation[278])) {
                 $data_evaluation[278] = 762; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_4" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_4" . "\n");
             }
 
             if (is_null($data_evaluation[279])) {
                 $data_evaluation[279] = 763; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_4" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_4" . "\n");
             }
 
             if (is_null($data_evaluation[280])) {
                 $data_evaluation[280] = 764; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_5" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_5" . "\n");
             }
 
             if (is_null($data_evaluation[281])) {
                 $data_evaluation[281] = 765; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_5" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_5" . "\n");
             }
 
             if (is_null($data_evaluation[282])) {
                 $data_evaluation[282] = 766; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_5" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_5" . "\n");
             }
 
             if (is_null($data_evaluation[283])) {
                 $data_evaluation[283] = 767; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_6" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_6" . "\n");
             }
 
             if (is_null($data_evaluation[284])) {
                 $data_evaluation[284] = 768; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_6" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_6" . "\n");
             }
 
             if (is_null($data_evaluation[285])) {
                 $data_evaluation[285] = 769; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_6" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_6" . "\n");
             }
 
             if (is_null($data_evaluation[286])) {
                 $data_evaluation[286] = 770; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_7" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_7" . "\n");
             }
 
             if (is_null($data_evaluation[287])) {
                 $data_evaluation[287] = 771; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_7" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_7" . "\n");
             }
 
             if (is_null($data_evaluation[288])) {
                 $data_evaluation[288] = 772; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_7" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_7" . "\n");
             }
 
             if (is_null($data_evaluation[289])) {
                 $data_evaluation[289] = 773; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_8" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_8" . "\n");
             }
 
             if (is_null($data_evaluation[290])) {
                 $data_evaluation[290] = 774; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_8" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_8" . "\n");
             }
 
             if (is_null($data_evaluation[291])) {
                 $data_evaluation[291] = 775; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_8" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_8" . "\n");
             }
 
             if (is_null($data_evaluation[292])) {
                 $data_evaluation[292] = 776; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_9" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_9" . "\n");
             }
 
             if (is_null($data_evaluation[293])) {
                 $data_evaluation[293] = 777; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_9" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_9" . "\n");
             }
 
             if (is_null($data_evaluation[294])) {
                 $data_evaluation[294] = 778; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_9" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_9" . "\n");
             }
 
             if (is_null($data_evaluation[295])) {
                 $data_evaluation[295] = 779; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_10" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con cohorte_postulante_10" . "\n");
             }
 
             if (is_null($data_evaluation[296])) {
                 $data_evaluation[296] = 780; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_10" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_etrenamiento_10" . "\n");
             }
 
             if (is_null($data_evaluation[297])) {
                 $data_evaluation[297] = 781; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_10" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_10" . "\n");
             }
 
             if (is_null($data_evaluation[298])) {
                 $data_evaluation[298] = 782; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con entrenamiento_especializado_empresa" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con entrenamiento_especializado_empresa" . "\n");
             }
 
             if (is_null($data_evaluation[299])) {
                 $data_evaluation[299] = 783; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_empresa" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_empresa" . "\n");
             }
 
             if (is_null($data_evaluation[300])) {
                 $data_evaluation[300] = 784; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_proyecto_empresa" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_proyecto_empresa" . "\n");
             }
 
             if (is_null($data_evaluation[301])) {
                 $data_evaluation[301] = 785; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con diagnostico_innovacion" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con diagnostico_innovacion" . "\n");
             }
 
             if (is_null($data_evaluation[302])) {
                 $data_evaluation[302] = 786; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con puntaje" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con puntaje" . "\n");
             }
 
             if (is_null($data_evaluation[303])) {
                 $data_evaluation[303] = 788; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con concepto_evaluador" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con concepto_evaluador" . "\n");
             }
 
             if (is_null($data_evaluation[304])) {
                 $data_evaluation[304] = 789; //Sin Registro
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con ejecucion_vaucher" . "\n");
+                array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con ejecucion_vaucher" . "\n");
             }
 
-            $this->LogValidateResponses .= implode($history);
+            $this->LogValidateResponsesEval .= implode($history_evaluation);
 
-            Storage::disk('local')->put("LogSiinova/LoadUserEvaluation.txt", $this->LogValidateResponses);
+            Storage::disk('local')->put("LogSiinova/LoadUserEvaluation.txt", $this->LogValidateResponsesEval);
 
             \Log::info("Finaliza la validacion de datos de la evaluación...");
 
-            if (count($history) > 0) {
+            if (count($history_evaluation) > 0) {
                 \Log::warning("Hay datos homologados por \"Sin Registro\" de la plantilla excel, procesando datos...");
                 return [ true, $data_evaluation ];
             }
