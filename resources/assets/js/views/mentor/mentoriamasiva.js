@@ -346,7 +346,20 @@ app || (app = {});
             _this = this;
             console.log(this.entities.length , this.mentor.length);
 
-            if (this.entities.length < 1 || this.mentor.length < 1) return;
+            //alerta para cuando no ha seleccionado mentor o entidad
+            if (this.entities.length < 1) {
+                text = 'Debe seleccionar al menos una entidad';
+                window.Misc.alertDialog({
+                    text: text
+                });
+                return;
+            } else if (this.mentor.length < 1) {
+                text = 'Debe seleccionar un mentor';
+                window.Misc.alertDialog({
+                    text: text
+                });
+                return;
+            }
 
             var data = {
                 data: this.entities,
