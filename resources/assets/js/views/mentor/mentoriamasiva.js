@@ -23,8 +23,6 @@ app || (app = {});
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
-            'click .success': 'onModalConfirm',
-
             'click #delete-mentor': 'onDeleteMentor',
             'change .checkbox_select_entity': 'selectedEntity',
             'click #add_mentorships': 'addMentorships',
@@ -65,9 +63,6 @@ app || (app = {});
          * Render View Element
          */
         render: function() {
-
-            var attributes = {};
-            // this.$el.html( this.template(attributes) );
 
             // Initialize attributes
             this.$projectsListTable = this.$('#projects-list-table');
@@ -174,95 +169,6 @@ app || (app = {});
             this.projectsListTable.ajax.reload();
         },
 
-        // Modal confirm
-        onModalConfirm: function (e) {
-            e.preventDefault();
-            this.projectModel = new app.ProjectModel();
-            this.listenToOnce( this.projectModel, 'request', this.loadSpinner );
-
-            var _this = this,
-                action = $(e.currentTarget).attr('data-action'),
-                project_name = $(e.currentTarget).attr('data-name'),
-                data = {
-                    'codigo_usuario': $(e.currentTarget).attr('data-id'),
-                    'state': $(e.currentTarget).attr('data-state') == window._tp.getState['active'] ? window._tp.getState['inactive'] : window._tp.getState['active'],
-                    'change_state': true
-                };
-
-            if( this.acceptConfirm instanceof Backbone.View ) {
-                this.acceptConfirm.stopListening();
-                this.acceptConfirm.undelegateEvents();
-            }
-
-            this.acceptConfirm = new app.ConfirmWindow({
-                parameters: {
-                    template: this.templateConfirm({
-                        action : action,
-                        project_name: project_name
-                    }),
-                    titleConfirm: "Confirmación",
-                    onConfirm: function () {
-                        _this.projectModel.save(data, {wait: true, patch: true,
-                            success: function (model, resp) {
-                                // complete proccess
-                                window.Misc.removeSpinner({
-                                    'wrap': _this.$el,
-                                    'direct': false
-                                });
-
-                                // response success or error
-                                var type = resp.success ? 'success' : 'alert',
-                                    text = resp.success ?
-                                        (resp.message !== undefined ? resp.message : '...')
-                                        : resp.errors;
-
-                                if( _.isObject( resp.errors ) ){
-
-                                    var listError = '<ul>';
-
-                                    $.each(resp.errors, function(field, item) {
-                                         listError += '<li>'+ item[0] +'</li>';
-                                    });
-                                    listError += '</ul>';
-
-                                    text = listError;
-                                }
-
-                                var config = {
-                                    'text': text,
-                                    'type': type
-                                }
-                                confCrop =  $.extend({}, _this.configAlert, config);
-
-                                //complete proccess
-                                if( resp.success !== undefined ){
-                                    if( resp.success ){
-                                        window.Misc.showAlertBox( confCrop );
-                                        _this.projectsListTable.ajax.reload( null, false );
-                                    }else{
-                                        window.Misc.showAlertBox( confCrop );
-                                    }
-                                }
-                            }
-                        });
-                    }
-                }
-            });
-
-            this.acceptConfirm.render();
-        },
-
-        /**
-         * vista de mentorias masivas creadas
-         * 
-         */
-        // onViewMentoringList: function () {
-        //     e.preventDefault();
-        //     console.log('mentoria massive');
-
-        //     var _this = this;
-        // },
-
         /**
          *  Quitar mentor de la vista
          * @param {target event} e
@@ -306,8 +212,6 @@ app || (app = {});
 
             }
 
-             console.log(this.entities);
-
             // actualiza el elemento HTML con la plantilla
             this.$('.item-entity').html( this.templateItemEntity( this.entities ) );
 
@@ -324,8 +228,6 @@ app || (app = {});
 
             var row = e.currentTarget.id
 
-            console.log('asdf', e.currentTarget, row);
-
             this.entities = this.entities.filter(function(element){
                 return element.row != row;
             })
@@ -335,8 +237,6 @@ app || (app = {});
 
             // actualiza el elemento HTML con la plantilla
             this.$('.item-entity').html( this.templateItemEntity( this.entities ) );
-            //this.projectsListTable.ajax.reload( null, false );
-            console.log(this.entities);
         },
 
         /**
@@ -347,7 +247,6 @@ app || (app = {});
         addMentorships: function(e){
             e.preventDefault();
             _this = this;
-            console.log(this.entities.length , this.mentor.length);
 
             //alerta para cuando no ha seleccionado mentor o entidad
             if (this.entities.length < 1) {
