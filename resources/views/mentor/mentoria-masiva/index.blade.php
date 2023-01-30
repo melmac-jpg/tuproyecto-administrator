@@ -53,8 +53,10 @@
 									id="codigo_tipo_asesoria"
 									class="form-control"
 									required>
-									<option value="">Seleccione...</option>
 									@foreach ($mentorThemes as $type)
+										@if ($loop->first)
+											<option selected value="{{ $type->codigo_tipo_asesoria }}">{{ $type->nombre_tipo_asesoria }}</option>
+										@endif
 										<option value="{{ $type->codigo_tipo_asesoria }}">{{ $type->nombre_tipo_asesoria }}</option>
 									@endforeach
 								</select>
