@@ -296,15 +296,66 @@ class LoadData extends Command
                     }
 
                     $history[] = [
+                        'entidad'       => $log['entidad'],
                         'correo'        => $data_user['correo_electronico'],
                         'usuario'       => $log['usuario'],
-                        'entidad'       => $log['entidad'],
-                        'convocatoria'  => $log['convocatoria']
+                        'convocatoria'  => $log['convocatoria'],
+                        'evaluacion'    => $log['evaluacion']
                     ];
-
             }
 
+            $filename = sprintf('%s_%s.xlsx', 'reporte_cargue usuarios entidades respuestas', date('YmdHms'));
+            $filepath = sprintf('reports/%s/%s', ID_INSTITUTION, $filename);
+
+
+            $file = Excel::create($filename, function($excel) use ($history) {
+                $excel->sheet('Reporte_Cargue_Bolivar', function($sheet)  use($history) {
+                    $sheet->setAllBorders('thin');
+                    $array = array(
+                        'correo',
+                        'usuario',
+                        'entidad',
+                        'convocatoria',
+                        'evaluacion'
+                    );
+
+                    $sheet->rows(array(
+                        $array,
+                    ));
+
+                    foreach ($history as $value) {
+                        $sheet->appendRow([
+                            $value['correo'],
+                            $value['usuario'],
+                            $value['entidad'],
+                            $value['convocatoria'],
+                            $value['evaluacion']
+                        ]);
+                    }
+
+                });
+            })->string('xlsx');
+
+            // Store file to s3
+            Storage::put($filepath, $file, 'public');
+            // File valid
+            if(!Storage::has($filepath)) {
+            throw new \Exception("Error recuperando xls reporte ($filepath).");
+            }
+            // Get url
+            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+
             // Send notification
+            $data = [];
+            $data['_inst'] = ID_INSTITUTION;
+            $data['_to'] = 'hartuproyecto@gmail.com';
+            $data['to_copy'] = 'administracion@tuproyecto.com';
+            $data['_to_name'] = 'BOLIVAR SIINOVA';
+            $data['_subject'] = 'Carga de datos';
+            $data['_template'] = 'emails.user.reportnotification';
+            $data['_fileurl'] = $fileurl;
+
+            SendEmail::notification($data);
 
         });
         \Log::info("Finalizo");
