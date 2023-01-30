@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use SendEmail, TuProyecto, Log, DB, Auth, Datatables, Lang;
+use SendEmail, TuProyecto, Log, DB, Auth, Datatables, Lang, Excel, Storage;
 use App\Models\Core\TemaMentoria,
     App\Models\Core\Estado,
     App\Models\Core\Asesoria,
@@ -454,6 +454,100 @@ class MentoriaMasivaController extends Controller
                     return response()->json(['success' => false, 'errors' => Lang::get('tuproyecto.exception')]);
                 }
             }
+
+             //iniciamos a crear excel
+
+            $dataQuery = Asesoria::select(
+                                        'asesoria.codigo_asesoria',
+                                        'mentoria.codigo_evento as codigo_sesion',
+                                        'fecha_asesoria',
+                                        'usuario_entidad.nombre_usuario as nombre_entidad',
+                                        DB::raw("CONCAT( usuario.nombre_usuario, ' ', p_usuario.primer_apellido_persona ) as nombre_usuario"),
+                                        'usuario.correo_electronico as correo_usuario',
+                                        'mentoria.descripcion_mentoria'
+                                    )
+                                ->join('core.entidad', 'entidad.codigo_entidad', '=', 'asesoria.codigo_entidad')
+                                ->join('seguridad.usuario as usuario_entidad', 'usuario_entidad.codigo_usuario', '=', 'entidad.codigo_usuario')
+                                ->join('seguridad.usuario as usuario', 'usuario.codigo_usuario', '=', 'asesoria.codigo_usuario')
+                                ->join('core.persona as p_usuario', 'usuario.codigo_usuario', '=', 'p_usuario.codigo_usuario')
+                                ->join('aprende.mentoria', 'mentoria.codigo_asesoria', '=', 'asesoria.codigo_asesoria')
+
+                                ->whereIn('asesoria.codigo_asesoria', $codigos_asesorias)
+                                ->get();
+
+            $filename = sprintf('%s.xlsx', 'cargue_desarrollo_sesiones');
+            $filepath = sprintf('reports/%s/%s/%s', session('institution')->codigo_institucion, $mentoriaMasiva->usuario->codigo_usuario, $filename);
+
+            $file = Excel::create($filename, function($excel) use ($dataQuery) {
+                $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
+                    $sheet->setAllBorders('thin');
+                    $array = array(
+                        '# mentoria',
+                        '# sesion',
+                        'Entidad',
+                        'Usuario',
+                        'Correo usuario',
+                        'Fecha mentoria',
+                        'Descripción de la intervención',
+                        'Nombre del Beneficio otorgado',
+                        'Acuerdos/Plan de acción',
+                        'Informacion del emprendimiento',
+                        'Observaciones',
+                        'Duración de la sesión',
+                        'Fases del Proceso ',
+                        '¿Se recomienda para la siguiente etapa?',
+                        'Seguimiento',
+                        'Asignaciónde VOUCHER',
+                    );
+        
+                    $sheet->rows(array(
+                        $array,
+                    ));
+        
+                    foreach ($dataQuery as $value) {
+            
+                        $sheet->appendRow([
+                            $value->codigo_asesoria,
+                            $value->codigo_sesion,
+                            $value->nombre_entidad,
+                            $value->nombre_usuario,
+                            $value->correo_usuario,
+                            $value->fecha_asesoria,
+                            $value->descripcion_mentoria,
+                        ]);
+                    }
+            
+                    $abc = 'A';
+                    for ($n=0; $n<26; $n++) {
+                        $sheet->setWidth(array(
+                            $abc++ => 20,
+                        ));
+                    }
+        
+                });
+            })->string('xlsx');
+
+            //fin creación de excel
+
+            // Store file to s3
+            Storage::put($filepath, $file, 'public');
+            // File valid
+            if(!Storage::has($filepath)) {
+                throw new \Exception("Error recuperando xls reporte general de mentorias ($filepath).");
+            }
+            // Get url
+            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+
+            //send email to mentor
+            $data = [];
+            $data['_template'] = 'emails.mentoring.requestsessionmassive';
+            $data['_inst'] = session('institution')->codigo_institucion;
+            $data['_subject'] = transtp('mentoring.subjectApplicationProcess');
+            $data['_to'] = $mentoriaMasiva->usuario->correo_electronico;
+            $data['_to_name'] = ucwords(strtolower($mentoriaMasiva->usuario->nombre_usuario));
+            $data['_to_name'] = ucwords(strtolower($mentoriaMasiva->usuario->nombre_usuario));
+            $data['_url_action'] = $fileurl;
+            SendEmail::notification($data);
 
             return response()->json(['success' => true, 'message' => 'Se han creado las sesiones satisfactoriamente']);
 
