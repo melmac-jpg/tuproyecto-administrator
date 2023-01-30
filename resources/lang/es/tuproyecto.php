@@ -50,6 +50,9 @@ return [
 		'event' => [
 			'description' => 'Espacio disponible sesión de mentoría.'
 		],
+		'sessionMassive' => [
+			'request' => 'Se ha creado la sesión masiva, puedes descargar el siguiente excel para el desarrollo de cada una.',
+		]
 
     ],
 
