@@ -244,7 +244,10 @@ app || (app = {});
                             _.extend( _this.configAlert, config );
             
                             window.Misc.showAlertBox( _this.configAlert );
-            
+
+                            //se limpia formulario de creacion de sesiones
+                            e.target.reset();
+
                         })
                         .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
                             const text = 'Contacte con el administrador';
