@@ -29861,6 +29861,190 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+* Class ActivitiesLogListView extend of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+	app.ActivitiesLogListView = Backbone.View.extend({
+		tagName: 'ul',
+		className: 'list-activities-log',
+        events: {
+            //
+        },
+		attributes: {
+			'data-srcparams': ''
+		},
+		parameters: {
+			'subject': '',
+			'subject_type': '',
+            'causer': '',
+			'type': 'basic'
+		},
+		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
+
+		/**
+		* Constructor Method
+		*/
+		initialize : function(opts){
+			_.bindAll(this, 'showMore');
+
+			// Extend attributes
+			if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+				_.extend( this.parameters, opts.parameters );
+			}else{
+				_.extend( this.parameters, this.attributes );
+			}
+
+			//Init Attributes
+			this.$elmSpinner = this.$el;
+			this.collection = new window.app.ActivitiesLogList();
+			this.$wrapViewMore = $( this.templateBtnMore() );
+			this.$spinnerActivitiesLog = $('<div>').attr('id','spinner-load-userlikes');
+
+			// Events Listener
+			this.listenTo( this.collection, 'add', this.addOne );
+			this.listenTo( this.collection, 'reset', this.addAll );
+			this.listenTo( this.collection, 'request', this.loadSpinner);
+			this.listenTo( this.collection, 'sync', this.responseServer);
+			this.$wrapViewMore.on( 'click', '.btn-view-more', this.showMore);
+		},
+
+		/*
+		* Render View Element
+		*/
+		render: function(){
+
+			this.$wrapViewMore.hide();
+			this.collection.getFirstPage( {data: {
+				'subject': this.parameters['subject'],
+				'subject_type': this.parameters['subject_type'],
+				'causer': this.parameters['causer'],
+				'type': this.parameters['type']
+			}, reset: true });
+
+			return this;
+		},
+
+		/**
+		* Render view comment by model
+		* @param Object activityLogModel Model instance
+		*/
+		addOne: function (activityLogModel) {
+			var view = new app.ActivityLogItemView( {model: activityLogModel} );
+			this.$el.append( view.render().el );
+		},
+
+		/**
+		* Render all view comment of the collection
+		*/
+		addAll: function () {
+			this.$el.html('');
+			this.collection.forEach( this.addOne, this );
+		},
+
+		/**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+			if( this.collection.state.currentPage >= this.collection.state.lastPage ){
+				this.$elmSpinner = this.$el;
+			}else{
+				this.$elmSpinner = this.$wrapViewMore;
+				this.$spinnerActivitiesLog.appendTo( this.$elmSpinner );
+			}
+
+			window.Misc.setSpinner( this.$elmSpinner );
+		},
+
+		/**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+
+			// complete process
+			window.Misc.removeSpinner({
+				'wrap': this.$elmSpinner,
+				'direct': false
+			});
+
+			if( this.collection.state.currentPage >= this.collection.state.lastPage ){
+				this.$wrapViewMore.hide();
+			}else{
+				this.$wrapViewMore.show();
+			}
+
+		},
+
+		/**
+		* Show more activities log it
+		*/
+		showMore: function (e) {
+			e.preventDefault();
+
+			if( this.collection.hasNextPage() ){
+				this.collection.getNextPage( {
+                    data: {
+    					'subject': this.parameters['subject'],
+    					'subject_type': this.parameters['subject_type'],
+    					'causer': this.parameters['causer'],
+    					'type': this.parameters['type']
+                    }, wait:true
+				});
+			}
+		}
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ActivityLogItemView extend of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ActivityLogItemView = Backbone.View.extend({
+
+        tagName: 'li',
+        template: _.template( ($('#activities-log-tpl').html() || '') ),
+        events: {
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(){
+            //Init Attributes
+
+            //Events Listener
+            this.listenTo( this.model, 'change', this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            return this;
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
 * Class ProgramCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -31736,190 +31920,6 @@ app || (app = {});
 			});
 		}
    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ActivitiesLogListView extend of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-	app.ActivitiesLogListView = Backbone.View.extend({
-		tagName: 'ul',
-		className: 'list-activities-log',
-        events: {
-            //
-        },
-		attributes: {
-			'data-srcparams': ''
-		},
-		parameters: {
-			'subject': '',
-			'subject_type': '',
-            'causer': '',
-			'type': 'basic'
-		},
-		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
-
-		/**
-		* Constructor Method
-		*/
-		initialize : function(opts){
-			_.bindAll(this, 'showMore');
-
-			// Extend attributes
-			if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
-				_.extend( this.parameters, opts.parameters );
-			}else{
-				_.extend( this.parameters, this.attributes );
-			}
-
-			//Init Attributes
-			this.$elmSpinner = this.$el;
-			this.collection = new window.app.ActivitiesLogList();
-			this.$wrapViewMore = $( this.templateBtnMore() );
-			this.$spinnerActivitiesLog = $('<div>').attr('id','spinner-load-userlikes');
-
-			// Events Listener
-			this.listenTo( this.collection, 'add', this.addOne );
-			this.listenTo( this.collection, 'reset', this.addAll );
-			this.listenTo( this.collection, 'request', this.loadSpinner);
-			this.listenTo( this.collection, 'sync', this.responseServer);
-			this.$wrapViewMore.on( 'click', '.btn-view-more', this.showMore);
-		},
-
-		/*
-		* Render View Element
-		*/
-		render: function(){
-
-			this.$wrapViewMore.hide();
-			this.collection.getFirstPage( {data: {
-				'subject': this.parameters['subject'],
-				'subject_type': this.parameters['subject_type'],
-				'causer': this.parameters['causer'],
-				'type': this.parameters['type']
-			}, reset: true });
-
-			return this;
-		},
-
-		/**
-		* Render view comment by model
-		* @param Object activityLogModel Model instance
-		*/
-		addOne: function (activityLogModel) {
-			var view = new app.ActivityLogItemView( {model: activityLogModel} );
-			this.$el.append( view.render().el );
-		},
-
-		/**
-		* Render all view comment of the collection
-		*/
-		addAll: function () {
-			this.$el.html('');
-			this.collection.forEach( this.addOne, this );
-		},
-
-		/**
-		* Load spinner on the request
-		*/
-		loadSpinner: function ( target, xhr, opts ) {
-			if( this.collection.state.currentPage >= this.collection.state.lastPage ){
-				this.$elmSpinner = this.$el;
-			}else{
-				this.$elmSpinner = this.$wrapViewMore;
-				this.$spinnerActivitiesLog.appendTo( this.$elmSpinner );
-			}
-
-			window.Misc.setSpinner( this.$elmSpinner );
-		},
-
-		/**
-		* response of the server
-		*/
-		responseServer: function ( target, resp, opts ) {
-
-			// complete process
-			window.Misc.removeSpinner({
-				'wrap': this.$elmSpinner,
-				'direct': false
-			});
-
-			if( this.collection.state.currentPage >= this.collection.state.lastPage ){
-				this.$wrapViewMore.hide();
-			}else{
-				this.$wrapViewMore.show();
-			}
-
-		},
-
-		/**
-		* Show more activities log it
-		*/
-		showMore: function (e) {
-			e.preventDefault();
-
-			if( this.collection.hasNextPage() ){
-				this.collection.getNextPage( {
-                    data: {
-    					'subject': this.parameters['subject'],
-    					'subject_type': this.parameters['subject_type'],
-    					'causer': this.parameters['causer'],
-    					'type': this.parameters['type']
-                    }, wait:true
-				});
-			}
-		}
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ActivityLogItemView extend of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ActivityLogItemView = Backbone.View.extend({
-
-        tagName: 'li',
-        template: _.template( ($('#activities-log-tpl').html() || '') ),
-        events: {
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(){
-            //Init Attributes
-
-            //Events Listener
-            this.listenTo( this.model, 'change', this.render );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-
-            return this;
-        }
-    });
 
 })(jQuery, this, this.document);
 
@@ -35683,6 +35683,9 @@ app || (app = {});
 
             this.$listEvaluators.html('');
 
+            //limpiamos formulario
+            document.getElementById('form-user').reset();
+
             delete this.entities.codigo_tipo_asesoria;
             delete this.entities.codigo_usuario_mentor;
 
@@ -36815,6 +36818,571 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+* Class BaseMenuView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function  ($, window, document, undefined) {
+
+    app.BaseMenuView = Backbone.View.extend({
+
+        el: '#menu-content',
+        template: _.template( ($('#menu-list-tpl').html() || '') ),
+        events: {
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function ( ) {
+            // Init Attributes
+            this.menuList = new app.MenuList();
+            this.menuSitemapList = new app.MenuList();
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+
+            // Initialize Attributes
+            var attributes = {};
+            this.$el.html( this.template(attributes) );
+
+          // reference to views
+            this.referenceViews();
+        }, 
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+
+            if( this.menuPlatformListView instanceof Backbone.View ) {
+                this.menuPlatformListView.stopListening();
+                this.menuPlatformListView.undelegateEvents();
+            } 
+
+            // Intance and get Data of Menu Platform list view
+            this.menuPlatformListView = new app.MenuPlatformListView( {
+                collection: this.menuList,
+                parameters: {
+                    dataFilter: {} 
+               }
+            } );
+            this.menuPlatformListView.render();
+            this.menuPlatformListView.trigger('getdata');
+            this.menuList.fetch( {data: {'type': 2}, reset:true} );
+
+
+            // if( this.menuSitemapListView instanceof Backbone.View ) {
+            //     this.menuSitemapListView.stopListening();
+            //     this.menuSitemapListView.undelegateEvents();
+            // } 
+
+            // // Intance and get Data of Menu Platform list view
+            // this.menuSitemapListView = new app.MenuSitemapListView( {
+            //     collection: this.menuSitemapList,
+            //     parameters: {
+            //         dataFilter: {} 
+            //    }
+            // } );
+            // this.menuSitemapListView.render();
+            // this.menuSitemapListView.trigger('getdata');
+            // this.menuSitemapList.fetch({data: {'type': 3}, reset:true});
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class MenuHideView extend of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.MenuHideView = Backbone.View.extend({
+
+        el: '#menu-content',
+        template: _.template( ($('#menu-confirm-hide-tpl').html() || '') ),
+        parameters: {
+            'titleConfirm': 'Eliminar Menu'
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'render');   
+            // Init Attributes
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            _this = this;
+            var attributes = {};
+            this.$el.find('.content-modal').html( this.template(attributes) );
+
+            // Change modal title
+            this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
+            this.$el.modal('show');
+            // delegate events
+            $(this.el).off();
+            this.delegateEvents({
+                'click .confirm-action': 'onConfirm'
+            });
+     
+                (new PNotify({
+                    title: 'Eliminar Menu',
+                    text: this.template(attributes),
+                    icon: 'glyphicon glyphicon-question-sign',
+                    hide: false,
+                    confirm: {
+                        confirm: true,
+                        // buttons:[{
+                        //     text: "Confirmar", 
+                        //     addClass: "confirm-action", 
+                        //     // promptTrigger: true, 
+                        //     click: function(){ 
+                        //         this.onConfirm()
+                        //     }
+                        // },{
+                        //    text: "Cancelar",
+                        //    // addClass: "", 
+                        //    click: function(notice){ 
+                        //    notice.remove(); 
+                        //    // notice.removeAll();
+                        //    // notice.get().trigger("pnotify.cancel", notice); 
+                        //     }
+                        // }]
+                        buttons:[{
+                            text: "Ok", 
+                            addClass: "", 
+                            promptTrigger: true, 
+                            click: function(notice){ 
+                                alert('coso');
+                                // this.onConfirm();
+                                notice.remove(); 
+                                // notice.get().trigger("pnotify.confirm", [notice, value]); 
+                            }
+                            },{
+                                text: "Cancel", 
+                                addClass: "", 
+                                click: function(notice){ 
+                                notice.remove(); 
+                                notice.get().trigger("pnotify.cancel", notice); }
+                        }]
+                    },
+                    buttons: {
+                        closer: false,
+                        sticker: false
+                    },
+                    history: {
+                        history: false
+                    },
+                    addclass: 'stack-modal',
+                    stack: {'dir1': 'down', 'dir2': 'right', 'modal': false}
+                })).get().on('pnotify.confirm', function() {
+                    //
+                }).on('pnotify.cancel', function() {
+                     notice.pnotify_remove();
+                });
+
+
+            return this;
+        },
+
+        /**
+        * Menu cancel hide
+        */
+        onCancel: function (e) {
+            e.preventDefault();
+            // console.log( 'cancel' );
+            // this.$el.modal('hide');
+        },
+
+        /**
+        * Menu confirm hide
+        */
+        onConfirm: function (e) {
+            e.preventDefault();
+            this.$el.modal('hide');
+            this.model.destroy({
+                processData: true,
+                wait: true,
+                data: {
+                    '_token': $('meta[name="csrf-token"]').attr('content') 
+                }
+            });
+        }
+   });
+
+})(jQuery, this, this.document);
+/**
+* Class MenuPlatformItemView extend of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+ 	app.MenuPlatformItemView = Backbone.View.extend({
+        template: _.template( ($('#menu-item-list-tpl').html() || '') ),
+        events: {
+            'click .menu-post-hide': 'onHide'
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts){
+
+            // Extend options parameters
+            if( _.isObject(opts.parameters) ){
+                _.extend(this.parameters, opts.parameters);
+            }
+
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            //Init Attributes
+            this.confirmHide = new app.MenuHideView({ model:this.model });
+
+            // Events Listener
+            this.listenTo( this.model, "change", this.render );
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            // this.listenTo( this.model, 'destroy', this.remove );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+
+            //Init Attributes
+            var attributes = this.model.toJSON();
+
+            this.$el.html( this.template(attributes) );
+
+            return this;
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /*
+        * Remove View Element
+        */
+        remove: function(){
+
+            var _this = this;
+            this.$el.fadeOut('normal', function (){
+                _this.$el.remove();
+            });
+        },
+
+        /**
+        * hides item menu
+        */
+        onHide: function (e) {
+            e.preventDefault();  
+            this.confirmHide.render();
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function (target, resp, opts) {
+
+            // response success or error
+            var text = !resp.success ? resp.errors: '',
+                type = resp.success ? 'success' : 'alert';
+
+            if( _.isObject(resp.errors) ){
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var config = {
+                'text': text,
+                'type': type
+            };
+            _.extend( this.configAlert, config );
+
+            //complete proccess
+            this.$el.find('#spinner-load-posts').remove();
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+            if( resp.success !== undefined ){
+                if( resp.success ){
+                    this.remove();
+                }else if(!resp.success){
+                    new PNotify({
+                        title: "ADVERTENCIA",
+                        type: "info",
+                        text: this.configAlert.text,
+                        addclass: 'dark',
+                        styling: 'bootstrap3',
+                        hide: true,
+                        mobile: {
+                            swipe_dismiss: false
+                        }
+                    });
+                }
+            }
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class MenuPlatformListView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.MenuPlatformListView = Backbone.View.extend({
+
+        el: '#menu-content',
+        attributes: {
+           // 
+        },
+        events: {
+
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(){
+            // Init Attributes
+
+            
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+            this.listenTo( this.collection, 'all', this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+            
+            // Init Attributes
+            this.$menuplatform = this.$('#menu-list-platform');
+            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
+
+            return this;
+        },
+
+        /**
+        * Render view menu platform model
+        * @param Object menuModel Model instance
+        */
+        addOne: function (menuModel) {
+            var view = new app.MenuPlatformItemView({
+                model: menuModel, 
+                attributes: {}
+            });
+
+            this.$menuplatform.append( view.render().el );
+        },
+
+        /**
+        * Render all view category of the collection
+        */
+        addAll: function () {
+            this.$menuplatform.html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+
+            window.Misc.setSpinner( this.$spinnerPosts );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
+
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class MenuSitemapItemView extend of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+ 	app.MenuSitemapItemView = Backbone.View.extend({
+
+        tagName: 'dd',
+        className: 'accordion-navigation-theme',
+        template: _.template( ($('#menu-item-sitemap-list-tpl').html() || '') ),
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            //Init Attributes
+            return this;
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class MenuSitemapListView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.MenuSitemapListView = Backbone.View.extend({
+
+        el: '#menu-content',
+        attributes: {
+           // 
+        },
+        events: {
+
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(){
+            // Init Attributes
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+            this.listenTo( this.collection, 'all', this.render );
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+            // Init Attributes
+            this.$menusitemap = this.$('#menu-list-sitemap');
+
+            return this;
+        },
+
+        /**
+        * Render view menu platform model
+        * @param Object menuModel Model instance
+        */
+        addOne: function (menuModel) {
+            var view = new app.MenuSitemapItemView({
+                model: menuModel,
+                attributes: {}
+            });
+
+            this.$menusitemap.append( view.render().el );
+        },
+
+        /**
+        * Render all view category of the collection
+        */
+        addAll: function () {
+            this.$menusitemap.html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
+
+   });
+
+})(jQuery, this, this.document);
+
+/**
 * Class NotificationsCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -37588,571 +38156,6 @@ app || (app = {});
             this.collection.remove(this.model);
         }
     });
-
-})(jQuery, this, this.document);
-
-/**
-* Class BaseMenuView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function  ($, window, document, undefined) {
-
-    app.BaseMenuView = Backbone.View.extend({
-
-        el: '#menu-content',
-        template: _.template( ($('#menu-list-tpl').html() || '') ),
-        events: {
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function ( ) {
-            // Init Attributes
-            this.menuList = new app.MenuList();
-            this.menuSitemapList = new app.MenuList();
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function () {
-
-            // Initialize Attributes
-            var attributes = {};
-            this.$el.html( this.template(attributes) );
-
-          // reference to views
-            this.referenceViews();
-        }, 
-
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-
-            if( this.menuPlatformListView instanceof Backbone.View ) {
-                this.menuPlatformListView.stopListening();
-                this.menuPlatformListView.undelegateEvents();
-            } 
-
-            // Intance and get Data of Menu Platform list view
-            this.menuPlatformListView = new app.MenuPlatformListView( {
-                collection: this.menuList,
-                parameters: {
-                    dataFilter: {} 
-               }
-            } );
-            this.menuPlatformListView.render();
-            this.menuPlatformListView.trigger('getdata');
-            this.menuList.fetch( {data: {'type': 2}, reset:true} );
-
-
-            // if( this.menuSitemapListView instanceof Backbone.View ) {
-            //     this.menuSitemapListView.stopListening();
-            //     this.menuSitemapListView.undelegateEvents();
-            // } 
-
-            // // Intance and get Data of Menu Platform list view
-            // this.menuSitemapListView = new app.MenuSitemapListView( {
-            //     collection: this.menuSitemapList,
-            //     parameters: {
-            //         dataFilter: {} 
-            //    }
-            // } );
-            // this.menuSitemapListView.render();
-            // this.menuSitemapListView.trigger('getdata');
-            // this.menuSitemapList.fetch({data: {'type': 3}, reset:true});
-        }
-
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class MenuHideView extend of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.MenuHideView = Backbone.View.extend({
-
-        el: '#menu-content',
-        template: _.template( ($('#menu-confirm-hide-tpl').html() || '') ),
-        parameters: {
-            'titleConfirm': 'Eliminar Menu'
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-            _.bindAll(this, 'render');   
-            // Init Attributes
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-            _this = this;
-            var attributes = {};
-            this.$el.find('.content-modal').html( this.template(attributes) );
-
-            // Change modal title
-            this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
-            this.$el.modal('show');
-            // delegate events
-            $(this.el).off();
-            this.delegateEvents({
-                'click .confirm-action': 'onConfirm'
-            });
-     
-                (new PNotify({
-                    title: 'Eliminar Menu',
-                    text: this.template(attributes),
-                    icon: 'glyphicon glyphicon-question-sign',
-                    hide: false,
-                    confirm: {
-                        confirm: true,
-                        // buttons:[{
-                        //     text: "Confirmar", 
-                        //     addClass: "confirm-action", 
-                        //     // promptTrigger: true, 
-                        //     click: function(){ 
-                        //         this.onConfirm()
-                        //     }
-                        // },{
-                        //    text: "Cancelar",
-                        //    // addClass: "", 
-                        //    click: function(notice){ 
-                        //    notice.remove(); 
-                        //    // notice.removeAll();
-                        //    // notice.get().trigger("pnotify.cancel", notice); 
-                        //     }
-                        // }]
-                        buttons:[{
-                            text: "Ok", 
-                            addClass: "", 
-                            promptTrigger: true, 
-                            click: function(notice){ 
-                                alert('coso');
-                                // this.onConfirm();
-                                notice.remove(); 
-                                // notice.get().trigger("pnotify.confirm", [notice, value]); 
-                            }
-                            },{
-                                text: "Cancel", 
-                                addClass: "", 
-                                click: function(notice){ 
-                                notice.remove(); 
-                                notice.get().trigger("pnotify.cancel", notice); }
-                        }]
-                    },
-                    buttons: {
-                        closer: false,
-                        sticker: false
-                    },
-                    history: {
-                        history: false
-                    },
-                    addclass: 'stack-modal',
-                    stack: {'dir1': 'down', 'dir2': 'right', 'modal': false}
-                })).get().on('pnotify.confirm', function() {
-                    //
-                }).on('pnotify.cancel', function() {
-                     notice.pnotify_remove();
-                });
-
-
-            return this;
-        },
-
-        /**
-        * Menu cancel hide
-        */
-        onCancel: function (e) {
-            e.preventDefault();
-            // console.log( 'cancel' );
-            // this.$el.modal('hide');
-        },
-
-        /**
-        * Menu confirm hide
-        */
-        onConfirm: function (e) {
-            e.preventDefault();
-            this.$el.modal('hide');
-            this.model.destroy({
-                processData: true,
-                wait: true,
-                data: {
-                    '_token': $('meta[name="csrf-token"]').attr('content') 
-                }
-            });
-        }
-   });
-
-})(jQuery, this, this.document);
-/**
-* Class MenuPlatformItemView extend of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
- 	app.MenuPlatformItemView = Backbone.View.extend({
-        template: _.template( ($('#menu-item-list-tpl').html() || '') ),
-        events: {
-            'click .menu-post-hide': 'onHide'
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts){
-
-            // Extend options parameters
-            if( _.isObject(opts.parameters) ){
-                _.extend(this.parameters, opts.parameters);
-            }
-
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-
-            //Init Attributes
-            this.confirmHide = new app.MenuHideView({ model:this.model });
-
-            // Events Listener
-            this.listenTo( this.model, "change", this.render );
-            this.listenTo( this.model, 'request', this.loadSpinner );
-            // this.listenTo( this.model, 'destroy', this.remove );
-            this.listenTo( this.model, 'sync', this.responseServer );
-        },
-
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-
-            //Init Attributes
-            var attributes = this.model.toJSON();
-
-            this.$el.html( this.template(attributes) );
-
-            return this;
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function ( target, xhr, opts ) {
-
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /*
-        * Remove View Element
-        */
-        remove: function(){
-
-            var _this = this;
-            this.$el.fadeOut('normal', function (){
-                _this.$el.remove();
-            });
-        },
-
-        /**
-        * hides item menu
-        */
-        onHide: function (e) {
-            e.preventDefault();  
-            this.confirmHide.render();
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function (target, resp, opts) {
-
-            // response success or error
-            var text = !resp.success ? resp.errors: '',
-                type = resp.success ? 'success' : 'alert';
-
-            if( _.isObject(resp.errors) ){
-
-                var listError = '<ul>';
-
-                $.each(resp.errors, function(field, item) {
-                     listError += '<li>'+ item[0] +'</li>';
-                });
-                listError += '</ul>';
-
-                text = listError;
-            }
-
-            var config = {
-                'text': text,
-                'type': type
-            };
-            _.extend( this.configAlert, config );
-
-            //complete proccess
-            this.$el.find('#spinner-load-posts').remove();
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-            if( resp.success !== undefined ){
-                if( resp.success ){
-                    this.remove();
-                }else if(!resp.success){
-                    new PNotify({
-                        title: "ADVERTENCIA",
-                        type: "info",
-                        text: this.configAlert.text,
-                        addclass: 'dark',
-                        styling: 'bootstrap3',
-                        hide: true,
-                        mobile: {
-                            swipe_dismiss: false
-                        }
-                    });
-                }
-            }
-        }
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class MenuPlatformListView of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.MenuPlatformListView = Backbone.View.extend({
-
-        el: '#menu-content',
-        attributes: {
-           // 
-        },
-        events: {
-
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(){
-            // Init Attributes
-
-            
-            // Events Listener
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner );
-            this.listenTo( this.collection, 'sync', this.responseServer );
-            this.listenTo( this.collection, 'all', this.render );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-            
-            // Init Attributes
-            this.$menuplatform = this.$('#menu-list-platform');
-            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
-
-            return this;
-        },
-
-        /**
-        * Render view menu platform model
-        * @param Object menuModel Model instance
-        */
-        addOne: function (menuModel) {
-            var view = new app.MenuPlatformItemView({
-                model: menuModel, 
-                attributes: {}
-            });
-
-            this.$menuplatform.append( view.render().el );
-        },
-
-        /**
-        * Render all view category of the collection
-        */
-        addAll: function () {
-            this.$menuplatform.html('');
-            this.collection.forEach( this.addOne, this );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-
-            window.Misc.setSpinner( this.$spinnerPosts );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        }
-
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class MenuSitemapItemView extend of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
- 	app.MenuSitemapItemView = Backbone.View.extend({
-
-        tagName: 'dd',
-        className: 'accordion-navigation-theme',
-        template: _.template( ($('#menu-item-sitemap-list-tpl').html() || '') ),
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-
-            //Init Attributes
-            return this;
-        }
-
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class MenuSitemapListView of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.MenuSitemapListView = Backbone.View.extend({
-
-        el: '#menu-content',
-        attributes: {
-           // 
-        },
-        events: {
-
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(){
-            // Init Attributes
-
-            // Events Listener
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner );
-            this.listenTo( this.collection, 'sync', this.responseServer );
-            this.listenTo( this.collection, 'all', this.render );
-
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-            // Init Attributes
-            this.$menusitemap = this.$('#menu-list-sitemap');
-
-            return this;
-        },
-
-        /**
-        * Render view menu platform model
-        * @param Object menuModel Model instance
-        */
-        addOne: function (menuModel) {
-            var view = new app.MenuSitemapItemView({
-                model: menuModel,
-                attributes: {}
-            });
-
-            this.$menusitemap.append( view.render().el );
-        },
-
-        /**
-        * Render all view category of the collection
-        */
-        addAll: function () {
-            this.$menusitemap.html('');
-            this.collection.forEach( this.addOne, this );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        }
-
-   });
 
 })(jQuery, this, this.document);
 

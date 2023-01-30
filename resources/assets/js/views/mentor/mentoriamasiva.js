@@ -275,6 +275,9 @@ app || (app = {});
 
             this.$listEvaluators.html('');
 
+            //limpiamos formulario
+            document.getElementById('form-user').reset();
+
             delete this.entities.codigo_tipo_asesoria;
             delete this.entities.codigo_usuario_mentor;
 
