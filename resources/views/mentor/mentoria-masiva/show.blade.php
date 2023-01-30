@@ -99,7 +99,7 @@
 					class="form-control datetimepicker_end_event"
 					id="end-event"
 					name="fecha_fin"
-					{{-- required --}}
+					required
 					type="text"
 					value=""
 					>
