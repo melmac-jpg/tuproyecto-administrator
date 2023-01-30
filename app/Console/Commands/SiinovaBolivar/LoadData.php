@@ -434,12 +434,12 @@ class LoadData extends Command
         $data_survey[6327][13745][13741] = trim($resul['nombre_integrante_10']);
         $data_survey[6327][13745][13742] = trim($resul['telefono_integrante_10']);
         $data_survey[6327][13745][13743] = trim($resul['correo_integrante_10']);
-        //$data_survey[6327][13745][13741] = trim($resul['nombre_integrante_11']);
-        //$data_survey[6327][13745][13742] = trim($resul['telefono_integrante_11']);
-        //$data_survey[6327][13745][13743] = trim($resul['correo_integrante_11']);
-        //$data_survey[6327][13745][13741] = trim($resul['nombre_integrante_12']);
-        //$data_survey[6327][13745][13742] = trim($resul['telefono_integrante_12']);
-        //$data_survey[6327][13745][13743] = trim($resul['correo_integrante_12']);
+        $data_survey[6327][13746][13741] = trim($resul['nombre_integrante_11']);
+        $data_survey[6327][13746][13742] = trim($resul['telefono_integrante_11']);
+        $data_survey[6327][13746][13743] = trim($resul['correo_integrante_11']);
+        $data_survey[6327][13747][13741] = trim($resul['nombre_integrante_12']);
+        $data_survey[6327][13747][13742] = trim($resul['telefono_integrante_12']);
+        $data_survey[6327][13747][13743] = trim($resul['correo_integrante_12']);
 
             if (empty($data_survey[6320])) {
                 Log::info("6320");
@@ -612,6 +612,35 @@ class LoadData extends Command
             if (empty($data_survey[6327][13745][13743])) {
                 $data_survey[6327][13745][13743] = 'Sin Registro';
                 array_push($homologate, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 10" . "\n");
+            }
+            if (empty($data_survey[6327][13746][13741])) {
+                $data_survey[6327][13746][13741] = 'Sin Registro';
+                array_push($homologate, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 11" . "\n");
+            }
+
+            if (empty($data_survey[6327][13747][13742])) {
+                $data_survey[6327][13747][13742] = 'Sin Registro';
+                array_push($homologate, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 11" . "\n");
+            }
+
+            if (empty($data_survey[6327][13746][13743])) {
+                $data_survey[6327][13746][13743] = 'Sin Registro';
+                array_push($homologate, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 11" . "\n");
+            }
+
+            if (empty($data_survey[6327][13747][13741])) {
+                $data_survey[6327][13747][13741] = 'Sin Registro';
+                array_push($homologate, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 12" . "\n");
+            }
+
+            if (empty($data_survey[6327][13747][13742])) {
+                $data_survey[6327][13747][13742] = 'Sin Registro';
+                array_push($homologate, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 12" . "\n");
+            }
+
+            if (empty($data_survey[6327][13747][13743])) {
+                $data_survey[6327][13747][13743] = 'Sin Registro';
+                array_push($homologate, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con correo en integrante 12" . "\n");
             }
 
             $this->LogValidateResponses .= implode($history);
