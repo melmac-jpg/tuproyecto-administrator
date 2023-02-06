@@ -342,7 +342,7 @@ class LoadUsers extends Command
                             CargaEvaluacion::update($data_for_evaluation);
 
                             $log['evaluacion'] = 'Se efectua la evaluación';
-                            } else {
+                        } else {
                                 $log['evaluacion'] = 'No se efectua la evaluación';
                             }
 
