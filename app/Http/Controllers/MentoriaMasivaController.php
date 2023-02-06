@@ -243,7 +243,6 @@ class MentoriaMasivaController extends Controller
      */
     public function show(Request $request, $id)
     {
-        // dd($id);
         //si la solicitud es ajax o desde datatable
         $mentoriaMasiva = MentoriaMasiva::find($id);
         $codigos_asesorias = explode(",", $mentoriaMasiva->codigos_asesorias);

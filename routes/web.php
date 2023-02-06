@@ -83,13 +83,16 @@ Route::group(['middleware' => 'auth'], function()
 	});
 	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'store', 'show', 'destroy', 'update']]);
 	Route::get('mentoriasesiones', ['as' => 'mentoriasesiones', 'uses' => 'AsesoriaController@getSessionMentorings']);
-	Route::resource('mentorias/masivas', 'MentoriaMasivaController');
-	Route::get('mentorias/getMentor', ['as' => 'mentorias/getMentor', 'uses' => 'MentoriaMasivaController@getMentor']);
-	Route::get('mentoria/masiva/lista', 'MentoriaMasivaController@getMassiveMentoring')->name('mentoria.masiva.lista');
-	// Route::get('mentorias/masivas/show/table', 'MentoriaMasivaController@show');
-	Route::get('mentorias/masivas/show/table/{mentor}', ['as' => 'mentorias/masivas/show/table', 'uses' => 'MentoriaMasivaController@show']);
-	Route::post('mentorias/sesiones', 'MentoriaMasivaController@storeSessions');
-	Route::get('mentorias/getTemasSesionList', 'MentoriaMasivaController@getTemasSesionList')->name('mentorias.gettemassesionlist');
+
+	Route::group(['prefix' => 'mentorias', 'as' => 'mentorias.'], function(){
+		Route::get('masivas/lista', 'MentoriaMasivaController@getMassiveMentoring')->name('masivas.lista');
+		Route::resource('masivas', 'MentoriaMasivaController');
+		Route::get('getMentor', ['as' => 'mentorias/getMentor', 'uses' => 'MentoriaMasivaController@getMentor']);
+		Route::get('masivas/show/table/{mentor}', ['as' => 'mentorias/masivas/show/table', 'uses' => 'MentoriaMasivaController@show']);
+		Route::post('sesiones', 'MentoriaMasivaController@storeSessions');
+		Route::get('getTemasSesionList', 'MentoriaMasivaController@getTemasSesionList')->name('gettemassesionlist');
+		// Route::get('mentorias/masivas/show/table', 'MentoriaMasivaController@show');
+	});
 
 
 

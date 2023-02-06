@@ -58,7 +58,7 @@ app || (app = {});
                 // searching: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
-                    url: window.Misc.urlFull( Route.route('mentoria.masiva.lista') ),
+                    url: window.Misc.urlFull( Route.route('mentorias.masivas.lista') ),
                     // data: function( data ) {
                     //     data.identificacion_usuario   = _this.$searchIdentificacion.val();
                     //     data.nombre_usuario   = _this.$searchNombre.val();
