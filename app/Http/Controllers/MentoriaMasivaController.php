@@ -370,9 +370,7 @@ class MentoriaMasivaController extends Controller
 	 */
 	public function storeSessions(Request $request)
 	{
-		//dd('en store', $request->get('fecha_inicio'), $request->get('fecha_fin') );
 		if ($request->ajax()) {
-			// $data = $request->all();
 
             //obtener tipo calendario
 			$typeEvenCalendar = TipoEventoCalendario::getCalendarInstitution($request->codigo_tipo_evento);
@@ -382,11 +380,6 @@ class MentoriaMasivaController extends Controller
 				Log::error(sprintf('%s:%s', 'EventoController store',$message));
 				return response()->json(['success' => false, 'errors' => $message]);
 			}
-
-            // bien hasta aqui
-            //
-            //
-            //
 
             $mentoriaMasiva = MentoriaMasiva::find($request->codigo_mentoria_masiva);
             $codigos_asesorias = explode(",", $mentoriaMasiva->codigos_asesorias);
@@ -431,11 +424,6 @@ class MentoriaMasivaController extends Controller
                     $eventInstitution->codigo_institucion = session('institution')->codigo_institucion;
                     $eventInstitution->codigo_estado = Estado::getState('active');
                     $eventInstitution->save();
-
-                    // bien hasta aqui
-                    //
-                    //
-                    //
 
                     if ($codigo_asesoria != 0) {
                         Evento::createMentoring($event, $asesoria->usuario->codigo_usuario, $codigo_asesoria, $request->all());
