@@ -51,7 +51,7 @@ app || (app = {});
             'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
             'marketplace/promociones(/)': 'getMarketplacePromotionsMain',
             'mentorias/masivas': 'viewMentoriasMasivas',
-            'mentoria/masiva/lista': 'ListaMentoriaMasivaView',
+            'mentorias/masivas/lista': 'ListaMentoriaMasivaView',
             'mentorias/masivas/:mentoria': 'MentoriaMasivaShowView',
 
             'usuario/profesion(/)' : 'getProfessionMain',

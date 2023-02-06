@@ -197,7 +197,7 @@
 					<p>Lista de mentorias masivas</p>
 					<a
 						class="btn btn-success data-export-sessions"
-						href="{{ route('mentoria.masiva.lista') }}"
+						href="{{ route('mentorias.masivas.lista') }}"
 						type="button">
 						Ir la lista
 					</a>

@@ -89,8 +89,8 @@
                 {
                     "host":null,
                     "methods":["GET","HEAD"],
-                    "uri":"mentoria\/masiva\/lista",
-                    "name":"mentoria.masiva.lista",
+                    "uri":"mentorias\/masivas\/lista",
+                    "name":"mentorias.masivas.lista",
                     "action":"App\Http\Controllers\MentoriaMasivaController@getMassiveMentoring"
                 },
                 {
