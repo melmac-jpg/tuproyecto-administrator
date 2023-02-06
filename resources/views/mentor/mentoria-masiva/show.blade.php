@@ -46,6 +46,30 @@
 				</div>
 				</div>
 			</div>
+
+			<div class="x_content">
+				{{-- Lista de sesiones masivas --}}
+				<br/>
+				<h4>Listado de sesiones masivas</h4>
+				<div class="table-responsive">
+					<table id="sesion-masiva-table" class="table table-striped table-bordered" data-page-length="15">
+						<thead>
+						<tr class="headings">
+							<th class="column-title"># sesión</th>
+							<th class="column-title">Nombre del Beneficio Otorgado</th>
+							<th class="column-title">Link o lugar de reunión</th>
+							<th class="column-title">Título del evento</th>
+							<th class="column-title">Descripción de la sesión</th>
+							<th class="column-title">Fecha sesión</th>
+						</tr>
+						</thead>
+						<tbody >
+						<!-- Render view  -->
+						</tbody>
+					</table>
+				</div>
+				<br/>
+			</div>
 		</div>
 	</div>
 
