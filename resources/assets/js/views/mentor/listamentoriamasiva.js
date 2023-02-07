@@ -84,14 +84,6 @@ app || (app = {});
                                 }
                     },
                     {
-                        targets: 2,
-                        render: function ( data, type, full, row ){
-                            console.log();
-                            var codigo_asesoria = full.codigos_asesorias.split(',')
-                            return codigo_asesoria.length;
-                        }
-                    },
-                    {
                         targets: 3,
                         render: function ( data, type, full, row ) {
                             return moment(full.fecha_creacion).format('LL');

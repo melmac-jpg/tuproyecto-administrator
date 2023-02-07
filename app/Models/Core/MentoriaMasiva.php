@@ -17,4 +17,10 @@ class MentoriaMasiva extends Model
     {
         return $this->hasOne('App\Models\Seguridad\Usuario', 'codigo_usuario', 'seg_codigo_usuario');
     }
+
+    public function asesorias()
+    {
+        return $this->hasMany('App\Models\Core\Asesoria', 'codigo_mentoria_masiva', 'codigo_mentoria_masiva');
+    }
+
 }

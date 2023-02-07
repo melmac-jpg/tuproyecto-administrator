@@ -15,7 +15,8 @@ use App\Models\Core\TemaMentoria,
     App\Models\Core\TipoEventoCalendario,
     App\Models\Core\Evento,
     App\Models\Core\EventoInstitucion,
-    App\Models\Core\TemaPrincipalEvento;
+    App\Models\Core\TemaPrincipalEvento,
+    App\Models\Core\SesionMasiva;
 
 
 class MentoriaMasivaController extends Controller
@@ -49,7 +50,7 @@ class MentoriaMasivaController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     *
+     * Guarda una mentoria masvisa y crea asesorias para cada entidad
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
@@ -178,18 +179,6 @@ class MentoriaMasivaController extends Controller
                             ] ])
                         ->log('activitylog.mentoring.received');
 
-                    // $mentoring = new \stdClass();
-                    // $mentoring->ciudad_mentor = '';
-                    // $mentoring->codigo_asesoria = $asesoria->codigo_asesoria;
-                    // $mentoring->codigo_mentor = $user_mentoring->codigo_usuario;
-                    // $mentoring->imagen_mentor = $user_mentoring->imagen_usuario;
-                    // $mentoring->nombre_mentor = $user_mentoring->nombre_usuario;
-                    // $mentoring->correo_mentor = $user_mentoring->correo_electronico;
-                    // $mentoring->nickname_mentor = $user_mentoring->nickname_usuario;
-                    // $mentoring->codigo_estado = $questionInstitution->codigo_estado;
-                    // $mentoring->success = true;
-                    // $mentoring->message = 'Se ha creado las asesorías correctamente.';
-
                     // Commit Transaction
                     DB::commit();
                     //return response()->json($mentoring);
@@ -211,15 +200,18 @@ class MentoriaMasivaController extends Controller
         //si por lo menos un proyecto no tiene asesoría activa entonces
         //su codigo_asesoria se guardará en codigos_asesorias
         if (count($codigos_asesorias) > 0) {
-            $codigos_asesorias = implode(",", $codigos_asesorias);
+            // $codigos_asesorias = implode(",", $codigos_asesorias);
             $mentoriaMasiva = new MentoriaMasiva;
-            $mentoriaMasiva->codigos_asesorias    = $codigos_asesorias;
+            // $mentoriaMasiva->codigos_asesorias    = $codigos_asesorias;
             $mentoriaMasiva->seg_codigo_usuario = $user_mentoring->codigo_usuario;
             $mentoriaMasiva->codigo_institucion = session('institution')->codigo_institucion;
             $mentoriaMasiva->save();
 
+            Asesoria::whereIn('codigo_asesoria', $codigos_asesorias)
+                        ->update(['codigo_mentoria_masiva' => $mentoriaMasiva->codigo_mentoria_masiva]);
+
             $response = [ 'success' => true, 'message' => 'Se han creado las asesorías correctamente'];
-            
+
             //send email to mentor
             $data = [];
             $data['_template'] = 'emails.mentoring.requestprocessmassive';
@@ -245,8 +237,8 @@ class MentoriaMasivaController extends Controller
     {
         //si la solicitud es ajax o desde datatable
         $mentoriaMasiva = MentoriaMasiva::find($id);
-        $codigos_asesorias = explode(",", $mentoriaMasiva->codigos_asesorias);
-        
+        // $codigos_asesorias = explode(",", $mentoriaMasiva->codigos_asesorias);
+
         if($request->ajax()){
 
             $mentoriaMasiva = Asesoria::select(
@@ -261,7 +253,7 @@ class MentoriaMasivaController extends Controller
                                 ->join('seguridad.usuario as usuario', 'usuario.codigo_usuario', '=', 'asesoria.codigo_usuario')
                                 ->join('core.persona as p_usuario', 'usuario.codigo_usuario', '=', 'p_usuario.codigo_usuario')
 
-                                ->whereIn('codigo_asesoria', $codigos_asesorias)
+                                ->where('codigo_mentoria_masiva', $mentoriaMasiva->codigo_mentoria_masiva)
                                 ->get();
             return Datatables::of( $mentoriaMasiva )->make(true);
         }
@@ -269,7 +261,7 @@ class MentoriaMasivaController extends Controller
         //obtengo nombre usuario y apellido usuario mediante las relaciones
         $mentor = $mentoriaMasiva->usuario->nombre_usuario . " " . $mentoriaMasiva->usuario->persona->primer_apellido_persona;
         $codigo_mentoria_masiva = $mentoriaMasiva->codigo_mentoria_masiva;
-        $count_asesorias = count($codigos_asesorias);
+        $count_asesorias = count($mentoriaMasiva->asesorias);
 
         return view('mentor.mentoria-masiva.show', compact('mentor', 'codigo_mentoria_masiva', 'count_asesorias'));
     }
@@ -349,13 +341,16 @@ class MentoriaMasivaController extends Controller
                             )
                             ->join('seguridad.usuario as mentor', 'mentor.codigo_usuario', '=', 'mentorias_masivas.seg_codigo_usuario')
                             ->join('core.persona as p_mentor', 'mentor.codigo_usuario', '=', 'p_mentor.codigo_usuario')
-                            
+
                             ->where('mentorias_masivas.codigo_institucion', session('institution')->codigo_institucion)
-                            // ->where('codigo_asesoria', )
                             ->orderBy('codigo_mentoria_masiva', 'asc')
                             ->get();
 
-            return Datatables::of( $mentoriaMasiva )->make(true);
+            return Datatables::of( $mentoriaMasiva )
+                                ->addColumn('codigos_asesorias', function ($data) {
+                                    return count($data->asesorias);
+                                })
+                                ->make(true);
         }
 
         return view('mentor.mentoria-masiva.list');
@@ -381,10 +376,14 @@ class MentoriaMasivaController extends Controller
 			}
 
             $mentoriaMasiva = MentoriaMasiva::find($request->codigo_mentoria_masiva);
-            $codigos_asesorias = explode(",", $mentoriaMasiva->codigos_asesorias);
 
-            foreach ($codigos_asesorias as $key => $codigo_asesoria) {
-                $asesoria = Asesoria::find($codigo_asesoria);
+            //guardamos registro en sesión masiva para tener control de dichas sesiones
+            $sesion_masiva = new SesionMasiva;
+            $sesion_masiva->codigo_mentoria_masiva = $mentoriaMasiva->codigo_mentoria_masiva;
+            $sesion_masiva->save();
+
+            foreach ($mentoriaMasiva->asesorias as $key => $advisory) {
+                $asesoria = Asesoria::find($advisory->codigo_asesoria);
 
                 DB::beginTransaction();
                 try {
@@ -424,12 +423,17 @@ class MentoriaMasivaController extends Controller
                     $eventInstitution->codigo_estado = Estado::getState('active');
                     $eventInstitution->save();
 
-                    if ($codigo_asesoria != 0) {
-                        Evento::createMentoring($event, $asesoria->usuario->codigo_usuario, $codigo_asesoria, $request->all());
+                    if ($advisory->codigo_asesoria != 0) {
+                        Evento::createMentoring(
+                                    $event,
+                                    $asesoria->usuario->codigo_usuario,
+                                    $advisory->codigo_asesoria,
+                                    $request->all(),
+                                    $sesion_masiva->codigo_sesion_masiva
+                                );
                     }
 
                     // confirmacion de mentoría
-                    // $eventMen = Evento::find($event->codigo_evento);
                     Evento::confirmMentoring($event);
 
                     // Commit Transaction
@@ -458,8 +462,8 @@ class MentoriaMasivaController extends Controller
                                 ->join('seguridad.usuario as usuario', 'usuario.codigo_usuario', '=', 'asesoria.codigo_usuario')
                                 ->join('core.persona as p_usuario', 'usuario.codigo_usuario', '=', 'p_usuario.codigo_usuario')
                                 ->join('aprende.mentoria', 'mentoria.codigo_asesoria', '=', 'asesoria.codigo_asesoria')
-
-                                ->whereIn('asesoria.codigo_asesoria', $codigos_asesorias)
+                                ->where('asesoria.codigo_mentoria_masiva', $mentoriaMasiva->codigo_mentoria_masiva)
+                                ->where('mentoria.codigo_sesion_masiva', $sesion_masiva->codigo_sesion_masiva)
                                 ->get();
 
             $filename = sprintf('%s.xlsx', 'cargue_desarrollo_sesiones');
@@ -486,13 +490,13 @@ class MentoriaMasivaController extends Controller
                         'Seguimiento',
                         'Asignaciónde VOUCHER',
                     );
-        
+
                     $sheet->rows(array(
                         $array,
                     ));
-        
+
                     foreach ($dataQuery as $value) {
-            
+
                         $sheet->appendRow([
                             $value->codigo_asesoria,
                             $value->codigo_sesion,
@@ -503,14 +507,14 @@ class MentoriaMasivaController extends Controller
                             $value->descripcion_mentoria,
                         ]);
                     }
-            
+
                     $abc = 'A';
                     for ($n=0; $n<26; $n++) {
                         $sheet->setWidth(array(
                             $abc++ => 20,
                         ));
                     }
-        
+
                 });
             })->string('xlsx');
 
