@@ -311,7 +311,7 @@ class LoadUsers extends Command
                             $data_for_inscription->answers_form_convocatory = $inscription[1];
 
                             if ($data_for_inscription->has_evaluation) {
-                                $id_assignment_jury = CargaEncuesta::store($data_for_inscription);
+                                $data_for_evaluation_phase = CargaEncuesta::store($data_for_inscription);
                             }else {
                                 CargaEncuesta::store($data_for_inscription);
                             }
@@ -335,13 +335,17 @@ class LoadUsers extends Command
 
                             //upload of convocatory responses
                             $data_for_evaluation = new \stdClass();
-                            $data_for_evaluation->codigo_asignacion_jurado = $id_assignment_jury;
+                            $data_for_evaluation->codigo_registro_convocatoria = $data_for_evaluation_phase->id_record_convocatory;
+                            $data_for_evaluation->codigo_asignacion_jurado = $data_for_evaluation_phase->id_assignment_jury;
                             $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
                             $data_for_evaluation->answers_form_evaluation = $evaluation[1];
 
                             CargaEvaluacion::update($data_for_evaluation);
 
                             $log['evaluacion'] = 'Se efectua la evaluación';
+
+                            CargaEvaluacion::updateToPhase($data_for_evaluation, $data_for_inscription);
+
                         } else {
                                 $log['evaluacion'] = 'No se efectua la evaluación';
                             }

@@ -8,14 +8,15 @@ use App\Models\Core\AsignacionJurado,
     App\Models\Core\Estado,
     App\Models\Core\EvaluacionEmprendimiento,
     App\Models\Core\EvaluacionItemEmprendimiento,
+    App\Models\Core\Fase,
     App\Models\Core\ItemEvaluacionEmprendimiento,
     App\Models\Core\OpcionEvaluacionPregunta,
+    App\Models\Core\RegistroFaseUsuario,
     App\Models\Core\ResultadoEvaluacionEmprendimiento,
 
     App\RegistroSesion,
     App\Usuario,
     App\Convocatoria,
-    App\RegistroFaseUsuario,
     App\DatoEntidad,
     App\Entidad,
     App\UsuarioInstitucion,
@@ -115,4 +116,79 @@ class CargaEvaluacion
                     Log::error($e->getMessage());
             }
 	}
+
+    public static function updateToPhase($data_for_evaluation, $data_for_inscription)
+	{
+		DB::beginTransaction();
+		try {
+			//retrieves last phase registered for the user
+			$register_phase = RegistroFaseUsuario::join('core.registro_convocatoria',
+														'registro_convocatoria.codigo_registro_convocatoria',
+														'=', 'registro_fase_usuario.codigo_registro_convocatoria'
+														)
+													->where('registro_fase_usuario.codigo_usuario', $data_for_inscription->codigo_usuario)
+													->where('registro_fase_usuario.codigo_registro_convocatoria', $data_for_evaluation->codigo_registro_convocatoria)
+													->orderBy('codigo_registro_fase_usuario', 'desc')
+													->first();
+
+			$phase = Fase::find($register_phase->codigo_fase);
+			if(!$phase instanceof Fase) {
+				DB::rollback();
+                Log::info("FALTAL ERROR => No se encontró fase");
+                die;
+			}
+
+			if(!$register_phase instanceof RegistroFaseUsuario) {
+				DB::rollback();
+                Log::info("FATAL ERROR => El código de registro fase ($register_phase->codigo_registro_fase_usuario) no se encuentra en el sistema.");
+                die;
+			}
+
+			//update phase
+			$register_phase->codigo_estado = Estado::getState('finalized');
+			$register_phase->visualizacion_usuario = true;
+			$register_phase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+			$register_phase->notificacion_registro_fase_usuario = true;
+			$register_phase->seg_codigo_usuario = $data_for_evaluation->id_user_evaluator;
+			$register_phase->save();
+
+			//create phase
+			$register = new RegistroFaseUsuario;
+			$register->codigo_fase = self::getIdPhase($data_for_evaluation->answers_form_evaluation[259]);
+			$register->codigo_usuario = $register_phase->codigo_usuario;
+			$register->fecha_registro_fase_usuario = date('Y-m-d');
+			$register->hora_registro_fase_usuario = date('H:i:s');
+			$register->codigo_estado = Estado::getState('active');
+			$register->codigo_registro_convocatoria = $register_phase->codigo_registro_convocatoria;
+			$register->visualizacion_usuario = false;
+			$register->save();
+
+			// Commit Transaction
+			DB::commit();
+		}catch(\Exception $e){
+			DB::rollback();
+			Log::error(sprintf('%s:%s', 'Actualizar perfilamiento: ', $e->getMessage()));
+			return response()->json([
+										'success' => false,
+										'errors' => 'Ocurrio un error al momento de actualizar phase en perfilamiento.'
+									]);
+		}
+	}
+
+    private static function getIdPhase(string $phase): int
+	{
+    	switch ($phase) :
+		    case 608: return 350; // Ideación
+		    case 609: return 351; // Preincubación
+		    case 611: return 352; // Incubación
+		    case 612: return 353; // Aceleración
+		    case 613: return 354; // Consolidación
+		    case 621: return 355; // Sin base tecnologica
+		    case 619: return 356; // No aplica por edad
+		    case 620: return 357; // No aplica por ciudad de residencia
+		    case 614: return 364; // Laboratorio de innovación
+		    case 623: return 363; // No aplica por no tener Cámara de Comercio en Medellín
+			default: return null;
+		endswitch;
+    }
 }

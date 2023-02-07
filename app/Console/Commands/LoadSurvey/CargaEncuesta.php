@@ -330,8 +330,8 @@ class CargaEncuesta
                 //assign evaluator
 
                 if ($data->has_evaluation) {
-				    $id_assignment_jury = self::evaluatorAssignment($data, $userSurvey);
-                    return $id_assignment_jury;
+				    $data_for_evaluation_phase = self::evaluatorAssignment($data, $userSurvey);
+                    return $data_for_evaluation_phase;
                 }
 
             } catch (\Exception $e){
@@ -342,7 +342,7 @@ class CargaEncuesta
 
 	}
 
-    private static function evaluatorAssignment($data, $user_survey) : int
+    private static function evaluatorAssignment($data, $user_survey)
     {
         if ($data->email_evaluator) {
             $user = self::getUserMail(['email' => $data->email_evaluator, 'id_institution' => $data->codigo_institucion]);
@@ -406,7 +406,12 @@ class CargaEncuesta
                 // Commit Transaction
                 DB::commit();
                 Log::info("Se ha asigando con éxito al evaluador registrado con correo $data->email_evaluator.'");
-                return $assignment_jury->codigo_asignacion_jurado;
+
+                $data_for_evaluation_phase = new \stdClass();
+                $data_for_evaluation_phase->id_record_convocatory = $record_phase->codigo_registro_convocatoria;
+                $data_for_evaluation_phase->id_assignment_jury = $assignment_jury->codigo_asignacion_jurado;
+
+                return $data_for_evaluation_phase;
             }
             catch(\Exception $e){
                 DB::rollback();
@@ -438,4 +443,5 @@ class CargaEncuesta
         $query->whereNotNull('identificacion_usuario');
         return $query->first();
     }
+
 }
