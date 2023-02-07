@@ -44,6 +44,7 @@ app || (app = {});
         render: function() {
             // Initialize attributes
             this.$mentoriaMasivaShowTable = this.$('#mentoria-masiva-show-table');
+            this.$sesionMasivaTabla = this.$('#sesion-masiva-tabla');
             this.$mentoria_masiva = this.$('#mentoria_masiva').val();
             this.$count_asesorias = this.$('#count_asesorias').val();
 
@@ -115,6 +116,49 @@ app || (app = {});
             //cargamos datepicker para campo fecha
             this.onDatepicker();
 
+            this.sesionMasivaTabla = this.$sesionMasivaTabla.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('mentorias.sesiones.table', {mentoriamasiva: _this.$mentoria_masiva}) ),
+                    // data: function( data ) {
+                    //     data.identificacion_usuario   = _this.$searchIdentificacion.val();
+                    // },
+                },
+                columns: [
+                    { data: 'codigo_sesion_masiva', name: 'codigo_sesion_masiva' },
+                    { data: 'creacion_sesion_masiva', name: 'creacion_sesion_masiva' },
+                    { data: 'codigo_mentoria', name: 'codigo_mentoria' },
+                    { data: 'nombre_tema_principal_evento', name: 'nombre_tema_principal_evento' },
+                    { data: 'nombre_evento', name: 'nombre_evento' },
+                    { data: 'descripcion_evento', name: 'descripcion_evento' },
+                ],
+                // order: [
+                //     [ 0, 'desc' ]
+                // ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '8%',
+                        render: function ( data, type, full, row ) {
+                                    return '<a href="' + window.Misc.urlFull( Route.route('mentorias.masivas.show', {mentoria: full.codigo_sesion_masiva})) + '" title="Ver mentorías">'+full.codigo_sesion_masiva+'</a>';
+                                }
+                    },
+                    {
+                        targets: 1,
+                        render: function ( data, type, full, row ) {
+                            return moment(full.created_at).format('LL');
+                        }
+                    },
+                    {
+                        targets: [0, 1, 2, 3, 4, 5],
+                        className: 'text-center',
+                    }
+                ]
+            });
         },
 
 

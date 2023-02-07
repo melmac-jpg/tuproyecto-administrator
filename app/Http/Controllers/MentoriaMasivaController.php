@@ -202,7 +202,6 @@ class MentoriaMasivaController extends Controller
         if (count($codigos_asesorias) > 0) {
             // $codigos_asesorias = implode(",", $codigos_asesorias);
             $mentoriaMasiva = new MentoriaMasiva;
-            // $mentoriaMasiva->codigos_asesorias    = $codigos_asesorias;
             $mentoriaMasiva->seg_codigo_usuario = $user_mentoring->codigo_usuario;
             $mentoriaMasiva->codigo_institucion = session('institution')->codigo_institucion;
             $mentoriaMasiva->save();
@@ -237,7 +236,6 @@ class MentoriaMasivaController extends Controller
     {
         //si la solicitud es ajax o desde datatable
         $mentoriaMasiva = MentoriaMasiva::find($id);
-        // $codigos_asesorias = explode(",", $mentoriaMasiva->codigos_asesorias);
 
         if($request->ajax()){
 
@@ -336,7 +334,6 @@ class MentoriaMasivaController extends Controller
             $mentoriaMasiva = MentoriaMasiva::select(
                                 'codigo_mentoria_masiva',
                                 DB::raw("CONCAT( mentor.nombre_usuario, ' ', p_mentor.primer_apellido_persona ) as nombre_mentor"),
-                                'mentorias_masivas.codigos_asesorias',
                                 'created_at as fecha_creacion'
                             )
                             ->join('seguridad.usuario as mentor', 'mentor.codigo_usuario', '=', 'mentorias_masivas.seg_codigo_usuario')
@@ -558,5 +555,32 @@ class MentoriaMasivaController extends Controller
             return TemaPrincipalEvento::temasEventoList($request);
         }
         abort('404');
+    }
+
+    /**
+     * @param int $id
+     * @return MentoriaMasiva
+     */
+    public function getSessions($id)
+    {
+        $mentoriaMasiva = MentoriaMasiva::select(
+                        'sesiones_masivas.codigo_sesion_masiva',
+                        'sesiones_masivas.created_at as creacion_sesion_masiva',
+                        'mentoria.codigo_mentoria',
+                        'tema_principal_evento.nombre_tema_principal_evento',
+                        'evento.nombre_evento',
+                        'evento.descripcion_evento'
+                        )
+                        ->join('core.sesiones_masivas', 'sesiones_masivas.codigo_mentoria_masiva', 'mentorias_masivas.codigo_mentoria_masiva')
+                        ->join('aprende.mentoria', 'mentoria.codigo_sesion_masiva', 'sesiones_masivas.codigo_sesion_masiva')
+                        ->join('core.asesoria', 'asesoria.codigo_asesoria', 'mentoria.codigo_asesoria')
+                        ->join('core.evento', 'evento.codigo_evento', 'mentoria.codigo_evento')
+                        ->join('core.tema_principal_evento', 'tema_principal_evento.codigo_tema_principal_evento', 'evento.codigo_tema_principal_evento')
+
+                        ->where('mentorias_masivas.codigo_mentoria_masiva', $id)
+                        ->orderBy('sesiones_masivas.codigo_sesion_masiva', 'desc')
+                        ->get();
+        return Datatables::of( $mentoriaMasiva )
+                        ->make(true);
     }
 }

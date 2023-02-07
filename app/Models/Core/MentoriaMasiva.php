@@ -23,4 +23,8 @@ class MentoriaMasiva extends Model
         return $this->hasMany('App\Models\Core\Asesoria', 'codigo_mentoria_masiva', 'codigo_mentoria_masiva');
     }
 
+    public function sesionesmasivas()
+    {
+        return $this->hasMany('App\Models\Core\SesionMasiva', 'codigo_mentoria_masiva', 'codigo_mentoria_masiva');
+    }
 }
