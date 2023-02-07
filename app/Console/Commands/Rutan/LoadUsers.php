@@ -87,6 +87,7 @@ class LoadUsers extends Command
             $log['usuario']      = '';
             $log['entidad']      = '';
             $log['convocatoria'] = '';
+            $log['evaluacion']   = '';
 
             foreach($results as $key => $resul){
                 Log::info('registro');
@@ -173,7 +174,8 @@ class LoadUsers extends Command
                                     'correo'        => $data_user['correo_electronico'],
                                     'usuario'       => $log['usuario'],
                                     'entidad'       => '',
-                                    'convocatoria'  => ''
+                                    'convocatoria'  => '',
+                                    'evaluacion'    => '',
                                 ];
                                 // \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
                                 continue;
@@ -246,7 +248,8 @@ class LoadUsers extends Command
                                         'correo'        => $data_user['correo_electronico'],
                                         'usuario'       => $log['usuario'],
                                         'entidad'       => '',
-                                        'convocatoria'  => ''
+                                        'convocatoria'  => '',
+                                        'evaluacion'  => '',
                                     ];
                                     // \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado UPDATE \n");
                                     continue;
@@ -261,7 +264,8 @@ class LoadUsers extends Command
                                     'correo'        => $data_user['correo_electronico'],
                                     'usuario'       => $log['usuario'],
                                     'entidad'       => '',
-                                    'convocatoria'  => ''
+                                    'convocatoria'  => '',
+                                    'evaluacion'    => '',
                                 ];
                                 continue;
                             }
@@ -287,7 +291,8 @@ class LoadUsers extends Command
                                     'correo'        => $data_user['correo_electronico'],
                                     'usuario'       => $log['usuario'],
                                     'entidad'       => $log['entidad'],
-                                    'convocatoria'  => ''
+                                    'convocatoria'  => '',
+                                    'evaluacion'    => '',
                                 ];
                                 continue;
                             }
@@ -392,7 +397,7 @@ class LoadUsers extends Command
                         'correo',
                         'usuario',
                         'entidad',
-                        'convocatoria'
+                        'convocatoria',
                         'evaluacion'
                     );
 
@@ -405,7 +410,7 @@ class LoadUsers extends Command
                             $value['correo'],
                             $value['usuario'],
                             $value['entidad'],
-                            $value['convocatoria']
+                            $value['convocatoria'],
                             $value['evaluacion']
                         ]);
                     }
