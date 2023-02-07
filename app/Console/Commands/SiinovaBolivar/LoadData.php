@@ -244,7 +244,7 @@ class LoadData extends Command
                             $data_for_inscription->answers_form_convocatory = $inscription[1];
 
                             if ($data_for_inscription->has_evaluation) {
-                                $id_assignment_jury = CargaEncuesta::store($data_for_inscription);
+                                $data_for_evaluation_phase = CargaEncuesta::store($data_for_inscription);
                             }else {
                                 CargaEncuesta::store($data_for_inscription);
                             }
@@ -263,7 +263,7 @@ class LoadData extends Command
 
                             //upload of convocatory responses
                             $data_for_evaluation = new \stdClass();
-                            $data_for_evaluation->codigo_asignacion_jurado = $id_assignment_jury;
+                            $data_for_evaluation->codigo_asignacion_jurado = $data_for_evaluation_phase->id_assignment_jury;
                             $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
                             $data_for_evaluation->answers_form_evaluation = $evaluation[1];
 
