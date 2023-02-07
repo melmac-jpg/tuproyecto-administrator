@@ -221,4 +221,9 @@ class Asesoria extends Model
 	{
 		return $this->hasOne('App\Models\Seguridad\Usuario', 'codigo_usuario', 'codigo_usuario');
 	}
+
+	public function mentoriamasiva ()
+	{
+		return $this->hasOne('App\Models\Core\MentoriaMasiva', 'codigo_mentoria_masiva', 'codigo_mentoria_masiva');
+	}
 }

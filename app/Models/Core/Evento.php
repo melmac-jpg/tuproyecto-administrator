@@ -417,12 +417,18 @@ class Evento extends BaseModel
 	 * @param Event $evento
 	 * @param int $codigo_usuario del emprendedor
 	 * @param int $codigo_asesoria
-	 * @param array $data contiene datos del formulario de creación
+	 * @param array $request contiene datos del formulario de creación
 	 * 				de sesión masiva
+	 * 
 	 * @return void
 	 */
-	public static function createMentoring(Evento $event, $codigo_usuario, $codigo_asesoria, array $request)
-	{
+	public static function createMentoring(
+		Evento $event,
+		int $codigo_usuario,
+		int $codigo_asesoria,
+		array $request,
+		int $codigo_sesion_masiva
+	){
 
 		DB::beginTransaction();
 		try {
@@ -439,6 +445,7 @@ class Evento extends BaseModel
 			$mentoring->codigo_evento 		 = $event->codigo_evento;
 			$mentoring->seg_codigo_usuario 	 = $event->codigo_usuario;
 			$mentoring->codigo_asesoria 	 = $codigo_asesoria;
+			$mentoring->codigo_sesion_masiva = $codigo_sesion_masiva;
 			$mentoring->save();
 
 			$mentoringInstitution = new MentoriaInstitucion;
