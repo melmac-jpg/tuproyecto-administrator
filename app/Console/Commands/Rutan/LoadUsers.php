@@ -374,7 +374,8 @@ class LoadUsers extends Command
                     'correo'        => $data_user['correo_electronico'],
                     'usuario'       => $log['usuario'],
                     'entidad'       => $log['entidad'],
-                    'convocatoria'  => $log['convocatoria']
+                    'convocatoria'  => $log['convocatoria'],
+                    'evaluacion'    => $log['evaluacion']
                 ];
 
             }
@@ -392,6 +393,7 @@ class LoadUsers extends Command
                         'usuario',
                         'entidad',
                         'convocatoria'
+                        'evaluacion'
                     );
 
                     $sheet->rows(array(
@@ -404,6 +406,7 @@ class LoadUsers extends Command
                             $value['usuario'],
                             $value['entidad'],
                             $value['convocatoria']
+                            $value['evaluacion']
                         ]);
                     }
 
