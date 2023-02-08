@@ -158,7 +158,7 @@ class LoadUsers extends Command
                             $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
                             if (!$user_identification instanceof Usuario) {
 
-                                $user = CargaUsuarios::store($data_user, $data_require);
+                                $user = CargaUsuarios::store($data_user, $data_require, $usernickname);
                                 $codigo_usuario = $user->codigo_usuario;
                                 $password = $user->password;
 

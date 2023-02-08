@@ -307,8 +307,8 @@ class LoadUsers extends Command
             // Send notification
             $data = [];
             $data['_inst'] = 30;
-            $data['_to'] = 'emprendimiento@compensar.com';
-            $data['to_copy'] = 'administracion@tuproyecto.com';
+            $data['_to'] = 'mcarriong@compensar.com';
+            $data['to_copy'] = ['administracion@tuproyecto.com', 'testertuproyecto@gmail.com'];
             $data['_to_name'] = 'Fomento Empresarial';
             $data['_subject'] = "Carga de datos";
             $data['_template'] = 'emails.user.notificationdata';

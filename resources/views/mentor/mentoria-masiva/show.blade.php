@@ -122,7 +122,7 @@
 		</div>
 		<div class="row mt-3">
 			<div class="col-md-12">
-				<label for="codigo_tema_principal_evento">Tema Principal del Evento</label>
+				<label for="codigo_tema_principal_evento">Nombre del Beneficio Otorgado</label>
 				<select
 					class="form-control choice-select-autocomplete"
 					data-ajax--url="{{ route('mentorias.gettemassesionlist') }}"
