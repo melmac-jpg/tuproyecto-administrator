@@ -292,6 +292,8 @@ app || (app = {});
                             //se limpia formulario de creacion de sesiones
                             e.target.reset();
 
+                            // recargamos datal de sesionesf masivas
+                            _this.sesionMasivaTabla.ajax.reload();
                         })
                         .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
                             const text = 'Contacte con el administrador';
@@ -312,6 +314,7 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
+
         },
 
     });
