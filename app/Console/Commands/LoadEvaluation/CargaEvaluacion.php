@@ -119,6 +119,7 @@ class CargaEvaluacion
 
     public static function updateToPhase($data_for_evaluation, $data_for_inscription)
 	{
+		Log::info("vamos bien_01");
 		DB::beginTransaction();
 		try {
 			//retrieves last phase registered for the user
@@ -130,7 +131,7 @@ class CargaEvaluacion
 													->where('registro_fase_usuario.codigo_registro_convocatoria', $data_for_evaluation->codigo_registro_convocatoria)
 													->orderBy('codigo_registro_fase_usuario', 'desc')
 													->first();
-
+			Log::info("vamos bien_02");
 			$phase = Fase::find($register_phase->codigo_fase);
 			if(!$phase instanceof Fase) {
 				DB::rollback();
