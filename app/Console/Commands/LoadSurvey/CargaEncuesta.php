@@ -342,7 +342,7 @@ class CargaEncuesta
 
 	}
 
-    private static function evaluatorAssignment($data, $user_survey)
+    public static function evaluatorAssignment($data, $user_survey)
     {
         if ($data->email_evaluator) {
             $user = self::getUserMail(['email' => $data->email_evaluator, 'id_institution' => $data->codigo_institucion]);
@@ -381,7 +381,7 @@ class CargaEncuesta
                 if( ($assignment_jury instanceof AsignacionJurado) && in_array($assignment_jury->codigo_estado, [Estado::getState('active'), Estado::getState('evaluated')]))
                 {
                     DB::rollback();
-                    Log::critical("Este jurado ya se encuentra asignado...");
+                    Log::critical("Este jurado ($data->email_evaluator) ya se encuentra asignado...");
                     die;
                 }
 
