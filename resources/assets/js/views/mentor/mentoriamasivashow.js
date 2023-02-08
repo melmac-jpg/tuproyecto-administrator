@@ -17,6 +17,7 @@ app || (app = {});
 
         events: {
             'submit #form-create-calendar-event' : 'onCreateSession',
+            'click .select_session' : 'onSearchSession',
         },
 
         parameters: {
@@ -45,8 +46,10 @@ app || (app = {});
             // Initialize attributes
             this.$mentoriaMasivaShowTable = this.$('#mentoria-masiva-show-table');
             this.$sesionMasivaTabla = this.$('#sesion-masiva-tabla');
+            this.$sesionUnicaTabla = this.$('#sesion-unica-tabla');
             this.$mentoria_masiva = this.$('#mentoria_masiva').val();
             this.$count_asesorias = this.$('#count_asesorias').val();
+            this.$searchIdSession  = 0;
 
             this.$form_create_session = this.$('#form-create-session');
 
@@ -140,7 +143,7 @@ app || (app = {});
                         targets: 0,
                         // width: '8%',
                         render: function ( data, type, full, row ) {
-                                    return '<a style="padding-left: 25%; padding-right: 25%" href="' + window.Misc.urlFull( Route.route('mentorias.masivas.show', {mentoria: full.codigo_sesion_masiva})) + '" title="Ver mentorías">'+full.codigo_sesion_masiva+'</a>';
+                                    return '<input type="button" class="select_session"' + 'value="'+full.codigo_sesion_masiva+ '" title="Ver sesión masiva">';
                                 }
                     },
                     {
@@ -151,6 +154,54 @@ app || (app = {});
                     },
                     {
                         targets: [0, 1],
+                        className: 'text-center',
+                    }
+                ]
+            });
+
+            //tabla de session unica
+            this.sesionUnicaTabla = this.$sesionUnicaTabla.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('mentorias.sesion.table', {mentoriamasiva: _this.$mentoria_masiva}) ),
+                    data: function( data ) {
+                        data.idsesionmasiva   = _this.$searchIdSession;
+                    },
+                },
+                columns: [
+                    { data: 'codigo_sesion_masiva',   name: 'codigo_sesion_masiva' },
+                    { data: 'creacion_sesion_masiva', name: 'creacion_sesion_masiva' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_usuario', name: 'correo_usuario' },
+                    { data: 'fecha_evento', name: 'fecha_evento' },
+                    { data: 'descripcion_evento', name: 'descripcion_evento' },
+                    { data: 'nombre_tema_principal_evento', name: 'nombre_tema_principal_evento' },
+                    { data: 'descripcion_tarea_mentoria', name: 'descripcion_tarea_mentoria' },
+                ],
+                // order: [
+                //     [ 0, 'desc' ]
+                // ],
+                columnDefs: [
+                    // {
+                    //     targets: 0,
+                    //     width: '8%',
+                    //     render: function ( data, type, full, row ) {
+                    //                 return '<input type="button" class="select_session"' + 'value="'+full.codigo_sesion_masiva+ '" title="Ver sesión masiva">';
+                    //             }
+                    // },
+                    {
+                        targets: 5,
+                        render: function ( data, type, full, row ) {
+                            return moment(full.fecha_evento).format('LL');
+                        }
+                    },
+                    {
+                        targets: [0, 1, 2, 3, 4, 5],
                         className: 'text-center',
                     }
                 ]
@@ -310,6 +361,25 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
+
+        },
+        
+        /**
+         *
+         * @param {event} e
+         */
+        onSearchSession: function (e) {
+            e.preventDefault();
+            // e.stopPropagation();
+            // e.stopImmediatePropagation();
+            console.log(e.target.value);
+            if (e.target.value == null) return;
+
+            this.$searchIdSession  = e.target.value;
+
+            var _this = this;
+
+            this.sesionUnicaTabla.ajax.reload();
 
         },
 
