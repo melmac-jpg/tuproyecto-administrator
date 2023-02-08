@@ -566,16 +566,8 @@ class MentoriaMasivaController extends Controller
         $mentoriaMasiva = MentoriaMasiva::select(
                         'sesiones_masivas.codigo_sesion_masiva',
                         'sesiones_masivas.created_at as creacion_sesion_masiva',
-                        'mentoria.codigo_mentoria',
-                        'tema_principal_evento.nombre_tema_principal_evento',
-                        'evento.nombre_evento',
-                        'evento.descripcion_evento'
                         )
                         ->join('core.sesiones_masivas', 'sesiones_masivas.codigo_mentoria_masiva', 'mentorias_masivas.codigo_mentoria_masiva')
-                        ->join('aprende.mentoria', 'mentoria.codigo_sesion_masiva', 'sesiones_masivas.codigo_sesion_masiva')
-                        ->join('core.asesoria', 'asesoria.codigo_asesoria', 'mentoria.codigo_asesoria')
-                        ->join('core.evento', 'evento.codigo_evento', 'mentoria.codigo_evento')
-                        ->join('core.tema_principal_evento', 'tema_principal_evento.codigo_tema_principal_evento', 'evento.codigo_tema_principal_evento')
 
                         ->where('mentorias_masivas.codigo_mentoria_masiva', $id)
                         ->orderBy('sesiones_masivas.codigo_sesion_masiva', 'desc')

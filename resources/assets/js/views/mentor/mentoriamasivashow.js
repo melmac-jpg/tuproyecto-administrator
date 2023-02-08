@@ -131,10 +131,6 @@ app || (app = {});
                 columns: [
                     { data: 'codigo_sesion_masiva', name: 'codigo_sesion_masiva' },
                     { data: 'creacion_sesion_masiva', name: 'creacion_sesion_masiva' },
-                    { data: 'codigo_mentoria', name: 'codigo_mentoria' },
-                    { data: 'nombre_tema_principal_evento', name: 'nombre_tema_principal_evento' },
-                    { data: 'nombre_evento', name: 'nombre_evento' },
-                    { data: 'descripcion_evento', name: 'descripcion_evento' },
                 ],
                 // order: [
                 //     [ 0, 'desc' ]
@@ -142,9 +138,9 @@ app || (app = {});
                 columnDefs: [
                     {
                         targets: 0,
-                        width: '8%',
+                        // width: '8%',
                         render: function ( data, type, full, row ) {
-                                    return '<a href="' + window.Misc.urlFull( Route.route('mentorias.masivas.show', {mentoria: full.codigo_sesion_masiva})) + '" title="Ver mentorías">'+full.codigo_sesion_masiva+'</a>';
+                                    return '<a style="padding-left: 25%; padding-right: 25%" href="' + window.Misc.urlFull( Route.route('mentorias.masivas.show', {mentoria: full.codigo_sesion_masiva})) + '" title="Ver mentorías">'+full.codigo_sesion_masiva+'</a>';
                                 }
                     },
                     {
@@ -154,7 +150,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: [0, 1, 2, 3, 4, 5],
+                        targets: [0, 1],
                         className: 'text-center',
                     }
                 ]

@@ -57,10 +57,6 @@
 						<tr class="headings">
 							<th class="column-title"># sesión masiva</th>
 							<th class="column-title">Fecha creación sesión masiva</th>
-							<th class="column-title"># sesión</th>
-							<th class="column-title">Nombre del Beneficio Otorgado</th>
-							<th class="column-title">Título del evento</th>
-							<th class="column-title">Descripción de la sesión</th>
 						</tr>
 						</thead>
 						<tbody >
@@ -70,6 +66,40 @@
 				</div>
 				<br/>
 			</div>
+			<div class="x_content">
+				{{-- Lista de sesiones masivas --}}
+				<br/>
+				<h4>Listado de sesiones masivas</h4>
+				<div class="table-responsive">
+					<table id="sesion-masiva-tabla" class="table table-striped table-bordered" data-page-length="15">
+						<thead>
+						<tr class="headings">
+							<th class="column-title"># sesión masiva</th>
+							<th class="column-title"># sesión</th>
+							<th class="column-title">Entidad</th>
+							<th class="column-title">Usuario</th>
+							<th class="column-title">Correo</th>
+							<th class="column-title">Fecha mentoria</th>
+							<th class="column-title">Descripción de la intervención</th>
+							<th class="column-title">Nombre del Beneficio Otorgado</th>
+							<th class="column-title">Acuerdos/Plan de acción</th>
+							<th class="column-title">Informacion del emprendimiento</th>
+							<th class="column-title">Observaciones</th>
+							<th class="column-title">Duración de la sesión</th>
+							<th class="column-title">Fases del Proceso</th>
+							<th class="column-title">¿Se recomienda para la siguiente etapa?</th>
+							<th class="column-title">Seguimiento</th>
+							<th class="column-title">Asignaciónde VOUCHER</th>
+						</tr>
+						</thead>
+						<tbody >
+						<!-- Render view  -->
+						</tbody>
+					</table>
+				</div>
+				<br/>
+			</div>
+			
 		</div>
 	</div>
 
