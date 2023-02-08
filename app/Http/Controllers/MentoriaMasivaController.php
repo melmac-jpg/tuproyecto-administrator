@@ -561,7 +561,7 @@ class MentoriaMasivaController extends Controller
      * @param int $id
      * @return MentoriaMasiva
      */
-    public function getSessions($id)
+    public function getSessionsMass($id)
     {
         $mentoriaMasiva = MentoriaMasiva::select(
                         'sesiones_masivas.codigo_sesion_masiva',
