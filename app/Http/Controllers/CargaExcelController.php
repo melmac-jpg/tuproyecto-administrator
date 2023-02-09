@@ -183,33 +183,12 @@ class CargaExcelController extends Controller {
 						$response = AdjuntoUsuario::buildAttached(AdjuntoUsuario::getDataAttached($attachedUser->codigo_adjunto, $attachedUser->codigo_usuario));
 						$response->success = true;
 
-						// Evaluate message required documents
-						$query = Documento::query();
-						$query->select('documento.codigo_documento', DB::raw('(CASE WHEN adjunto_usuario.codigo_adjunto IS NULL THEN false ELSE true END) as file'));
-						$query->join('param.institucion_documento', 'institucion_documento.codigo_documento', '=', 'documento.codigo_documento');
-						$query->leftJoin('core.adjunto_usuario', function($join) use($user) {
-							$join->on('adjunto_usuario.codigo_documento', '=', 'documento.codigo_documento')
-								->on('adjunto_usuario.codigo_institucion', '=', 'institucion_documento.codigo_institucion')
-								->where('adjunto_usuario.codigo_usuario', '=', $user->codigo_usuario)
-								->where('adjunto_usuario.codigo_estado', '=', Estado::getState('active'));
-						});
-						$query->where('institucion_documento.codigo_institucion', $attachedUser->codigo_institucion);
-						$query->where('institucion_documento.clasificacion_documento_institucion', Documento::getClass('entity'));
-						$query->where('institucion_documento.codigo_estado', Estado::getState('active'));
-						$query->where('institucion_documento.documento_requerido', true);
-						$required = $query->get();
-
 						//guardamos/acutalizamos codigo_adjunto en SesionMasiva
 						$sesionMasiva = SesionMasiva::find($data['id_sesion_masiva']);
 					   	$sesionMasiva->codigo_adjunto = $attached->codigo_adjunto;
 						$sesionMasiva->save();
 
-						if( $required->count() > 0 && ($required->count() == $required->where('file', true)->count()) ) {
-							// Other actions institution
-							$response->msg = 'Has cargado con éxito los documentos requeridos.';
-						}
-
-
+						$response->msg = 'Has cargado con éxito el documento. Se te enviará un correo con la confirmación.';
 
 						//Log
 						$user = Usuario::find(\Auth::user()->codigo_usuario);
