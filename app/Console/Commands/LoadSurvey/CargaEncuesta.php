@@ -421,7 +421,7 @@ class CargaEncuesta
         }
     }
 
-    private static function getUserMail(array $filters = [])
+    public static function getUserMail(array $filters = [])
 	{
 		$query = Usuario::query();
 		$query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=','usuario.codigo_usuario');
@@ -432,7 +432,7 @@ class CargaEncuesta
 		return $query->first();
 	}
 
-    private static function getUsersEvaluators($user_identification, $id_institution)
+    public static function getUsersEvaluators($user_identification, $id_institution)
     {
         $query = Usuario::query();
         $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
