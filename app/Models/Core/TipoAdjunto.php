@@ -21,6 +21,7 @@ class TipoAdjunto extends Model
 		    case 'gallery': return 7;
 			case 'link': return 8;
 			case 'survey': return 9;
+			case 'excel': return 10;
 			default: return 'Not attached identified';
 		endswitch;
     }

@@ -381,6 +381,15 @@ app || (app = {});
 
             this.sesionUnicaTabla.ajax.reload();
 
+            this.$wrapperDocuments = this.$('#wrap-documents');
+            this.saveExcelDevelopmentSessions = new app.SaveExcelDevelopmentSessions({
+				el: this.$wrapperDocuments,
+				//model: this.modelo,
+				parameters: {
+					idsesionmasiva : this.$searchIdSession
+				}
+			});
+
         },
 
     });

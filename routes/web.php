@@ -94,6 +94,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::get('sesiones/table/{mentoriamasiva}', 'MentoriaMasivaController@getSessionsMass');
 		Route::get('sesion/table/{mentoriamasiva}', 'MentoriaMasivaController@getSingleSession');
 	});
+	Route::resource('cargaexcel', 'CargaExcelController', ['only' => ['index', 'store', 'update', 'destroy']]);
 
 
 
