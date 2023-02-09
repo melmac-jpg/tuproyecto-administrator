@@ -68,15 +68,13 @@ app || (app = {});
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
 
-            this.render();
+            // this.render();
         },
 
         /*
         * Render View Element
         */
         render: function() {
-            //var attributes = this.model.toJSON();
-            //this.$el.html( this.template(attributes) );
             this.$el.html( this.template() );
             // Initialize references
             this.$formEdit = this.$('#form-edit-excel-documents');
@@ -98,10 +96,6 @@ app || (app = {});
         afterRender: function () {
             //trigger functions
             this.renderUploaderFile();
-            //if(!this.model.get('owner')){
-              // this.$el.find("#button-upload").css('display', 'none');
-              // this.$el.find("#bar-progress").css('display', 'none');
-           // }
 
             this.ready();
         },
@@ -209,7 +203,7 @@ app || (app = {});
                     },
                     params: {
                         '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_usuario': $('#codigo_usuario').val()
+                        'codigo_usuario': $('#codigo_usuario').val(),
                     }
                 },
                 deleteFile: {
@@ -343,7 +337,8 @@ app || (app = {});
 				'codigo_mentoria_masiva': $('#codigo_mentoria_masiva').val(),
 				'codigo_usuario': $('#codigo_usuario').val(),
 				'codigo_documento': $itemFile.find('select[name="codigo_documento"]').val(),
-				'codigo_privacidad_contenido': $itemFile.find('select[name="codigo_privacidad_contenido"]').val()
+				'codigo_privacidad_contenido': $itemFile.find('select[name="codigo_privacidad_contenido"]').val(),
+                'id_sesion_masiva': this.parameters.idsesionmasiva
 			};
 
 			this.$uploaderFile.fineUploader('setParams', params, id);

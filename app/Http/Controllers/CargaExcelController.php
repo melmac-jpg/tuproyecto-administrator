@@ -22,7 +22,8 @@ use Request,
     App\Models\Param\Institucion,
     App\RegistroFaseUsuario,
     Custom\Innpulsa,
-    stdClass;
+    stdClass,
+	App\Models\Core\SesionMasiva;
 
 class CargaExcelController extends Controller {
 
@@ -86,6 +87,11 @@ class CargaExcelController extends Controller {
 
 					$codigo_documento = (int) $data['codigo_documento'];
 
+					if(Input::has('id_sesion_masiva')) {
+						$codigo_adjunto_sesion = SesionMasiva::select('codigo_adjunto')
+												->find(Input::get('id_sesion_masiva'));
+					}
+
 					// Evaluate if unique file already exists
 					$query = Documento::query();
 					$query->select(
@@ -103,6 +109,15 @@ class CargaExcelController extends Controller {
 					$query->where('institucion_documento.codigo_estado', Estado::getState('active'));
 					$query->where('documento.codigo_documento', $codigo_documento );
 					$query->where('institucion_documento.documento_unico', true);
+
+					if(Input::has('id_sesion_masiva')) {
+						if(isset($codigo_adjunto_sesion->codigo_adjunto)){
+							$query->where('adjunto_usuario.codigo_adjunto', '=', $codigo_adjunto_sesion->codigo_adjunto);
+						} else {
+							$query->where('adjunto_usuario.codigo_adjunto', '=', 0);
+						}
+					}
+
 					$document = $query->get();
 
 					if( $document->count() > 0 &&  $document->where('file', true)->count() > 0 ) {
@@ -127,7 +142,18 @@ class CargaExcelController extends Controller {
 
 					}elseif (Request::hasFile('file')) {
 						$file = Input::file('file');
-						$result = Adjunto::upload($file->getRealPath(), Input::get('qqfilename'), 'document');
+
+						//establecemos el nombre del archivo
+						switch (session('institution')->codigo_institucion) {
+							case 61:
+								$file_name = 'cargue_desarrollo_sesiones.xlsx';
+								break;
+							default:
+								$file_name = Input::get('qqfilename');
+								break;
+						}
+
+						$result = Adjunto::upload($file->getRealPath(), $file_name, 'document');
 						if(is_object($result) && $result->success === true) {
 							// Adjunto
 							$attached = new Adjunto();
@@ -173,10 +199,17 @@ class CargaExcelController extends Controller {
 						$query->where('institucion_documento.documento_requerido', true);
 						$required = $query->get();
 
+						//guardamos/acutalizamos codigo_adjunto en SesionMasiva
+						$sesionMasiva = SesionMasiva::find($data['id_sesion_masiva']);
+					   	$sesionMasiva->codigo_adjunto = $attached->codigo_adjunto;
+						$sesionMasiva->save();
+
 						if( $required->count() > 0 && ($required->count() == $required->where('file', true)->count()) ) {
 							// Other actions institution
 							$response->msg = 'Has cargado con éxito los documentos requeridos.';
 						}
+
+
 
 						//Log
 						$user = Usuario::find(\Auth::user()->codigo_usuario);

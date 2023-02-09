@@ -206,6 +206,14 @@ app || (app = {});
                     }
                 ]
             });
+
+            this.saveExcelDevelopmentSessions = new app.SaveExcelDevelopmentSessions({
+				el: this.$('#wrap-documents'),
+			 	//model: this.modelo,
+				parameters: {
+					idsesionmasiva : _this.$searchIdSession
+				}
+			});
         },
 
 
@@ -323,17 +331,17 @@ app || (app = {});
                                 'wrap': $('#form-create-calendar-event'),
                                 'direct': false
                             });
-            
+
                             const text = data.success ? data.message : data.errors;
                             const type = data.success ? 'success' : 'alert';
-            
+
                             var config = {
                                 'text': text,
                                 'type': type
                             };
-            
+
                             _.extend( _this.configAlert, config );
-            
+
                             window.Misc.showAlertBox( _this.configAlert );
 
                             //se limpia formulario de creacion de sesiones
@@ -345,14 +353,14 @@ app || (app = {});
                         .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
                             const text = 'Contacte con el administrador';
                             const type = 'alert';
-            
+
                             var config = {
                                 'text': text,
                                 'type': type
                             };
-            
+
                             _.extend( _this.configAlert, config );
-            
+
                             window.Misc.showAlertBox( _this.configAlert );
                         });
 
@@ -363,7 +371,7 @@ app || (app = {});
             this.acceptConfirm.render();
 
         },
-        
+
         /**
          *
          * @param {event} e
@@ -381,14 +389,24 @@ app || (app = {});
 
             this.sesionUnicaTabla.ajax.reload();
 
-            this.$wrapperDocuments = this.$('#wrap-documents');
-            this.saveExcelDevelopmentSessions = new app.SaveExcelDevelopmentSessions({
-				el: this.$wrapperDocuments,
-				//model: this.modelo,
-				parameters: {
-					idsesionmasiva : this.$searchIdSession
-				}
-			});
+            // if ( this.saveExcelDevelopmentSessions instanceof Backbone.View ){
+            //     this.saveExcelDevelopmentSessions.stopListening();
+            //     this.saveExcelDevelopmentSessions.undelegateEvents();
+            //     this.saveExcelDevelopmentSessions.render();
+            // }
+            // this.saveExcelDevelopmentSessions = new app.SaveExcelDevelopmentSessions({
+			// 	el: this.$('#wrap-documents'),
+			//  	//model: this.modelo,
+			// 	parameters: {
+			// 		idsesionmasiva : this.$searchIdSession
+			// 	}
+			// });
+
+            
+            console.log('en render excel');
+            this.saveExcelDevelopmentSessions.parameters = {idsesionmasiva: this.$searchIdSession};
+            this.saveExcelDevelopmentSessions.render();
+
 
         },
 

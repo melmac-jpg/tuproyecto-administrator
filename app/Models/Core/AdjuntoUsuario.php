@@ -5,7 +5,10 @@ namespace  App\Models\Core;
 use Illuminate\Database\Eloquent\Model;
 use Config, App, AWS, Validator, Input;
 use TuProyecto, Auth,  DB, Log;
-use App\Models\Seguridad\Usuario, App\Models\Core\TipoAdjunto, App\Models\Core\PrivacidadContenido;
+use App\Models\Seguridad\Usuario,
+    App\Models\Core\TipoAdjunto,
+    App\Models\Core\PrivacidadContenido,
+    App\Models\Core\SesionMasiva;
 class AdjuntoUsuario extends Model {
 
   /**
@@ -54,9 +57,10 @@ class AdjuntoUsuario extends Model {
       App::abort(404);
     }
 
-    
+
     if(Input::has('id_sesion_masiva')) {
-      $codigo_adjunto_sesion = SesionMasiva::select('codigo_adjunto')->find(Input::get('id_sesion_masiva'));
+      $codigo_adjunto_sesion = SesionMasiva::select('codigo_adjunto')
+                              ->find(Input::get('id_sesion_masiva'));
     }
 
     $attachedUser = [];
@@ -77,7 +81,11 @@ class AdjuntoUsuario extends Model {
     }
 
     if(Input::has('id_sesion_masiva')) {
-      $query->where('adjunto.codigo_adjunto', '=', $codigo_adjunto_sesion->codigo_adjunto);
+      if(isset($codigo_adjunto_sesion->codigo_adjunto)){
+        $query->where('adjunto.codigo_adjunto', '=', $codigo_adjunto_sesion->codigo_adjunto);
+      } else {
+        $query->where('adjunto.codigo_adjunto', '=', 0);
+      }
     }
 
     $query->orderBy('adjunto_usuario.codigo_usuario','desc');
