@@ -54,6 +54,10 @@ class AdjuntoUsuario extends Model {
       App::abort(404);
     }
 
+    
+    if(Input::has('id_sesion_masiva')) {
+      $codigo_adjunto_sesion = SesionMasiva::select('codigo_adjunto')->find(Input::get('id_sesion_masiva'));
+    }
 
     $attachedUser = [];
     $query = AdjuntoUsuario::query();
@@ -70,6 +74,10 @@ class AdjuntoUsuario extends Model {
       $query->where('codigo_tipo_adjunto', '=', $tipo_adjunto);
     }else{
       $query->where('codigo_tipo_adjunto', '!=', TipoAdjunto::getTypeAttached('gallery'));
+    }
+
+    if(Input::has('id_sesion_masiva')) {
+      $query->where('adjunto.codigo_adjunto', '=', $codigo_adjunto_sesion->codigo_adjunto);
     }
 
     $query->orderBy('adjunto_usuario.codigo_usuario','desc');
