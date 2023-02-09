@@ -10,6 +10,7 @@ use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto, DateTime, Config
 use App\Models\Seguridad\Usuario,
     App\Models\Seguridad\Rol,
     App\Models\Seguridad\RolUsuario,
+    App\Models\Core\AsignacionJurado,
     App\Models\Core\UsuarioInstitucion,
     App\Models\Core\Persona,
     App\Models\Param\Institucion,
@@ -21,6 +22,7 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\PrivacidadContenido,
     App\Models\Core\ProfesionPersona,
     App\Models\Core\RegistroConvocatoria,
+    App\Models\Core\RegistroFaseUsuario,
     App\Models\Core\OcupacionPersona,
     App\Console\Commands\LoadSurvey\CargaEncuesta,
     App\Console\Commands\LoadEvaluation\CargaEvaluacion,
@@ -97,22 +99,61 @@ class LoadProfiling extends Command
                     $user_survey = new \stdClass();
                     $user_survey->codigo_usuario = $registry_announcement->codigo_usuario;
 
-                    $data_for_evaluation_phase = CargaEncuesta::evaluatorAssignment($data, $user_survey);
+                    // validate phase
+                    $id_user_record_phase = RegistroFaseUsuario::where('codigo_usuario', '=', $user_survey->codigo_usuario)->orderBy('codigo_registro_fase_usuario', 'desc')->first();
 
-                    $user_evaluator = $this->getEmailUsuario(EMAIL_EVALUATOR);
+                    $record_phase = RegistroFaseUsuario::join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria')
+                    ->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase')->find($id_user_record_phase->codigo_registro_fase_usuario);
 
-                    //upload of convocatory responses
-                    $data_for_evaluation = new \stdClass();
-                    $data_for_evaluation->codigo_registro_convocatoria = $data_for_evaluation_phase->id_record_convocatory;
-                    $data_for_evaluation->codigo_asignacion_jurado = $data_for_evaluation_phase->id_assignment_jury;
-                    $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
-                    $data_for_evaluation->answers_form_evaluation = $evaluation[1];
+                    if(!$record_phase instanceof RegistroFaseUsuario) {
+                        Log::critical("FATAL ERROR...");
+                        die;
+                    }
 
-                    CargaEvaluacion::update($data_for_evaluation);
+                    $assignment_jury = AsignacionJurado::where('codigo_registro_fase_usuario', '=', $record_phase->codigo_registro_fase_usuario)->first();
 
-                    $log['evaluacion'] = 'Se efectua la evaluación';
+                    $assignment_jury->lugar_evaluacion_jurado = trim('Virtual');
+                    $assignment_jury->fecha_evaluacion_jurado = date('Y-m-d');
+                    $assignment_jury->codigo_estado = Estado::getState('evaluated');
+                    $assignment_jury->fecha_asignacion_jurado = date('Y-m-d');
+                    $assignment_jury->hora_asignacion_jurado = date('H:i:s');
+                    $assignment_jury->hora_desarrollo_asignacion = date('H:i:s');
+                    $assignment_jury->save();
 
-                    CargaEvaluacion::updateToPhase($data_for_evaluation, $user_survey);
+                    if ($assignment_jury) {
+
+                        //upload of convocatory responses
+                        $data_for_evaluation = new \stdClass();
+                        $data_for_evaluation->codigo_registro_convocatoria = $registry_announcement->codigo_registro_convocatoria;
+                        $data_for_evaluation->codigo_asignacion_jurado = $assignment_jury->codigo_asignacion_jurado;
+                        $data_for_evaluation->id_user_evaluator = $assignment_jury->codigo_usuario;
+                        $data_for_evaluation->answers_form_evaluation = $evaluation[1];
+
+                        CargaEvaluacion::update($data_for_evaluation);
+
+                        $log['evaluacion'] = 'Se efectua la evaluación';
+
+                        CargaEvaluacion::updateToPhase($data_for_evaluation, $user_survey);
+
+                    }else {
+
+                        $data_for_evaluation_phase = CargaEncuesta::evaluatorAssignment($data, $user_survey);
+
+                        $user_evaluator = $this->getEmailUsuario(EMAIL_EVALUATOR);
+
+                        //upload of convocatory responses
+                        $data_for_evaluation = new \stdClass();
+                        $data_for_evaluation->codigo_registro_convocatoria = $data_for_evaluation_phase->id_record_convocatory;
+                        $data_for_evaluation->codigo_asignacion_jurado = $data_for_evaluation_phase->id_assignment_jury;
+                        $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
+                        $data_for_evaluation->answers_form_evaluation = $evaluation[1];
+
+                        CargaEvaluacion::update($data_for_evaluation);
+
+                        $log['evaluacion'] = 'Se efectua la evaluación';
+
+                        CargaEvaluacion::updateToPhase($data_for_evaluation, $user_survey);
+                    }
                 }
 
                 $history[] = [
@@ -137,7 +178,7 @@ class LoadProfiling extends Command
                     $sheet->rows(array(
                         $array,
                     ));
-                    
+
                     foreach ($history as $value) {
                         $sheet->appendRow([
                             $value['correo'],
