@@ -330,8 +330,8 @@ class CargaEncuesta
                 //assign evaluator
 
                 if ($data->has_evaluation) {
-				    $id_assignment_jury = self::evaluatorAssignment($data, $userSurvey);
-                    return $id_assignment_jury;
+				    $data_for_evaluation_phase = self::evaluatorAssignment($data, $userSurvey);
+                    return $data_for_evaluation_phase;
                 }
 
             } catch (\Exception $e){
@@ -342,7 +342,7 @@ class CargaEncuesta
 
 	}
 
-    private static function evaluatorAssignment($data, $user_survey) : int
+    public static function evaluatorAssignment($data, $user_survey)
     {
         if ($data->email_evaluator) {
             $user = self::getUserMail(['email' => $data->email_evaluator, 'id_institution' => $data->codigo_institucion]);
@@ -381,7 +381,7 @@ class CargaEncuesta
                 if( ($assignment_jury instanceof AsignacionJurado) && in_array($assignment_jury->codigo_estado, [Estado::getState('active'), Estado::getState('evaluated')]))
                 {
                     DB::rollback();
-                    Log::critical("Este jurado ya se encuentra asignado...");
+                    Log::critical("Este jurado ($data->email_evaluator) ya se encuentra asignado...");
                     die;
                 }
 
@@ -406,7 +406,12 @@ class CargaEncuesta
                 // Commit Transaction
                 DB::commit();
                 Log::info("Se ha asigando con éxito al evaluador registrado con correo $data->email_evaluator.'");
-                return $assignment_jury->codigo_asignacion_jurado;
+
+                $data_for_evaluation_phase = new \stdClass();
+                $data_for_evaluation_phase->id_record_convocatory = $record_phase->codigo_registro_convocatoria;
+                $data_for_evaluation_phase->id_assignment_jury = $assignment_jury->codigo_asignacion_jurado;
+
+                return $data_for_evaluation_phase;
             }
             catch(\Exception $e){
                 DB::rollback();
@@ -416,7 +421,7 @@ class CargaEncuesta
         }
     }
 
-    private static function getUserMail(array $filters = [])
+    public static function getUserMail(array $filters = [])
 	{
 		$query = Usuario::query();
 		$query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=','usuario.codigo_usuario');
@@ -427,7 +432,7 @@ class CargaEncuesta
 		return $query->first();
 	}
 
-    private static function getUsersEvaluators($user_identification, $id_institution)
+    public static function getUsersEvaluators($user_identification, $id_institution)
     {
         $query = Usuario::query();
         $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
@@ -439,3 +444,4 @@ class CargaEncuesta
         return $query->first();
     }
 }
+//este es el correcto

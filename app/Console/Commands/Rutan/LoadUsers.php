@@ -87,6 +87,7 @@ class LoadUsers extends Command
             $log['usuario']      = '';
             $log['entidad']      = '';
             $log['convocatoria'] = '';
+            $log['evaluacion']   = '';
 
             foreach($results as $key => $resul){
                 Log::info('registro');
@@ -158,7 +159,7 @@ class LoadUsers extends Command
                             $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
                             if (!$user_identification instanceof Usuario) {
 
-                                $user = CargaUsuarios::store($data_user, $data_require, $usernickname);
+                                $user = CargaUsuarios::store($data_user, $data_require);
                                 $codigo_usuario = $user->codigo_usuario;
                                 $password = $user->password;
 
@@ -173,7 +174,8 @@ class LoadUsers extends Command
                                     'correo'        => $data_user['correo_electronico'],
                                     'usuario'       => $log['usuario'],
                                     'entidad'       => '',
-                                    'convocatoria'  => ''
+                                    'convocatoria'  => '',
+                                    'evaluacion'    => '',
                                 ];
                                 // \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
                                 continue;
@@ -246,7 +248,8 @@ class LoadUsers extends Command
                                         'correo'        => $data_user['correo_electronico'],
                                         'usuario'       => $log['usuario'],
                                         'entidad'       => '',
-                                        'convocatoria'  => ''
+                                        'convocatoria'  => '',
+                                        'evaluacion'  => '',
                                     ];
                                     // \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado UPDATE \n");
                                     continue;
@@ -261,7 +264,8 @@ class LoadUsers extends Command
                                     'correo'        => $data_user['correo_electronico'],
                                     'usuario'       => $log['usuario'],
                                     'entidad'       => '',
-                                    'convocatoria'  => ''
+                                    'convocatoria'  => '',
+                                    'evaluacion'    => '',
                                 ];
                                 continue;
                             }
@@ -287,7 +291,8 @@ class LoadUsers extends Command
                                     'correo'        => $data_user['correo_electronico'],
                                     'usuario'       => $log['usuario'],
                                     'entidad'       => $log['entidad'],
-                                    'convocatoria'  => ''
+                                    'convocatoria'  => '',
+                                    'evaluacion'    => '',
                                 ];
                                 continue;
                             }
@@ -311,7 +316,7 @@ class LoadUsers extends Command
                             $data_for_inscription->answers_form_convocatory = $inscription[1];
 
                             if ($data_for_inscription->has_evaluation) {
-                                $id_assignment_jury = CargaEncuesta::store($data_for_inscription);
+                                $data_for_evaluation_phase = CargaEncuesta::store($data_for_inscription);
                             }else {
                                 CargaEncuesta::store($data_for_inscription);
                             }
@@ -335,14 +340,18 @@ class LoadUsers extends Command
 
                             //upload of convocatory responses
                             $data_for_evaluation = new \stdClass();
-                            $data_for_evaluation->codigo_asignacion_jurado = $id_assignment_jury;
+                            $data_for_evaluation->codigo_registro_convocatoria = $data_for_evaluation_phase->id_record_convocatory;
+                            $data_for_evaluation->codigo_asignacion_jurado = $data_for_evaluation_phase->id_assignment_jury;
                             $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
                             $data_for_evaluation->answers_form_evaluation = $evaluation[1];
 
                             CargaEvaluacion::update($data_for_evaluation);
 
                             $log['evaluacion'] = 'Se efectua la evaluación';
-                            } else {
+
+                            CargaEvaluacion::updateToPhase($data_for_evaluation, $data_for_inscription);
+
+                        } else {
                                 $log['evaluacion'] = 'No se efectua la evaluación';
                             }
 
@@ -370,7 +379,8 @@ class LoadUsers extends Command
                     'correo'        => $data_user['correo_electronico'],
                     'usuario'       => $log['usuario'],
                     'entidad'       => $log['entidad'],
-                    'convocatoria'  => $log['convocatoria']
+                    'convocatoria'  => $log['convocatoria'],
+                    'evaluacion'    => $log['evaluacion']
                 ];
 
             }
@@ -387,7 +397,8 @@ class LoadUsers extends Command
                         'correo',
                         'usuario',
                         'entidad',
-                        'convocatoria'
+                        'convocatoria',
+                        'evaluacion'
                     );
 
                     $sheet->rows(array(
@@ -399,7 +410,8 @@ class LoadUsers extends Command
                             $value['correo'],
                             $value['usuario'],
                             $value['entidad'],
-                            $value['convocatoria']
+                            $value['convocatoria'],
+                            $value['evaluacion']
                         ]);
                     }
 
@@ -1218,3 +1230,4 @@ class LoadUsers extends Command
         return [ true, $data_evaluation ];
     }
 }
+//este es el correcto
