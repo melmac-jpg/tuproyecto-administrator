@@ -112,14 +112,6 @@ class LoadProfiling extends Command
 
                     $assignment_jury = AsignacionJurado::where('codigo_registro_fase_usuario', '=', $record_phase->codigo_registro_fase_usuario)->first();
 
-                    $assignment_jury->lugar_evaluacion_jurado = trim('Virtual');
-                    $assignment_jury->fecha_evaluacion_jurado = date('Y-m-d');
-                    $assignment_jury->codigo_estado = Estado::getState('evaluated');
-                    $assignment_jury->fecha_asignacion_jurado = date('Y-m-d');
-                    $assignment_jury->hora_asignacion_jurado = date('H:i:s');
-                    $assignment_jury->hora_desarrollo_asignacion = date('H:i:s');
-                    $assignment_jury->save();
-
                     if ($assignment_jury) {
 
                         //upload of convocatory responses
