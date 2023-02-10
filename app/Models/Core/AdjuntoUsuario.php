@@ -7,8 +7,7 @@ use Config, App, AWS, Validator, Input;
 use TuProyecto, Auth,  DB, Log;
 use App\Models\Seguridad\Usuario,
     App\Models\Core\TipoAdjunto,
-    App\Models\Core\PrivacidadContenido,
-    App\Models\Core\SesionMasiva;
+    App\Models\Core\PrivacidadContenido;
 class AdjuntoUsuario extends Model {
 
   /**
@@ -58,11 +57,6 @@ class AdjuntoUsuario extends Model {
     }
 
 
-    if(Input::has('id_sesion_masiva')) {
-      $codigo_adjunto_sesion = SesionMasiva::select('codigo_adjunto')
-                              ->find(Input::get('id_sesion_masiva'));
-    }
-
     $attachedUser = [];
     $query = AdjuntoUsuario::query();
     $query->select('adjunto_usuario.codigo_adjunto','codigo_tipo_adjunto','direccion_adjunto','nombre_adjunto','adjunto_usuario.codigo_usuario', 'privacidad_contenido.codigo_privacidad_contenido', 'privacidad_contenido.nombre_privacidad_contenido', 'documento.codigo_documento', 'documento.nombre_documento', 'usuario.codigo_usuario', DB::raw('(CASE WHEN entidad.codigo_usuario IS NOT NULL THEN true ELSE false END) AS entity'));
@@ -78,14 +72,6 @@ class AdjuntoUsuario extends Model {
       $query->where('codigo_tipo_adjunto', '=', $tipo_adjunto);
     }else{
       $query->where('codigo_tipo_adjunto', '!=', TipoAdjunto::getTypeAttached('gallery'));
-    }
-
-    if(Input::has('id_sesion_masiva')) {
-      if(isset($codigo_adjunto_sesion->codigo_adjunto)){
-        $query->where('adjunto.codigo_adjunto', '=', $codigo_adjunto_sesion->codigo_adjunto);
-      } else {
-        $query->where('adjunto.codigo_adjunto', '=', 0);
-      }
     }
 
     $query->orderBy('adjunto_usuario.codigo_usuario','desc');

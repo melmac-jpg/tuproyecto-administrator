@@ -96,7 +96,6 @@ app || (app = {});
                         targets: 0,
                         width: '15%',
                         // render: function ( data, type, full, row ) {
-                        //             console.log(full);
                         //             return '<a href="' + window.Misc.urlFull( Route.route('mentorias.masivas.show', {mentoria: full.codigo_mentoria_masiva})) + '" title="Ver mentorías">'+full.codigo_mentoria_masiva+'</a>';
                         //         }
                     },
@@ -207,13 +206,6 @@ app || (app = {});
                 ]
             });
 
-            this.saveExcelDevelopmentSessions = new app.SaveExcelDevelopmentSessions({
-				el: this.$('#wrap-documents'),
-			 	//model: this.modelo,
-				parameters: {
-					idsesionmasiva : _this.$searchIdSession
-				}
-			});
         },
 
 
@@ -252,7 +244,6 @@ app || (app = {});
          * @return void
          */
         onCiudad: function (e) {
-            console.log('ciudad');
 
             var _this = this;
 
@@ -266,7 +257,6 @@ app || (app = {});
                 // }
             })
             .success (function (data, textStatus, jqXHR ) {
-                console.log('success', data[0] );
 
                 const text = data.success ? data.message : data.errors;
                 const type = data.success ? 'success' : 'alert';
@@ -280,7 +270,6 @@ app || (app = {});
 
             })
             .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-                console.log('error');
                 const text = 'Contacte con el administrador';
                 const type = 'alert';
 
@@ -380,33 +369,11 @@ app || (app = {});
             e.preventDefault();
             // e.stopPropagation();
             // e.stopImmediatePropagation();
-            console.log(e.target.value);
             if (e.target.value == null) return;
 
             this.$searchIdSession  = e.target.value;
 
-            var _this = this;
-
             this.sesionUnicaTabla.ajax.reload();
-
-            // if ( this.saveExcelDevelopmentSessions instanceof Backbone.View ){
-            //     this.saveExcelDevelopmentSessions.stopListening();
-            //     this.saveExcelDevelopmentSessions.undelegateEvents();
-            //     this.saveExcelDevelopmentSessions.render();
-            // }
-            // this.saveExcelDevelopmentSessions = new app.SaveExcelDevelopmentSessions({
-			// 	el: this.$('#wrap-documents'),
-			//  	//model: this.modelo,
-			// 	parameters: {
-			// 		idsesionmasiva : this.$searchIdSession
-			// 	}
-			// });
-
-            
-            console.log('en render excel');
-            this.saveExcelDevelopmentSessions.parameters = {idsesionmasiva: this.$searchIdSession};
-            this.saveExcelDevelopmentSessions.render();
-
 
         },
 
