@@ -582,18 +582,17 @@ class MentoriaMasivaController extends Controller
      * @param int $sesion
      * @return Datatables
      */
-    public function getSingleSession(Request $request, int $sesion)
+    public function getSingleSession(Request $request, int $mentoriamasiva)
     {
         $sesiones = MentoriaMasiva::select(
                 'sesiones_masivas.codigo_sesion_masiva',
-                'sesiones_masivas.created_at as creacion_sesion_masiva',
+                'mentoria.codigo_mentoria',
                 'usuario_entidad.nombre_usuario as nombre_entidad',
                 DB::raw("CONCAT( usuario.nombre_usuario, ' ', p_usuario.primer_apellido_persona ) as nombre_usuario"),
                 'usuario.correo_electronico as correo_usuario',
                 'evento.fecha_evento',
-                'evento.descripcion_evento',
-                'tema_principal_evento.nombre_tema_principal_evento',
-                'codigo_tarea_mentoria'
+                'mentoria.descripcion_mentoria',
+                'tema_principal_evento.nombre_tema_principal_evento'
 
                 )
                 ->join('core.sesiones_masivas', 'sesiones_masivas.codigo_mentoria_masiva', 'mentorias_masivas.codigo_mentoria_masiva')
@@ -605,30 +604,21 @@ class MentoriaMasivaController extends Controller
                 ->join('seguridad.usuario as usuario_entidad', 'usuario_entidad.codigo_usuario', '=', 'entidad.codigo_usuario')
                 ->join('seguridad.usuario as usuario', 'usuario.codigo_usuario', '=', 'asesoria.codigo_usuario')
                 ->join('core.persona as p_usuario', 'usuario.codigo_usuario', '=', 'p_usuario.codigo_usuario')
-                ->join('aprende.tarea_mentoria', 'tarea_mentoria.codigo_mentoria', '=', 'mentoria.codigo_mentoria')
-            
-                ->where('mentorias_masivas.codigo_mentoria_masiva', $sesion)
+
+                ->where('mentorias_masivas.codigo_mentoria_masiva', $mentoriamasiva)
                 ->where('sesiones_masivas.codigo_sesion_masiva', $request->idsesionmasiva)
                 ->orderBy('sesiones_masivas.codigo_sesion_masiva', 'desc')
                 ->get();
 
-        $tags = [];
         foreach ($sesiones as $key => $sesion) {
-            // valor por defecto por si no tiene tareaMentoria guardada
-            $sesion->descripcion_tarea_mentoria = '';
-
             $descripcion_tarea_mentoria = TareaMentoria::select('descripcion_tarea_mentoria')
-                                            ->where('codigo_tarea_mentoria', $sesion->codigo_tarea_mentoria)
+                                            ->where('codigo_mentoria', $sesion->codigo_mentoria)
                                             ->get();
-
             if ($descripcion_tarea_mentoria->count() > 0) {
-                $tags[] .= $descripcion_tarea_mentoria[0]->descripcion_tarea_mentoria;
-                $tagstring  = implode(",", $tags);
+                $des = $descripcion_tarea_mentoria->implode('descripcion_tarea_mentoria', ',');
             }
 
-            if (($sesiones->count() -1) == $key) {
-                $sesion->descripcion_tarea_mentoria = $tagstring;
-            }
+                $sesion->descripcion_tarea_mentoria = isset($des) ? $des : '';
         }
         return Datatables::of( $sesiones )
                             ->make(true);
