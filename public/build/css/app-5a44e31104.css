@@ -13797,8 +13797,23 @@ button:not(:disabled),
 .translate-middle {
   transform: translate(-50%, -50%) !important; }
 
+.p-0 {
+  padding: 0 !important; }
+
 .p-1 {
   padding: 0.25rem !important; }
+
+.p-2 {
+  padding: 0.5rem !important; }
+
+.p-3 {
+  padding: 1rem !important; }
+
+.p-4 {
+  padding: 1.5rem !important; }
+
+.p-5 {
+  padding: 3rem !important; }
 
 .bg-danger {
   background-color: #dc3545 !important; }
