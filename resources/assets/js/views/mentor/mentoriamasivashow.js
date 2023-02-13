@@ -484,10 +484,10 @@ app || (app = {});
         onChangePhase: function (e) {
             e.preventDefault();
             if (e.target.value == 'diagnóstico'){
-                $("#mentoring-diagnosis").prop("disabled", false);
+                $("#diagnosis-row").removeClass("hidden");
             } else {
                 $("#mentoring-diagnosis")[0].selectedIndex = 0;
-                $("#mentoring-diagnosis").prop("disabled", true);
+                $("#diagnosis-row").addClass("hidden");
             }
         },
 
