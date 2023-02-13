@@ -269,13 +269,13 @@
 				<label for="codigo_tipo_evento">Descripción de la intervención</label>
 				<textarea
 					id="mentoring_description"
-					name="mentoring_escription"
+					name="mentoring_description"
 					class="form-control"
 					placeholder="Descripción..."
 					></textarea>
 			</div>
 		</div>
-		<div class="row mt-4">
+		{{-- <div class="row mt-4">
 			<div class="col-md-12">
 				<label for="objetivo_mentoria">Nombre del Beneficio otorgado</label>
 				<p
@@ -287,7 +287,7 @@
 					NOmbre beneficnio qui
 				</p>
 			</div>
-		</div>
+		</div> --}}
 		<div class="row mt-4">
 			<div class="col-md-12">
 				<label for="mentoring-task-session">Acuerdos/Plan de acción</label>
@@ -385,6 +385,7 @@
 				<select
                     id="mentoring-phase"
                     class="form-control"
+					name="mentoring-phase"
                     {{-- <%- finished || estado === window._tp.getState['closed'] || estado === window._tp.getState['pending_accept']  ? 'readonly' : null %> --}}
                     >
                     <option value=""> Selecciona</option>
@@ -410,6 +411,7 @@
 				<select
                     id="mentoring-diagnosis"
                     class="form-control"
+                    name="mentoring-diagnosis"
                     {{-- <%- finished || estado === window._tp.getState['closed'] || estado === window._tp.getState['pending_accept']  ? 'readonly' : null %> --}}
                     >
 					<option value="" selected> Selecciona</option>
@@ -435,6 +437,7 @@
 				<select
 					id="mentoring-recommends"
 					class="form-control"
+					name="mentoring-recommends"
 					>
 					<option value="" selectec> Selecciona</option>
 					<option
@@ -465,6 +468,7 @@
 				<textarea
 					id="mentoring-tracing"
 					class="form-control"
+					name="mentoring-tracing"
 					maxlength="255"
 					max="255"
 					placeholder="Seguimiento..."
@@ -585,6 +589,11 @@
 {{-- modal confirms messages templates --}}
 <script type="text/template" id="confirm-create-sessions-tpl">
 	<div>¿Estás seguro de <strong>crear <%- count_asesorias %></strong> sesión/sesiones?</div>
+</script>
+
+{{-- modal cargar datos Desarrollo de sesiones --}}
+<script type="text/template" id="confirm-development-sessions-tpl">
+	<div>¿Estás seguro de <strong>cargar estos datos para el desarrollo de  <%- count_asesorias %></strong> sesiones?</div>
 </script>
 
 @stop

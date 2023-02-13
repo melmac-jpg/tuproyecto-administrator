@@ -14,6 +14,7 @@ app || (app = {});
         el: '#mentoria-masiva-show',
         templateCreateMentoring: _.template( ($('#create-request-mentoring-tpl').html() || '') ),
         templateConfirmCreateSessions: _.template( ($('#confirm-create-sessions-tpl').html() || '') ),
+        templateConfirmDevelopmentSessions: _.template( ($('#confirm-development-sessions-tpl').html() || '') ),
         templateDevelopmentSessions: _.template( ($('#request-development-sessions-tpl').html() || '') ),
 
         events: {
@@ -57,6 +58,7 @@ app || (app = {});
             this.$form_create_session = this.$('#form-create-session');
             this.$form_development_session = this.$('#form-development-session');
 
+            this.$codigo_sesion_masiva = null;
             // overwrite model id attribute
             this.referenceViews();
         },
@@ -146,6 +148,7 @@ app || (app = {});
                         targets: 0,
                         // width: '8%',
                         render: function ( data, type, full, row ) {
+                                _this.$codigo_sesion_masiva = full.codigo_sesion_masiva;
                                     return '<input type="button" class="select_session"' + 'value="'+full.codigo_sesion_masiva+ '" title="Ver sesión masiva">';
                                 }
                     },
@@ -372,35 +375,45 @@ app || (app = {});
         onCreateDevelopmentSession: function (e) {
             e.preventDefault();
             var data = window.Misc.formToJson( e.target );
-            _.extend(data, {codigo_mentoria_masiva: this.$mentoria_masiva});
+            _.extend(data, {
+                                codigo_mentoria_masiva: this.$mentoria_masiva,
+                                codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                            });
 
             var _this = this;
-            // if( this.acceptConfirm instanceof Backbone.View ) {
-            //     this.acceptConfirm.stopListening();
-            //     this.acceptConfirm.undelegateEvents();
-            // }
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
 
-           /* this.acceptConfirm = new app.ConfirmWindow({
+            this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
-                    template: this.templateConfirmCreateSessions({
+                    template: this.templateConfirmDevelopmentSessions({
                         count_asesorias: _this.$count_asesorias
                     }),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
 
                         $.ajax({
-                            url: window.Misc.urlFull(Route.route('mentorias.sesiones.store')),
+                            url: window.Misc.urlFull(Route.route('mentorias.developmentsession.store')),
                             type: 'POST',
                             data: data,
                             beforeSend: function() {
-                                // _this.$inputName.val('');
-                                window.Misc.setSpinner( $('#form-create-calendar-event') );
+                                var config = {
+                                    'text': 'Espere mientras se cargan los datos...',
+                                    'type': 'info'
+                                };
+    
+                                _.extend( _this.configAlert, config );
+    
+                                window.Misc.showAlertBox( _this.configAlert );
+                                window.Misc.setSpinner( $('#form-development-sessions') );
                             }
                         })
                         .success (function (data, textStatus, jqXHR ) {
 
                             window.Misc.removeSpinner({
-                                'wrap': $('#form-create-calendar-event'),
+                                'wrap': $('#form-development-sessions'),
                                 'direct': false
                             });
 
@@ -419,8 +432,8 @@ app || (app = {});
                             //se limpia formulario de creacion de sesiones
                             e.target.reset();
 
-                            // recargamos datal de sesionesf masivas
-                            _this.sesionMasivaTabla.ajax.reload();
+                            // recargamos tabla de sesiones
+                            _this.sesionUnicaTabla.ajax.reload();
                         })
                         .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
                             const text = 'Contacte con el administrador';
@@ -441,7 +454,7 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
-*/
+
         },
 
         /**

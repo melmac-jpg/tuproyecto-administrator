@@ -93,6 +93,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::get('getTemasSesionList', 'MentoriaMasivaController@getTemasSesionList')->name('gettemassesionlist');
 		Route::get('sesiones/table/{mentoriamasiva}', 'MentoriaMasivaController@getSessionsMass');
 		Route::get('sesion/table/{mentoriamasiva}', 'MentoriaMasivaController@getSingleSession');
+		Route::post('developmentsession', 'MentoriaSesionesController@store');
 	});
 
 
