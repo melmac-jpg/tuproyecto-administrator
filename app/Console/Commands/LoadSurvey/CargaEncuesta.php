@@ -396,7 +396,7 @@ class CargaEncuesta
                 //$assignment_jury->codigo_especialidad = $request->codigo_especialidad;
 
                 $assignment_jury->lugar_evaluacion_jurado = trim('Virtual');
-                $assignment_jury->fecha_evaluacion_jurado = date('Y-m-d');
+                //$assignment_jury->fecha_evaluacion_jurado = date('Y-m-d');
                 $assignment_jury->codigo_estado = Estado::getState('evaluated');
                 $assignment_jury->fecha_asignacion_jurado = date('Y-m-d');
                 $assignment_jury->hora_asignacion_jurado = date('H:i:s');
