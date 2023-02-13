@@ -77,19 +77,23 @@ class MentoriaSesionesController extends Controller
                         $mentoria->save();
 
                         //add TareaMentoria
-                        $taskMentoring = new TareaMentoria;
-                        $taskMentoring->codigo_mentoria = $mentoria->codigo_mentoria;
-                        $taskMentoring->descripcion_tarea_mentoria = $data['mentoring-task-session'];
-                        $taskMentoring->codigo_estado = Estado::getState('active');
-                        $taskMentoring->save();
+                        if (!empty($data['mentoring-task-session'])) {
+                            $taskMentoring = new TareaMentoria;
+                            $taskMentoring->codigo_mentoria = $mentoria->codigo_mentoria;
+                            $taskMentoring->descripcion_tarea_mentoria = $data['mentoring-task-session'];
+                            $taskMentoring->codigo_estado = Estado::getState('active');
+                            $taskMentoring->save();
+                        }
 
                         //Tags Mentoring
-                        $tagsMentoring = new TagSesionMentoria;
-                        $tagsMentoring->codigo_mentoria = $mentoria->codigo_mentoria;
-                        $tagsMentoring->nombre_tag_sesion_mentoria = $data['mentoring-tags-title'];
-                        $tagsMentoring->valor_tag_sesion_mentoria = $data['mentoring-tags-value'];
-                        $tagsMentoring->codigo_estado = Estado::getState('active');
-                        $tagsMentoring->save();
+                        if (!empty($data['mentoring-tags-title']) && !empty($data['mentoring-tags-value'])) {
+                            $tagsMentoring = new TagSesionMentoria;
+                            $tagsMentoring->codigo_mentoria = $mentoria->codigo_mentoria;
+                            $tagsMentoring->nombre_tag_sesion_mentoria = $data['mentoring-tags-title'];
+                            $tagsMentoring->valor_tag_sesion_mentoria = $data['mentoring-tags-value'];
+                            $tagsMentoring->codigo_estado = Estado::getState('active');
+                            $tagsMentoring->save();
+                        }
 
                     }
 
