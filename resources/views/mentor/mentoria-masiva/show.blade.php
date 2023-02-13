@@ -412,9 +412,10 @@
                     id="mentoring-diagnosis"
                     class="form-control"
                     name="mentoring-diagnosis"
+					disabled
                     {{-- <%- finished || estado === window._tp.getState['closed'] || estado === window._tp.getState['pending_accept']  ? 'readonly' : null %> --}}
                     >
-					<option value="" selected> Selecciona</option>
+					<option value="" selected>Selecciona</option>
                     <option
                         value="Contexto del emprendimiento">Contexto del emprendimiento
                     </option>

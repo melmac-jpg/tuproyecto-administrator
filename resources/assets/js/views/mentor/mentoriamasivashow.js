@@ -21,6 +21,7 @@ app || (app = {});
             'submit #form-create-calendar-event' : 'onCreateSession',
             'submit #form-development-sessions' : 'onCreateDevelopmentSession',
             'click .select_session' : 'onSearchSession',
+            'change #mentoring-phase' : 'onChangePhase',
         },
 
         parameters: {
@@ -458,7 +459,7 @@ app || (app = {});
         },
 
         /**
-         *
+         * Busca sesión masiva y carga Mentorias/sesiones asociadas
          * @param {event} e
          */
         onSearchSession: function (e) {
@@ -473,6 +474,21 @@ app || (app = {});
 
             this.$form_development_session.html( this.templateDevelopmentSessions );
 
+        },
+
+        /**
+         * Habilita/deshabilita campo Diagnostico
+         * de acuerdo al requerimiento
+         * @param {event} e
+         */
+        onChangePhase: function (e) {
+            e.preventDefault();
+            if (e.target.value == 'diagnóstico'){
+                $("#mentoring-diagnosis").prop("disabled", false);
+            } else {
+                $("#mentoring-diagnosis")[0].selectedIndex = 0;
+                $("#mentoring-diagnosis").prop("disabled", true);
+            }
         },
 
     });
