@@ -38,10 +38,10 @@
 				<div class="row">
 					<h2 class="mx-auto mb-4 mt-5" title="Crear evento de mentoría"><b>Crear sesión masiva</b></h2>
 				</div>
-				<div class="row">
-					<div class="col-md-12 col-sm-12 col-xs-12">
-						<div id="form-create-session" class="mx-auto"  style="width: 500px;">
-						{{-- create-request-mentoring-tpl --}}
+				<div class="row col-md-12 col-sm-12 col-xs-12">
+					{{-- <div class="col-md-12 col-sm-12 col-xs-12"> --}}
+					<div id="form-create-session" class="mx-auto"  style="width: 500px;">
+					{{-- create-request-mentoring-tpl --}}
 					</div>
 				</div>
 				</div>
@@ -106,13 +106,13 @@
 						<b>Desarrollo de sesiones</b>
 					</h2>
 				</div>
-				<div class="row">
-					<div class="col-md-12 col-sm-12 col-xs-12">
+				<div class="row col-md-12 col-sm-12 col-xs-12">
+					{{-- <div class="col-md-12 col-sm-12 col-xs-12"> --}}
 						<div id="form-development-session" class="mx-auto"  style="width: 500px;">
 							<p  style="text-align: center;">Selecciona una sesión masiva</p>
 							{{-- request-development-sessions-tpl --}}
 						</div>
-					</div>
+					{{-- </div> --}}
 				</div>
 			</div>
 		</div>
@@ -122,7 +122,7 @@
 <script type="text/template" id="create-request-mentoring-tpl">
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-create-calendar-event') ) !!}
 		<div class="row mt-3">
-			<div class="col-md-12">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group">
 				<label for="codigo_tipo_evento">Tipo:</label>
 				<select
 					id="codigo_tipo_evento"
@@ -152,7 +152,7 @@
 			</div>
 		</div> --}}
 		<div class="row mt-3">
-			<div class="col-md-6">
+			<div class="col-md-6 col-sm-6 col-xs-12 form-group">
 				<label for="start-event">Fecha Inicio</label>
 				<input
 					class="form-control datetimepicker_start_event"
@@ -162,7 +162,7 @@
 					type="text"
 					value="">
 			</div>
-			<div class="col-md-6">
+			<div class="col-md-6 col-sm-6 col-xs-12 form-group">
 				<label for="end-event">Fecha Fin</label>
 				<input
 					class="form-control datetimepicker_end_event"
@@ -175,7 +175,7 @@
 			</div>
 		</div>
 		<div class="row mt-3">
-			<div class="col-md-12">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group">
 				<label for="codigo_ciudad">Ciudad</label>
 				<select
 					class="form-control"
@@ -190,7 +190,7 @@
 			</div>
 		</div>
 		<div class="row mt-3">
-			<div class="col-md-12">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group">
 				<label for="codigo_tema_principal_evento">Nombre del Beneficio Otorgado</label>
 				<select
 					class="form-control choice-select-autocomplete"
@@ -200,12 +200,13 @@
 					name="codigo_tema_principal_evento"
 					placeholder="Seleccione"
 					required
+					style="width: 100%"
 					>
 				</select>
 			</div>
 		</div>
 		<div class="row mt-3">
-			<div class="col-md-12">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group">
 				<label for="lugar_evento">Link o lugar de reunión</label>
 				<input
 					class="form-control"
@@ -218,7 +219,7 @@
 			</div>
 		</div>
 		<div class="row mt-3">
-			<div class="col-md-12 input-field">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group input-field">
 				<label for="nombre_evento">Título del evento</label>
 				<input
 					area-default="{{ trans('event.mentoring.name.event') }}"
@@ -232,7 +233,7 @@
 			</div>
 		</div>
 		<div class="row mt-3">
-			<div class="col-md-12 small-12 input-field">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group input-field">
 				<label>Descripción de la sesión</label>
 				<textarea
 					area-default="{{ Lang::get('tuproyecto.mentoring.event.description') }}"
@@ -243,14 +244,14 @@
 			</div>
 		</div>
 		<div class="row my-3">
-			<div class="small-12 col-md-6">
+			<div class="col-md-6 col-sm-6 col-xs-12">
 				<button
 					class="btn btn-danger form-control"
 					type="reset">
 					Limpiar
 				</button>
 			</div>
-			<div class="small-12 col-md-6">
+			<div class="col-md-6 col-sm-6 col-xs-12">
 				<button
 					class="btn btn-success form-control"
 					type="submit">
@@ -265,7 +266,7 @@
 <script type="text/template" id="request-development-sessions-tpl">
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-development-sessions') ) !!}
 		<div class="row mt-3">
-			<div class="col-md-12">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group">
 				<label for="codigo_tipo_evento">Descripción de la intervención</label>
 				<textarea
 					id="mentoring_description"
@@ -288,8 +289,8 @@
 				</p>
 			</div>
 		</div> --}}
-		<div class="row mt-4">
-			<div class="col-md-12">
+		<div class="row mt-3">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group">
 				<label for="mentoring-task-session">Acuerdos/Plan de acción</label>
 				<input
 					class="form-control"
@@ -305,9 +306,9 @@
 			</div>
 		</div>
 
-		<div class="row mt-4">
-			<div class="col-md-12"><label for="mentoring-tags-title">Informacion del emprendimiento</label></div>
-			<div class="col-md-6">
+		<div class="row mt-3">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group"><label for="mentoring-tags-title">Informacion del emprendimiento</label></div>
+			<div class="col-md-6 col-sm-6 col-xs-12 form-group">
 				<input
 					class="form-control"
 					id="mentoring-tags-title"
@@ -317,7 +318,7 @@
 					value=""
 					/>
 			</div>
-			<div class="col-md-6">
+			<div class="col-md-6 col-sm-6 col-xs-12 form-group">
 				<input
 					class="form-control"
 					id="mentoring-tags-value"
@@ -335,8 +336,8 @@
 			</div>
 		</div>
 
-		<div class="row mt-4">
-			<div class="col-md-12">
+		<div class="row mt-3">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group">
 				<label for="mentoring-objetive-general">Observaciones</label>
 				<textarea
 					class="form-control"
@@ -349,9 +350,9 @@
 			</div>
 		</div>
 
-		<div class="row  mt-4">
-			<div class="col-md-12"><strong>Duración de la sesión</strong></div>
-			<div class="col-md-6">
+		<div class="row  mt-3">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group"><strong>Duración de la sesión</strong></div>
+			<div class="col-md-6 col-sm-6 col-xs-12 form-group">
 				<label for="mentoring-duration-hour-value">Horas</label>
 				<input
 					class="form-control"
@@ -364,8 +365,8 @@
 					value=""
 				/>
 			</div>
-			<div class="col-md-6">
-				<label for="mentoring-duration-minutes-value">Horas</label>
+			<div class="col-md-6 col-sm-6 col-xs-12 form-group">
+				<label for="mentoring-duration-minutes-value">Minutos</label>
 				<input
 					class="form-control"
 					id="mentoring-duration-minutes-value"
@@ -379,13 +380,14 @@
 			</div>
 		</div>
 
-		<div class="row mt-4">
-			<div class="col-md-12 small-12 input-field">
+		<div class="row mt-3">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group input-field">
 				<label for="mentoring-phase">Fase del Proceso</label>
 				<select
                     id="mentoring-phase"
                     class="form-control"
 					name="mentoring-phase"
+					style="width: 100%"
                     {{-- <%- finished || estado === window._tp.getState['closed'] || estado === window._tp.getState['pending_accept']  ? 'readonly' : null %> --}}
                     >
                     <option value=""> Selecciona</option>
@@ -405,13 +407,14 @@
                 </select>
 			</div>
 		</div>
-		<div class="row mt-4 hidden" id="diagnosis-row">
-			<div class="col-md-12 small-12 input-field">
+		<div class="row mt-3 hidden" id="diagnosis-row">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group input-field">
 				<label for="mentoring-diagnosis">Diagnóstico</label>
 				<select
                     id="mentoring-diagnosis"
                     class="form-control"
                     name="mentoring-diagnosis"
+					style="width: 100%"
                     {{-- <%- finished || estado === window._tp.getState['closed'] || estado === window._tp.getState['pending_accept']  ? 'readonly' : null %> --}}
                     >
 					<option value="" selected>Selecciona</option>
@@ -431,13 +434,14 @@
 			</div>
 		</div>
 
-		<div class="row mt-4">
-			<div class="col-md-12">
+		<div class="row mt-3">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group">
 				<label for="mentoring-recommends">¿Se recomienda para la siguiente etapa?</label>
 				<select
 					id="mentoring-recommends"
 					class="form-control"
 					name="mentoring-recommends"
+					style="width: 100%"
 					>
 					<option value="" selectec> Selecciona</option>
 					<option
@@ -462,8 +466,8 @@
 			</div>
 		</div>
 	
-		<div class="row mt-4">
-			<div class="col-md-12">
+		<div class="row mt-3">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group">
 				<label for="mentorign-tracing">Seguimiento</label>
 				<textarea
 					id="mentoring-tracing"
@@ -477,10 +481,10 @@
 		</div>
 
 		<div class="row my-3">
-			<div class="small-12 col-md-6">
+			<div class="col-md-6 col-sm-6 col-xs-12">
 				<button class="btn btn-danger form-control" type="reset">Limpiar</button>
 			</div>
-			<div class="small-12 col-md-6">
+			<div class="col-md-6 col-sm-6 col-xs-12">
 				<button class="btn btn-success form-control" type="submit">Crear</button>
 			</div>
 		</div>
