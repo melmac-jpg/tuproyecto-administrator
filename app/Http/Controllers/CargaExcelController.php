@@ -61,8 +61,7 @@ class CargaExcelController extends Controller {
 
 
 	/**
-	 * Store a newly created resource in storage.
-	 *
+	 * Almacena archivo para cargue masivo
 	 * @return Response
 	 */
 	public function store()
@@ -87,11 +86,6 @@ class CargaExcelController extends Controller {
 
 					$codigo_documento = (int) $data['codigo_documento'];
 
-					if(Input::has('id_sesion_masiva')) {
-						$codigo_adjunto_sesion = SesionMasiva::select('codigo_adjunto')
-												->find(Input::get('id_sesion_masiva'));
-					}
-
 					// Evaluate if unique file already exists
 					$query = Documento::query();
 					$query->select(
@@ -110,14 +104,6 @@ class CargaExcelController extends Controller {
 					$query->where('documento.codigo_documento', $codigo_documento );
 					$query->where('institucion_documento.documento_unico', true);
 
-					if(Input::has('id_sesion_masiva')) {
-						if(isset($codigo_adjunto_sesion->codigo_adjunto)){
-							$query->where('adjunto_usuario.codigo_adjunto', '=', $codigo_adjunto_sesion->codigo_adjunto);
-						} else {
-							$query->where('adjunto_usuario.codigo_adjunto', '=', 0);
-						}
-					}
-
 					$document = $query->get();
 
 					if( $document->count() > 0 &&  $document->where('file', true)->count() > 0 ) {
@@ -126,7 +112,6 @@ class CargaExcelController extends Controller {
 								$errmsg = "No se puede volver a cargar este documento";
 								Log::error(sprintf('%s:%s', 'AdjuntoUsuarioController:store', $errmsg ));
 								return Response::json(['success' => false, 'msg' =>  $errmsg,'errors' => $errmsg]);
-
 					}
 
 					$attached = null;
@@ -140,13 +125,13 @@ class CargaExcelController extends Controller {
 						$attached->fecha_adjunto = date('Y-m-d H:i:s');
 						$attached->save();
 
-					}elseif (Request::hasFile('file')) {
+					} elseif (Request::hasFile('file')) {
 						$file = Input::file('file');
 
 						//establecemos el nombre del archivo
 						switch (session('institution')->codigo_institucion) {
-							case 61:
-								$file_name = 'cargue_desarrollo_sesiones.xlsx';
+							case 75:
+								$file_name = 'cargue_usuarios_' . session('institution')->slug_institucion. '.xlsx';
 								break;
 							default:
 								$file_name = Input::get('qqfilename');
@@ -159,7 +144,7 @@ class CargaExcelController extends Controller {
 							$attached = new Adjunto();
 							$attached->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('excel');
 							$attached->direccion_adjunto = $result->file_path;
-							$attached->nombre_adjunto = Input::get('qqfilename');
+							$attached->nombre_adjunto = $file_name;
 							$attached->fecha_adjunto = date('Y-m-d H:i:s');
 							$attached->save();
 						}
@@ -183,24 +168,16 @@ class CargaExcelController extends Controller {
 						$response = AdjuntoUsuario::buildAttached(AdjuntoUsuario::getDataAttached($attachedUser->codigo_adjunto, $attachedUser->codigo_usuario));
 						$response->success = true;
 
-						//guardamos/acutalizamos codigo_adjunto en SesionMasiva
-						$sesionMasiva = SesionMasiva::find($data['id_sesion_masiva']);
-					   	$sesionMasiva->codigo_adjunto = $attached->codigo_adjunto;
-						$sesionMasiva->save();
-
 						$response->msg = 'Has cargado con éxito el documento. Se te enviará un correo con la confirmación.';
 
 						//Log
-						$user = Usuario::find(\Auth::user()->codigo_usuario);
-						$log = 'activitylog.archives.add';
+						$user = Usuario::find($codigo_usuario);
 						activity()
 							->performedOn($user)
 							->withProperties([
-									'attributes' => [
-										'project' => Input::get('codigo_mentoria_masiva')
-									]
-							])
-							->log($log);
+								'attributes' => []
+						    ])
+							->log('activitylog.cargaexcel.usuarios.add');
 
 						// Commit Transaction
 						DB::commit();
@@ -315,7 +292,6 @@ class CargaExcelController extends Controller {
 		if (Request::ajax()) {
 			DB::beginTransaction();
 			try {
-			
 				$codigo_usuario = (int) Input::get('codigo_usuario');
 				if(!$codigo_usuario || !is_numeric($codigo_usuario)) {
 					abort(403);
@@ -345,19 +321,20 @@ class CargaExcelController extends Controller {
 							->update(['codigo_estado' => Estado::getState('removed')]);
 
 						//Log
-					$user = Usuario::find(\Auth::user()->codigo_usuario);
-					$log = 'activitylog.archives.delete';
+					$user = Usuario::find($codigo_usuario);
 					activity()
 						->performedOn($user)
 						->withProperties([
-								'attributes' => [
-									'project' => Input::get('codigo_mentoria_masiva')
-								]
+								'attributes' => []
 						])
-						->log($log);
-						
+                        ->log('activitylog.cargaexcel.usuarios.delete');
+                        
+                        $response = new stdClass();
+                        $response->success = true;
+						$response->msg = 'Archivo borrado.';
+
 					DB::commit();
-					return Response::json(array('success' => true, 'msg' => 'Archivo borrado'));
+					return Response::json(array('success' => true, 'msg' => 'Archivo borrado.'));
 				//}
 				DB::rollback();
 				abort(403);

@@ -11,8 +11,6 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.UploadUsersDocuments = Backbone.View.extend({
-        tagName: 'div',
-        className: 'edit-form',
         template: _.template( ($('#edit-upload-documents-form-tpl').html() || '') ),
         events: {
             'submit #form-edit-upload-documents': 'onUploadFiles'
@@ -33,7 +31,8 @@ app || (app = {});
                         'onReadyFile',
                         'onPrepareUpload',
                         'onCompleteLoadFile',
-                        'onCompleteFetchFiles'
+                        'onCompleteFetchFiles',
+                        'onDeleteCompleteFile'
                     );
 
             if ( opts !== undefined && _.isObject(opts.parameters) ) {
@@ -190,7 +189,7 @@ app || (app = {});
             var _this = this;
             this.$uploaderFile.fineUploader({
                 debug: false,
-                template: 'qq-attachments-template',
+                template: 'qq-attachments-uploadexcel-template',
                 session: {
                     endpoint: window.Misc.urlFull(Route.route('adjunto.uploadexcel.index')),
                     params: {
@@ -238,7 +237,7 @@ app || (app = {});
                 autoUpload: false,
                 multiple: true,
                 validation: {
-                    // allowedExtensions: ['pdf', 'txt', 'doc', 'docx', 'xls', 'xlsx'],
+                    allowedExtensions: ['xls', 'xlsx'],
                     itemLimit: 0,
                     sizeLimit: (100 * 1024) * 1024 // 50 kB = 50 * 1024 bytes
                 },
@@ -247,14 +246,15 @@ app || (app = {});
                     onSubmitted: _this.onReadyFile,
 					onUpload: _this.onPrepareUpload,
                     onComplete: _this.onCompleteLoadFile,
-                    onSessionRequestComplete: _this.onCompleteFetchFiles
+                    onSessionRequestComplete: _this.onCompleteFetchFiles,
+                    onDeleteComplete: _this.onDeleteCompleteFile,
                 },
                 dragAndDrop: {
                     extraDropzones: []
                 },
                 text: window._tp.text,
                 messages: window._tp.messages,
-                showMessage: function (message) {   
+                showMessage: function (message) {
                     //return alertify.alert(message);
                    return window.Misc.showAlertBox({
                         text: message,
@@ -292,7 +292,7 @@ app || (app = {});
                             }
                         }
                     });
-        
+
                     this.acceptConfirm.render();
 
                     return promise;
@@ -374,6 +374,26 @@ app || (app = {});
 	        }
         },
 
+        onDeleteCompleteFile: function (id, xhr, isError) {
+            var resp = JSON.parse(xhr.response);
+
+			// Evaluate message success documents
+            if( !_.isUndefined(resp.msg) && !_.isNull(resp.msg) ) {
+
+                var success = !_.isUndefined(resp.success) ? resp.success : true;
+                var text = resp.msg,
+                    type = success ? 'success' : 'alert';
+
+                var config = {
+                    'text': text,
+                    'type': type
+                };
+
+	            _.extend( this.configAlert, config );
+	            window.Misc.showAlertBox( this.configAlert );
+	        }
+        },
+
         /**
         * on complete fetch files
         * @param Array resp | object array
@@ -420,7 +440,7 @@ app || (app = {});
             if( fileObj['codigo_documento'] !== undefined ){
                 $itemFile.find('#codigo_documento option[value='+ fileObj.codigo_documento +']')
                          .attr('selected', true);
-                         
+
                 $itemFile.find('#codigo_documento').removeClass('form-control');
 
                 $itemFile.find('.label-codigo-documento').text(fileObj.label_documento).removeClass('qq-hide');
@@ -429,6 +449,8 @@ app || (app = {});
             if ( fileObj['codigo_privacidad_contenido'] !== undefined ){
                 $itemFile.find('#codigo_privacidad_contenido option[value='+ fileObj['codigo_privacidad_contenido'] +']')
                          .attr('selected', true);
+
+                $itemFile.find('#codigo_privacidad_contenido').removeClass('form-control');
 
                 $itemFile.find('.label-codigo_privacidad').text(fileObj.label_privacidad_contenido).removeClass('qq-hide');
             }
