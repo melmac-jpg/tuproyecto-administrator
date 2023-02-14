@@ -55,6 +55,12 @@
 									@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/usuario']) )
 										<button type="button" class="btn btn-info data-export"> Exportar</button>
 									@endif
+                  <button
+                    type="button"
+                    class="btn btn-warning data-import"
+                    title="Importar archivo para cargue usuarios">
+                    Importar
+                  </button>
 								</div>
 							</div>
 						</div>
