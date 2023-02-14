@@ -92,7 +92,7 @@
                 <div class="row">
 									<div class="small-12 col-md-12 columns">
 											<div id="upload-documents-container" class="editable-item">
-												{{-- <input type="hidden" id="codigo_usuario" value="{{ $entityBuild->codigo_usuario }}"> --}}
+												<input type="hidden" id="codigo_usuario" value="{{ \Auth::user()->codigo_usuario }}">
 												<section id="wrap-documents" class="">
 													{{-- Render  Documents --}}
 												</section>
@@ -121,9 +121,9 @@
 
 
   <script type="text/template" id="edit-upload-documents-form-tpl">
-    {!! Form::open(array('route' => 'adjunto.proyecto.index', 'data-abide' => '', 'id' => 'form-edit-upload-documents')) !!}
+    {!! Form::open(array('data-abide' => '', 'id' => 'form-edit-upload-documents')) !!}
       <div class="row">
-        <div 
+        <div
           class="col-xs-12 col-sm-4 col-md-12  text-center"
           style=""
         >
@@ -232,12 +232,10 @@
                       required
                       data-placeholder="Tipo"
                       placeholder="Tipo">
-                      @foreach( App\Models\Param\Documento::getDocuments('entity') as $document)
                         <option
-                          value="{{ $document->codigo_documento }}">
-                          {{ $document->nombre_documento }}
+                          value="10">
+                          Excel carga de datos
                         </option>
-                      @endforeach
                     </select>
                   </div>
                   <div class="col-xs-12  col-sm-4 col-md-6">
@@ -250,13 +248,10 @@
                         required
                         data-placeholder="Privacidad"
                         placeholder="Privacidad">
-                        @foreach( App\Models\Core\PrivacidadContenido::getPrivacyContent() as $item)
                           <option
-                            value="{{ $item->codigo_privacidad_contenido }}"
-                            {{ App\Models\Core\PrivacidadContenido::getPrivacy('public') == $item->codigo_privacidad_contenido ? 'selected' : '' }}>
-                            {{ $item->nombre_privacidad_contenido }}
+                            value="1">
+                            Privado
                           </option>
-                        @endforeach
                       </select>
                     </label>
                   </div>

@@ -1,6 +1,6 @@
 /**
-* Class ProjectEditDocuments extends of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
+* Class UploadUsersDocuments extends of Backbone View
+* @author TuProyecto || Desarrollador : @ayn
 * @link http://TuProyecto.com
 */
 
@@ -192,16 +192,16 @@ app || (app = {});
                 debug: false,
                 template: 'qq-attachments-template',
                 session: {
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.proyecto.index')),
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.uploadexcel.index')),
                     params: {
                         'codigo_usuario': $('#codigo_usuario').val(),
-                     //   'codigo_founder': _this.model.get('codigo_founder')
+                        'codigo_tipo_adjunto': 10
                     },
                     refreshOnRequest: false
                 },
                 request: {
                     inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.proyecto.index')),
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.uploadexcel.index')),
                     customHeaders: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
@@ -213,7 +213,7 @@ app || (app = {});
                 },
                 deleteFile: {
                     enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.proyecto.index')),
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.uploadexcel.index')),
                     customHeaders: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
@@ -221,7 +221,6 @@ app || (app = {});
                     params: {
                         '_token': $('meta[name="csrf-token"]').attr('content'),
                         'codigo_usuario': $('#codigo_usuario').val(),
-                        'name_project': $('#name_project').val()
                     },
                     forceConfirm: true,
                     confirmMessage: window._tp.confirmMessage
@@ -339,7 +338,6 @@ app || (app = {});
 
 			var params = {
 				'_token': $('meta[name="csrf-token"]').attr('content'),
-				'name_project': $('#name_project').val(),
 				'codigo_usuario': $('#codigo_usuario').val(),
 				'codigo_documento': $itemFile.find('select[name="codigo_documento"]').val(),
 				'codigo_privacidad_contenido': $itemFile.find('select[name="codigo_privacidad_contenido"]').val()
