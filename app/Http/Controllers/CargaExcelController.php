@@ -130,9 +130,12 @@ class CargaExcelController extends Controller {
 
 						//establecemos el nombre del archivo
 						switch (session('institution')->codigo_institucion) {
-							case 75:
+							case 75 or 51:
 								$file_name = 'cargue_usuarios_' . session('institution')->slug_institucion. '.xlsx';
 								break;
+							// case 51:
+							// 	$file_name = 'cargue_usuarios_' . session('institution')->slug_institucion. '.xlsx';
+							// 	break;
 							default:
 								$file_name = Input::get('qqfilename');
 								break;

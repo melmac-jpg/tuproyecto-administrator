@@ -67,6 +67,7 @@ class AdjuntoUsuario extends Model {
     $query->leftJoin('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
     $query->where('adjunto_usuario.codigo_estado', '=', Estado::getState('active'));
     $query->where('adjunto_usuario.codigo_usuario', '=', $user->codigo_usuario);
+    $query->where('adjunto_usuario.codigo_institucion', '=', session('institution')->codigo_institucion);
 
     if(!is_null($tipo_adjunto)) {
       $query->where('codigo_tipo_adjunto', '=', $tipo_adjunto);
