@@ -12,15 +12,7 @@ use App\Models\Core\AsignacionJurado,
     App\Models\Core\ItemEvaluacionEmprendimiento,
     App\Models\Core\OpcionEvaluacionPregunta,
     App\Models\Core\RegistroFaseUsuario,
-    App\Models\Core\ResultadoEvaluacionEmprendimiento,
-
-    App\RegistroSesion,
-    App\Usuario,
-    App\Convocatoria,
-    App\DatoEntidad,
-    App\Entidad,
-    App\UsuarioInstitucion,
-    App\CategoriaProyecto;
+    App\Models\Core\ResultadoEvaluacionEmprendimiento;
 
 class CargaEvaluacion
 {
@@ -43,14 +35,21 @@ class CargaEvaluacion
             ->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase')->find($data_for_evaluation->codigo_asignacion_jurado);
 
         if(!$assignment instanceof AsignacionJurado) {
-	        Log::critical("FATAL ERROR.");
+	        Log::critical("FATAL ERROR => No cuenta con asignación jurado.");
             die;
 		}
 
-        $entrepreneurship_evaluation = EvaluacionEmprendimiento::find($assignment->codigo_evaluacion_emprendimiento);
+		$institution = $data_for_evaluation->id_institution;
+
+		switch ($institution) {
+			case 61: $id_evaluation_enterprenurship = 28;
+			break;
+		}
+
+        $entrepreneurship_evaluation = EvaluacionEmprendimiento::find($id_evaluation_enterprenurship);
 
 		if(!$entrepreneurship_evaluation instanceof EvaluacionEmprendimiento){
-            Log::critical("FATAL ERROR.");
+            Log::critical("FATAL ERROR => No existe la evaluación con código: $id_evaluation_enterprenurship");
             die;
 		}
 
@@ -62,7 +61,7 @@ class CargaEvaluacion
 			$evaluation_result->codigo_estado = Estado::getState('active');
 			$evaluation_result->codigo_usuario =  $data_for_evaluation->id_user_evaluator;
 			$evaluation_result->codigo_asignacion_jurado = $assignment->codigo_asignacion_jurado;
-			$evaluation_result->codigo_evaluacion_emprendimiento = $assignment->codigo_evaluacion_emprendimiento;
+			$evaluation_result->codigo_evaluacion_emprendimiento = $id_evaluation_enterprenurship;
 		}
 
         // get items

@@ -79,13 +79,15 @@ class LoadProfiling extends Command
 
             //array log
             $log = [];
-            $log['evaluacion']   = '';
+            $log['evaluacion']    = '';
+            $log['postulacion']   = '';
 
             foreach($results as $key => $resul){
-                Log::info('Iniciando registro de perfilamiento Ruta N...');
 
                 //validate evaluation responses
                 $evaluation = $this->validateData($resul);
+
+                Log::info('Iniciando registro de perfilamiento postulación ' . $evaluation[1]['numero_registro_convocatoria']);
 
                 //get registry_announcement
                 $registry_announcement = $this->getRegistryAnnouncement((int) $evaluation[1]['numero_registro_convocatoria'], ID_ANNOUNCEMENT);
@@ -106,7 +108,7 @@ class LoadProfiling extends Command
                     ->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase')->find($id_user_record_phase->codigo_registro_fase_usuario);
 
                     if(!$record_phase instanceof RegistroFaseUsuario) {
-                        Log::critical("FATAL ERROR...");
+                        Log::critical("FATAL ERROR => No se encuentra registrado el usuario a una fase...");
                         die;
                     }
 
@@ -120,10 +122,15 @@ class LoadProfiling extends Command
                         $data_for_evaluation->codigo_asignacion_jurado = $assignment_jury->codigo_asignacion_jurado;
                         $data_for_evaluation->id_user_evaluator = $assignment_jury->codigo_usuario;
                         $data_for_evaluation->answers_form_evaluation = $evaluation[1];
+                        $data_for_evaluation->id_institution = ID_INSTITUTION;
 
                         CargaEvaluacion::update($data_for_evaluation);
 
-                        $log['evaluacion'] = 'Se efectua la evaluación';
+                        $email = $this->getUser($assignment_jury->codigo_usuario);
+
+                        Log::info('Se efectua la evaluación por: ' . $email);
+
+                        $log['evaluacion'] = 'Se efectua la evaluación por: ' . $email;
 
                         CargaEvaluacion::updateToPhase($data_for_evaluation, $user_survey);
 
@@ -139,23 +146,27 @@ class LoadProfiling extends Command
                         $data_for_evaluation->codigo_asignacion_jurado = $data_for_evaluation_phase->id_assignment_jury;
                         $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
                         $data_for_evaluation->answers_form_evaluation = $evaluation[1];
+                        $data_for_evaluation->id_institution = ID_INSTITUTION;
 
                         CargaEvaluacion::update($data_for_evaluation);
 
-                        $log['evaluacion'] = 'Se efectua la evaluación';
+                        Log::info('Se efectua la evaluación por: ' . EMAIL_EVALUATOR);
+
+                        $log['evaluacion'] = 'Se efectua la evaluación por: ' . EMAIL_EVALUATOR;
 
                         CargaEvaluacion::updateToPhase($data_for_evaluation, $user_survey);
                     }
                 }
 
                 $history[] = [
+                    'postulacion'   => $evaluation[1]['numero_registro_convocatoria'],
                     'correo'        => $evaluation[1]['correo_electronico'],
                     'evaluacion'    => $log['evaluacion']
                 ];
 
             }
 
-            $filename = sprintf('%s_%s.xlsx', 'reporte_cargue usuarios entidades respuestas', date('YmdHms'));
+            $filename = sprintf('%s_%s.xlsx', 'reporte_cargue_perfilamiento', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s', ID_INSTITUTION, $filename);
 
 
@@ -163,6 +174,7 @@ class LoadProfiling extends Command
                 $excel->sheet('Reporte evento', function($sheet)  use($history) {
                     $sheet->setAllBorders('thin');
                     $array = array(
+                        'postulacion',
                         'correo',
                         'evaluacion'
                     );
@@ -173,6 +185,7 @@ class LoadProfiling extends Command
 
                     foreach ($history as $value) {
                         $sheet->appendRow([
+                            $value['postulacion'],
                             $value['correo'],
                             $value['evaluacion']
                         ]);
@@ -270,144 +283,6 @@ class LoadProfiling extends Command
                                     ->first();
     }
 
-    private function createEntity($codigo_usuario, $data, $codigo_institucion)
-    {
-        //User
-        $user = new Usuario;
-        $user->codigo_estado = Estado::getState('active');
-        $user->nombre_usuario = $data['nombre_usuario'];
-        $user->biografia_usuario = $data['biografia_usuario'];
-        $user->codigo_ciudad = $data['codigo_ciudad'];
-        $user->tipo_usuario = Usuario::typeUser('entity');
-        $user->imagen_usuario = Config::get('tuproyecto.no_image');
-        $username = TuProyecto::unwantedCharacters($data['nombre_usuario']);
-        // Validate unique nickname
-        $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
-        $user->nickname_usuario = $usernickname;
-        if($data['identificacion_usuario'] != ''){
-            // Valid User
-            $userValid = Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
-                ->where('identificacion_usuario', $data['identificacion_usuario'])
-                ->where('tipo_usuario', Usuario::typeUser('entity'))
-                ->where('usuario_institucion.codigo_institucion', '=', $codigo_institucion)
-                ->first();
-
-            if($userValid instanceof Usuario) {
-
-                Log::info(sprintf('%s:%s', 'LoadUser rutan:store', 'Ya existe una empresa con esa identificacion'));
-                $message = "Ya existe una entidad con esa identificación: {$data['identificacion_usuario']}";
-
-                //retorna bool para validar si se crea usuario
-                //retorna el mensaje
-                //retorna null para que no dé error al intentar recuperar 3er elemento del array
-                return [false, $message, null];
-            }
-
-            $user->identificacion_usuario = $data['identificacion_usuario'];
-        }
-
-        if($data['pagina_web_usuario'] != '' ){
-            $user->pagina_web_usuario = $data['pagina_web_usuario'];
-        }
-
-        if($data['facebook_usuario'] != '' ){
-            $user->facebook_usuario = $data['facebook_usuario'];
-        }
-
-        if($data['twitter_usuario'] != '' ){
-            $user->twitter_usuario = $data['twitter_usuario'];
-        }
-
-        if($data['linkedin_usuario'] != '' ){
-            $user->linkedin_usuario = $data['linkedin_usuario'];
-        }
-
-        if($data['instagram_usuario'] != '' ){
-            $user->instagram_usuario = $data['instagram_usuario'];
-        }
-
-        if($data['telefono_usuario'] != '' ){
-            $user->telefono_usuario = $data['telefono_usuario'];
-        }
-
-        if($data['numero_whatsapp'] != '' ){
-            $user->numero_whatsapp = $data['numero_whatsapp'];
-        }
-
-        if($data['fecha_nacimiento_usuario'] && preg_replace("/[^a-zA-Z0-9]/", "", $data['fecha_nacimiento_usuario']) != '' ){
-            $user->fecha_nacimiento_usuario = $data['fecha_nacimiento_usuario'];
-        }
-
-        $user->save();
-
-        //user Institution
-        $userInstitution = new UsuarioInstitucion;
-        $userInstitution->codigo_usuario = $user->codigo_usuario;
-        $userInstitution->codigo_institucion = $codigo_institucion;
-        $userInstitution->codigo_estado = Estado::getState('active');
-        $userInstitution->fecha_registro_usuario = date('Y-m-d');
-        $userInstitution->hora_registro_usuario = date('H:i:s');
-        $userInstitution->codigo_rol = Rol::getRoleId('user');
-        $userInstitution->save();
-
-        // Entity
-        $entity = new Entidad;
-        $entity->fill($data);
-        $entity->codigo_usuario = $user->codigo_usuario;
-        $entity->seg_codigo_usuario = $codigo_usuario;
-        $entity->codigo_clase_empre_insti = $data['codigo_clase_empre_insti'];
-        $entity->codigo_tipo_identificacion = $data['codigo_tipo_identificacion'];
-
-        if ( $data['correo_contacto'] != '' ) {
-            $entity->correo_contacto_entidad = $data['correo_contacto'];
-        }
-
-        $entity->save();
-
-        //Data Entity
-        $dataEntity = new DatoEntidad;
-        $dataEntity->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
-        $dataEntity->codigo_privacidad_contenido = PrivacidadContenido::getPrivacy('public');
-        $dataEntity->codigo_estado = Estado::getState('active');
-        if($data['codigo_categoria_proyecto'] != 0){
-            $dataEntity->codigo_categoria_proyecto = $data['codigo_categoria_proyecto'];
-        }
-
-        $classEntrepreneurship = ClaseEmprendimientoInstitucion::find($entity->codigo_clase_empre_insti);
-        if(!$classEntrepreneurship instanceof ClaseEmprendimientoInstitucion) {
-            Log::info('No se encuentra ClaseEmprendimientoInstitucion');
-            die;
-        }
-
-        switch ($classEntrepreneurship->codigo_clase_emprendimiento) {
-            case ClaseEmprendimiento::getClass('project'):
-                if($data['codigo_etapa_proyecto'] != ''){
-                    $dataEntity->codigo_etapa_proyecto = $data['codigo_etapa_proyecto'];
-                }
-            break;
-
-            case ClaseEmprendimiento::getClass('enterprise'):
-                if($data['codigo_etapa_proyecto']){
-                    $dataEntity->codigo_etapa_proyecto = $data['codigo_etapa_proyecto'];
-                }
-            break;
-        }
-
-        $dataEntity->save();
-        $message = "Se creó la entidad: " . $data['nombre_usuario'];
-
-        //retorna bool para validar si se crea usuario
-        //retorna el mensaje
-        //retorna codigo_usuario de la entidad creada
-        return [true, $message, $user->codigo_usuario];
-    }
-
-    public function validateDate($date, $format = 'Y-m-d')
-    {
-        $d = DateTime::createFromFormat($format, $date);
-        return $d && $d->format($format) == $date;
-    }
-
     private static function getRegistryAnnouncement($registry_number, $id_announcement) {
         $query = RegistroConvocatoria::query();
         $query->where('numero_registro_convocatoria', '=', $registry_number);
@@ -497,6 +372,11 @@ class LoadProfiling extends Command
         }
         \Log::info("No se presentan errores en los datos de evaluación, procesando datos......");
         return [ true, $data_evaluation ];
+    }
+
+    public static function getUser($id_user) {
+        $email = Usuario::where('codigo_usuario', '=',  trim($id_user))->first();
+        return $email->correo_electronico;
     }
 }
 //este es el correcto
