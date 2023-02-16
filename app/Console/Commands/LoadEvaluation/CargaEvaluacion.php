@@ -39,6 +39,9 @@ class CargaEvaluacion
             die;
 		}
 
+		$assignment->codigo_estado = Estado::getState('evaluated');
+		$assignment->save();
+
 		$institution = $data_for_evaluation->id_institution;
 
 		switch ($institution) {
