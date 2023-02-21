@@ -344,10 +344,14 @@ class LoadUsers extends Command
                             $data_for_evaluation->codigo_asignacion_jurado = $data_for_evaluation_phase->id_assignment_jury;
                             $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
                             $data_for_evaluation->answers_form_evaluation = $evaluation[1];
+                            $data_for_evaluation->id_institution = ID_INSTITUTION;
+
 
                             CargaEvaluacion::update($data_for_evaluation);
 
-                            $log['evaluacion'] = 'Se efectua la evaluación';
+                            Log::info('Se efectua la evaluación por: ' . EMAIL_EVALUATOR);
+
+                            $log['evaluacion'] = 'Se efectua la evaluación por: ' . EMAIL_EVALUATOR;
 
                             CargaEvaluacion::updateToPhase($data_for_evaluation, $data_for_inscription);
 
@@ -1229,5 +1233,6 @@ class LoadUsers extends Command
         \Log::info("No se presentan errores en los datos de evaluación, procesando datos......");
         return [ true, $data_evaluation ];
     }
+
 }
 //este es el correcto
