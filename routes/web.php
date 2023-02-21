@@ -93,7 +93,16 @@ Route::group(['middleware' => 'auth'], function()
 		Route::get('getTemasSesionList', 'MentoriaMasivaController@getTemasSesionList')->name('gettemassesionlist');
 		Route::get('sesiones/table/{mentoriamasiva}', 'MentoriaMasivaController@getSessionsMass');
 		Route::get('sesion/table/{mentoriamasiva}', 'MentoriaMasivaController@getSingleSession');
-		Route::post('developmentsession', 'MentoriaSesionesController@store');
+	
+		Route::post('descripcion', 'MentoriaSesionesController@descriptionMentoring');
+		Route::post('tasks', 'MentoriaSesionesController@TareaMentoria');
+		Route::post('TagSesion', 'MentoriaSesionesController@TagSesionMentoria');
+		Route::post('generalObjetive', 'MentoriaSesionesController@generalObjetive');
+		Route::post('phase', 'MentoriaSesionesController@phaseMentoring');
+		Route::post('diagnosis', 'MentoriaSesionesController@diagnosisMentoring');
+		Route::post('recommends', 'MentoriaSesionesController@recommendsMentoring');
+		Route::post('seguimientos', 'MentoriaSesionesController@tracingMentoring');
+		Route::post('duracion', 'MentoriaSesionesController@durationMentoring');
 	});
 
 

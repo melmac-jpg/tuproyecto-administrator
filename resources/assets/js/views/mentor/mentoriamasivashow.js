@@ -19,7 +19,15 @@ app || (app = {});
 
         events: {
             'submit #form-create-calendar-event' : 'onCreateSession',
-            'submit #form-development-sessions' : 'onCreateDevelopmentSession',
+            'submit #form_mentoring_description' : 'onAddDescription',
+            'submit #form-mentoring-task-session' : 'onAddMentoringTask',
+            'submit #form-mentoring-tags' : 'onAddMentoringTags',
+            'submit #form-mentoring-objetive-general' : 'onAddMentoringObjetiveGeneral',
+            'submit #form-mentoring-duration' : 'onAddMentoringDuration',
+            'submit #form-mentoring-phases' : 'onAddMentoringPhases',
+            'submit #form-mentoring-diagnosis' : 'onAddMentoringDiagnosis',
+            'submit #form-mentoring-recommends' : 'onAddMentoringRecommends',
+            'submit #form-mentoring-tracing' : 'onAddMentoringTracing',
             'click .select_session' : 'onSearchSession',
             'change #mentoring-phase' : 'onChangePhase',
         },
@@ -368,18 +376,195 @@ app || (app = {});
             this.acceptConfirm.render();
 
         },
-        
+
         /**
-         * Carga formulario de Desarrollo de sesiones
+         * guarda pregunta : descripcion intervencion
          * @param {event} e
          */
-        onCreateDevelopmentSession: function (e) {
+        onAddDescription: function (e) {
             e.preventDefault();
+            e.stopImmediatePropagation();
+
             var data = window.Misc.formToJson( e.target );
             _.extend(data, {
                                 codigo_mentoria_masiva: this.$mentoria_masiva,
                                 codigo_sesion_masiva: this.$codigo_sesion_masiva,
                             });
+
+            var route = 'mentorias.descripcion';
+            var field = 'Descripción de la intervención';
+            this.onRequest(data, route, field);
+
+        },
+
+        /**
+         * guarda pregunta : Acuerdos plan/accion
+         * @param {event} e 
+         */
+        onAddMentoringTask: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            var data = window.Misc.formToJson( e.target );
+            _.extend(data, {
+                                codigo_mentoria_masiva: this.$mentoria_masiva,
+                                codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                            });
+
+            var route = 'mentorias.tasks';
+            var field = 'Acuerdos/Plan de acción';
+            this.onRequest(data, route, field);
+
+        },
+
+        /**
+         * guarda pregunta : Informacion del emprendimiento
+         * @param {event} e
+         */
+        onAddMentoringTags: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            var data = window.Misc.formToJson( e.target );
+            _.extend(data, {
+                                codigo_mentoria_masiva: this.$mentoria_masiva,
+                                codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                            });
+
+            var route = 'mentorias.TagSesion';
+            var field = 'Información del emprendimiento';
+            this.onRequest(data, route, field);
+
+        },
+
+        /**
+         * guarda pregunta : objetivo general / observaciones
+         * @param {event} e
+         */
+        onAddMentoringObjetiveGeneral: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            var data = window.Misc.formToJson( e.target );
+            _.extend(data, {
+                                codigo_mentoria_masiva: this.$mentoria_masiva,
+                                codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                            });
+
+            var route = 'mentorias.generalObjetive';
+            var field = 'Observaciones';
+            this.onRequest(data, route, field);
+
+        },
+
+        /**
+         * guarda pregunta : duracion de la sesion
+         * @param {event} e
+         */
+        onAddMentoringDuration: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            var data = window.Misc.formToJson( e.target );
+            _.extend(data, {
+                                codigo_mentoria_masiva: this.$mentoria_masiva,
+                                codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                            });
+
+            var route = 'mentorias.duracion';
+            var field = 'Duración de la sesión';
+            this.onRequest(data, route, field);
+
+        },
+
+        /**
+         * guarda pregunta : fases del proceso
+         * @param {event} e
+         */
+        onAddMentoringPhases: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            var data = window.Misc.formToJson( e.target );
+            _.extend(data, {
+                                codigo_mentoria_masiva: this.$mentoria_masiva,
+                                codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                            });
+
+            var route = 'mentorias.phase';
+            var field = 'Fases del proceso';
+            this.onRequest(data, route, field);
+
+        },
+
+        /**
+         * guarda pregunta : Diadnóstico
+         * @param {event} e
+         */
+        onAddMentoringDiagnosis: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            var data = window.Misc.formToJson( e.target );
+            _.extend(data, {
+                                codigo_mentoria_masiva: this.$mentoria_masiva,
+                                codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                            });
+
+            var route = 'mentorias.diagnosis';
+            var field = 'Diagnóstico';
+            this.onRequest(data, route, field);
+
+        },
+
+        /**
+         * guarda pregunta : ¿Se recomienda para la siguiente etapa?
+         * @param {event} e
+         */
+        onAddMentoringRecommends: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            var data = window.Misc.formToJson( e.target );
+            _.extend(data, {
+                                codigo_mentoria_masiva: this.$mentoria_masiva,
+                                codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                            });
+
+            var route = 'mentorias.recommends';
+            var field = '¿Se recomienda para la siguiente etapa?';
+            this.onRequest(data, route, field);
+
+        },
+
+        /**
+         * guarda pregunta : Seguimiento
+         * @param {event} e
+         */
+        onAddMentoringTracing: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            var data = window.Misc.formToJson( e.target );
+            _.extend(data, {
+                                codigo_mentoria_masiva: this.$mentoria_masiva,
+                                codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                            });
+
+            var route = 'mentorias.seguimientos';
+            var field = 'Seguimiento';
+            this.onRequest(data, route, field);
+
+        },
+
+        /**
+         * se encarga se hacer la solicitud al controlador
+         * @param {object} data datos para enviar en la solicitud
+         * @param {string} route ruta que atienda la solicitud
+         * @return {void} void
+         */
+        onRequest: function (data, route, field_name) {
+            var _this = this;
 
             var _this = this;
             if( this.acceptConfirm instanceof Backbone.View ) {
@@ -390,13 +575,14 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
                     template: this.templateConfirmDevelopmentSessions({
-                        count_asesorias: _this.$count_asesorias
+                        count_asesorias: _this.$count_asesorias,
+                        field_name : field_name
                     }),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
 
                         $.ajax({
-                            url: window.Misc.urlFull(Route.route('mentorias.developmentsession.store')),
+                            url: window.Misc.urlFull(Route.route(route)),
                             type: 'POST',
                             data: data,
                             beforeSend: function() {
@@ -455,7 +641,6 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
-
         },
 
         /**
