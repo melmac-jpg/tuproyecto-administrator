@@ -351,7 +351,7 @@ class LoadUsers extends Command
 
                             Log::info('Se efectua la evaluación por: ' . EMAIL_EVALUATOR);
 
-                            $log['evaluacion'] = 'Se efectua la evaluación por: ' . $email;
+                            $log['evaluacion'] = 'Se efectua la evaluación por: ' . EMAIL_EVALUATOR;
 
                             CargaEvaluacion::updateToPhase($data_for_evaluation, $data_for_inscription);
 
