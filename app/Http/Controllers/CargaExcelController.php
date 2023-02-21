@@ -25,6 +25,8 @@ use Request,
     stdClass,
 	App\Models\Core\SesionMasiva;
 
+use App\Jobs\ProcessLoadUsers;
+
 class CargaExcelController extends Controller {
 
 	/**
@@ -130,7 +132,7 @@ class CargaExcelController extends Controller {
 
 						//establecemos el nombre del archivo
 						switch (session('institution')->codigo_institucion) {
-							case 75 or 51:
+							case 75 or 51 or 30:
 								$file_name = 'cargue_usuarios_' . session('institution')->slug_institucion. '.xlsx';
 								break;
 							// case 51:
@@ -155,6 +157,8 @@ class CargaExcelController extends Controller {
 
 
 					if($attached instanceof Adjunto) {
+						//Run Jobs ProcessLoadUsers
+						ProcessLoadUsers::dispatch()->onConnection('database');
 
 						// Adjunto Usuario
 						$attachedUser->fill($data);
