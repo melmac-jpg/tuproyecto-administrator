@@ -257,9 +257,9 @@ class LoadUsers extends Command
                             } else {
                                 $id_user_institution = $user_institution->codigo_usuario_institucion;
                                 // array_push($history, "- Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
-                                $log['usuario'] = 'Usuario ya existe';
+                                $log['usuario'] = "Se actualiza el usuario";
                                 // \Log::info("Usuario ya existe: " . $data_user['correo_electronico'] . "\n");
-                                DB::rollback();
+                                //DB::rollback();
                                 $history[] = [
                                     'correo'        => $data_user['correo_electronico'],
                                     'usuario'       => $log['usuario'],
@@ -267,7 +267,7 @@ class LoadUsers extends Command
                                     'convocatoria'  => '',
                                     'evaluacion'    => '',
                                 ];
-                                continue;
+                                //continue;
                             }
                         }
 
