@@ -102,7 +102,7 @@ class LoadProfiling extends Command
                     $user_survey->codigo_usuario = $registry_announcement->codigo_usuario;
 
                     // validate phase
-                    $id_user_record_phase = RegistroFaseUsuario::where('codigo_usuario', '=', $user_survey->codigo_usuario)->orderBy('codigo_registro_fase_usuario', 'desc')->first();
+                    $id_user_record_phase = RegistroFaseUsuario::where('codigo_usuario', '=', $user_survey->codigo_usuario)->orderBy('codigo_registro_fase_usuario', 'asc')->first();
 
                     $record_phase = RegistroFaseUsuario::join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria')
                     ->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase')->find($id_user_record_phase->codigo_registro_fase_usuario);
