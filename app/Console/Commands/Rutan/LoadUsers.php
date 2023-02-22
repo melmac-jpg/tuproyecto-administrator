@@ -241,9 +241,9 @@ class LoadUsers extends Command
                                     $log['usuario'] = "Se actualiza el usuario";
                                     // \Log::info("Actualiza el usuario: " . $data_user['correo_electronico'] . "\n");
                                 } else {
-                                    DB::rollback();
+                                    //DB::rollback();
                                     // array_push($history, "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado \n");
-                                    $log['usuario'] = "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
+                                    $log['usuario'] = "Usuario con número de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado en la institución";
                                     $history[] = [
                                         'correo'        => $data_user['correo_electronico'],
                                         'usuario'       => $log['usuario'],
@@ -252,7 +252,7 @@ class LoadUsers extends Command
                                         'evaluacion'  => '',
                                     ];
                                     // \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado UPDATE \n");
-                                    continue;
+                                    //continue;
                                 }
                             } else {
                                 $id_user_institution = $user_institution->codigo_usuario_institucion;
