@@ -174,7 +174,7 @@ class CargaEntidad
 
             if($validate_user instanceof Usuario) {
 
-                Log::info(sprintf('%s:%s', 'LoadEntity siinova:store', 'Ya existe una empresa con esa identificacion'));
+                Log::info(sprintf('%s:%s', 'LoadEntity siinova:update', 'Ya existe una empresa con esa identificacion'));
                 $message = "Ya existe una entidad con esa identificación: {$data_entity['identificacion_usuario']}";
 
                 /* retorna bool para validar si se actualiza usuario
@@ -210,15 +210,14 @@ class CargaEntidad
         $entity_update->save();
 
         //Data Entity
-        $dataEntity = new DatoEntidad;
-        $dataEntity->codigo_usuario_institucion = $user_institution->codigo_usuario_institucion;
+        $dataEntity = DatoEntidad::where('codigo_usuario_institucion', '=', $entity->codigo_usuario_institucion);
         $dataEntity->codigo_privacidad_contenido = PrivacidadContenido::getPrivacy('public');
         $dataEntity->codigo_estado = Estado::getState('active');
         $dataEntity->codigo_categoria_proyecto = $data_entity['codigo_categoria_proyecto'];
 
         $classEntrepreneurship = ClaseEmprendimientoInstitucion::find($entity_update->codigo_clase_empre_insti);
         if(!$classEntrepreneurship instanceof ClaseEmprendimientoInstitucion) {
-            Log::info('No se encuentra ClaseEmprendimientoInstitucion');
+            Log::critical('FATAL ERROR => No se encuentra ClaseEmprendimientoInstitucion');
             die;
         }
 
