@@ -240,6 +240,7 @@ class LoadData extends Command
                                 CargaEncuesta::store($data_for_inscription);
                             }
 
+                            Log::info("Se inscribió a la convocatoria");
                             $log['convocatoria'] = 'Se inscribió a la convocatoria';
                         } else {
                             $log['convocatoria'] = 'No se inscribió a la convocatoria, revisar respuestas';
