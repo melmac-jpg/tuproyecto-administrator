@@ -90,7 +90,7 @@ class LoadData extends Command
             $log['evaluacion']   = '';
 
             foreach($results as $key => $resul){
-                Log::info('Registrando...');
+                Log::info("Registrando " . strtolower(trim($resul['correo_electronico'])));
 
                 //user data
                 $data_user = [];
