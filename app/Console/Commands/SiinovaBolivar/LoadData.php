@@ -179,10 +179,9 @@ class LoadData extends Command
                         }else{
 
                             //update user
-                            $codigo_usuario = $user->codigo_usuario;
                             $password = str_random(8);
 
-                            CargaUsuarios::update($data_user, $data_require, $codigo_usuario, $password);
+                            $user = CargaUsuarios::update($data_user, $data_require, $user, $password);
                             $log['usuario'] = "Se actualiza el usuario";
 
                         }
