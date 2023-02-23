@@ -116,6 +116,7 @@ class CargaUsuarios
             $user_rol_associated->save();
             }
 
+            Log::info("Se crea el usuario...");
             return $user;
 
         } catch (\Exception $e) {
