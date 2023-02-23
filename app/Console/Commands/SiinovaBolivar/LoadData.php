@@ -242,7 +242,7 @@ class LoadData extends Command
 
                             $log['convocatoria'] = 'Se inscribió a la convocatoria';
                         } else {
-                            $log['convocatoria'] = 'No se inscribió a la convocatoria por alguna respuesta';
+                            $log['convocatoria'] = 'No se inscribió a la convocatoria, revisar respuestas';
                         }
 
                         //validate responses convocatory for register
