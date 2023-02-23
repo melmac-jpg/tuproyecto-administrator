@@ -72,7 +72,7 @@ class LoadData extends Command
         define("ID_SURVEY", 287); // encuesta 287
         define("ID_ANNOUNCEMENT", 648); //convocatoria 648 bolivar
         define("ID_PHASE", 366); // fase registro 366
-        define("EMAIL_EVALUATOR", 'hartuproyecto@gmail.com'); //email del evaluador
+        define("EMAIL_EVALUATOR", 'monica.carrillo@ocaribe.email'); //email del evaluador
 
         //$history keep record of actions then, send email
         $history = array();
@@ -343,8 +343,8 @@ class LoadData extends Command
             // Send notification
             $data = [];
             $data['_inst'] = ID_INSTITUTION;
-            $data['_to'] = 'hartuproyecto@gmail.com';
-            $data['to_copy'] = 'administracion@tuproyecto.com';
+            $data['_to'] = 'monica.carrillo@ocaribe.email';
+            $data['to_copy'] = ['administracion@tuproyecto.com', "testertuproyecto@gmail.com"];
             $data['_to_name'] = 'BOLIVAR SIINOVA';
             $data['_subject'] = 'Carga de datos';
             $data['_template'] = 'emails.user.reportnotification';
