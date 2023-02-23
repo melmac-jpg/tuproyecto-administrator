@@ -287,8 +287,8 @@ class LoadData extends Command
                     }
 
                     $history[] = [
-                        'entidad'       => $log['entidad'],
                         'correo'        => $data_user['correo_electronico'],
+                        'entidad'       => $log['entidad'],
                         'usuario'       => $log['usuario'],
                         'convocatoria'  => $log['convocatoria'],
                         'evaluacion'    => $log['evaluacion']
