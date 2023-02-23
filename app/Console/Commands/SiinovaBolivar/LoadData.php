@@ -166,24 +166,23 @@ class LoadData extends Command
 
                             }else {
 
-                                DB::rollback();
-                                $log['usuario'] = "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
+                                $log['usuario'] = "Usuario con número de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
                                 $history[] = [
                                     'correo'        => $data_user['correo_electronico'],
                                     'usuario'       => $log['usuario'],
                                     'entidad'       => '',
                                     'convocatoria'  => ''
                                 ];
-                                continue;
                             }
                         }else{
 
                             //update user
                             $password = str_random(8);
+                            $codigo_usuario = $user->codigo_usuario;
 
                             $user = CargaUsuarios::update($data_user, $data_require, $user, $password);
+                            $password = $user->password;
                             $log['usuario'] = "Se actualiza el usuario";
-
                         }
 
                         //accept terms
@@ -196,32 +195,25 @@ class LoadData extends Command
                         if (isset($codigo_usuario) && !empty($codigo_usuario)) {
 
                             // Validate Entity
-                            $validate_entity = Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+                            $entity = Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
                             ->where('identificacion_usuario', $data_entity['identificacion_usuario'])
                             ->where('tipo_usuario', Usuario::typeUser('entity'))
                             ->where('usuario_institucion.codigo_institucion', '=', ID_INSTITUTION)
                             ->first();
 
-                            if (!$validate_entity) {
+                            if (!$entity) {
                                 $response = CargaEntidad::store($codigo_usuario, $data_entity, ID_INSTITUTION);
                             }else {
-                                $id_entity = $validate_entity->codigo_usuario;
-                                $response = CargaEntidad::update($id_entity, $data_entity);
+                                $response = CargaEntidad::update($entity, $data_entity, ID_INSTITUTION);
                             }
 
-                            Log::warning($response[1]);
+                            Log::info($response[1]);
                             $log['entidad'] = $response[1];
 
                             $codigo_usuario_entidad = $response[2];
 
                             if (!$response[0]) {
                                 DB::rollback();
-                                $history[] = [
-                                    'correo'        => $data_user['correo_electronico'],
-                                    'usuario'       => $log['usuario'],
-                                    'entidad'       => $log['entidad'],
-                                    'convocatoria'  => ''
-                                ];
                                 continue;
                             }
                         }
@@ -250,7 +242,7 @@ class LoadData extends Command
 
                             $log['convocatoria'] = 'Se inscribió a la convocatoria';
                         } else {
-                            $log['convocatoria'] = 'No Se inscribió a la convocatoria por alguna respuesta';
+                            $log['convocatoria'] = 'No se inscribió a la convocatoria por alguna respuesta';
                         }
 
                         //validate responses convocatory for register
