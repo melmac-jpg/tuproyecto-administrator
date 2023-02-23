@@ -109,7 +109,7 @@ class LoadData extends Command
                 $data_user['id_rol_institucion']           = ID_ROL_INSTITUTION;
                 $data_user['id_rol_associated']            = ID_ROL_ASSOCIATED;
 
-                    //Allows you to identify the fields to be loaded by institution
+                //Allows you to identify the fields to be loaded by institution
                 $data_require = ["correo_electronico"   => true,
                                 "nombre_usuario"        => true,
                                 "primer_apellido"       => true,
