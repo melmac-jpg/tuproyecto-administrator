@@ -87,7 +87,7 @@ class LoadData extends Command
             $log['usuario']      = '';
             $log['entidad']      = '';
             $log['convocatoria'] = '';
-            $log['evaluacion'] = '';
+            $log['evaluacion']   = '';
 
             foreach($results as $key => $resul){
                 Log::info('Registrando...');
