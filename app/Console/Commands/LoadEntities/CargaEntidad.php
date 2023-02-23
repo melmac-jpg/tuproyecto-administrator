@@ -236,7 +236,7 @@ class CargaEntidad
         }
 
         $dataEntity->save();
-        $message = "Se creó la entidad: " . $data_entity['nombre_usuario'];
+        $message = "Se actualizó la entidad con código usuario: " . $entity->codigo_usuario;
 
         /* retorna bool para validar si se crea usuario
         retorna el mensaje
