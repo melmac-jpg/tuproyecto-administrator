@@ -264,7 +264,7 @@ class LoadData extends Command
                             CargaEvaluacion::update($data_for_evaluation);
 
                             Log::info('Se efectua la evaluación por: ' . EMAIL_EVALUATOR);
-                            $log['evaluacion'] = 'Se efectua la evaluación';
+                            $log['evaluacion'] = 'Se efectua la evaluación por: ' . EMAIL_EVALUATOR;
                         } else {
                             $log['evaluacion'] = 'No se efectua la evaluación';
                         }
@@ -299,7 +299,7 @@ class LoadData extends Command
                     ];
             }
 
-            $filename = sprintf('%s_%s.xlsx', 'reporte_cargue usuarios entidades respuestas', date('YmdHms'));
+            $filename = sprintf('%s_%s.xlsx', 'reporte_cargue_datos', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s', ID_INSTITUTION, $filename);
 
 
