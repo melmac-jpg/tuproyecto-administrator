@@ -12,9 +12,9 @@ class AuthServiceProvider extends ServiceProvider
      *
      * @var array
      */
-    protected $policies = [
+/*     protected $policies = [
         'App\Model' => 'App\Policies\ModelPolicy',
-    ];
+    ]; */
 
     /**
      * Register any application authentication / authorization services.
