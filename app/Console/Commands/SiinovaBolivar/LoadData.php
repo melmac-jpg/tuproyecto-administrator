@@ -139,7 +139,7 @@ class LoadData extends Command
                 $data_entity['cubrimiento_entidad']         = $this->getIdOption(trim($resul['tamanio_empresa']), 2);
                 $data_entity['correo_contacto']             = trim($resul['correo_contacto']);
                 $data_entity['pagina_web_usuario']          = trim($resul['pagina_web']);
-                $data_entity['biografia_usuario']           = "No Registra Información"; //user bio
+                $data_entity['biografia_usuario']           = "Sin Registro"; //user bio
                 $data_entity['telefono_usuario']            = trim($resul['telefono']);
                 $data_entity['numero_whatsapp']             = trim($resul['celular']);;
 
