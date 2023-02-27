@@ -54,7 +54,7 @@ class Entidad extends Model
 		'correo_contacto_entidad'
 	];
 
-	public static $cover = [1 => 'Local', 2 => 'Regional', 3 => 'Nacional', 4 => 'Internacional'];
+	public static $cover = [1 => 'Local', 2 => 'Regional', 3 => 'Nacional', 4 => 'Internacional', 5 => 'Sin registro'];
 
 	public static function getEntity($entity)
 	{

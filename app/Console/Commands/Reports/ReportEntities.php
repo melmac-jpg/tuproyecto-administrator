@@ -183,12 +183,12 @@ class ReportEntities extends Command
                 $record[] = $entitie->nombre_categoria_proyecto;
                 $record[] = $entitie->nombre_etapa_proyecto;
                 $record[] = $entitie->nombre_sector_interes;
-                $record[] = isset($entitie->codigo_tipo_sociedad)
-                    ? $this->getTypeSociety($entitie->codigo_tipo_sociedad)
-                    : '';
-                $record[] = isset($entitie->cubrimiento_entidad)
-                    ? Entidad::$cover[$entitie->cubrimiento_entidad]
-                    : '';
+                $record[] = is_numeric($entitie->codigo_tipo_sociedad)
+                                ? $this->getTypeSociety($entitie->codigo_tipo_sociedad)
+                                : '';
+                $record[] = is_numeric($entitie->cubrimiento_entidad)
+                                ? Entidad::$cover[$entitie->cubrimiento_entidad]
+                                : '';
                 $record[] = $entitie->correo_contacto_entidad;
                 $record[] = strip_tags($entitie->biografia_usuario);;
                 $record[] = $entitie->facebook_usuario;
