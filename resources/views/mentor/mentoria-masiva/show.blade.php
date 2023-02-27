@@ -371,6 +371,7 @@
 					type="number"
 					placeholder="Horas"
 					value=""
+					required
 				/>
 			</div>
 			<div class="col-md-5">
@@ -384,6 +385,7 @@
 					type="number"
 					placeholder="Minutos"
 					value=""
+					required
 				/>
 			</div>
 			<div class="col-md-2">
@@ -441,7 +443,7 @@
                     id="mentoring-diagnosis"
                     class="form-control"
                     name="mentoring-diagnosis"
-					style="width: 100%"
+					required
                     {{-- <%- finished || estado === window._tp.getState['closed'] || estado === window._tp.getState['pending_accept']  ? 'readonly' : null %> --}}
                     >
 					<option value="" selected>Selecciona</option>
@@ -449,7 +451,7 @@
                         value="Contexto del emprendimiento">Contexto del emprendimiento
                     </option>
                     <option
-                        value="Brechas identifica">Brechas identificadas
+                        value="Brechas identificadas">Brechas identificadas
                     </option>
                     <option
                         value="Brechas priorizadas">Brechas priorizadas

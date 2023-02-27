@@ -616,9 +616,6 @@ app || (app = {});
 
                             window.Misc.showAlertBox( _this.configAlert );
 
-                            //se limpia formulario de creacion de sesiones
-                            e.target.reset();
-
                             // recargamos tabla de sesiones
                             _this.sesionUnicaTabla.ajax.reload();
                         })
