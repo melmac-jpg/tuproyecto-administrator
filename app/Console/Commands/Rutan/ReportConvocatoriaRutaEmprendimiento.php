@@ -10,8 +10,12 @@ use App\Models\Core\Convocatoria,
     App\Models\Core\Estado,
     App\Models\Core\Fase,
     App\Models\Seguridad\Usuario,
-    App\Models\Param\Institucion;
+    App\Models\Param\Institucion,
+    App\Models\Core\EvaluacionEmprendimiento;
+
 use Log, Storage, Excel, DB, SendEmail, DateTime;
+
+use App\Console\Commands\Reports\Evaluation;
 
 class ReportConvocatoriaRutaEmprendimiento extends Command
 {
@@ -119,6 +123,14 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
             $query->where('convocatoria.codigo_estado', Estado::getState('active'));
             $query->orderBy('numero_registro_convocatoria', 'desc');
             $registers = $query->get();
+
+            $evaluation = 28; //Evaluation of Ruta N
+
+            $questions = ReportConvocatoriaRutaEmprendimiento::getQuestionsEvaluation($evaluation);
+            $eval = new Evaluation();
+            $groups = $eval->getGroupsEvaluations($institution->codigo_institucion);
+
+
             // Prepare header
             $header = [];
             $header[] = 'Nº postulación';
@@ -129,6 +141,20 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
             $header[] = 'Fecha asignación fase';
             $header[] = 'Nombre fase';
             $header[] = 'Nombre evaluador';
+
+            // Build headers
+            $result_text = '';
+            foreach ($questions as $item_question) {
+            if (isset($item_question->codigo_grupo_item_eval) && !empty($item_question->codigo_grupo_item_eval)) {
+                foreach ($groups as $item_groups) {
+                if ($item_groups->codigo_grupo_item_eval == $item_question->codigo_grupo_item_eval) {
+                    $header[] = strip_tags($item_question->nombre_item_evaluacion);
+                }
+                }
+            } else {
+                $header[] = strip_tags($item_question->nombre_item_evaluacion);
+            }
+            }
 
             //Prepare data
             $data = collect([]);
@@ -192,5 +218,20 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
             Log::error(sprintf('%s:%s', 'ReportConvocatoriasRutadelEmprendimiento:command', $e->getMessage()));
             abort(500);
         }
+    }
+
+    private static function getQuestionsEvaluation($evaluation) {
+
+        $query = EvaluacionEmprendimiento::query();
+        $query->select('evaluacion_emprendimiento.codigo_evaluacion_emprendimiento',
+            'evaluacion_emprendimiento.nombre_evaluacion_emprendimiento', 'item_evaluacion_emprendimiento.codigo_item_evaluacion',
+            'item_evaluacion_emprendimiento.nombre_item_evaluacion', 'grupo_item_eval.codigo_grupo_item_eval',
+            DB::raw("UPPER(grupo_item_eval.nombre_grupo_item_eval) as nombre_grupo_item_eval"));
+        $query->join('core.item_evaluacion_emprendimiento', 'item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=','evaluacion_emprendimiento.codigo_evaluacion_emprendimiento');
+        $query->leftJoin('core.grupo_item_eval', 'grupo_item_eval.codigo_grupo_item_eval', '=', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval');
+        $query->where('evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', $evaluation);
+        $query->orderBy('item_evaluacion_emprendimiento.codigo_item_evaluacion', 'ASC');
+        $data = $query->get();
+        return $data;
     }
 }
