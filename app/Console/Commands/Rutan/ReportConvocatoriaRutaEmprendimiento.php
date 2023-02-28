@@ -96,6 +96,9 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                 //DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
                 //DB::raw("COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta)) as puntaje"),
                 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion',
+                'person.identificacion_usuario',
+                'asignacion_jurado.codigo_estado as estado_jurado',
+                'entity.identificacion_usuario as nit',
 /*                 'evaluacion_item_emprendimiento.codigo_item_evaluacion',
                 'opc_eval_pregunta.nombre_opc_eval_pregunta as respuesta',
                 'item_evaluacion_emprendimiento.codigo_grupo_item_eval',
@@ -155,11 +158,14 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
             $header[] = 'Nº postulación';
             $header[] = 'Nombre entidad';
             $header[] = 'Tipo entidad';
+            $header[] = 'Nit';
             $header[] = 'Nombre usuario';
+            $header[] = 'Número de cédula';
             $header[] = 'Correo usuario';
             $header[] = 'Fecha asignación fase';
-            $header[] = 'Nombre fase';
+            $header[] = 'Fase';
             $header[] = 'Nombre evaluador';
+            $header[] = 'Estado de perfilamiento';
 
             // Build headers
             $result_text = '';
@@ -184,11 +190,14 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                 $record[] = $register->numero_registro_convocatoria;
                 $record[] = $register->nombre_entidad;
                 $record[] = $register->codigo_clase_empre_insti == 61 ? 'Empresa' : 'Proyecto';
+                $record[] = $register->codigo_clase_empre_insti == 61 ? $register->nit : 'No aplica';
                 $record[] = $register->nombre_usuario;
+                $record[] = $register->identificacion_usuario;
                 $record[] = $register->correo_electronico_usuario;
                 $record[] = date('d-m-Y g:i a', strtotime($register->fecha_registro_fase_usuario));
                 $record[] = $register->nombre_fase;
                 $record[] = $register->nombre_jurado;
+                $record[] = Estado::getNameState($register->estado_jurado) == 'evaluated' ? 'Evaluado' : Estado::getNameState($register->codigo_estado);
 
                 $answers = ReportConvocatoriaRutaEmprendimiento::getAnswersEvaluation($register->codigo_resultado_evaluacion);
 
