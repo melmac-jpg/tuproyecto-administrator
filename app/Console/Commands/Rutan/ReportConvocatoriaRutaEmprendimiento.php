@@ -170,15 +170,15 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
             // Build headers
             $result_text = '';
             foreach ($questions as $item_question) {
-            if (isset($item_question->codigo_grupo_item_eval) && !empty($item_question->codigo_grupo_item_eval)) {
-                foreach ($groups as $item_groups) {
-                if ($item_groups->codigo_grupo_item_eval == $item_question->codigo_grupo_item_eval) {
+                if (isset($item_question->codigo_grupo_item_eval) && !empty($item_question->codigo_grupo_item_eval)) {
+                    foreach ($groups as $item_groups) {
+                    if ($item_groups->codigo_grupo_item_eval == $item_question->codigo_grupo_item_eval) {
+                        $header[] = strip_tags($item_question->nombre_item_evaluacion);
+                    }
+                    }
+                } else {
                     $header[] = strip_tags($item_question->nombre_item_evaluacion);
                 }
-                }
-            } else {
-                $header[] = strip_tags($item_question->nombre_item_evaluacion);
-            }
             }
 
             //Prepare data
