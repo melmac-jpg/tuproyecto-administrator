@@ -11,7 +11,8 @@ use App\Models\Core\Convocatoria,
     App\Models\Core\Fase,
     App\Models\Seguridad\Usuario,
     App\Models\Param\Institucion,
-    App\Models\Core\EvaluacionEmprendimiento;
+    App\Models\Core\EvaluacionEmprendimiento,
+    App\Models\Core\ResultadoEvaluacionEmprendimiento;
 
 use Log, Storage, Excel, DB, SendEmail, DateTime;
 
@@ -50,6 +51,8 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
      */
     public function handle()
     {
+        $evaluation = 28; //Evaluation of Ruta N
+
         try {
             $header = $data = [];
 
@@ -89,9 +92,14 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                 'person.correo_electronico as correo_electronico_usuario',
                 DB::raw("initcap((CASE jurado.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN jurado.nombre_usuario || ' ' || COALESCE(persona_jurado.primer_apellido_persona, '') || ' ' || COALESCE(persona_jurado.segundo_apellido_persona, '') ELSE jurado.nombre_usuario END)) as nombre_jurado"),
                 DB::raw("initcap((CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END)) as nombre_usuario"),
-                DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario")
+                DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"),
                 //DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
-                //DB::raw("COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta)) as puntaje")
+                //DB::raw("COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta)) as puntaje"),
+                'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion',
+/*                 'evaluacion_item_emprendimiento.codigo_item_evaluacion',
+                'opc_eval_pregunta.nombre_opc_eval_pregunta as respuesta',
+                'item_evaluacion_emprendimiento.codigo_grupo_item_eval',
+                'evaluacion_item_emprendimiento.puntaje_resul_eval_empren', */
             );
     
             $query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
@@ -115,6 +123,17 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                 });
             $query->join('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
     
+            // Get Results Evaluation
+            $query->join('core.resultado_evaluacion_emprendimiento', function ($join) use ($evaluation) {
+                $join->on('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', 'fase.codigo_evaluacion_emprendimiento')
+                ->on('resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado')
+                ->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', $evaluation);
+            });
+
+            $query->where('fase.codigo_evaluacion_emprendimiento', $evaluation);
+            $query->whereIn('asignacion_jurado.codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')]);
+            //$query->orderBy('numero_registro_convocatoria', 'asc');
+
             // City / Country
             $query->leftjoin('core.ciudad', 'person.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
             $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
@@ -124,11 +143,11 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
             $query->orderBy('numero_registro_convocatoria', 'desc');
             $registers = $query->get();
 
-            $evaluation = 28; //Evaluation of Ruta N
-
             $questions = ReportConvocatoriaRutaEmprendimiento::getQuestionsEvaluation($evaluation);
             $eval = new Evaluation();
             $groups = $eval->getGroupsEvaluations($institution->codigo_institucion);
+            //$evaluation_commentary = EvaluacionEmprendimiento::getCommentaryEvaluation($evaluation);
+            //$otherQuestions = EvaluacionEmprendimiento::getOtherQuestions($evaluation);
 
 
             // Prepare header
@@ -160,7 +179,6 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
             $data = collect([]);
             foreach ($registers as $register)
             {
-
                 unset($record);
                 $record = [];
                 $record[] = $register->numero_registro_convocatoria;
@@ -172,6 +190,24 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                 $record[] = $register->nombre_fase;
                 $record[] = $register->nombre_jurado;
 
+                $answers = ReportConvocatoriaRutaEmprendimiento::getAnswersEvaluation($register->codigo_resultado_evaluacion);
+
+                foreach ($answers as $item_answers) {
+                    if ($register->codigo_resultado_evaluacion == $item_answers->codigo_resultado_evaluacion) {
+                        foreach ($questions as $item_questions) {
+                            if ($item_questions->codigo_item_evaluacion == $item_answers->codigo_item_evaluacion) {
+                                if ($item_questions->codigo_grupo_item_eval == $item_answers->codigo_grupo_item_eval) {
+                                    if ($item_answers->codigo_item_evaluacion == 255 || $item_answers->codigo_item_evaluacion == 256
+                                        || $item_answers->codigo_item_evaluacion == 258 || $item_answers->codigo_item_evaluacion == 259
+                                        || $item_answers->codigo_item_evaluacion == 257 || $item_answers->codigo_item_evaluacion == 261
+                                        || $item_answers->codigo_item_evaluacion == 260){
+                                            $record[] = $item_answers->respuesta;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 $data[] = $record;
             }
 
@@ -232,6 +268,20 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
         $query->where('evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', $evaluation);
         $query->orderBy('item_evaluacion_emprendimiento.codigo_item_evaluacion', 'ASC');
         $data = $query->get();
+        return $data;
+    }
+
+    private static function getAnswersEvaluation($id_result_evaluation) {
+
+        $query = ResultadoEvaluacionEmprendimiento::query();
+        $query->select('resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion','opc_eval_pregunta.nombre_opc_eval_pregunta as respuesta',
+            'item_evaluacion_emprendimiento.codigo_item_evaluacion', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval');
+        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+        $query->join('core.item_evaluacion_emprendimiento', 'item_evaluacion_emprendimiento.codigo_item_evaluacion', '=', 'evaluacion_item_emprendimiento.codigo_item_evaluacion');
+        $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+        $query->where('resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion', $id_result_evaluation);
+        $data = $query->get();
+
         return $data;
     }
 }
