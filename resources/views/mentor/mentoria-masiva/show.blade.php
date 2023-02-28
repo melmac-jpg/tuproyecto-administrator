@@ -106,9 +106,9 @@
 						<b>Desarrollo de sesiones</b>
 					</h2>
 				</div>
-				<div class="row col-md-12 col-sm-12 col-xs-12">
-					{{-- <div class="col-md-12 col-sm-12 col-xs-12"> --}}
-						<div id="form-development-session" class="mx-auto"  style="width: 500px;">
+				<div class="row">
+					<div class="col-md-12 col-sm-12 col-xs-12">
+						<div id="form-development-session" class="mx-auto"  style="max-width: 500px;">
 							<p  style="text-align: center;">Selecciona una sesión masiva</p>
 							{{-- request-development-sessions-tpl --}}
 						</div>
@@ -250,8 +250,10 @@
 <script type="text/template" id="request-development-sessions-tpl">
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form_mentoring_description') ) !!}
 		<div class="row mt-3">
-			<div class="col-md-10">
+			<div class="col-md-12 col-sm-12 col-xs-12">
 				<label for="codigo_tipo_evento">Descripción de la intervención</label>
+			</div>
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<textarea
 					id="mentoring_description"
 					name="mentoring_description"
@@ -259,9 +261,9 @@
 					placeholder="Descripción..."
 					></textarea>
 			</div>
-			<div class="col-md-2">
+			<div class="col-md-2 col-sm-12 col-xs-12">
 				<button
-					class="btn radius"
+					class="btn btn-default btn-block"
 					type="submit">
 					<i class="fa fa-plus text-center"></i>
 				</button>
@@ -271,8 +273,10 @@
 
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentoring-task-session') ) !!}
 		<div class="row mt-4">
-			<div class="col-md-10">
+			<div class="col-md-12 col-sm-12 col-xs-12">
 				<label for="mentoring-task-session">Acuerdos/Plan de acción</label>
+			</div>
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<input
 					class="form-control"
 					id="mentoring-task-session"
@@ -281,14 +285,14 @@
 					style="width: 100%"
 				/>
 			</div>
-			<div class="col-md-2">
+			<div class="col-md-2 col-sm-12 col-xs-12">
 				<button
-					class="btn radius"
+					class="btn btn-default btn-block"
 					type="submit">
 					<i class="fa fa-plus text-center"></i>
 				</button>
 			</div>
-			<div class="col-md-12">
+			<div class="col-md-12 col-sm-12 col-xs-12">
 				<ul id="mentoring-task-session-list">
 				</ul>
 			</div>
@@ -297,8 +301,8 @@
 
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentoring-tags') ) !!}
 		<div class="row mt-4">
-			<div class="col-md-12"><label for="mentoring-tags-title">Información del emprendimiento</label></div>
-			<div class="col-md-5">
+			<div class="col-md-12 col-sm-12 col-xs-12"><label for="mentoring-tags-title">Información del emprendimiento</label></div>
+			<div class="col-md-5 col-sm-12 col-xs-12">
 				<input
 					class="form-control"
 					id="mentoring-tags-title"
@@ -308,7 +312,7 @@
 					value=""
 					/>
 			</div>
-			<div class="col-md-5">
+			<div class="col-md-5 col-sm-12 col-xs-12">
 				<input
 					class="form-control"
 					id="mentoring-tags-value"
@@ -319,15 +323,15 @@
 					value=""
 					/>
 			</div>
-			<div class="col-md-2">
+			<div class="col-md-2 col-sm-12 col-xs-12">
 				<button
-					class="btn radius"
+					class="btn btn-default btn-block"
 					type="submit">
 					<i class="fa fa-plus text-center"></i>
 				</button>
 			</div>
-			<span class="col-md-12 ranges">Indique mínimo el número de empleados y ventas promedio mensuales para cada sesión.</span>
-			<div class="col-md-12 hidden">
+			<span class="col-md-12 col-sm-12 col-xs-12 ranges">Indique mínimo el número de empleados y ventas promedio mensuales para cada sesión.</span>
+			<div class="col-md-12 col-sm-12 col-xs-12 hidden">
 				<ul id="mentoring-tags-session-list">
 				</ul>
 			</div>
@@ -336,8 +340,10 @@
 
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentoring-objetive-general') ) !!}
 		<div class="row mt-4">
-			<div class="col-md-10">
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<label for="mentoring-objetive-general">Observaciones</label>
+			</div>
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<textarea
 					class="form-control"
 					id="mentoring-objetive-general"
@@ -347,9 +353,9 @@
 					value=""
 					></textarea>
 			</div>
-			<div class="col-md-2">
+			<div class="col-md-2 col-sm-12 col-xs-12">
 				<button
-					class="btn radius"
+					class="btn btn-default btn-block"
 					type="submit">
 					<i class="fa fa-plus text-center"></i>
 				</button>
@@ -359,9 +365,8 @@
 
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentoring-duration') ) !!}
 		<div class="row  mt-4">
-			<div class="col-md-12"><strong>Duración de la sesión</strong></div>
-			<div class="col-md-5">
-				<label for="mentoring-duration-hour-value">Horas</label>
+			<div class="col-md-12 col-sm-12 col-xs-12"><label for="mentoring-duration-hour-value">Duración de la sesión</label></div>
+			<div class="col-md-5 col-sm-12 col-xs-12">
 				<input
 					class="form-control"
 					id="mentoring-duration-hour-value"
@@ -373,9 +378,9 @@
 					value=""
 					required
 				/>
+				<span class="col-md-12 col-sm-12 col-xs-12 ranges">Horas</span>
 			</div>
-			<div class="col-md-5">
-				<label for="mentoring-duration-minutes-value">Minutos</label>
+			<div class="col-md-5 col-sm-12 col-xs-12">
 				<input
 					class="form-control"
 					id="mentoring-duration-minutes-value"
@@ -387,10 +392,11 @@
 					value=""
 					required
 				/>
+				<span class="col-md-12 col-sm-12 col-xs-12 ranges">Minutos</span>
 			</div>
-			<div class="col-md-2">
+			<div class="col-md-2 col-sm-12 col-xs-12">
 				<button
-					class="btn radius"
+					class="btn btn-default btn-block"
 					type="submit">
 					<i class="fa fa-plus text-center"></i>
 				</button>
@@ -400,8 +406,10 @@
 
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentoring-phases') ) !!}
 		<div class="row mt-4">
-			<div class="col-md-10 small-12 input-field">
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<label for="mentoring-phase">Fase del Proceso</label>
+			</div>
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<select
                     id="mentoring-phase"
                     class="form-control"
@@ -425,9 +433,9 @@
                     </option>
                 </select>
 			</div>
-			<div class="col-md-2">
+			<div class="col-md-2 col-sm-12 col-xs-12">
 				<button
-					class="btn radius"
+					class="btn btn-default btn-block"
 					type="submit">
 					<i class="fa fa-plus text-center"></i>
 				</button>
@@ -437,8 +445,10 @@
 
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentoring-diagnosis') ) !!}
 		<div class="row mt-4 hidden" id="diagnosis-row">
-			<div class="col-md-10 small-12 input-field">
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<label for="mentoring-diagnosis">Diagnóstico</label>
+			</div>
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<select
                     id="mentoring-diagnosis"
                     class="form-control"
@@ -461,9 +471,9 @@
                     </option>
                 </select>
 			</div>
-			<div class="col-md-2">
+			<div class="col-md-2 col-sm-12 col-xs-12">
 				<button
-					class="btn radius"
+					class="btn btn-default btn-block"
 					type="submit">
 					<i class="fa fa-plus text-center"></i>
 				</button>
@@ -473,8 +483,10 @@
 
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentoring-recommends') ) !!}
 		<div class="row mt-4">
-			<div class="col-md-10">
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<label for="mentoring-recommends">¿Se recomienda para la siguiente etapa?</label>
+			</div>
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<select
 					id="mentoring-recommends"
 					class="form-control"
@@ -502,9 +514,9 @@
 					</option>
 				</select>
 			</div>
-			<div class="col-md-2">
+			<div class="col-md-2 col-sm-12 col-xs-12">
 				<button
-					class="btn radius"
+					class="btn btn-default btn-block"
 					type="submit">
 					<i class="fa fa-plus text-center"></i>
 				</button>
@@ -514,8 +526,10 @@
 
 	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentoring-tracing') ) !!}
 		<div class="row mt-4">
-			<div class="col-md-10">
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<label for="mentorign-tracing">Seguimiento</label>
+			</div>
+			<div class="col-md-10 col-sm-12 col-xs-12">
 				<textarea
 					id="mentoring-tracing"
 					class="form-control"
@@ -525,9 +539,9 @@
 					placeholder="Seguimiento..."
 					></textarea>
 			</div>
-			<div class="col-md-2">
+			<div class="col-md-2 col-sm-12 col-xs-12">
 				<button
-					class="btn radius"
+					class="btn btn-default btn-block"
 					type="submit">
 					<i class="fa fa-plus text-center"></i>
 				</button>
