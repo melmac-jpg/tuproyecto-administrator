@@ -1,0 +1,187 @@
+<?php
+
+namespace App\Console\Commands\Rutan;
+
+use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Collection;
+
+use App\Models\Core\Asesoria,
+    App\Models\Core\Convocatoria,
+    App\Models\Core\Estado,
+    App\Models\Param\Institucion,
+    App\Models\Seguridad\Usuario;
+    //App\Models\Core\RegistroFaseUsuario,
+    //App\Models\Core\Fase,
+    //App\Models\Core\EvaluacionEmprendimiento,
+    //App\Models\Core\ResultadoEvaluacionEmprendimiento;
+
+use Log, Storage, Excel, DB, SendEmail, DateTime;
+
+use App\Console\Commands\Reports\Evaluation;
+
+class MentoringReport extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'reports:acompaniamientos {user} {institution} {program}';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Reporte de acompaniamientos';
+
+    /**
+     * Create a new command instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return mixed
+     */
+    public function handle()
+    {
+        $evaluation = 28; //Evaluation of Ruta N
+
+        try {
+            $header = $data = [];
+
+            // Valid arguments
+            $user = Usuario::find($this->argument('user'));
+            if(!$user instanceof Usuario) {
+                throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
+            }
+
+            $institution = Institucion::find($this->argument('institution'));
+            if(!$institution instanceof Institucion) {
+                throw new \Exception("Error recuperando institucion {$this->argument('institution')}.");
+            }
+
+            $program = Convocatoria::find($this->argument('program'));
+            if(!$program instanceof Convocatoria){
+                throw new \Exception("Error recuperando programa {$this->argument('program')}.");
+            }
+
+            \Log::info("Inicia Consulta \n");
+
+            $query = Asesoria::query();
+            $query->select('asesoria.codigo_asesoria', 'descripcion_asesoria', 'fecha_asesoria', 'hora_asesoria', 'contador_discusiones_asesoria', 'asesoria_institucion.codigo_estado', 'emprendimiento.nombre_usuario as nombre_emprendimiento',
+                DB::raw("initcap(nombre_estado) as nombre_estado"),
+                DB::raw("initcap( (CASE mentor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN mentor.nombre_usuario || ' ' || COALESCE(pmentor.primer_apellido_persona, '') || ' ' || COALESCE(pmentor.segundo_apellido_persona, '') ELSE mentor.nombre_usuario END) ) as nombre_mentor"),
+                DB::raw("initcap( (CASE emprendedor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN emprendedor.nombre_usuario || ' ' || COALESCE(pemprendedor.primer_apellido_persona, '') || ' ' || COALESCE(pemprendedor.segundo_apellido_persona, '') ELSE emprendedor.nombre_usuario END) ) as nombre_emprendedor"),
+                DB::raw("(CURRENT_DATE - fecha_asesoria ) as dias")
+            );
+            $query->join('aprende.asesoria_institucion', function($join) {
+                $join->on('asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
+                    ->where('asesoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+            });
+
+            $query->join('core.estado', 'asesoria_institucion.codigo_estado', '=', 'estado.codigo_estado');
+
+            $query->join('core.tipo_asesoria', 'asesoria.codigo_tipo_asesoria', '=', 'tipo_asesoria.codigo_tipo_asesoria');
+
+            // Mentor
+            $query->join('seguridad.usuario as mentor', 'asesoria.seg_codigo_usuario', '=', 'mentor.codigo_usuario');
+            $query->leftJoin('core.persona as pmentor', 'mentor.codigo_usuario', '=', 'pmentor.codigo_usuario');
+
+            // Emprendedor
+            $query->join('seguridad.usuario as emprendedor', 'asesoria.codigo_usuario', '=', 'emprendedor.codigo_usuario');
+            $query->leftJoin('core.persona as pemprendedor', 'emprendedor.codigo_usuario', '=', 'pemprendedor.codigo_usuario');
+
+            // Emprendimiento
+            $query->join('core.entidad', 'asesoria.codigo_entidad', '=', 'entidad.codigo_entidad');
+            $query->join('seguridad.usuario as emprendimiento', 'entidad.codigo_usuario', '=', 'emprendimiento.codigo_usuario');
+
+            $registers = $query->get();
+
+            //dd($registers);
+
+            // Prepare header
+            $header = [];
+            $header[] = 'Nº acompañamiento';
+            $header[] = 'Nombre empresario';
+            $header[] = 'Nombre entidad';
+            $header[] = 'Acompañante';
+            $header[] = 'Estado Acompañamiento';
+
+            /*$header[] = 'Nombre usuario';
+            $header[] = 'Número de cédula';
+            $header[] = 'Correo usuario';
+            $header[] = 'Fecha asignación fase';
+            $header[] = 'Fase';
+            $header[] = 'Nombre evaluador';
+            $header[] = 'Estado de perfilamiento'; */
+
+            //Prepare data
+            $data = collect([]);
+            foreach ($registers as $register)
+            {
+                unset($record);
+                $record = [];
+                $record[] = $register->codigo_asesoria;
+                $record[] = $register->nombre_emprendedor;
+                $record[] = $register->nombre_emprendimiento;
+                $record[] = $register->nombre_mentor;
+                $record[] = $register->nombre_estado;
+
+
+                $data[] = $record;
+            }
+
+
+            \Log::info("Fin Consulta \n");
+            // Prepare file
+            $filename = sprintf('%s_%s_%s_%s.xlsx', 'accompaniments', '_general', $program->url_convocatoria, date('YmdHms'));
+            $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
+
+            $file = Excel::create($filename, function($excel) use($header, $data) {
+                $excel->sheet('data', function($sheet) use($header, $data) {
+                    // Titles
+                    $sheet->appendRow($header);
+                    // Data
+                    $sheet->rows($data);
+                });
+            })->string('xlsx');
+            \Log::info("Creo excel \n");
+
+            // Store file to s3
+            Storage::put($filepath, $file, 'public');
+
+            // File valid
+            if(!Storage::has($filepath)) {
+                throw new \Exception("Error recuperando xlsx reporte general convocatoria ruta emprendimiento File($filepath).");
+            }
+
+            // Get url
+            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+            \Log::info("Cargo excel \n");
+            // Send mail
+            $data = [];
+            $data['_template'] = 'emails.report';
+            $data['_subject'] = "Reporte Acompañamientos";
+            $data['_to'] = $user->correo_electronico;
+            $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+            $data['_inst'] = $institution->codigo_institucion;
+            $data['_url'] = $fileurl;
+            SendEmail::notification($data);
+
+            \Log::info("Envio correo => reporte acompañamientos \n");
+
+        }catch(\Exception $e) {
+            Log::error(sprintf('%s:%s', 'ReportConvocatoriasRutadelEmprendimiento:command', $e->getMessage()));
+            abort(500);
+        }
+    }
+
+}
