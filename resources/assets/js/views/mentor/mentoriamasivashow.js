@@ -198,6 +198,7 @@ app || (app = {});
                 columns: [
                     { data: 'codigo_sesion_masiva',   name: 'codigo_sesion_masiva' },
                     { data: 'codigo_mentoria', name: 'codigo_mentoria' },
+                    { data: 'codigo_estado', name: 'codigo_estado' },
                     { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'correo_usuario', name: 'correo_usuario' },
@@ -218,20 +219,26 @@ app || (app = {});
                     //             }
                     // },
                     {
-                        targets: 5,
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return window._tp.getStateName[data];
+                        }
+                    },
+                    {
+                        targets: 6,
                         render: function ( data, type, full, row ) {
                             return moment(full.fecha_evento).format('LL');
                         }
                     },
                     {
-                        targets: 9,
+                        targets: 10,
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return _this.templateButtonsItemAction({row: row});
                         }
                     },
                     {
-                        targets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                        targets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
                         className: 'text-center',
                     },
                 ]

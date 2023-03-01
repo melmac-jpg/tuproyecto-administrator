@@ -71,7 +71,7 @@
 				<br/>
 				<h4>Sesión seleccionada</h4>
 				<div class="btn-group tp_btn-group"style="justify-content: flex-end;display: flex;">Seleccionar todos &nbsp;
-					<input type="checkbox" class="select-all-items" title="Seleccionar todos" />
+					<input type="checkbox" class="select-all-items" title="Por defauld todas las sesiones están selecionadas." />
 				</div>
 				<div class="table-responsive">
 					<table id="sesion-unica-tabla" class="table table-striped table-bordered datatable" data-page-length="15">
@@ -79,6 +79,7 @@
 							<tr>
 								<th># sesión masiva</th>
 								<th># sesión</th>
+								<th>Estado</th>
 								<th>Entidad</th>
 								<th>Usuario</th>
 								<th>Correo</th>

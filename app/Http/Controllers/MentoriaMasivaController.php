@@ -587,13 +587,13 @@ class MentoriaMasivaController extends Controller
         $sesiones = MentoriaMasiva::select(
                 'sesiones_masivas.codigo_sesion_masiva',
                 'mentoria.codigo_mentoria',
+                'mentoria.codigo_estado',
                 'usuario_entidad.nombre_usuario as nombre_entidad',
                 DB::raw("CONCAT( usuario.nombre_usuario, ' ', p_usuario.primer_apellido_persona ) as nombre_usuario"),
                 'usuario.correo_electronico as correo_usuario',
                 'evento.fecha_evento',
                 'mentoria.descripcion_mentoria',
                 'tema_principal_evento.nombre_tema_principal_evento'
-
                 )
                 ->join('core.sesiones_masivas', 'sesiones_masivas.codigo_mentoria_masiva', 'mentorias_masivas.codigo_mentoria_masiva')
                 ->join('aprende.mentoria', 'mentoria.codigo_sesion_masiva', 'sesiones_masivas.codigo_sesion_masiva')
