@@ -104,6 +104,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::post('seguimientos', 'MentoriaSesionesController@tracingMentoring');
 		Route::post('duracion', 'MentoriaSesionesController@durationMentoring');
 		Route::post('finalizar', 'MentoriaSesionesController@finishMentoring');
+		Route::post('cancelar', 'MentoriaSesionesController@cancelMentoring');
 	});
 
 

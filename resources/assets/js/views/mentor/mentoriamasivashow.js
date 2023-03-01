@@ -772,7 +772,17 @@ app || (app = {});
          */
         onMentoringCancel: function (e) {
             e.preventDefault();
-            console.log('cancel');
+
+            var data = window.Misc.formToJson( e.target );
+            _.extend(data, {
+                                codigo_mentoria_masiva: this.$mentoria_masiva,
+                                codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                                array_sesiones: this.$array_sesiones
+                            });
+
+            var route = 'mentorias.cancelar';
+            var field = 'Cancelar';
+            this.onRequest(data, route, field, e.target);
         },
 
     });

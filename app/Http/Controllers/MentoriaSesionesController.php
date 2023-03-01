@@ -10,7 +10,10 @@ use App\Models\Aprende\Mentoria,
     App\Models\Core\Estado,
     App\Models\Core\SesionMasiva,
     App\Models\Core\Evento,
-    App\Models\Core\MentoriaMasiva;
+    App\Models\Core\MentoriaMasiva,
+    App\Models\Aprende\MentoriaInstitucion,
+    App\Models\Aprende\ObjetivoMentoria,
+    App\Models\Core\EventoInstitucion;
 
 class MentoriaSesionesController extends Controller
 {
@@ -523,6 +526,72 @@ class MentoriaSesionesController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             Log::error(sprintf('%s:%s', 'MentoriaSessionesController@finishMentoring', $e->getMessage()));
+            return Response::json(array('success' => false, 'errors' =>  $e->getMessage()));
+        }
+    }
+
+    /**
+     * cancelarcion de sesion de mentoria masivo por el mentor
+     */
+    public function cancelMentoring(Request $request) {
+        $data = $request->all();
+        $array_sesiones = null;
+        if ($request->has('array_sesiones')) {
+            $array_sesiones = $request->array_sesiones;
+        }
+        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva'], $array_sesiones);
+
+        $mentoriaMasiva = MentoriaMasiva::find($data['codigo_mentoria_masiva']);
+        //obtengo nombre usuario y apellido usuario mediante las relaciones
+        $nombre_mentor = $mentoriaMasiva->usuario->nombre_usuario . " " . $mentoriaMasiva->usuario->persona->primer_apellido_persona;
+
+        try {
+            DB::beginTransaction();
+            foreach ($sesion_masiva as $key => $sesion) {
+
+                $mentoringInstitution = MentoriaInstitucion::where('codigo_mentoria', $sesion->codigo_mentoria)
+                                                    ->where('codigo_institucion', session('institution')->codigo_institucion)->first();
+                if (!$mentoringInstitution instanceof MentoriaInstitucion) {
+                    $errormsg = "No se encuentra para esta insitucion mentoria de codigo " . $sesion->codigo_mentoria;
+                    Log::error(sprintf('%s:%s', 'MentoriaSessionesController@destroy', $errormsg));
+                    return Response::json(array('success' => false, 'errors' => $errormsg));
+                }
+
+                $mentoria = Mentoria::find($sesion->codigo_mentoria);
+                if (!$mentoria instanceof Mentoria) {
+                    $errormsg = "No se encuentra la Mentoria" . $sesion->codigo_mentoria;
+                    Log::error(sprintf('%s:%s', 'MentoriaSessionesController@cancelMentoring', $errormsg));
+                    return Response::json(array('success' => false, 'errors' => $errormsg));
+                }
+
+                $mentoria->codigo_estado = Estado::getState('removed');
+                $mentoria->save();
+
+                MentoriaInstitucion::where('codigo_mentoria', $mentoria->codigo_mentoria)
+                                    ->where('codigo_institucion', session('institution')->codigo_institucion)
+                                    ->update(['codigo_estado' => Estado::getState('removed')]);
+
+                ObjetivoMentoria::where('codigo_mentoria', $mentoria->codigo_mentoria )
+                                    ->update(['codigo_estado' => Estado::getState('removed')]);
+
+                Evento::where('codigo_evento', '=', $mentoria->codigo_evento)
+                                    ->update(['codigo_estado' => Estado::getState('removed')]);
+
+                // Update event institution
+                EventoInstitucion::where('codigo_evento', $mentoria->codigo_evento)
+                                    ->where('codigo_institucion', session('institution')->codigo_institucion)
+                                    ->update(['codigo_estado' => Estado::getState('active')]);
+
+            }
+
+            DB::commit();
+            return Response::json([
+                'success' => true,
+                'message' => 'Sesión(es) de mentoria eliminada(s) correctamente'
+            ]);
+        } catch (\Exception $e) {
+            DB::rollback();
+            Log::error(sprintf('%s:%s', 'MentoriaSessionesController@cancelMentoring', $e->getMessage()));
             return Response::json(array('success' => false, 'errors' =>  $e->getMessage()));
         }
     }
