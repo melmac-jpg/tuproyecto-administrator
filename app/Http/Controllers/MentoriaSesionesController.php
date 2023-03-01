@@ -45,68 +45,8 @@ class MentoriaSesionesController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    {dd('store');
-        $data = $request->all();
-
-        $sesion_masiva = SesionMasiva::query();
-        $sesion_masiva->join('aprende.mentoria', 'sesiones_masivas.codigo_sesion_masiva', '=', 'mentoria.codigo_sesion_masiva');
-        $sesion_masiva->where('sesiones_masivas.codigo_mentoria_masiva', $data['codigo_mentoria_masiva']);
-        $sesion_masiva->where('sesiones_masivas.codigo_sesion_masiva', $data['codigo_sesion_masiva']);
-        $sesion_masiva = $sesion_masiva->get();
-
-            try {
-                    DB::beginTransaction();
-                    foreach ($sesion_masiva as $key => $sesion) {
-                        $mentoria = Mentoria::find($sesion->codigo_mentoria);
-                        if (!$mentoria instanceof Mentoria) {
-                            $errormsg = "No se encuentra la Mentoria" . $sesion->codigo_mentoria;
-                            Log::error(sprintf('%s:%s', 'MentoriaSessionesController@generalObjetive', $errormsg));
-                            return Response::json(array('success' => false, 'errors' => $errormsg));
-                        }
-
-                        $duration = implode(",", [$data['mentoring-duration-hour-value'], $data['mentoring-duration-minutes-value']]);
-
-                        $mentoria->descripcion_mentoria = $data['mentoring_description'];
-                        $mentoria->objetivo_mentor = $data['mentoring-objetive-general'];
-                        $mentoria->duration_mentoring = $duration;
-                        $mentoria->fase = $data['mentoring-phase'];
-                        $mentoria->diagnostico = $data['mentoring-diagnosis'];
-                        $mentoria->recomendacion = $data['mentoring-recommends'];
-                        $mentoria->seguimiento = $data['mentoring-tracing'];
-                        // $mentoria->asignacion_voucher = $data['mentoring-tracing'];
-                        $mentoria->save();
-
-                        //add TareaMentoria
-                        if (!empty($data['mentoring-task-session'])) {
-                            $taskMentoring = new TareaMentoria;
-                            $taskMentoring->codigo_mentoria = $mentoria->codigo_mentoria;
-                            $taskMentoring->descripcion_tarea_mentoria = $data['mentoring-task-session'];
-                            $taskMentoring->codigo_estado = Estado::getState('active');
-                            $taskMentoring->save();
-                        }
-
-                        //Tags Mentoring
-                        if (!empty($data['mentoring-tags-title']) && !empty($data['mentoring-tags-value'])) {
-                            $tagsMentoring = new TagSesionMentoria;
-                            $tagsMentoring->codigo_mentoria = $mentoria->codigo_mentoria;
-                            $tagsMentoring->nombre_tag_sesion_mentoria = $data['mentoring-tags-title'];
-                            $tagsMentoring->valor_tag_sesion_mentoria = $data['mentoring-tags-value'];
-                            $tagsMentoring->codigo_estado = Estado::getState('active');
-                            $tagsMentoring->save();
-                        }
-
-                    }
-
-                    DB::commit();
-                    return Response::json([
-                                            'success' => true,
-                                            'message' => 'Datos cargados correctamente.'
-                                        ]);
-            } catch (\Exception $e) {
-                DB::rollback();
-                Log::error(sprintf('%s:%s', 'MentoriaSesionesController@descriptionMentoring', $e->getMessage()));
-                return Response::json(array('success' => false, 'errors' =>  $e->getMessage()));
-            }
+    {
+        //
     }
 
     /**
@@ -116,8 +56,11 @@ class MentoriaSesionesController extends Controller
      */
     public function descriptionMentoring(Request $request) {
         $data = $request->all();
-
-        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva']);
+        $array_sesiones = null;
+        if ($request->has('array_sesiones')) {
+            $array_sesiones = $request->array_sesiones;
+        }
+        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva'], $array_sesiones);
 
         try {
             DB::beginTransaction();
@@ -146,11 +89,19 @@ class MentoriaSesionesController extends Controller
         }
     }
 
-    public function getSesionMasiva (int $codigo_mentoria_masiva, int $codigo_sesion_masiva) {
+    public function getSesionMasiva (
+            int $codigo_mentoria_masiva,
+            int $codigo_sesion_masiva,
+            $array_sesiones = null
+        ) {
         $sesion_masiva = SesionMasiva::query();
         $sesion_masiva->join('aprende.mentoria', 'sesiones_masivas.codigo_sesion_masiva', '=', 'mentoria.codigo_sesion_masiva');
         $sesion_masiva->where('sesiones_masivas.codigo_mentoria_masiva', $codigo_mentoria_masiva);
         $sesion_masiva->where('sesiones_masivas.codigo_sesion_masiva', $codigo_sesion_masiva);
+
+        if (isset($array_sesiones)) {
+            $sesion_masiva->whereIn('mentoria.codigo_mentoria', $array_sesiones);
+        }
         $sesion_masiva = $sesion_masiva->get();
         return $sesion_masiva;
     }
@@ -161,8 +112,11 @@ class MentoriaSesionesController extends Controller
      */
     public function TareaMentoria(Request $request) {
         $data = $request->all();
-
-        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva']);
+        $array_sesiones = null;
+        if ($request->has('array_sesiones')) {
+            $array_sesiones = $request->array_sesiones;
+        }
+        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva'], $array_sesiones);
 
         try {
             DB::beginTransaction();
@@ -203,8 +157,11 @@ class MentoriaSesionesController extends Controller
      */
     public function TagSesionMentoria(Request $request){
         $data = $request->all();
-
-        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva']);
+        $array_sesiones = null;
+        if ($request->has('array_sesiones')) {
+            $array_sesiones = $request->array_sesiones;
+        }
+        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva'], $array_sesiones);
 
         try {
             DB::beginTransaction();
@@ -240,10 +197,12 @@ class MentoriaSesionesController extends Controller
     }
 
     public function generalObjetive(Request $request) {
-
         $data = $request->all();
-
-        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva']);
+        $array_sesiones = null;
+        if ($request->has('array_sesiones')) {
+            $array_sesiones = $request->array_sesiones;
+        }
+        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva'], $array_sesiones);
 
         try {
             DB::beginTransaction();
@@ -278,8 +237,11 @@ class MentoriaSesionesController extends Controller
      */
     public function phaseMentoring(Request $request) {
         $data = $request->all();
-
-        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva']);
+        $array_sesiones = null;
+        if ($request->has('array_sesiones')) {
+            $array_sesiones = $request->array_sesiones;
+        }
+        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva'], $array_sesiones);
 
         try {
             DB::beginTransaction();
@@ -318,7 +280,11 @@ class MentoriaSesionesController extends Controller
      */
     public function recommendsMentoring(Request $request) {
         $data = $request->all();
-        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva']);
+        $array_sesiones = null;
+        if ($request->has('array_sesiones')) {
+            $array_sesiones = $request->array_sesiones;
+        }
+        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva'], $array_sesiones);
 
         try {
             DB::beginTransaction();
@@ -352,7 +318,11 @@ class MentoriaSesionesController extends Controller
      */
     public function tracingMentoring(Request $request) {
         $data = $request->all();
-        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva']);
+        $array_sesiones = null;
+        if ($request->has('array_sesiones')) {
+            $array_sesiones = $request->array_sesiones;
+        }
+        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva'], $array_sesiones);
 
         try {
             DB::beginTransaction();
@@ -387,7 +357,11 @@ class MentoriaSesionesController extends Controller
      */
     public function diagnosisMentoring(Request $request) {
         $data = $request->all();
-        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva']);
+        $array_sesiones = null;
+        if ($request->has('array_sesiones')) {
+            $array_sesiones = $request->array_sesiones;
+        }
+        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva'], $array_sesiones);
 
         try {
             DB::beginTransaction();
@@ -421,8 +395,11 @@ class MentoriaSesionesController extends Controller
      */
     public function durationMentoring(Request $request) {
         $data = $request->all();
-
-        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva']);
+        $array_sesiones = null;
+        if ($request->has('array_sesiones')) {
+            $array_sesiones = $request->array_sesiones;
+        }
+        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva'], $array_sesiones);
 
         $messages = [
             'required'    => 'El campo :attribute es requerido.',

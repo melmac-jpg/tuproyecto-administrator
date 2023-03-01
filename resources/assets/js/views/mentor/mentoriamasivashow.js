@@ -4,6 +4,7 @@
 * @link http://TuProyecto.com
 */
 
+
 //Global App Backbone
 app || (app = {});
 
@@ -16,7 +17,7 @@ app || (app = {});
         templateConfirmCreateSessions: _.template( ($('#confirm-create-sessions-tpl').html() || '') ),
         templateConfirmDevelopmentSessions: _.template( ($('#confirm-development-sessions-tpl').html() || '') ),
         templateDevelopmentSessions: _.template( ($('#request-development-sessions-tpl').html() || '') ),
-
+        templateButtonsItemAction: _.template( ($('#buttons-action-item-tpl').html() || '') ),
         events: {
             'submit #form-create-calendar-event' : 'onCreateSession',
             'submit #form_mentoring_description' : 'onAddDescription',
@@ -30,6 +31,8 @@ app || (app = {});
             'submit #form-mentoring-tracing' : 'onAddMentoringTracing',
             'click .select_session' : 'onSearchSession',
             'change #mentoring-phase' : 'onChangePhase',
+            'change .select-all-items': 'onSelectAllItems',
+            'change .select-one-item': 'onSelectOneItem',
         },
 
         parameters: {
@@ -48,6 +51,8 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+
+            this.$array_sesiones = [];
 
         },
 
@@ -180,6 +185,7 @@ app || (app = {});
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
                 processing: true,
+                serverSide: false,
                 language: window.Misc.dataTableES(),
                 ajax: {
                     url: window.Misc.urlFull( Route.route('mentorias.sesion.table', {mentoriamasiva: _this.$mentoria_masiva}) ),
@@ -216,14 +222,67 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: [0, 1, 2, 3, 4, 5],
+                        targets: 9,
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsItemAction({row: row});
+                        }
+                    },
+                    {
+                        targets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
                         className: 'text-center',
-                    }
+                    },
                 ]
             });
 
         },
 
+        /**
+         * marcar todos los items
+         * @param {event} e
+         */
+        onSelectAllItems: function (e) {
+            e.preventDefault();
+            if($(e.target).is(':checked')){
+
+                this.sesionUnicaTabla.rows().every( function ( rowIdx, tableLoop, rowLoop ) {
+                    document.getElementById(rowIdx).checked = true;
+                } );
+            } else {
+                this.sesionUnicaTabla.rows().every( function ( rowIdx, tableLoop, rowLoop ) {
+                    document.getElementById(rowIdx).checked = false;
+                } );
+            }
+        },
+
+        /**
+         * marcar un solo item
+         * @param {event} e
+         */
+        onSelectOneItem: function (e) {
+            e.preventDefault();
+            var rowIdx = e.currentTarget.id;
+
+            if($(e.target).is(':checked')){
+                // var obj = this.sesionUnicaTabla.rows(rowIdx).data().splice();
+                var obj = this.sesionUnicaTabla.rows(rowIdx).data().toArray();
+                var codigo_mentoria;
+                obj.forEach(function(row, i) {
+                    codigo_mentoria = row.codigo_mentoria;
+                });
+                this.$array_sesiones.push(codigo_mentoria);
+
+                //reestablecemos este valor para indicar el numero de sesiones seleccionadas
+                this.$count_asesorias = this.$array_sesiones.length;
+
+            } else {
+                var obj = this.sesionUnicaTabla.rows(rowIdx).data().toArray();
+
+                this.$array_sesiones = this.$array_sesiones.filter(function(element){
+                    return element != obj[0].codigo_mentoria;
+                });
+            }
+        },
 
         /**
          * permite formatear campo para datetimepicker
@@ -300,7 +359,7 @@ app || (app = {});
             });
         },
 
-        // Modal confirm
+
         onCreateSession: function (e) {
             e.preventDefault();
             var data = window.Misc.formToJson( e.target );
@@ -389,6 +448,7 @@ app || (app = {});
             _.extend(data, {
                                 codigo_mentoria_masiva: this.$mentoria_masiva,
                                 codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                                array_sesiones: this.$array_sesiones
                             });
 
             var route = 'mentorias.descripcion';
@@ -409,6 +469,7 @@ app || (app = {});
             _.extend(data, {
                                 codigo_mentoria_masiva: this.$mentoria_masiva,
                                 codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                                array_sesiones: this.$array_sesiones
                             });
 
             var route = 'mentorias.tasks';
@@ -429,6 +490,7 @@ app || (app = {});
             _.extend(data, {
                                 codigo_mentoria_masiva: this.$mentoria_masiva,
                                 codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                                array_sesiones: this.$array_sesiones
                             });
 
             var route = 'mentorias.TagSesion';
@@ -449,6 +511,7 @@ app || (app = {});
             _.extend(data, {
                                 codigo_mentoria_masiva: this.$mentoria_masiva,
                                 codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                                array_sesiones: this.$array_sesiones
                             });
 
             var route = 'mentorias.generalObjetive';
@@ -469,6 +532,7 @@ app || (app = {});
             _.extend(data, {
                                 codigo_mentoria_masiva: this.$mentoria_masiva,
                                 codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                                array_sesiones: this.$array_sesiones
                             });
 
             var route = 'mentorias.duracion';
@@ -489,6 +553,7 @@ app || (app = {});
             _.extend(data, {
                                 codigo_mentoria_masiva: this.$mentoria_masiva,
                                 codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                                array_sesiones: this.$array_sesiones
                             });
 
             var route = 'mentorias.phase';
@@ -509,6 +574,7 @@ app || (app = {});
             _.extend(data, {
                                 codigo_mentoria_masiva: this.$mentoria_masiva,
                                 codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                                array_sesiones: this.$array_sesiones
                             });
 
             var route = 'mentorias.diagnosis';
@@ -529,6 +595,7 @@ app || (app = {});
             _.extend(data, {
                                 codigo_mentoria_masiva: this.$mentoria_masiva,
                                 codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                                array_sesiones: this.$array_sesiones
                             });
 
             var route = 'mentorias.recommends';
@@ -549,6 +616,7 @@ app || (app = {});
             _.extend(data, {
                                 codigo_mentoria_masiva: this.$mentoria_masiva,
                                 codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                                array_sesiones: this.$array_sesiones
                             });
 
             var route = 'mentorias.seguimientos';

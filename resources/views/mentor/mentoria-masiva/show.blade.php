@@ -66,31 +66,34 @@
 				</div>
 				<br/>
 			</div>
-			<div class="x_content">
+			<class="x_content">
 				{{-- Lista de sesiones masivas --}}
 				<br/>
-				<h4><strong>Sesión seleccionada:</strong></h4>
+				<h4>Sesión seleccionada</h4>
+				<div class="btn-group tp_btn-group"style="justify-content: flex-end;display: flex;">Seleccionar todos &nbsp;
+					<input type="checkbox" class="select-all-items" title="Seleccionar todos" />
+				</div>
 				<div class="table-responsive">
-					<table id="sesion-unica-tabla" class="table table-striped table-bordered" data-page-length="15">
+					<table id="sesion-unica-tabla" class="table table-striped table-bordered datatable" data-page-length="15">
 						<thead>
-						<tr class="headings">
-							<th class="column-title"># sesión masiva</th>
-							<th class="column-title"># sesión</th>
-							<th class="column-title">Entidad</th>
-							<th class="column-title">Usuario</th>
-							<th class="column-title">Correo</th>
-							<th class="column-title">Fecha sesión</th>
-							<th class="column-title">Descripción de la intervención</th>
-							<th class="column-title">Nombre del Beneficio Otorgado</th>
-							<th class="column-title">Acuerdos/Plan de acción</th>
-							{{-- <th class="column-title">Informacion del emprendimiento</th>
-							<th class="column-title">Observaciones</th>
-							<th class="column-title">Duración de la sesión</th>
-							<th class="column-title">Fases del Proceso</th>
-							<th class="column-title">¿Se recomienda para la siguiente etapa?</th>
-							<th class="column-title">Seguimiento</th>
-							<th class="column-title">Asignaciónde VOUCHER</th> --}}
-						</tr>
+							<tr>
+								<th># sesión masiva</th>
+								<th># sesión</th>
+								<th>Entidad</th>
+								<th>Usuario</th>
+								<th>Correo</th>
+								<th>Fecha sesión</th>
+								<th>Descripción de la intervención</th>
+								<th>Nombre del Beneficio Otorgado</th>
+								<th>Acuerdos/Plan de acción</th>
+								<th>&nbsp;</th>
+								{{-- <th class="column-title">Observaciones</th>
+								<th class="column-title">Duración de la sesión</th>
+								<th class="column-title">Fases del Proceso</th>
+								<th class="column-title">¿Se recomienda para la siguiente etapa?</th>
+								<th class="column-title">Seguimiento</th>
+								<th class="column-title">Asignaciónde VOUCHER</th> --}}
+							</tr>
 						</thead>
 						<tbody >
 						<!-- Render view  -->
@@ -557,7 +560,18 @@
 
 {{-- modal cargar datos Desarrollo de sesiones --}}
 <script type="text/template" id="confirm-development-sessions-tpl">
-	<div>¿Estás seguro de cargar <strong><%- field_name %></strong> para el desarrollo de  <strong><%- count_asesorias %></strong> sesiones?</div>
+	<div>¿Estás seguro de cargar <strong><%- field_name %></strong> para el desarrollo de  <strong><%- count_asesorias %></strong> sesión/sesiones?</div>
 </script>
 
+{{-- buttons acction --}}
+<script type="text/template" id="buttons-action-item-tpl">
+	<div class="btn-group tp_btn-group">
+			<input
+				class="form-control select-one-item"
+				type="checkbox"
+				id="<%- row.row%>"
+				{{-- value="<%- JSON.stringify(full) %>" --}}
+			/>
+	</div>
+</script>
 @stop
