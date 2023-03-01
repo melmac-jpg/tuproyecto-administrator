@@ -36339,7 +36339,7 @@ app || (app = {});
 
             var route = 'mentorias.descripcion';
             var field = 'Descripción de la intervención';
-            this.onRequest(data, route, field);
+            this.onRequest(data, route, field, e.target);
 
         },
 
@@ -36360,7 +36360,7 @@ app || (app = {});
 
             var route = 'mentorias.tasks';
             var field = 'Acuerdos/Plan de acción';
-            this.onRequest(data, route, field);
+            this.onRequest(data, route, field, e.target);
 
         },
 
@@ -36381,7 +36381,7 @@ app || (app = {});
 
             var route = 'mentorias.TagSesion';
             var field = 'Información del emprendimiento';
-            this.onRequest(data, route, field);
+            this.onRequest(data, route, field, e.target);
 
         },
 
@@ -36402,7 +36402,7 @@ app || (app = {});
 
             var route = 'mentorias.generalObjetive';
             var field = 'Observaciones';
-            this.onRequest(data, route, field);
+            this.onRequest(data, route, field, e.target);
 
         },
 
@@ -36423,7 +36423,7 @@ app || (app = {});
 
             var route = 'mentorias.duracion';
             var field = 'Duración de la sesión';
-            this.onRequest(data, route, field);
+            this.onRequest(data, route, field, e.target);
 
         },
 
@@ -36444,7 +36444,7 @@ app || (app = {});
 
             var route = 'mentorias.phase';
             var field = 'Fases del proceso';
-            this.onRequest(data, route, field);
+            this.onRequest(data, route, field, e.target);
 
         },
 
@@ -36465,7 +36465,7 @@ app || (app = {});
 
             var route = 'mentorias.diagnosis';
             var field = 'Diagnóstico';
-            this.onRequest(data, route, field);
+            this.onRequest(data, route, field, e.target);
 
         },
 
@@ -36486,7 +36486,7 @@ app || (app = {});
 
             var route = 'mentorias.recommends';
             var field = '¿Se recomienda para la siguiente etapa?';
-            this.onRequest(data, route, field);
+            this.onRequest(data, route, field, e.target);
 
         },
 
@@ -36507,7 +36507,7 @@ app || (app = {});
 
             var route = 'mentorias.seguimientos';
             var field = 'Seguimiento';
-            this.onRequest(data, route, field);
+            this.onRequest(data, route, field, e.target);
 
         },
 
@@ -36517,7 +36517,7 @@ app || (app = {});
          * @param {string} route ruta que atienda la solicitud
          * @return {void} void
          */
-        onRequest: function (data, route, field_name) {
+        onRequest: function (data, route, field_name, target) {
             var _this = this;
 
             var _this = this;
@@ -36539,17 +36539,17 @@ app || (app = {});
                             url: window.Misc.urlFull(Route.route(route)),
                             type: 'POST',
                             data: data,
-                            beforeSend: function() {
-                                var config = {
-                                    'text': 'Espere mientras se cargan los datos...',
-                                    'type': 'info'
-                                };
+                            // beforeSend: function() {
+                            //     var config = {
+                            //         'text': 'Espere mientras se cargan los datos...',
+                            //         'type': 'info'
+                            //     };
     
-                                _.extend( _this.configAlert, config );
+                            //     _.extend( _this.configAlert, config );
     
-                                window.Misc.showAlertBox( _this.configAlert );
-                                window.Misc.setSpinner( $('#form-development-sessions') );
-                            }
+                            //     window.Misc.showAlertBox( _this.configAlert );
+                            //     window.Misc.setSpinner( $('#form-development-sessions') );
+                            // }
                         })
                         .success (function (data, textStatus, jqXHR ) {
 
@@ -36569,6 +36569,9 @@ app || (app = {});
                             _.extend( _this.configAlert, config );
 
                             window.Misc.showAlertBox( _this.configAlert );
+
+                            //limpiamos formulario
+                            document.getElementById(target.id).reset();
 
                             // recargamos tabla de sesiones
                             _this.sesionUnicaTabla.ajax.reload();
