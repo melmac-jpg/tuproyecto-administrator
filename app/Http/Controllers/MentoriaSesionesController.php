@@ -553,7 +553,7 @@ class MentoriaSesionesController extends Controller
                                                     ->where('codigo_institucion', session('institution')->codigo_institucion)->first();
                 if (!$mentoringInstitution instanceof MentoriaInstitucion) {
                     $errormsg = "No se encuentra para esta insitucion mentoria de codigo " . $sesion->codigo_mentoria;
-                    Log::error(sprintf('%s:%s', 'MentoriaSessionesController@destroy', $errormsg));
+                    Log::error(sprintf('%s:%s', 'MentoriaSessionesController@cancelMentoring', $errormsg));
                     return Response::json(array('success' => false, 'errors' => $errormsg));
                 }
 
