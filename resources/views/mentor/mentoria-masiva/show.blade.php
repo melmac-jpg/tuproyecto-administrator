@@ -551,6 +551,50 @@
 			</div>
 		</div>
 	{!! Form::close() !!}
+	
+	{{-- form finalización de sesión --}}
+	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentoring-finish') ) !!}
+		<div class="row mt-4">
+			<div class="col-md-10 col-sm-12 col-xs-12">
+				<label for="mentorign-tracing">¿Desea finalizar sesión/sesiones?</label>
+			</div>
+			<div class="col-md-12 col-sm-12 col-xs-12">
+				<button
+					class="btn btn-warning btn-block"
+					type="submit">
+					<i class="fa fa-calendar-times-o text-center"></i>
+					Finalizar
+				</button>
+			</div>
+		</div>
+	{!! Form::close() !!}
+
+	{{-- cancelar sesión --}}
+	{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentoring-cancel') ) !!}
+		<div class="row mt-4">
+			<div class="col-md-10 col-sm-12 col-xs-12">
+				<label for="mentorign-tracing">¿Desea cancelar sesión/sesiones?</label>
+			</div>
+			{{-- <div class="col-md-10 col-sm-12 col-xs-12">
+				<textarea
+					id="mentoring-tracing"
+					class="form-control"
+					name="mentoring-tracing"
+					maxlength="255"
+					max="255"
+					placeholder="Seguimiento..."
+					></textarea>
+			</div> --}}
+			<div class="col-md-12 col-sm-12 col-xs-12">
+				<button
+					class="btn btn-warning btn-block"
+					type="submit">
+					<i class="fa fa-times text-center"></i>
+					Cancelar
+				</button>
+			</div>
+		</div>
+	{!! Form::close() !!}
 </script>
 
 {{-- modal confirms messages templates --}}

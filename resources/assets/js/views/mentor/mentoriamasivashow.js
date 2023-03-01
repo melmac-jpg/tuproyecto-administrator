@@ -33,6 +33,8 @@ app || (app = {});
             'change #mentoring-phase' : 'onChangePhase',
             'change .select-all-items': 'onSelectAllItems',
             'change .select-one-item': 'onSelectOneItem',
+            'submit #form-mentoring-finish': 'onMentoringFinish',
+            'submit #form-mentoring-cancel': 'onMentoringCancel',
         },
 
         parameters: {
@@ -742,6 +744,35 @@ app || (app = {});
                 $("#mentoring-diagnosis")[0].selectedIndex = 0;
                 $("#diagnosis-row").addClass("hidden");
             }
+        },
+
+        /**
+         * finalizar sesión de mentoria
+         * @param {event} e 
+         */
+        onMentoringFinish: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+            _.extend(data, {
+                                codigo_mentoria_masiva: this.$mentoria_masiva,
+                                codigo_sesion_masiva: this.$codigo_sesion_masiva,
+                                array_sesiones: this.$array_sesiones
+                            });
+
+            var route = 'mentorias.finalizar';
+            var field = 'La Finalización';
+            this.onRequest(data, route, field, e.target);
+
+        },
+
+        /**
+         * cancelar sesión de mentoria
+         * @param {event} e 
+         */
+        onMentoringCancel: function (e) {
+            e.preventDefault();
+            console.log('cancel');
         },
 
     });

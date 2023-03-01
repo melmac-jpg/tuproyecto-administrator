@@ -32,12 +32,12 @@ class Mentoria extends Model {
 	*/
 	public function usuario()
     {
-        return $this->hasOne('App\Usuario','codigo_usuario','codigo_usuario');
+        return $this->hasOne('App\Models\Seguridad\Usuario','codigo_usuario','codigo_usuario');
     }
 
 	public function mentor()
     {
-        return $this->hasOne('App\Usuario','codigo_usuario','seg_codigo_usuario');
+        return $this->hasOne('App\Models\Seguridad\Usuario','codigo_usuario','seg_codigo_usuario');
 	}
 
     public function estado()

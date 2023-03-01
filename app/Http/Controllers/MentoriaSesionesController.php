@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 
-use DB, Log, Response, Auth;
+use DB, Log, Response, Auth, SendEmail;
 use App\Models\Aprende\Mentoria,
     App\Models\Aprende\TareaMentoria,
     App\Models\Aprende\TagSesionMentoria,
     App\Models\Core\Estado,
-    App\Models\Core\SesionMasiva;
+    App\Models\Core\SesionMasiva,
+    App\Models\Core\Evento,
+    App\Models\Core\MentoriaMasiva;
 
 class MentoriaSesionesController extends Controller
 {
@@ -453,6 +455,74 @@ class MentoriaSesionesController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             Log::error(sprintf('%s:%s', 'MentoriaSessionesController@durationMentoring', $e->getMessage()));
+            return Response::json(array('success' => false, 'errors' =>  $e->getMessage()));
+        }
+    }
+
+    /**
+     * finalización de sesion de mentoria masivo por el mentor
+     */
+    public function finishMentoring(Request $request) {
+        $data = $request->all();
+        $array_sesiones = null;
+        if ($request->has('array_sesiones')) {
+            $array_sesiones = $request->array_sesiones;
+        }
+        $sesion_masiva = $this->getSesionMasiva($data['codigo_mentoria_masiva'], $data['codigo_sesion_masiva'], $array_sesiones);
+
+        $mentoriaMasiva = MentoriaMasiva::find($data['codigo_mentoria_masiva']);
+        //obtengo nombre usuario y apellido usuario mediante las relaciones
+        $nombre_mentor = $mentoriaMasiva->usuario->nombre_usuario . " " . $mentoriaMasiva->usuario->persona->primer_apellido_persona;
+
+        try {
+            DB::beginTransaction();
+            foreach ($sesion_masiva as $key => $sesion) {
+                $mentoria = Mentoria::find($sesion->codigo_mentoria);
+                if (!$mentoria instanceof Mentoria) {
+                    $errormsg = "No se encuentra la Mentoria" . $sesion->codigo_mentoria;
+                    Log::error(sprintf('%s:%s', 'MentoriaSessionesController@finishMentoring', $errormsg));
+                    return Response::json(array('success' => false, 'errors' => $errormsg));
+                }
+
+                $mentoria->codigo_estado = Estado::getState('pending_accept_session');
+                $mentoria->save();
+
+                $evento = Evento::select('nombre_evento', 'fecha_evento', 'hora_inicio_evento')
+                                ->find($mentoria->codigo_evento);
+
+                if (isset($mentoria->duration_mentoring)) {
+                    $duracionMentoria = trim($mentoria->duration_mentoring);
+                    $duracionMentoria = explode(',', $duracionMentoria);
+                    $duracionMentoria = "$duracionMentoria[0]h y $duracionMentoria[1]m";
+                } else {
+                    $duracionMentoria = '--';
+                }
+
+                // Send notification
+                $data = [];
+                $data['_template'] = 'emails.mentoring.finishementoring';
+                $data['_inst'] = session('institution')->codigo_institucion;
+                $data['_subject'] = transtp('mentoring.subjectFinishedMentoring', ['nameMentor' => ucwords(strtolower($mentoriaMasiva->usuario->nombre_usuario))]);
+                $data['_to'] = $mentoria->usuario->correo_electronico; //correo emprendedor
+                $data['_to_name'] = ucwords(strtolower($mentoria->usuario->nombre_usuario));//nombre emprendedor
+                $data['_url_action'] = sprintf("/%s", 'mentoria/mentores/procesos');
+                $data['_requesting'] = ucwords(strtolower($mentoriaMasiva->usuario->nombre_usuario));
+                $data['_title_mentoring'] = ucwords(strtolower($evento->nombre_evento));
+                $data['_sessionID'] = $mentoria->codigo_mentoria;
+                $data['_description_mentoring'] = $mentoria->descripcion_mentoria;
+                $data['_duration_mentoring'] = $duracionMentoria;
+                $data['_dateAndHour'] = "$evento->fecha_evento $evento->hora_inicio_evento";
+                SendEmail::notification($data);
+            }
+
+            DB::commit();
+            return Response::json([
+                'success' => true,
+                'message' => 'Se han finalizado las sesiones de mentoria'
+            ]);
+        } catch (\Exception $e) {
+            DB::rollback();
+            Log::error(sprintf('%s:%s', 'MentoriaSessionesController@finishMentoring', $e->getMessage()));
             return Response::json(array('success' => false, 'errors' =>  $e->getMessage()));
         }
     }
