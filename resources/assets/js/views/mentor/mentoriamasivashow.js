@@ -71,7 +71,6 @@ app || (app = {});
             this.$searchIdSession  = 0;
 
             this.$form_create_session = this.$('#form-create-session');
-            this.$form_create_session = this.$('#form-create-session');
             this.$form_development_session = this.$('#form-development-session');
 
             this.$codigo_sesion_masiva = null;

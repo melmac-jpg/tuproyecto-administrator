@@ -66,7 +66,7 @@
 				</div>
 				<br/>
 			</div>
-			<class="x_content">
+			<div class="x_content">
 				{{-- Lista de sesiones masivas --}}
 				<br/>
 				<h4>Sesión seleccionada</h4>
@@ -116,7 +116,7 @@
 							<p  style="text-align: center;">Selecciona una sesión masiva</p>
 							{{-- request-development-sessions-tpl --}}
 						</div>
-					{{-- </div> --}}
+					</div>
 				</div>
 			</div>
 		</div>
