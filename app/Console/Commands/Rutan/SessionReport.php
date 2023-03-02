@@ -1,6 +1,9 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Rutan;
+
+use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Collection;
 
 use App\Models\Core\Asesoria,
     App\Models\Aprende\Mentoria,
@@ -8,8 +11,8 @@ use App\Models\Core\Asesoria,
     App\Models\Seguridad\Usuario,
     App\Models\Core\Estado,
     App\Models\Aprende\TareaMentoria,
-    App\Models\Aprende\TagSesionMentoria,
-    Illuminate\Console\Command;
+    App\Models\Aprende\TagSesionMentoria;
+
 use Log, DB, Excel, Storage, SendEmail;
 
 class SessionReport extends Command
