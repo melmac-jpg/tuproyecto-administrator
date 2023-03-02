@@ -133,6 +133,7 @@ class Kernel extends ConsoleKernel
         Commands\Rutan\ReportConvocatoria200::class,
         Commands\Rutan\ReportConvocatoriaRutaEmprendimiento::class,
         Commands\Rutan\MentoringReport::class,
+        Commands\Rutan\SessionReport::class,
         Commands\Rutan\LoadUsers::class,
         Commands\Rutan\LoadProfiling::class,
 
