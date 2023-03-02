@@ -123,7 +123,6 @@ class MentoringReport extends Command
             $header[] = 'Nombre empresario';
             $header[] = 'Nombre entidad';
             $header[] = 'Acompañante evaluado';
-            $header[] = 'Observación';
 
            // Build headers
             foreach ($questions as $item_question) {
@@ -134,26 +133,30 @@ class MentoringReport extends Command
                 }
             }
 
+            $header[] = 'Observación';
+
+
             //Prepare data
             $data = collect([]);
 
             foreach ($registers as $register)
             {
                 $answers = MentoringReport::accompanyingEvaluation ( (int) $register->codigo_asesoria);
-               
+
+                $date_evaluation = $comentary = '';
 
                 if (count($answers)>0) {
                     foreach ($answers as $item) {
 
-                        $date_evaluation = isset($item->fecha_evaluacion_asesoria) ? $item->fecha_evaluacion_asesoria : 'Pendiente' ;
-                        $comentary = count($item->comentario_evaluacion_asesoria) > 0 ? $item->comentario_evaluacion_asesoria : 'Pendiente' ;
+                        $date_evaluation = $item->fecha_evaluacion_asesoria;
+                        $comentary = $item->comentario_evaluacion_asesoria;
                     }
-    
+
                     unset($record);
-    
+
                     $record   = [];
                     $record[] = $register->codigo_asesoria;
-                    $record[] = $date_evaluation;
+                    $record[] = $date_evaluation == '' ? 'Pendiente por evaluar': $date_evaluation;
                     $record[] = $register->nombre_emprendedor;
                     $record[] = $register->nombre_emprendimiento;
                     $record[] = $register->nombre_mentor;
@@ -173,7 +176,7 @@ class MentoringReport extends Command
                             $record[] = 'Pendiente evaluación';
                         }
                     }
-                    $record[] = $comentary;
+                    $record[] = $comentary == '' ? 'Pendiente por evaluar': $comentary;
                     $data[] = $record;
                 }
             }
