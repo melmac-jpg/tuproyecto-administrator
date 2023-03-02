@@ -5,7 +5,9 @@ namespace App\Console\Commands\Rutan;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 
-use App\Models\Core\Asesoria,
+use App\Models\Aprende\EvaluacionAsesoria,
+    App\Models\Aprende\ItemMentoria,
+    App\Models\Core\Asesoria,
     App\Models\Core\Convocatoria,
     App\Models\Core\Estado,
     App\Models\Param\Institucion,
@@ -64,6 +66,7 @@ class MentoringReport extends Command
             }
 
             $institution = Institucion::find($this->argument('institution'));
+
             if(!$institution instanceof Institucion) {
                 throw new \Exception("Error recuperando institucion {$this->argument('institution')}.");
             }
@@ -95,48 +98,84 @@ class MentoringReport extends Command
             $query->join('seguridad.usuario as mentor', 'asesoria.seg_codigo_usuario', '=', 'mentor.codigo_usuario');
             $query->leftJoin('core.persona as pmentor', 'mentor.codigo_usuario', '=', 'pmentor.codigo_usuario');
 
-            // Emprendedor
+            // Entrepreneur
             $query->join('seguridad.usuario as emprendedor', 'asesoria.codigo_usuario', '=', 'emprendedor.codigo_usuario');
             $query->leftJoin('core.persona as pemprendedor', 'emprendedor.codigo_usuario', '=', 'pemprendedor.codigo_usuario');
 
-            // Emprendimiento
+            // Entrepreneurship
             $query->join('core.entidad', 'asesoria.codigo_entidad', '=', 'entidad.codigo_entidad');
             $query->join('seguridad.usuario as emprendimiento', 'entidad.codigo_usuario', '=', 'emprendimiento.codigo_usuario');
+
+            $query->orderby('codigo_asesoria','asc');
 
             $registers = $query->get();
 
             //dd($registers);
 
+            $questions = ItemMentoria::itemsEvaluation((int) $institution->codigo_institucion, (int) EvaluacionAsesoria::typeEvaluation('entrepreneur'));
+
+            //dd($questions);
+
             // Prepare header
             $header = [];
             $header[] = 'Nº acompañamiento';
+            $header[] = 'Fecha de evaluación';
             $header[] = 'Nombre empresario';
             $header[] = 'Nombre entidad';
-            $header[] = 'Acompañante';
-            $header[] = 'Estado Acompañamiento';
+            $header[] = 'Acompañante evaluado';
+            $header[] = 'Observación';
 
-            /*$header[] = 'Nombre usuario';
-            $header[] = 'Número de cédula';
-            $header[] = 'Correo usuario';
-            $header[] = 'Fecha asignación fase';
-            $header[] = 'Fase';
-            $header[] = 'Nombre evaluador';
-            $header[] = 'Estado de perfilamiento'; */
+           // Build headers
+            foreach ($questions as $item_question) {
+                if (isset($item_question->nombre_item_general_mentoria) && !empty($item_question->nombre_item_general_mentoria)){
+                    $header[] = strip_tags($item_question->nombre_item_general_mentoria);
+                }else {
+                    $header[] = strip_tags($item_question->nombre_item_general_mentoria);
+                }
+            }
 
             //Prepare data
             $data = collect([]);
+
             foreach ($registers as $register)
             {
-                unset($record);
-                $record = [];
-                $record[] = $register->codigo_asesoria;
-                $record[] = $register->nombre_emprendedor;
-                $record[] = $register->nombre_emprendimiento;
-                $record[] = $register->nombre_mentor;
-                $record[] = $register->nombre_estado;
+                $answers = MentoringReport::accompanyingEvaluation ( (int) $register->codigo_asesoria);
+               
 
+                if (count($answers)>0) {
+                    foreach ($answers as $item) {
 
-                $data[] = $record;
+                        $date_evaluation = isset($item->fecha_evaluacion_asesoria) ? $item->fecha_evaluacion_asesoria : 'Pendiente' ;
+                        $comentary = count($item->comentario_evaluacion_asesoria) > 0 ? $item->comentario_evaluacion_asesoria : 'Pendiente' ;
+                    }
+    
+                    unset($record);
+    
+                    $record   = [];
+                    $record[] = $register->codigo_asesoria;
+                    $record[] = $date_evaluation;
+                    $record[] = $register->nombre_emprendedor;
+                    $record[] = $register->nombre_emprendimiento;
+                    $record[] = $register->nombre_mentor;
+    
+                    if (count($answers)>0) {
+    
+                        foreach ($answers as $item_answers) {
+                            if ($item_answers->codigo_item_general_mentoria == 39 || $item_answers->codigo_item_general_mentoria == 40
+                                        || $item_answers->codigo_item_general_mentoria == 41 || $item_answers->codigo_item_general_mentoria == 42
+                                        || $item_answers->codigo_item_general_mentoria == 43){
+                                            $record[] = $item_answers->evaluacion_item_asesoria;
+                            }
+                        }
+                    }
+                    else {
+                        for ($i=0; $i < 5; $i++) {
+                            $record[] = 'Pendiente evaluación';
+                        }
+                    }
+                    $record[] = $comentary;
+                    $data[] = $record;
+                }
             }
 
 
@@ -184,4 +223,19 @@ class MentoringReport extends Command
         }
     }
 
+    private static function accompanyingEvaluation(int $id_advisory, int $id_type = 1, int $id_institution = 61)
+	{
+
+        //dd($id_advisory . '-' . $id_type . "-" . $id_institution);
+        $query = EvaluacionAsesoria::query();
+ 	    $query->join('aprende.cumpli_items_asesoria as item', 'evaluacion_asesoria.codigo_evaluacion_asesoria', '=', 'item.codigo_evaluacion_asesoria');
+		$query->join('aprende.item_general_mentoria as itemg', 'itemg.codigo_item_general_mentoria', '=', 'item.codigo_item_general_mentoria');
+        $query->where('evaluacion_asesoria.codigo_asesoria', $id_advisory);
+        $query->where('evaluacion_asesoria.tipo_evaluacion_asesoria', $id_type);
+        $query->where('itemg.codigo_institucion', $id_institution);
+        $query->orderBy('itemg.codigo_item_general_mentoria', 'asc');
+        $data = $query->get();
+
+        return $data;
+    }
 }
