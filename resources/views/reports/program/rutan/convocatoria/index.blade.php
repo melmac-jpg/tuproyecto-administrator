@@ -107,15 +107,15 @@
 								</div>
 							{!! Form::close() !!}
 
-							{!! Form::open(['route' => null,'id' => 'form-report-sessions', 'class' =>'']) !!}
+							{!! Form::open(['route' => null,'id' => 'form-report-sessions-rutan', 'class' =>'']) !!}
 							<div class="row">
 								<div class="col-md-3 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12  text-center">
 									 <!--convocatoria 634 ruta del emprendimiento -->
-									<input type="hidden" name="id_report" value="Sessions">
+									<input type="hidden" name="id_report" value="Sessions_rutan">
 									<button
 										type="submit"
 										class="btn btn-block btn-success"
-										id="report-sessions"
+										id="report-sessions-rutan"
 									>
 										Reporte de sesiones
 									</button>

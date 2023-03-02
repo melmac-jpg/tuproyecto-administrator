@@ -21,7 +21,7 @@ app || (app = {});
             'submit #form-report-rutan-200': 'export_report',
             'submit #form-general_convocatoria_ruta_emprendimiento' : 'export_report',
             'submit #form-report-mentorias' : 'export_report',
-            'submit #form-report-sessions' : 'export_report',
+            'submit #form-report-sessions-rutan' : 'export_report',
 
 
         },

@@ -22,7 +22,7 @@ class SessionReport extends Command
      *
      * @var string
      */
-    protected $signature = 'report:sesiones {user} {institution}';
+    protected $signature = 'report:sessions_rutan {user} {institution} {program}';
 
     /**
      * The console command description.
