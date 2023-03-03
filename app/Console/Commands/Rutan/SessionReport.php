@@ -2,16 +2,21 @@
 
 namespace App\Console\Commands\Rutan;
 
+use App\Custom\Rutan;
+
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder;
 
 use App\Models\Aprende\Mentoria,
     App\Models\Aprende\TagSesionMentoria,
     App\Models\Aprende\TareaMentoria,
     App\Models\Core\Asesoria,
+    App\Models\Core\Ciudad,
     App\Models\Core\Convocatoria,
     App\Models\Core\Estado,
     App\Models\Param\Institucion,
+    App\Models\Core\RegistroFaseUsuario,
     App\Models\Seguridad\Usuario;
 
 use Log, DB, Excel, Storage, SendEmail;
@@ -74,9 +79,16 @@ class SessionReport extends Command
                 DB::raw("CONCAT( mentor.nombre_usuario, ' ', p_mentor.primer_apellido_persona ) as nombre_mentor"),
                 'mentor.correo_electronico as correo_electronico_mentor',
                 DB::raw("CONCAT( usuario.nombre_usuario, ' ', p_usuario.primer_apellido_persona ) as nombre_emprendedor"),
-                'usuario.identificacion_usuario as cedula',
+                'usuario.identificacion_usuario as numero_identificacion',
                 'usuario.correo_electronico as correo_electronico',
                 'usuario.movil_usuario as movil_usuario',
+                'usuario.codigo_usuario as codigo_usuario',
+                'usuario.codigo_usuario as codigo_usuario',
+                'usuario.movil_usuario as movil_usuario',
+                'p_usuario.genero_persona as sexo',
+                'nivel_educacion.nombre_nivel_educacion',
+                'usuario.fecha_nacimiento_usuario as fecha_nacimiento_usuario',
+                'tipo_identificacion.nombre_tipo_identificacion as tipo_identificacion',
                 'proyecto.nombre_usuario as nombre_proyecto',
                 'ep.nombre_etapa_proyecto',
                 'proyecto.biografia_usuario as descripcion_proyecto',
@@ -94,13 +106,16 @@ class SessionReport extends Command
                 'mentoria.fecha_finalizo_mentoria as aceptacion_sesion',
                 'mentoria.fecha_finalizo_mentoria',
                 'mentoria.codigo_mentoria as codigo_sesion',
-                'mentoria.codigo_estado',
+                'mentoria.codigo_estado as estado_sesion',
                 'mentoria.descripcion_mentoria as descripcion_mentoria',
                 'mentoria.duration_mentoring',
                 'mentoria.fase as fase_proceso',
                 'mentoria.recomendacion as recomendacion',
                 'mentoria.objetivo_mentor as objetivo_mentor',
                 'mentoria.seguimiento as seguimiento',
+                'mentoria.duration_mentoring as duracion_sesion',
+                'mentoria.fecha_finalizo_mentoria as aceptacion_sesion',
+
                 'asesoria.codigo_estado as estado_mentoria',
                 'tema_asesoria.nombre_tipo_asesoria',
             );
@@ -113,6 +128,9 @@ class SessionReport extends Command
             //Emprendedor
             $query->join('seguridad.usuario as usuario', 'mentoria.codigo_usuario', '=', 'usuario.codigo_usuario');
             $query->join('core.persona as p_usuario', 'usuario.codigo_usuario', '=', 'p_usuario.codigo_usuario');
+            $query->join('core.nivel_educacion', 'nivel_educacion.codigo_nivel_educacion', '=', 'p_usuario.codigo_nivel_educacion');
+            $query->join('core.tipo_identificacion', 'usuario.tipo_identificacion_usuario', '=', 'tipo_identificacion.codigo_tipo_identificacion');
+            //$query->join('core.ciudad', 'ciudad.codigo_ciudad', '=', 'usuario.codigo_ciudad');
 
 
 
@@ -139,7 +157,8 @@ class SessionReport extends Command
               'usuario.movil_usuario', 'proyecto.nombre_usuario', 'ep.nombre_etapa_proyecto', 'proyecto.biografia_usuario',
               'evento.hora_inicio_evento', 'evento.fecha_evento', 'evento.fecha_fin_evento','evento.hora_fin_evento','evento.nombre_evento',
               'evento.lugar_evento', 'evento.descripcion_evento','om.descripcion_objetivo_mentoria', 'ciudad.nombre_ciudad',
-              'mentor.correo_electronico', 'tema_asesoria.nombre_tipo_asesoria', 'tem.nombre_tema_principal_evento', 'asesoria.codigo_estado');
+              'mentor.correo_electronico', 'tema_asesoria.nombre_tipo_asesoria', 'tem.nombre_tema_principal_evento', 'asesoria.codigo_estado',
+              'usuario.codigo_usuario', 'p_usuario.genero_persona', 'nivel_educacion.nombre_nivel_educacion', 'tipo_identificacion.nombre_tipo_identificacion');
 
             $query->where('mi.codigo_institucion', '=', $institution->codigo_institucion);
             $query->orderBy('mentoria.codigo_mentoria', 'DESC');
@@ -148,12 +167,27 @@ class SessionReport extends Command
 
             // Prepare header
             $header = [];
+            //$header[] = 'Nº Postulación';
+
+            //headers user
+            $header[] = 'Correo Emprendedor';
+            $header[] = 'Tipo Identificación Emprendedor';
+            $header[] = 'Número Documento';
+            $header[] = 'Nombre Emprendedor';
+            $header[] = 'Ciudad Nacimiento';
+            $header[] = 'Fecha Nacimiento';
+            $header[] = 'Sexo';
+            $header[] = 'Nivel Educación';
+            $header[] = 'Celular';
+
+            //headers mentoring-session
             $header[] = 'Código Sesión';
             $header[] = 'Nombre Acompañante';
             $header[] = 'Correo Acompañante';
             $header[] = 'Tema De Acompañamiento';
             $header[] = 'Estado Acompañamiento';
             $header[] = 'Titulo Sesión';
+            $header[] = 'Estado Sesión';
             $header[] = 'Descripción Sesión';
             $header[] = 'Ciudad';
             $header[] = 'Link O Lugar Reunión';
@@ -168,16 +202,25 @@ class SessionReport extends Command
             $header[] = 'Fase Del Proceso';
             $header[] = 'Recomendación Siguiente Etapa';
             $header[] = 'Observaciones';
-
-
-
-
+            $header[] = 'Duración Sesión';
+            $header[] = 'Aceptación Sesión';
 
             //Prepare data
             $data = collect([]);
 
             foreach ($data_query as $value)
             {
+
+/*               $record_phase = RegistroFaseUsuario::query();
+              $record_phase->select('numero_registro_convocatoria as num_postulacion');
+              $query->where('registro_fase_usuario.codigo_fase', '=', Rutan::getIdPhase('registro_ruta_emprendimiento'));
+              $query->where('registro_fase_usuario.codigo_usuario', '=', $value->codigo_usuario);
+              $record = $record_phase->get(); */
+
+              //dd($record);
+
+
+
 
               $agreements = TareaMentoria::select('descripcion_tarea_mentoria')
                                         ->where('codigo_mentoria', $value->codigo_sesion )
@@ -215,43 +258,58 @@ class SessionReport extends Command
 
 
               if ( $value->aceptacion_sesion ) {
-                $value->aceptacion_sesion = $value->fecha_finalizo_mentoria;
+                $value->aceptacion_sesion = $value->aceptacion_sesion;
               }else{
                 $value->aceptacion_sesion ='No';
               }
 
-              if( $value->codigo_estado == Estado::getState('active') ) {
-                  $value->codigo_estado = 'Sesión en Desarrollo';
-              } elseif( $value->codigo_estado == Estado::getState('closed') || $value->codigo_estado == Estado::getState('pending_accept_session') ) {
-                  $value->codigo_estado = 'Sesión Finalizada';
-              } elseif ( $value->codigo_estado == Estado::getState('removed') ) {
-                  $value->codigo_estado = 'Sesión Cancelada';
+              if( $value->estado_sesion == Estado::getState('active') ) {
+                  $value->estado_sesion = 'Sesión en Desarrollo';
+              } elseif( $value->estado_sesion == Estado::getState('closed') || $value->codigo_estado == Estado::getState('pending_accept_session') ) {
+                  $value->estado_sesion = 'Sesión Finalizada';
+              } elseif ( $value->estado_sesion == Estado::getState('removed') ) {
+                  $value->estado_sesion = 'Sesión Cancelada';
               }else {
-                $value->codigo_estado = 'Pendiente';
+                $value->estado_sesion = 'Pendiente';
               }
 
-              if ($value->duration_mentoring != '') {
-                  $cadena = explode(',', trim($value->duration_mentoring));
+              if ($value->duracion_sesion != '') {
+                  $cadena = explode(',', trim($value->duracion_sesion));
                   if ($cadena[0] == '') {
                       $cadena[0] = 0;
                   }
                   if ($cadena[1] == '') {
                       $cadena[1] = 1;
                   }
-                  $value->duration_mentoring = "$cadena[0] horas y $cadena[1] minutos";
+                  $value->duracion_sesion = "$cadena[0] horas y $cadena[1] minutos";
               };
-
 
               unset($record);
 
               $record   = [];
+              //data user
+              $record[] = $value->correo_electronico;
+              $record[] = $value->tipo_identificacion;
+              $record[] = $value->numero_identificacion;
+              $record[] = $value->nombre_emprendedor;
+              $record[] = $this->getBirthCity($value->codigo_usuario);
+              $record[] = $value->fecha_nacimiento_usuario;
+              $record[] = $this->getGender($value->sexo);
+              $record[] = $value->nombre_nivel_educacion;
+              $record[] = $value->movil_usuario;
+
+              //data entity
+
+
+              //data mentoring-session
               $record[] = $value->codigo_sesion;
               $record[] = $value->nombre_mentor;
               $record[] = $value->correo_electronico_mentor;
               $record[] = $value->nombre_tipo_asesoria;
-              $record[] = $value->Estado::getNameState($value->estado_mentoria);
+              $record[] = Estado::getNameState($value->estado_mentoria);
               $record[] = $value->titulo_sesion;
-              $record[] = $value->descripcion_sesion; //mismo de desarrollo de sesión
+              $record[] = $value->estado_sesion;
+              $record[] = $value->descripcion_sesion;
               $record[] = $value->nombre_ciudad;
               $record[] = $value->lugar_evento;
               $record[] = $value->fecha_sesion;
@@ -265,6 +323,8 @@ class SessionReport extends Command
               $record[] = $value->fase_proceso;
               $record[] = $value->recomendacion;
               $record[] = $value->objetivo_mentor;
+              $record[] = $value->duracion_sesion;
+              $record[] = $value->aceptacion_sesion;
 
               $data[] = $record;
 
@@ -317,4 +377,29 @@ class SessionReport extends Command
       }
 
     }
+
+    private function getGender(int $sex): string
+    {
+	    $gender = [
+            1 => 'Masculino',
+            2 => 'Femenino',
+            3 => 'Prefiero no decirlo'
+        ];
+
+        return $gender[$sex];
+    }
+
+    private function getBirthCity(int $id_user) : string
+    {
+      $query = Usuario::query();
+      $query->join('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+      $query->where('usuario.codigo_usuario', $id_user);
+      $results = $query->first();
+
+      $city = $results->nombre_ciudad . "-" . $results->distrito_ciudad . "-" . $results->codigo_pais;
+
+      return $city;
+    }
+
+
 }
