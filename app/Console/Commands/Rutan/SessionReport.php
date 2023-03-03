@@ -97,6 +97,11 @@ class SessionReport extends Command
                 'mentoria.codigo_estado',
                 'mentoria.descripcion_mentoria as descripcion_mentoria',
                 'mentoria.duration_mentoring',
+                'mentoria.fase as fase_proceso',
+                'mentoria.recomendacion as recomendacion',
+                'mentoria.objetivo_mentor as objetivo_mentor',
+                'mentoria.seguimiento as seguimiento',
+                'asesoria.codigo_estado as estado_mentoria',
                 'tema_asesoria.nombre_tipo_asesoria',
             );
             $query->join('aprende.mentoria_institucion as mi', 'mentoria.codigo_mentoria', '=', 'mi.codigo_mentoria');
@@ -134,7 +139,7 @@ class SessionReport extends Command
               'usuario.movil_usuario', 'proyecto.nombre_usuario', 'ep.nombre_etapa_proyecto', 'proyecto.biografia_usuario',
               'evento.hora_inicio_evento', 'evento.fecha_evento', 'evento.fecha_fin_evento','evento.hora_fin_evento','evento.nombre_evento',
               'evento.lugar_evento', 'evento.descripcion_evento','om.descripcion_objetivo_mentoria', 'ciudad.nombre_ciudad',
-              'mentor.correo_electronico', 'tema_asesoria.nombre_tipo_asesoria', 'tem.nombre_tema_principal_evento');
+              'mentor.correo_electronico', 'tema_asesoria.nombre_tipo_asesoria', 'tem.nombre_tema_principal_evento', 'asesoria.codigo_estado');
 
             $query->where('mi.codigo_institucion', '=', $institution->codigo_institucion);
             $query->orderBy('mentoria.codigo_mentoria', 'DESC');
@@ -147,6 +152,7 @@ class SessionReport extends Command
             $header[] = 'Nombre Acompañante';
             $header[] = 'Correo Acompañante';
             $header[] = 'Tema De Acompañamiento';
+            $header[] = 'Estado Acompañamiento';
             $header[] = 'Titulo Sesión';
             $header[] = 'Descripción Sesión';
             $header[] = 'Ciudad';
@@ -158,6 +164,13 @@ class SessionReport extends Command
             $header[] = 'Beneficio Otorgado';
             $header[] = 'Descripción Intervención';
             $header[] = 'Acuerdos O Plan De Acción';
+            $header[] = 'Información Emprendimiento';
+            $header[] = 'Fase Del Proceso';
+            $header[] = 'Recomendación Siguiente Etapa';
+            $header[] = 'Observaciones';
+
+
+
 
 
             //Prepare data
@@ -186,6 +199,19 @@ class SessionReport extends Command
               $info_entrepreneurship = TagSesionMentoria::select(DB::raw("CONCAT( nombre_tag_sesion_mentoria, ': ', valor_tag_sesion_mentoria ) as informacion_emprendimiento"))
                                         ->where('codigo_mentoria', $value->codigo_sesion )
                                         ->get();
+
+              if (count($info_entrepreneurship) > 0) {
+                  $info = [];
+                  foreach ($info_entrepreneurship as $info_en) {
+                    $info[] = $info_en->informacion_emprendimiento;
+                  }
+                $info_portion = "- " . implode("\n- ", $info);
+                $value->informacion_emprendimiento = $info_portion;
+
+              }else {
+                $value->informacion_emprendimiento = '---';
+              }
+
 
 
               if ( $value->aceptacion_sesion ) {
@@ -223,6 +249,7 @@ class SessionReport extends Command
               $record[] = $value->nombre_mentor;
               $record[] = $value->correo_electronico_mentor;
               $record[] = $value->nombre_tipo_asesoria;
+              $record[] = $value->Estado::getNameState($value->estado_mentoria);
               $record[] = $value->titulo_sesion;
               $record[] = $value->descripcion_sesion; //mismo de desarrollo de sesión
               $record[] = $value->nombre_ciudad;
@@ -234,6 +261,10 @@ class SessionReport extends Command
               $record[] = $value->beneficio_otorgado;
               $record[] = $value->descripcion_mentoria;
               $record[] = $value->acuerdos_plan_accion;
+              $record[] = $value->informacion_emprendimiento;
+              $record[] = $value->fase_proceso;
+              $record[] = $value->recomendacion;
+              $record[] = $value->objetivo_mentor;
 
               $data[] = $record;
 
