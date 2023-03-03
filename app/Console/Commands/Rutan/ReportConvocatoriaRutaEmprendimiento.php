@@ -98,7 +98,7 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion',
                 'person.identificacion_usuario',
                 'asignacion_jurado.codigo_estado as estado_jurado',
-                'entity.identificacion_usuario as nit',
+                'entity.identificacion_usuario as nit'
 /*                 'evaluacion_item_emprendimiento.codigo_item_evaluacion',
                 'opc_eval_pregunta.nombre_opc_eval_pregunta as respuesta',
                 'item_evaluacion_emprendimiento.codigo_grupo_item_eval',
