@@ -141,25 +141,6 @@ class SessionReport extends Command
 
             $data_query = $query->get();
 
-
-             /*  if (  count($agreements) > 0 ) {
-                $deal_plan = [];
-                foreach ($agreements as $value) {
-                  $deal_plan[] = $value->descripcion_tarea_mentoria;
-                }
-                  $deal_plan_portion = "- " . implode("\n- ", $deal_plan);
-                  $data_query[$key]->acuerdos_plan_accion = $deal_plan_portion;
-
-              if (  count($info_entrepreneurship) > 0 ) {
-                $info = [];
-                foreach ($info_entrepreneurship as $value) {
-                  $info[] = $value->informacion_emprendimiento;
-                }
-                  $info_portion = "- " . implode("\n- ", $info);
-                  $data_query[$key]->informacion_emprendimiento = $info_portion;
-              }
-              else $data_query[$key]->informacion_emprendimiento = '';
- */
             // Prepare header
             $header = [];
             $header[] = 'Código Sesión';
@@ -182,13 +163,25 @@ class SessionReport extends Command
             //Prepare data
             $data = collect([]);
 
-             foreach ($data_query as $value)
+            foreach ($data_query as $value)
             {
 
-
-              $agreement = TareaMentoria::select('descripcion_tarea_mentoria')
+              $agreements = TareaMentoria::select('descripcion_tarea_mentoria')
                                         ->where('codigo_mentoria', $value->codigo_sesion )
                                         ->get();
+
+              if (count($agreements) > 0) {
+                $deal_plan = [];
+                foreach ($agreements as $agreement) {
+                    $deal_plan[] = $agreement->descripcion_tarea_mentoria;
+                }
+                $deal_plan_portion = "- " . implode("\n- ", $deal_plan);
+                $value->acuerdos_plan_accion = $deal_plan_portion;
+
+              }
+              else {
+                  $value->acuerdos_plan_accion = '---';
+              }
 
               $info_entrepreneurship = TagSesionMentoria::select(DB::raw("CONCAT( nombre_tag_sesion_mentoria, ': ', valor_tag_sesion_mentoria ) as informacion_emprendimiento"))
                                         ->where('codigo_mentoria', $value->codigo_sesion )
@@ -231,7 +224,7 @@ class SessionReport extends Command
               $record[] = $value->correo_electronico_mentor;
               $record[] = $value->nombre_tipo_asesoria;
               $record[] = $value->titulo_sesion;
-              $record[] = $value->descripcion_sesion;
+              $record[] = $value->descripcion_sesion; //mismo de desarrollo de sesión
               $record[] = $value->nombre_ciudad;
               $record[] = $value->lugar_evento;
               $record[] = $value->fecha_sesion;
@@ -240,7 +233,7 @@ class SessionReport extends Command
               $record[] = $value->hora_fin;
               $record[] = $value->beneficio_otorgado;
               $record[] = $value->descripcion_mentoria;
-              $record[] = $agreement['descripcion_tarea_mentoria'];
+              $record[] = $value->acuerdos_plan_accion;
 
               $data[] = $record;
 
