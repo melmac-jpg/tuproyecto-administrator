@@ -141,15 +141,6 @@ class SessionReport extends Command
 
             $data_query = $query->get();
 
-            foreach ($data_query as $key => $value) {
-
-              $agreement = TareaMentoria::select('descripcion_tarea_mentoria')
-                                        ->where('codigo_mentoria', $value->codigo_sesion )
-                                        ->first();
-              $info_entrepreneurship = TagSesionMentoria::select(DB::raw("CONCAT( nombre_tag_sesion_mentoria, ': ', valor_tag_sesion_mentoria ) as informacion_emprendimiento"))
-                                        ->where('codigo_mentoria', $value->codigo_sesion )
-                                        ->get();
-              }
 
              /*  if (  count($agreements) > 0 ) {
                 $deal_plan = [];
@@ -188,16 +179,22 @@ class SessionReport extends Command
             $header[] = 'Acuerdos O Plan De Acción';
 
 
-
-
-
-
-
             //Prepare data
             $data = collect([]);
 
              foreach ($data_query as $value)
             {
+
+
+              $agreement = TareaMentoria::select('descripcion_tarea_mentoria')
+                                        ->where('codigo_mentoria', $value->codigo_sesion )
+                                        ->get();
+
+              $info_entrepreneurship = TagSesionMentoria::select(DB::raw("CONCAT( nombre_tag_sesion_mentoria, ': ', valor_tag_sesion_mentoria ) as informacion_emprendimiento"))
+                                        ->where('codigo_mentoria', $value->codigo_sesion )
+                                        ->get();
+
+
               if ( $value->aceptacion_sesion ) {
                 $value->aceptacion_sesion = $value->fecha_finalizo_mentoria;
               }else{
@@ -243,15 +240,7 @@ class SessionReport extends Command
               $record[] = $value->hora_fin;
               $record[] = $value->beneficio_otorgado;
               $record[] = $value->descripcion_mentoria;
-              $record[] = $agreement->descripcion_tarea_mentoria;
-
-
-
-
-
-
-
-
+              $record[] = $agreement['descripcion_tarea_mentoria'];
 
               $data[] = $record;
 
