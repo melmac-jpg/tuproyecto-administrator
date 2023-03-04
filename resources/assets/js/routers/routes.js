@@ -24,6 +24,7 @@ app || (app = {});
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
             'convocatoria/respuestas/evaluacion/:evaluacion': 'getResponseEvaluation',
+            'convocatoria/:convocatoria/asignacionmentor/:nickname_usuario': 'getAssignmentMentor',
             'institucion': 'getInstitutionMain',
             'institucion/create': 'getInstitutionCreate',
             'institucion/:institucion/edit': 'getInstitutionEdit',
@@ -1917,7 +1918,16 @@ app || (app = {});
             });
 
             this.ResponseEvaluationView.render();
-        }
+        },
+        
+        getAssignmentMentor: function (codigo_convocatoria, nickname_usuario) {
+            this.$asigmentMentorView = new app.AsigmentMentorView();
+            this.$asigmentMentorView.parameters = {
+                    codigo_convocatoria: codigo_convocatoria,
+                    nickname_usuario: nickname_usuario
+            };
+            this.$asigmentMentorView.render();
+        },
     }) );
 
 })(jQuery, this, this.document);

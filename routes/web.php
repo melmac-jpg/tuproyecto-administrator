@@ -148,6 +148,11 @@ Route::group(['middleware' => 'auth'], function()
 		{
 			Route::resource('usuario', 'RegistroConvocatoriaController', ['only' => ['index', 'store', 'update']]);
 		});
+
+		Route::get('{id}/asignacionmentor/{nickname}', 'ConvocatoriaController@assignmentMentorView');
+		Route::post('storementoria', 'ConvocatoriaController@storeMentoria');
+
+
 	});
 
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);

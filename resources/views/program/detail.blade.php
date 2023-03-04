@@ -1784,8 +1784,9 @@
 					) { %>
 					<li>
 						<a
-							href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>"
-							title="Ver resultado"
+							href="<%- window.Misc.urlFull('convocatoria/'+full.codigo_convocatoria+'/asignacionmentor/'+full.nickname_usuario) %>"
+							id="asignar-mentor"
+							title="Asigmar mentor"
 							target="_blank">
 							<i class="fa fa-address-card-o"></i> Asignar mentor
 						</a>

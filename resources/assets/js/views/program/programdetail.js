@@ -56,7 +56,7 @@ app || (app = {});
             'click .btn-notify' : 'onNotifyMultiple',
             'click .btn-notify-empodera-2020': 'onNotifyEmpodera2020',
             'click .review__response__evaluation': 'onReviewReponse',
-            'click .cancel': 'onCancel'
+            'click .cancel': 'onCancel',
         },
         parameters: {
             dataFilter: {},
