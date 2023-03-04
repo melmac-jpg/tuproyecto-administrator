@@ -15,6 +15,7 @@ use App\Models\Aprende\Mentoria,
     App\Models\Core\Ciudad,
     App\Models\Core\Convocatoria,
     App\Models\Core\Estado,
+    App\Models\Core\UsuarioEncuesta,
     App\Models\Param\Institucion,
     App\Models\Core\RegistroFaseUsuario,
     App\Models\Seguridad\Usuario;
@@ -90,8 +91,9 @@ class SessionReport extends Command
                 'usuario.fecha_nacimiento_usuario as fecha_nacimiento_usuario',
                 'tipo_identificacion.nombre_tipo_identificacion as tipo_identificacion',
                 'proyecto.nombre_usuario as nombre_proyecto',
-                'ep.nombre_etapa_proyecto',
+                'proyecto.codigo_usuario as codigo_proyecto',
                 'proyecto.biografia_usuario as descripcion_proyecto',
+                'ep.nombre_etapa_proyecto',
                 'evento.nombre_evento as titulo_sesion',
                 'evento.lugar_evento as lugar_evento',
                 'ciudad.nombre_ciudad as nombre_ciudad',
@@ -154,7 +156,7 @@ class SessionReport extends Command
             $query->leftjoin( 'aprende.tag_sesion_mentoria as ts', 'ts.codigo_mentoria', '=', 'mentoria.codigo_mentoria' );
 
             $query->groupBy('nombre_mentor', 'nombre_emprendedor', 'mentoria.codigo_mentoria', 'usuario.identificacion_usuario', 'usuario.correo_electronico',
-              'usuario.movil_usuario', 'proyecto.nombre_usuario', 'ep.nombre_etapa_proyecto', 'proyecto.biografia_usuario',
+              'usuario.movil_usuario', 'proyecto.nombre_usuario', 'ep.nombre_etapa_proyecto', 'proyecto.biografia_usuario', 'proyecto.codigo_usuario',
               'evento.hora_inicio_evento', 'evento.fecha_evento', 'evento.fecha_fin_evento','evento.hora_fin_evento','evento.nombre_evento',
               'evento.lugar_evento', 'evento.descripcion_evento','om.descripcion_objetivo_mentoria', 'ciudad.nombre_ciudad',
               'mentor.correo_electronico', 'tema_asesoria.nombre_tipo_asesoria', 'tem.nombre_tema_principal_evento', 'asesoria.codigo_estado',
@@ -168,17 +170,25 @@ class SessionReport extends Command
             // Prepare header
             $header = [];
             //$header[] = 'Nº Postulación';
+            //$header[] = 'Estado Postulación';
 
             //headers user
+
             $header[] = 'Correo Emprendedor';
+            $header[] = 'Nombre Emprendedor';
             $header[] = 'Tipo Identificación Emprendedor';
             $header[] = 'Número Documento';
-            $header[] = 'Nombre Emprendedor';
-            $header[] = 'Ciudad Nacimiento';
+            /* $header[] = 'Ciudad Nacimiento';
             $header[] = 'Fecha Nacimiento';
             $header[] = 'Sexo';
             $header[] = 'Nivel Educación';
-            $header[] = 'Celular';
+            $header[] = 'Celular'; */
+
+            //headers entity
+            $header[] = 'Nombre Emprendimiento';
+            $header[] = 'Codigo Proyecto';
+
+
 
             //headers mentoring-session
             $header[] = 'Código Sesión';
@@ -255,8 +265,6 @@ class SessionReport extends Command
                 $value->informacion_emprendimiento = '---';
               }
 
-
-
               if ( $value->aceptacion_sesion ) {
                 $value->aceptacion_sesion = $value->aceptacion_sesion;
               }else{
@@ -287,19 +295,32 @@ class SessionReport extends Command
               unset($record);
 
               $record   = [];
+
+              //data convocatory
+
+              $data_convocatory = $this->getRecordConvocatory($value->codigo_proyecto);
+Log::info('vamos_bien_0');
+              $record[] = (string) $data_convocatory['num_convocatory'];
+              //dd($data_convocatory['num_convocatory'] );
+              Log::info('vamos_bien_1');
+
+              $record[] = (string) $data_convocatory['status_convocatory'];
+              //dd($data_convocatory['status_convocatory'] );
+
               //data user
               $record[] = $value->correo_electronico;
+              $record[] = $value->nombre_emprendedor;
               $record[] = $value->tipo_identificacion;
               $record[] = $value->numero_identificacion;
-              $record[] = $value->nombre_emprendedor;
-              $record[] = $this->getBirthCity($value->codigo_usuario);
-              $record[] = $value->fecha_nacimiento_usuario;
-              $record[] = $this->getGender($value->sexo);
-              $record[] = $value->nombre_nivel_educacion;
-              $record[] = $value->movil_usuario;
+              //$record[] = $this->getBirthCity($value->codigo_usuario);
+              //$record[] = $value->fecha_nacimiento_usuario;
+              //$record[] = $this->getGender($value->sexo);
+              //$record[] = $value->nombre_nivel_educacion;
+              //$record[] = $value->movil_usuario;
 
               //data entity
-
+              $record[] = $value->nombre_proyecto;
+              //$record[] = $value->tipo_identificacion_proyecto;
 
               //data mentoring-session
               $record[] = $value->codigo_sesion;
@@ -394,12 +415,31 @@ class SessionReport extends Command
       $query = Usuario::query();
       $query->join('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
       $query->where('usuario.codigo_usuario', $id_user);
-      $results = $query->first();
+      $data = $query->first();
 
-      $city = $results->nombre_ciudad . "-" . $results->distrito_ciudad . "-" . $results->codigo_pais;
+      $city = $data->nombre_ciudad . "-" . $data->distrito_ciudad . "-" . $data->codigo_pais;
 
       return $city;
     }
+
+    private function getRecordConvocatory(int $id_entity)
+    {
+      Log::info($id_entity);
+      $query = UsuarioEncuesta::query();
+      $query->select('rec.numero_registro_convocatoria', 'rec.codigo_estado');
+      $query->leftJoin('core.registro_convocatoria as rec', 'usuario_encuesta.codigo_usuario_encuesta', '=', 'rec.codigo_usuario_encuesta');
+      $query->where('usuario_encuesta.codigo_usuario', $id_entity);
+      $query = $query->get();
+
+      $data['num_convocatory'] = is_null($query[0]->numero_registro_convocatoria) ? 'Usuario no ha concluido registro' : $query[0]->numero_registro_convocatoria;
+      Log::info($data['num_convocatory'] );
+      $data['status_convocatory'] = is_null($query[0]->codigo_estado) ? 'Usuario no ha concluido registro' : Estado::getNameState($query[0]->codigo_estado);
+      Log::info($data['status_convocatory'] );
+
+      return $data;
+
+    }
+
 
 
 }
