@@ -709,7 +709,7 @@ class ConvocatoriaController extends Controller
 
     }
 
-	public static function getProgramEntity(Convocatoria $program, array $filters = [])
+	private function getProgramEntity(Convocatoria $program, array $filters = [])
 	{
 		$participants = [];
 		$query = RegistroFaseUsuario::query();
@@ -758,5 +758,57 @@ class ConvocatoriaController extends Controller
 		}
 		return $query = $query->first();
 	}
+
+	/**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function deleteMentor(Request $request)
+    {
+
+		if(!is_numeric($request->id)){
+			abort(404);
+		}
+
+		$mentoring = Asesoria::find($request->id);
+		if(!$mentoring instanceof Asesoria){
+			throw new Exception("La asesoría no existe, verifique {$request->id}");
+		}
+
+		$user_mentoring = Usuario::find($mentoring->seg_codigo_usuario);
+		if (!$user_mentoring instanceof Usuario) {
+			throw new Exception("El mentor no existe, verifique {$mentoring->seg_codigo_usuario}");
+		}
+
+		$entity = Entidad::where('codigo_entidad', $mentoring->codigo_entidad)->first();
+		if(!$entity instanceof Entidad){
+			throw new Exception("Entidad no encontrada {$mentoring->codigo_entidad}");
+		}
+
+		$user_entity = Usuario::find($entity->codigo_usuario);
+		if (!$user_entity instanceof Usuario) {
+			throw new Exception("La entidad no existe, verifique {$entity->codigo_usuario}");
+		}
+
+		AsesoriaInstitucion::where('codigo_asesoria', $mentoring->codigo_asesoria)
+						->where('codigo_institucion', session('institution')->codigo_institucion)
+						->update([
+							'codigo_estado' => Estado::getState('inactive')
+						]);
+
+		activity()
+			->performedOn($entity)
+			->withProperties([
+				'attributes' => [
+					'mentoring' => $mentoring->codigo_asesoria,
+         	'user_asign' => $user_mentoring->nombre_usuario,
+          	'entity' => $user_entity->nombre_usuario
+				] ])
+			->log('activitylog.mentoring.deleted');
+
+		return response()->json(['success' => true, 'message' => 'Se ha removido correctamente el mentor !!']);
+    }
 
 }

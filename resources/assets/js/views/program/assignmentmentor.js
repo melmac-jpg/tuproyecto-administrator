@@ -18,9 +18,11 @@ app || (app = {});
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         templateMentorList : _.template( ($('#mentor-assignment-massive-list-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateConfirmAction: _.template($("#confirm-mentoring-tpl").html( ) || ""),
         events: {
             // 'click .btn-search': 'search',
             'submit #form-user': 'selectedMentor',
+            'click .delete_mentor': 'onDeleteMentor'
         },
         parameters: {
             //
@@ -379,6 +381,8 @@ app || (app = {});
                         targets: 2,
                         orderable: true,
                         render: function ( data, type, full, row ) {
+                            console.log(full, row); 
+
                             return full.nombre_mentor + ' <br>' + full.correo_mentor;
                         }
                     },
@@ -494,6 +498,86 @@ app || (app = {});
 
             this.acceptConfirm.render();
         },
+
+        
+        onDeleteMentor: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var _this = this,
+                id = $(e.currentTarget).data('id');
+            var data = {
+                id,
+            }
+
+            _this = this;
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirmAction({
+                        action: 'eliminar',
+                        nombre_mentor: $(e.currentTarget).attr('data-name')
+                    }),
+                    titleConfirm: "Eliminar mentor",
+                    onConfirm: function () {
+                        $.post(document.url + Route.route('convocatoria.deleteMentor') , data, function (resp) {
+                        }).success (function (response, textStatus, jqXHR ) {
+                            const text = response.success ? response.message : response.errors;
+                            const type = response.success ? 'success' : 'alert';
+            
+                            // _this.$listEvaluators.slideDown("slow").append( _this.templateMentorList(response) );
+            
+                            // var dat = {
+                            //     codigo_usuario_mentor: response.codigo_usuario,
+                            //     correo_electronico: response.correo_electronico,
+                            //     codigo_tipo_asesoria: data.codigo_tipo_asesoria
+                            // }
+                            // _this.mentor = [];
+                            // _this.mentor.push(dat);
+            
+                            // $('#add_mentor').prop( "disabled",  false );
+                            // e.currentTarget.reset();
+                            var config = {
+                                'text': text,
+                                'type': type
+                            };
+            
+                            _.extend( _this.configAlert, config );
+            
+                            window.Misc.showAlertBox( _this.configAlert );
+            
+                            _this.assignmentListTable.ajax.reload();
+                        }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+                            // $('#add_mentor').prop( "disabled",  false );
+            
+                            const text = 'Contacte con el administrador';
+                            const type = 'alert';
+            
+                            var config = {
+                                'text': text,
+                                'type': type
+                            };
+            
+                            _.extend( _this.configAlert, config );
+            
+                            window.Misc.showAlertBox( _this.configAlert );
+                        });
+
+                        // window.Misc.showAlertBox({
+                        //     text: resp.message !== undefined ? resp.message : '...',
+                        //     type: 'success'
+                        // });
+
+                        // window.Misc.removeSpinner({
+                        //     'wrap': _this.$el.parents(),
+                        //     'direct': false
+                        // });
+
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+        }
 
     });
 

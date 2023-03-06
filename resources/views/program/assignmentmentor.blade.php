@@ -126,7 +126,17 @@
             </li> --}}
             <% if( typeof full.codigo_estado != 'undefined' && full.codigo_estado == 8 ) { %>
                 <li>
-                    <a href="#" title="Eliminar mentor" ><i class="fa fa-ban"></i> Eliminar mentor</a>
+                    <a
+                        href="#"
+                        title="Eliminar mentor"
+                        data-action="eliminar"
+                        data-id="<%- full.codigo_asesoria %>"
+                        data-name="<%- full.nombre_mentor %>"
+                        data-state="<%- full.codigo_estado %>"
+                        class="delete_mentor">
+                        <i class="fa fa-trash"></i>
+                        Eliminar
+                    </a>
                 </li>
             <% } else { %>
                 <li>
@@ -250,5 +260,10 @@
             </div>
         </li>
     <% } %>
+</script>
+
+{{-- Template section option mentoring --}}
+<script type="text/template" id="confirm-mentoring-tpl">
+    <p>¿Estás seguro de <strong><%- action %></strong> el mentor <strong><%- nombre_mentor %></strong> de este proyecto?</p>
 </script>
 @stop
