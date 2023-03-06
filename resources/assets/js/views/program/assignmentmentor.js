@@ -186,6 +186,13 @@ app || (app = {});
                     },
                     {
                         targets: 3,
+                        orderable: true,
+                        render: function ( data, type, full, row ) {
+                            return window._tp.getStateName[full.codigo_estado];
+                        }
+                    },
+                    {
+                        targets: 4,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {

@@ -101,6 +101,7 @@
 								<th class="column-title"># Mentoria</th>
 								<th class="column-title">Fase</th>
 								<th class="column-title">Mentor</th>
+								<th class="column-title">Estado</th>
 								<th class="column-title"></th>
 							</tr>
 							</thead>
