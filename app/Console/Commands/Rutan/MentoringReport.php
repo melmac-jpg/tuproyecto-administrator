@@ -157,7 +157,7 @@ class MentoringReport extends Command
                     $record   = [];
                     $record[] = $register->codigo_asesoria;
                     $record[] = $date_evaluation == '' ? 'Pendiente por evaluar': $date_evaluation;
-                    $record[] = $register->nombre_emprendedor;
+                    $record[] = mb_convert_case($register->nombre_emprendedor, MB_CASE_TITLE, "UTF-8");
                     $record[] = $register->nombre_emprendimiento;
                     $record[] = mb_convert_case($register->nombre_mentor, MB_CASE_TITLE, "UTF-8");
     
