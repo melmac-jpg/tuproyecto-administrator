@@ -159,7 +159,7 @@ class MentoringReport extends Command
                     $record[] = $date_evaluation == '' ? 'Pendiente por evaluar': $date_evaluation;
                     $record[] = $register->nombre_emprendedor;
                     $record[] = $register->nombre_emprendimiento;
-                    $record[] = $register->nombre_mentor;
+                    $record[] = mb_convert_case($register->nombre_mentor);
     
                     if (count($answers)>0) {
     
@@ -176,7 +176,7 @@ class MentoringReport extends Command
                             $record[] = 'Pendiente evaluación';
                         }
                     }
-                    $record[] = $comentary == '' ? 'Pendiente por evaluar': $comentary;
+                    $record[] = $comentary == '' ? 'Pendiente por evaluar': $this->mb_ucfirst($comentary);
                     $data[] = $record;
                 }
             }
@@ -241,4 +241,17 @@ class MentoringReport extends Command
 
         return $data;
     }
+
+    private function mb_ucfirst($str, $encoding = "UTF-8", $lower_str_end = true) {
+        $first_letter = mb_strtoupper(mb_substr($str, 0, 1, $encoding), $encoding);
+        $str_end = "";
+        if ($lower_str_end) {
+          $str_end = mb_strtolower(mb_substr($str, 1, mb_strlen($str, $encoding), $encoding), $encoding);
+        }
+        else {
+          $str_end = mb_substr($str, 1, mb_strlen($str, $encoding), $encoding);
+        }
+        $str = $first_letter . $str_end;
+        return $str;
+      }
 }
