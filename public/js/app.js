@@ -35176,7 +35176,7 @@ app || (app = {});
         //template: _.template( ($('#projects-list-tpl').html() || '') ),
 
         events: {
-
+            'click #history-back': 'onBack',
         },
 
         parameters: {
@@ -35257,6 +35257,16 @@ app || (app = {});
                 ]
             });
 
+        },
+
+        /**
+         * Return to history DOM
+         */
+           onBack: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            window.history.back();
         },
 
     });
@@ -35906,6 +35916,7 @@ app || (app = {});
             'change .select-one-item': 'onSelectOneItem',
             'submit #form-mentoring-finish': 'onMentoringFinish',
             'submit #form-mentoring-cancel': 'onMentoringCancel',
+            'click #history-back': 'onBack',
         },
 
         parameters: {
@@ -36733,6 +36744,16 @@ app || (app = {});
             var route = 'mentorias.cancelar';
             var field = 'Cancelar';
             this.onRequest(data, route, field, e.target);
+        },
+
+        /**
+         * Return to history DOM
+         */
+        onBack: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            window.history.back();
         },
 
     });

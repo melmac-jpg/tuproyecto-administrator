@@ -15,7 +15,7 @@ app || (app = {});
         //template: _.template( ($('#projects-list-tpl').html() || '') ),
 
         events: {
-
+            'click #history-back': 'onBack',
         },
 
         parameters: {
@@ -96,6 +96,16 @@ app || (app = {});
                 ]
             });
 
+        },
+
+        /**
+         * Return to history DOM
+         */
+           onBack: function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            window.history.back();
         },
 
     });
