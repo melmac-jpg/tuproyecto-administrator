@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 
 use Datatables, DB, Input, Validator, Lang;
 
-use App\Models\Seguridad\Usuario, App\Models\Seguridad\Rol, App\Models\Core\Convocatoria;
 
 class ConvocatoriaMentoria extends Model
 {
@@ -42,7 +41,7 @@ class ConvocatoriaMentoria extends Model
 	}
 
 	//obtener mentor
-	public function usuario()
+	public function mentor()
     {
         return $this->hasOne('App\Models\Seguridad\Usuario', 'codigo_usuario', 'seg_codigo_usuario');
     }

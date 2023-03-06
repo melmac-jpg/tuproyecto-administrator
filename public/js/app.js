@@ -1791,6 +1791,13 @@
                     "name":"convocatoria.storementoria",
                     "action":"App\Http\Controllers\ConvocatoriaController@storeMentoria"
                 },
+                {
+                    "host":null,
+                    "methods":["GET","HEAD"],
+                    "uri":"convocatoria\/getAssignments",
+                    "name":"convocatoria.getAssignments",
+                    "action":"App\Http\Controllers\ConvocatoriaController@getAssignments"
+                },
                 {"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/search","name":"convocatoria.search","action":"App\Http\Controllers\ConvocatoriaController@search"},{"host":null,"methods":["POST"],"uri":"convocatoria\/cancel","name":"convocatoria.cancel","action":"App\Http\Controllers\ConvocatoriaController@cancelRegister"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador\/exportar\/{register}","name":"convocatoria.fase.documentador.exportar","action":"App\Http\Controllers\DocumentadorController@exportar"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador","name":"convocatoria.fase.documentador.index","action":"App\Http\Controllers\DocumentadorController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador\/{documentador}","name":"convocatoria.fase.documentador.show","action":"App\Http\Controllers\DocumentadorController@show"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/fase\/documentador\/{documentador}","name":"convocatoria.fase.documentador.update","action":"App\Http\Controllers\DocumentadorController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/compromiso","name":"convocatoria.fase.compromiso.index","action":"App\Http\Controllers\CartaCompromisoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/compromiso\/{compromiso}","name":"convocatoria.fase.compromiso.show","action":"App\Http\Controllers\CartaCompromisoController@show"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/fase\/compromiso\/{compromiso}","name":"convocatoria.fase.compromiso.update","action":"App\Http\Controllers\CartaCompromisoController@update"},{"host":null,"methods":["POST"],"uri":"convocatoria\/fase\/orden","name":"convocatoria.fase.orden","action":"App\Http\Controllers\FaseController@order"},{"host":null,"methods":["POST"],"uri":"convocatoria\/fase\/orderAdjuntoFase","name":"convocatoria.fase.orderAdjuntoFase","action":"App\Http\Controllers\FaseController@orderAdjuntoFase"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/notificacion\/{usuario}","name":"convocatoria.fase.notificacion","action":"App\Http\Controllers\FaseUsuarioController@notification"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/recurso","name":"convocatoria.fase.recurso.index","action":"App\Http\Controllers\FaseRecursoController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/fase\/recurso","name":"convocatoria.fase.recurso.store","action":"App\Http\Controllers\FaseRecursoController@store"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/fase\/recurso\/{recurso}","name":"convocatoria.fase.recurso.update","action":"App\Http\Controllers\FaseRecursoController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/respuestas\/evaluacion","name":"convocatoria.respuestas.evaluacion.index","action":"App\Http\Controllers\RespuestaEvaluacionController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/respuestas\/evaluacion\/{evaluacion}","name":"convocatoria.respuestas.evaluacion.show","action":"App\Http\Controllers\RespuestaEvaluacionController@show"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/respuestas\/evaluacion\/{evaluacion}","name":"convocatoria.respuestas.evaluacion.update","action":"App\Http\Controllers\RespuestaEvaluacionController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/carta\/llave\/{llave}","name":"convocatoria.carta.llave.show","action":"App\Http\Controllers\CartaLlaveController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase","name":"convocatoria.fase.index","action":"App\Http\Controllers\FaseController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/fase","name":"convocatoria.fase.store","action":"App\Http\Controllers\FaseController@store"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/fase\/{fase}","name":"convocatoria.fase.update","action":"App\Http\Controllers\FaseController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.store","action":"App\Http\Controllers\FaseUsuarioController@store"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/usuario\/{usuario}","name":"convocatoria.usuario.update","action":"App\Http\Controllers\FaseUsuarioController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.index","action":"App\Http\Controllers\Reportes\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/categoria","name":"convocatoria.categoria.index","action":"App\Http\Controllers\CategoriaProcesoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/categoria\/create","name":"convocatoria.categoria.create","action":"App\Http\Controllers\CategoriaProcesoController@create"},{"host":null,"methods":["POST"],"uri":"convocatoria\/categoria","name":"convocatoria.categoria.store","action":"App\Http\Controllers\CategoriaProcesoController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/categoria\/{categorium}","name":"convocatoria.categoria.show","action":"App\Http\Controllers\CategoriaProcesoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/categoria\/{categorium}\/edit","name":"convocatoria.categoria.edit","action":"App\Http\Controllers\CategoriaProcesoController@edit"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/categoria\/{categorium}","name":"convocatoria.categoria.update","action":"App\Http\Controllers\CategoriaProcesoController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/convocatoriacategoria","name":"convocatoria.convocatoriacategoria.index","action":"App\Http\Controllers\ConvocatoriaCategoriaController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/convocatoriacategoria","name":"convocatoria.convocatoriacategoria.store","action":"App\Http\Controllers\ConvocatoriaCategoriaController@store"},{"host":null,"methods":["DELETE"],"uri":"convocatoria\/convocatoriacategoria\/{convocatoriacategorium}","name":"convocatoria.convocatoriacategoria.destroy","action":"App\Http\Controllers\ConvocatoriaCategoriaController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/convocatoriaetapa","name":"convocatoria.convocatoriaetapa.index","action":"App\Http\Controllers\ConvocatoriaEtapaController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/convocatoriaetapa","name":"convocatoria.convocatoriaetapa.store","action":"App\Http\Controllers\ConvocatoriaEtapaController@store"},{"host":null,"methods":["DELETE"],"uri":"convocatoria\/convocatoriaetapa\/{convocatoriaetapa}","name":"convocatoria.convocatoriaetapa.destroy","action":"App\Http\Controllers\ConvocatoriaEtapaController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/registro\/usuario","name":"convocatoria.registro.usuario.index","action":"App\Http\Controllers\RegistroConvocatoriaController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/registro\/usuario","name":"convocatoria.registro.usuario.store","action":"App\Http\Controllers\RegistroConvocatoriaController@store"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/registro\/usuario\/{usuario}","name":"convocatoria.registro.usuario.update","action":"App\Http\Controllers\RegistroConvocatoriaController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/create","name":"convocatoria.create","action":"App\Http\Controllers\ConvocatoriaController@create"},{"host":null,"methods":["POST"],"uri":"convocatoria","name":"convocatoria.store","action":"App\Http\Controllers\ConvocatoriaController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatorium}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatorium}\/edit","name":"convocatoria.edit","action":"App\Http\Controllers\ConvocatoriaController@edit"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/{convocatorium}","name":"convocatoria.update","action":"App\Http\Controllers\ConvocatoriaController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"categoriaproducto","name":"categoriaproducto.index","action":"App\Http\Controllers\CategoriaProductoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"resultadoevaluacion","name":"resultadoevaluacion.index","action":"App\Http\Controllers\ResultadoEvaluacionController@index"},{"host":null,"methods":["POST"],"uri":"institucion\/upload","name":"institucion.upload","action":"App\Http\Controllers\InstitucionController@upload"},{"host":null,"methods":["GET","HEAD"],"uri":"institucion\/attachment","name":"institucion.attachment","action":"App\Http\Controllers\InstitucionController@viewAttachment"},{"host":null,"methods":["DELETE"],"uri":"institucion\/deleteAttach\/{id}","name":"institucion.deleteAttach","action":"App\Http\Controllers\InstitucionController@deleteAttachment"},{"host":null,"methods":["GET","HEAD"],"uri":"institucion","name":"institucion.index","action":"App\Http\Controllers\InstitucionController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"institucion\/create","name":"institucion.create","action":"App\Http\Controllers\InstitucionController@create"},{"host":null,"methods":["POST"],"uri":"institucion","name":"institucion.store","action":"App\Http\Controllers\InstitucionController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"institucion\/{institucion}","name":"institucion.show","action":"App\Http\Controllers\InstitucionController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"institucion\/{institucion}\/edit","name":"institucion.edit","action":"App\Http\Controllers\InstitucionController@edit"},{"host":null,"methods":["PUT","PATCH"],"uri":"institucion\/{institucion}","name":"institucion.update","action":"App\Http\Controllers\InstitucionController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/search","name":"entidad.search","action":"App\Http\Controllers\EntidadController@search"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/searchDataTable","name":"entidad.searchDatatable","action":"App\Http\Controllers\EntidadController@searchDataTable"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/etapa","name":"entidad.etapa.index","action":"App\Http\Controllers\EtapaProyectoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/etapa\/create","name":"entidad.etapa.create","action":"App\Http\Controllers\EtapaProyectoController@create"},{"host":null,"methods":["POST"],"uri":"entidad\/etapa","name":"entidad.etapa.store","action":"App\Http\Controllers\EtapaProyectoController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/etapa\/{etapa}","name":"entidad.etapa.show","action":"App\Http\Controllers\EtapaProyectoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/etapa\/{etapa}\/edit","name":"entidad.etapa.edit","action":"App\Http\Controllers\EtapaProyectoController@edit"},{"host":null,"methods":["PUT","PATCH"],"uri":"entidad\/etapa\/{etapa}","name":"entidad.etapa.update","action":"App\Http\Controllers\EtapaProyectoController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/industria","name":"entidad.industria.index","action":"App\Http\Controllers\CategoriaProyectoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/industria\/create","name":"entidad.industria.create","action":"App\Http\Controllers\CategoriaProyectoController@create"},{"host":null,"methods":["POST"],"uri":"entidad\/industria","name":"entidad.industria.store","action":"App\Http\Controllers\CategoriaProyectoController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/industria\/{industrium}","name":"entidad.industria.show","action":"App\Http\Controllers\CategoriaProyectoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/industria\/{industrium}\/edit","name":"entidad.industria.edit","action":"App\Http\Controllers\CategoriaProyectoController@edit"},{"host":null,"methods":["PUT","PATCH"],"uri":"entidad\/industria\/{industrium}","name":"entidad.industria.update","action":"App\Http\Controllers\CategoriaProyectoController@update"},
                 {
                     "host":null,
@@ -18949,103 +18956,6 @@ app || (app = {});
     new app.ListOrganizer()
 })(jQuery, this, this.document);
 /**
-* Class DashboardView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.DashboardView = Backbone.View.extend({
-        el: '#dashboard-content',
-        // template: _.template( ($('#dashboard-list-tpl').html() || '') ),
-        events: {
-            //
-        },
-        parameters: {
-			dataFilter: {}
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function (opts) {
-            var _this = this;
-
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) ){
-
-                this.parameters = _.extend({}, this.parameters, opts.parameters);
-            }
-
-            this.$rowContent = this.$('.tp_row-content');
-            this.$wrapDashboard = this.$('#dashboard-list');
-
-            // Events Listeners
-			this.listenTo( this.model, 'change', this.render );
-			this.listenTo( this.model, 'request', this.loadSpinner);
-			this.listenTo( this.model, 'sync', this.responseServer);
-        },
-
-        render: function () {
-            // Initialize Attributes
-            var _this = this,
-                attributes = this.model.toJSON();
-
-            $.each(attributes, function(key, value){
-                var view = new app.EchartsView({
-                    parameters: {
-                        data: {
-                            title: !_.isUndefined(value['name']) ? value['name'] : key,
-                            elementId: key,
-                            type: value.type,
-                            values: value['data'],
-                            colors: value['colors']
-                        }
-                    }
-                });
-                // view.render();
-                // _this.$el.append( view.render() );
-                _this.$wrapDashboard.append( view.render().el );
-                view.referenceChartsViews();
-            });
-        },
-
-        /**
-		* fires libraries js and functions
-		*/
-        ready: function () {
-            if( typeof window.initComponent.configEllipsis == 'function' ){
-                window.initComponent.configEllipsis();
-            }
-        },
-
-        /**
-		* Load spinner on the request
-		*/
-		loadSpinner: function ( target, xhr, opts ) {
-
-			window.Misc.setSpinner( this.$rowContent );
-		},
-
-        /**
-		* response of the server
-		*/
-		responseServer: function ( target, resp, opts ) {
-
-			window.Misc.removeSpinner({
-				'wrap': this.$rowContent,
-				'direct': false
-			});
-		}
-    });
-
-})(jQuery, this, this.document);
-
-/**
 * Class DiscussionView of Backbone View
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
@@ -20096,8 +20006,108 @@ app || (app = {});
 /**
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> ad7bf016 (construccion vista asignacion mentor a convocatoria)
+=======
+* Class DashboardView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.DashboardView = Backbone.View.extend({
+        el: '#dashboard-content',
+        // template: _.template( ($('#dashboard-list-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+			dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            var _this = this;
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            this.$rowContent = this.$('.tp_row-content');
+            this.$wrapDashboard = this.$('#dashboard-list');
+
+            // Events Listeners
+			this.listenTo( this.model, 'change', this.render );
+			this.listenTo( this.model, 'request', this.loadSpinner);
+			this.listenTo( this.model, 'sync', this.responseServer);
+        },
+
+        render: function () {
+            // Initialize Attributes
+            var _this = this,
+                attributes = this.model.toJSON();
+
+            $.each(attributes, function(key, value){
+                var view = new app.EchartsView({
+                    parameters: {
+                        data: {
+                            title: !_.isUndefined(value['name']) ? value['name'] : key,
+                            elementId: key,
+                            type: value.type,
+                            values: value['data'],
+                            colors: value['colors']
+                        }
+                    }
+                });
+                // view.render();
+                // _this.$el.append( view.render() );
+                _this.$wrapDashboard.append( view.render().el );
+                view.referenceChartsViews();
+            });
+        },
+
+        /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
+
+        /**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+
+			window.Misc.setSpinner( this.$rowContent );
+		},
+
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+
+			window.Misc.removeSpinner({
+				'wrap': this.$rowContent,
+				'direct': false
+			});
+		}
+    });
+
+})(jQuery, this, this.document);
+
+/**
+>>>>>>> 828b0bb5 (add tabla mentores asignados)
 * Class EditingView extends of Backbone View
 * @author TuProyecto || Desarrollador : @danielortegon
 * @link http://TuProyecto.com
@@ -39553,6 +39563,7 @@ app || (app = {});
  * @link http://TuProyecto.com
  */
 
+
 //Global App Backbone
 app || (app = {});
 
@@ -39565,6 +39576,7 @@ app || (app = {});
         templateAldeaEmpodera: _.template( ($('#program-participants-empodera-tpl').html() || '') ),
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         templateMentorList : _.template( ($('#mentor-assignment-massive-list-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             // 'click .btn-search': 'search',
             'submit #form-user': 'selectedMentor',
@@ -39578,7 +39590,6 @@ app || (app = {});
          */
         initialize : function(opts) {
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-            console.log('si inicializa');
             // extends parameters
             // if(!_.isUndefined(opts) && _.isObject(opts.parameters))
             //     this.parameters = $.extend({}, this.parameters, opts.parameters);
@@ -39609,6 +39620,8 @@ app || (app = {});
 
             this.mentor = [];
 
+            this.$assignmentListTable = this.$('#assignment-list-table');
+
             // Events Listener
             // this.listenTo( this.model, 'change', this.render );
             // this.listenTo( this.model, 'sync', this.responseServer );
@@ -39624,6 +39637,7 @@ app || (app = {});
         */
         render: function() {
 
+            this.renderAssignments();
             // var attributes = this.model.toJSON();
             // attributes.dataFilter = this.parameters['dataFilter'];
             // this.$el.html( this.template(attributes) );
@@ -39799,7 +39813,7 @@ app || (app = {});
          */
         afterRender: function () {
 
-            this.ready();
+            // this.ready();
         },
 
         /**
@@ -39807,14 +39821,14 @@ app || (app = {});
          */
         ready: function () {
 
-            var _this = this;
+            // var _this = this;
 
-            // reload plugins
-            if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger();
+            // // reload plugins
+            // if(typeof window.initComponent.select2Trigger == 'function' )
+            //     window.initComponent.select2Trigger();
 
-            if( typeof(window.initComponent.datepickerTrigger) == 'function')
-                window.initComponent.datepickerTrigger();
+            // if( typeof(window.initComponent.datepickerTrigger) == 'function')
+            //     window.initComponent.datepickerTrigger();
         },
 
         /**
@@ -39827,7 +39841,6 @@ app || (app = {});
             var data =  window.Misc.formToJson(e.currentTarget);
             $.extend( data, this.parameters);
 
-            console.log('selected', data);
             //si no hay correo seleccionado no continua
             if (data.correo_electronico.length == 0) return;
 
@@ -39839,13 +39852,11 @@ app || (app = {});
             this.$listEvaluators.html('');
 
             _this = this;
-            console.log('anges de ajax');
             $.post(document.url + Route.route('convocatoria.storementoria') , data, function (resp) {
 
             }).success (function (response, textStatus, jqXHR ) {
                 const text = response.success ? response.message : response.errors;
                 const type = response.success ? 'success' : 'alert';
-                console.log('response', response);
 
                 _this.$listEvaluators.slideDown("slow").append( _this.templateMentorList(response) );
 
@@ -39856,10 +39867,9 @@ app || (app = {});
                 }
                 _this.mentor = [];
                 _this.mentor.push(dat);
-                console.log(_this.mentor);
 
                 $('#add_mentor').prop( "disabled",  false );
-                
+                e.currentTarget.reset();
                 var config = {
                     'text': text,
                     'type': type
@@ -39868,6 +39878,8 @@ app || (app = {});
                 _.extend( _this.configAlert, config );
 
                 window.Misc.showAlertBox( _this.configAlert );
+
+                _this.assignmentListTable.ajax.reload();
             }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
                 $('#add_mentor').prop( "disabled",  false );
 
@@ -39892,10 +39904,10 @@ app || (app = {});
         /**
          * render program entity
          */
-        renderProgramEntity: function (data) {
+        renderAssignments: function (data) {
+            console.log('render asig');
             var _this = this;
-            this.$gridSearchTable = this.$('#participants-search-table');
-            this.gridSearchTable = this.$gridSearchTable.DataTable({
+            this.assignmentListTable = this.$assignmentListTable.DataTable({
                 dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
@@ -39904,27 +39916,18 @@ app || (app = {});
                 language: window.Misc.dataTableES(),
                 searching: false,
                 ajax: {
-                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    url: window.Misc.urlFull( Route.route('convocatoria.getAssignments') ),
                     data: function( data ) {
-                        data.program = _this.model.get('codigo_convocatoria');
-                        data.number_register = _this.$searchordenNumber.val();
-                        data.email = _this.$searchordenEmail.val();
-                        data.phase = _this.$searchordenPhase.val();
-                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.codigo_convocatoria = _this.parameters.codigo_convocatoria;
+                        data.nickname_usuario = _this.parameters.nickname_usuario;
                     }
                 },
                 columns: [
-                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
-                    { data: 'nombre_entidad', name: 'nombre_entidad' },
-                    { data: 'nombre_usuario', name: 'nombre_usuario' },
-                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
-                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'codigo_asesoria', name: 'codigo_asesoria' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
-                    { data: 'estado', name: 'estado' },
-                    { data: 'puntaje', name: 'puntaje'}
                 ],
                 order: [
-                    [ 0, 'asc' ]
+                    [ 0, 'desc' ]
                 ],
                 columnDefs: [
                     {
@@ -39933,47 +39936,19 @@ app || (app = {});
                     },
                     {
                         targets: 2,
+                        orderable: true,
                         render: function ( data, type, full, row ) {
-                            return data + ' <br>' + full.correo_electronico;
+                            return full.nombre_mentor + ' <br>' + full.correo_mentor;
                         }
                     },
                     {
-                        targets: 8,
+                        targets: 3,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            //console.log('Full', full);
-                            if( full.visualizacion_usuario ) {
-                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
-                            }else {
-                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
-                            }
+                            return _this.templateButtonsAction( {full: full, row: row} );
                         }
                     },
-                    {
-                        targets: 9,
-                        orderable: false,
-                        render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
-                        }
-                    },
-                    {
-                        targets: 10,
-                        orderable: false,
-                        className: 'text-center',
-                        render: function ( data, type, full, row ) {
-                            return _this.templateButtonsActionDefault( {full: full} );
-                        }
-                    },
-                    {
-                        targets: 11,
-                        orderable: false,
-                        "visible": true,
-                        className: 'select-checkbox',
-                        render: function ( data, type, full, row ) {
-                            return '';
-                        }
-                    }
                 ]
             });
         },
@@ -40026,9 +40001,9 @@ app || (app = {});
                             //         'text': 'Espere mientras se cargan los datos...',
                             //         'type': 'info'
                             //     };
-    
+
                             //     _.extend( _this.configAlert, config );
-    
+
                             //     window.Misc.showAlertBox( _this.configAlert );
                             //     window.Misc.setSpinner( $('#form-development-sessions') );
                             // }

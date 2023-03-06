@@ -4,6 +4,7 @@
  * @link http://TuProyecto.com
  */
 
+
 //Global App Backbone
 app || (app = {});
 
@@ -16,6 +17,7 @@ app || (app = {});
         templateAldeaEmpodera: _.template( ($('#program-participants-empodera-tpl').html() || '') ),
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         templateMentorList : _.template( ($('#mentor-assignment-massive-list-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             // 'click .btn-search': 'search',
             'submit #form-user': 'selectedMentor',
@@ -29,7 +31,6 @@ app || (app = {});
          */
         initialize : function(opts) {
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-            console.log('si inicializa');
             // extends parameters
             // if(!_.isUndefined(opts) && _.isObject(opts.parameters))
             //     this.parameters = $.extend({}, this.parameters, opts.parameters);
@@ -60,6 +61,8 @@ app || (app = {});
 
             this.mentor = [];
 
+            this.$assignmentListTable = this.$('#assignment-list-table');
+
             // Events Listener
             // this.listenTo( this.model, 'change', this.render );
             // this.listenTo( this.model, 'sync', this.responseServer );
@@ -75,6 +78,7 @@ app || (app = {});
         */
         render: function() {
 
+            this.renderAssignments();
             // var attributes = this.model.toJSON();
             // attributes.dataFilter = this.parameters['dataFilter'];
             // this.$el.html( this.template(attributes) );
@@ -250,7 +254,7 @@ app || (app = {});
          */
         afterRender: function () {
 
-            this.ready();
+            // this.ready();
         },
 
         /**
@@ -258,14 +262,14 @@ app || (app = {});
          */
         ready: function () {
 
-            var _this = this;
+            // var _this = this;
 
-            // reload plugins
-            if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger();
+            // // reload plugins
+            // if(typeof window.initComponent.select2Trigger == 'function' )
+            //     window.initComponent.select2Trigger();
 
-            if( typeof(window.initComponent.datepickerTrigger) == 'function')
-                window.initComponent.datepickerTrigger();
+            // if( typeof(window.initComponent.datepickerTrigger) == 'function')
+            //     window.initComponent.datepickerTrigger();
         },
 
         /**
@@ -278,7 +282,6 @@ app || (app = {});
             var data =  window.Misc.formToJson(e.currentTarget);
             $.extend( data, this.parameters);
 
-            console.log('selected', data);
             //si no hay correo seleccionado no continua
             if (data.correo_electronico.length == 0) return;
 
@@ -290,13 +293,11 @@ app || (app = {});
             this.$listEvaluators.html('');
 
             _this = this;
-            console.log('anges de ajax');
             $.post(document.url + Route.route('convocatoria.storementoria') , data, function (resp) {
 
             }).success (function (response, textStatus, jqXHR ) {
                 const text = response.success ? response.message : response.errors;
                 const type = response.success ? 'success' : 'alert';
-                console.log('response', response);
 
                 _this.$listEvaluators.slideDown("slow").append( _this.templateMentorList(response) );
 
@@ -307,10 +308,9 @@ app || (app = {});
                 }
                 _this.mentor = [];
                 _this.mentor.push(dat);
-                console.log(_this.mentor);
 
                 $('#add_mentor').prop( "disabled",  false );
-                
+                e.currentTarget.reset();
                 var config = {
                     'text': text,
                     'type': type
@@ -319,6 +319,8 @@ app || (app = {});
                 _.extend( _this.configAlert, config );
 
                 window.Misc.showAlertBox( _this.configAlert );
+
+                _this.assignmentListTable.ajax.reload();
             }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
                 $('#add_mentor').prop( "disabled",  false );
 
@@ -343,10 +345,10 @@ app || (app = {});
         /**
          * render program entity
          */
-        renderProgramEntity: function (data) {
+        renderAssignments: function (data) {
+            console.log('render asig');
             var _this = this;
-            this.$gridSearchTable = this.$('#participants-search-table');
-            this.gridSearchTable = this.$gridSearchTable.DataTable({
+            this.assignmentListTable = this.$assignmentListTable.DataTable({
                 dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
@@ -355,27 +357,18 @@ app || (app = {});
                 language: window.Misc.dataTableES(),
                 searching: false,
                 ajax: {
-                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    url: window.Misc.urlFull( Route.route('convocatoria.getAssignments') ),
                     data: function( data ) {
-                        data.program = _this.model.get('codigo_convocatoria');
-                        data.number_register = _this.$searchordenNumber.val();
-                        data.email = _this.$searchordenEmail.val();
-                        data.phase = _this.$searchordenPhase.val();
-                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.codigo_convocatoria = _this.parameters.codigo_convocatoria;
+                        data.nickname_usuario = _this.parameters.nickname_usuario;
                     }
                 },
                 columns: [
-                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
-                    { data: 'nombre_entidad', name: 'nombre_entidad' },
-                    { data: 'nombre_usuario', name: 'nombre_usuario' },
-                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
-                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'codigo_asesoria', name: 'codigo_asesoria' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
-                    { data: 'estado', name: 'estado' },
-                    { data: 'puntaje', name: 'puntaje'}
                 ],
                 order: [
-                    [ 0, 'asc' ]
+                    [ 0, 'desc' ]
                 ],
                 columnDefs: [
                     {
@@ -384,47 +377,19 @@ app || (app = {});
                     },
                     {
                         targets: 2,
+                        orderable: true,
                         render: function ( data, type, full, row ) {
-                            return data + ' <br>' + full.correo_electronico;
+                            return full.nombre_mentor + ' <br>' + full.correo_mentor;
                         }
                     },
                     {
-                        targets: 8,
+                        targets: 3,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            //console.log('Full', full);
-                            if( full.visualizacion_usuario ) {
-                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
-                            }else {
-                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
-                            }
+                            return _this.templateButtonsAction( {full: full, row: row} );
                         }
                     },
-                    {
-                        targets: 9,
-                        orderable: false,
-                        render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
-                        }
-                    },
-                    {
-                        targets: 10,
-                        orderable: false,
-                        className: 'text-center',
-                        render: function ( data, type, full, row ) {
-                            return _this.templateButtonsActionDefault( {full: full} );
-                        }
-                    },
-                    {
-                        targets: 11,
-                        orderable: false,
-                        "visible": true,
-                        className: 'select-checkbox',
-                        render: function ( data, type, full, row ) {
-                            return '';
-                        }
-                    }
                 ]
             });
         },
@@ -477,9 +442,9 @@ app || (app = {});
                             //         'text': 'Espere mientras se cargan los datos...',
                             //         'type': 'info'
                             //     };
-    
+
                             //     _.extend( _this.configAlert, config );
-    
+
                             //     window.Misc.showAlertBox( _this.configAlert );
                             //     window.Misc.setSpinner( $('#form-development-sessions') );
                             // }

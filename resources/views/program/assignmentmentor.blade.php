@@ -90,10 +90,52 @@
 					</div>
 				</div>
 			</div>
+			<div class="x_content">
+				<div class="well">
+					<br/>
+					{{-- Lista de proyectos para procesos de mentoria --}}
+					<div class="table-responsive">
+						<table id="assignment-list-table" class="table table-striped table-bordered" data-page-length="15">
+							<thead>
+							<tr class="headings">
+								<th class="column-title"># Mentoria</th>
+								<th class="column-title">Fase</th>
+								<th class="column-title">Mentor</th>
+								<th class="column-title"></th>
+							</tr>
+							</thead>
+							<tbody >
+							<!-- Render view  -->
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<br/>
 
+			</div>
 		</div>
 	</div>
 
+<script type="text/template" id="buttons-action-tpl">
+    <div class="btn-group tp_btn-group">
+        <button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+            <i class="fa fa-ellipsis-v"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-right" role="menu">
+            {{-- <li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
+            </li> --}}
+            <% if( typeof full.codigo_estado != 'undefined' && full.codigo_estado == 8 ) { %>
+                <li>
+                    <a href="#" title="Eliminar mentor" ><i class="fa fa-ban"></i> Eliminar mentor</a>
+                </li>
+            <% } else { %>
+                <li>
+                    <a class="cancel" title="Anular"></i>Sin acciones</a>
+                </li>
+            <% } %>
+        </ul>
+    </div>
+</script>
 
 {{-- Template section option channel users --}}
 <script type="text/template" id="form-users-modal-tpl">

@@ -10,7 +10,7 @@ use App\Models\Core\TipoRecursoFase;
 use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
-use DB, Lang, App, Log, Auth, TuProyecto;
+use DB, Lang, App, Log, Auth, TuProyecto, Datatables;
 use App\Models\Core\Convocatoria,
 	App\Models\Core\Estado,
 	App\Models\Core\RegistroFaseUsuario,
@@ -510,6 +510,49 @@ class ConvocatoriaController extends Controller
 	}
 
 	/**
+	 * obtener mentores asignados a la convocatoria
+	 * @param  \Illuminate\Http\Request  $request
+	 * @return \Illuminate\Http\Response
+	 */
+	public function getAssignments(Request $request) {
+		if ($request->ajax()) {
+
+			$entity = Entidad::getEntityUrl($request['nickname_usuario']);
+			if(!$entity instanceof Entidad) {
+				abort(404);
+			}
+
+			$user = Usuario::find($entity->seg_codigo_usuario);
+			if(!$user instanceof Usuario) {
+				abort(404);
+			}
+
+			$query = ConvocatoriaMentoria::select(
+													'convocatoria_mentoria.codigo_usuario',
+													'convocatoria_mentoria.seg_codigo_usuario',
+													'convocatoria_mentoria.codigo_asesoria',
+													'fase.nombre_fase',
+													'asesoria_institucion.codigo_estado'
+												)
+											->where('convocatoria_mentoria.codigo_convocatoria', $request['codigo_convocatoria'])
+											->join('core.fase', 'fase.codigo_fase', '=', 'convocatoria_mentoria.codigo_fase')
+											->join('aprende.asesoria_institucion', 'asesoria_institucion.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
+											->where('codigo_usuario', $entity->codigo_usuario)
+											->orderBy('codigo_convocatoria_mentoria', 'desc')
+											->get();
+        // dd($query[0]->usuario);
+			return Datatables::of($query)
+				->addColumn('nombre_mentor', function ($data) {
+					return $data->mentor->nombre_usuario . ' ' . $data->mentor->persona->primer_apellido_persona;
+				})
+				->addColumn('correo_mentor', function ($data) {
+					return $data->mentor->correo_electronico;
+				})
+				->make(true);
+		}
+	}
+
+	/**
 	 * permite asignar mentor a entidad
 	 * pero asociada a la convocatoria
 	 * @param  int  $id codigo de convocatoria
@@ -603,6 +646,7 @@ class ConvocatoriaController extends Controller
 			$convocatoriaMentoria->codigo_convocatoria	= $program->codigo_convocatoria;
 			$convocatoriaMentoria->codigo_asesoria		= $asesoria->codigo_asesoria;
 			$convocatoriaMentoria->codigo_fase			= $respuesta->codigo_fase;
+			$convocatoriaMentoria->codigo_usuario		= $entity->codigo_usuario;
 			$convocatoriaMentoria->seg_codigo_usuario	= $user_mentoring->codigo_usuario;
 			$convocatoriaMentoria->codigo_institucion	= session('institution')->codigo_institucion;
 			$convocatoriaMentoria->save();
