@@ -35939,6 +35939,10 @@ app || (app = {});
             this.$sesionUnicaTabla = this.$('#sesion-unica-tabla');
             this.$mentoria_masiva = this.$('#mentoria_masiva').val();
             this.$count_asesorias = this.$('#count_asesorias').val();
+<<<<<<< HEAD
+=======
+            this.$count_desarrollo = 0;
+>>>>>>> e00c1f5d (ajustes selector sesiones masivas)
             this.$searchIdSession  = 0;
 
             this.$form_create_session = this.$('#form-create-session');
@@ -36123,14 +36127,43 @@ app || (app = {});
         onSelectAllItems: function (e) {
             e.preventDefault();
             if($(e.target).is(':checked')){
+<<<<<<< HEAD
 
                 this.sesionUnicaTabla.rows().every( function ( rowIdx, tableLoop, rowLoop ) {
                     document.getElementById(rowIdx).checked = true;
                 } );
+=======
+                var _this = this;
+
+                this.$array_sesiones = [];
+
+                this.sesionUnicaTabla.rows().every( function ( rowIdx, tableLoop, rowLoop ) {
+                    document.getElementById(rowIdx).checked = true;
+
+                    var obj = _this.sesionUnicaTabla.rows(rowIdx).data().toArray();
+                    var codigo_mentoria;
+                    obj.forEach(function(row, i) {
+                        codigo_mentoria = row.codigo_mentoria;
+                    });
+                    _this.$array_sesiones.push(codigo_mentoria);
+                    
+                } );
+                
+
+                this.$count_desarrollo = this.$count_asesorias;
+
+>>>>>>> e00c1f5d (ajustes selector sesiones masivas)
             } else {
                 this.sesionUnicaTabla.rows().every( function ( rowIdx, tableLoop, rowLoop ) {
                     document.getElementById(rowIdx).checked = false;
                 } );
+<<<<<<< HEAD
+=======
+
+                this.$array_sesiones = [];
+                this.$count_desarrollo = 0;
+
+>>>>>>> e00c1f5d (ajustes selector sesiones masivas)
             }
         },
 
@@ -36141,7 +36174,10 @@ app || (app = {});
         onSelectOneItem: function (e) {
             e.preventDefault();
             var rowIdx = e.currentTarget.id;
+<<<<<<< HEAD
 
+=======
+>>>>>>> e00c1f5d (ajustes selector sesiones masivas)
             if($(e.target).is(':checked')){
                 // var obj = this.sesionUnicaTabla.rows(rowIdx).data().splice();
                 var obj = this.sesionUnicaTabla.rows(rowIdx).data().toArray();
@@ -36152,15 +36188,29 @@ app || (app = {});
                 this.$array_sesiones.push(codigo_mentoria);
 
                 //reestablecemos este valor para indicar el numero de sesiones seleccionadas
+<<<<<<< HEAD
                 this.$count_asesorias = this.$array_sesiones.length;
 
             } else {
                 var obj = this.sesionUnicaTabla.rows(rowIdx).data().toArray();
 
+=======
+                // this.$count_desarrollo = this.$array_sesiones.length;
+
+            } else {
+                var obj = this.sesionUnicaTabla.rows(rowIdx).data().toArray();
+>>>>>>> e00c1f5d (ajustes selector sesiones masivas)
                 this.$array_sesiones = this.$array_sesiones.filter(function(element){
                     return element != obj[0].codigo_mentoria;
                 });
             }
+<<<<<<< HEAD
+=======
+            //reestablecemos este valor para indicar el numero de sesiones seleccionadas
+            this.$count_desarrollo = this.$array_sesiones.length;
+
+            document.getElementById('select_all_items').checked = false;
+>>>>>>> e00c1f5d (ajustes selector sesiones masivas)
         },
 
         /**
@@ -36512,8 +36562,27 @@ app || (app = {});
          */
         onRequest: function (data, route, field_name, target) {
             var _this = this;
+<<<<<<< HEAD
 
             var _this = this;
+=======
+            //validar si hay sesiones seleccionadas
+            if (!this.$count_desarrollo > 0) {
+                text = 'Debe seleccionar al menos una sesión';
+
+                var config = {
+                    'text': text,
+                    'type': 'info'
+                };
+
+                _.extend( _this.configAlert, config );
+
+                window.Misc.showAlertBox( _this.configAlert );
+
+                return;
+            }
+            
+>>>>>>> e00c1f5d (ajustes selector sesiones masivas)
             if( this.acceptConfirm instanceof Backbone.View ) {
                 this.acceptConfirm.stopListening();
                 this.acceptConfirm.undelegateEvents();
@@ -36522,7 +36591,11 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
                     template: this.templateConfirmDevelopmentSessions({
+<<<<<<< HEAD
                         count_asesorias: _this.$count_asesorias,
+=======
+                        count_asesorias: _this.$count_desarrollo,
+>>>>>>> e00c1f5d (ajustes selector sesiones masivas)
                         field_name : field_name
                     }),
                     titleConfirm: "Confirmación",

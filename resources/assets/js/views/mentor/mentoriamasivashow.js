@@ -68,6 +68,7 @@ app || (app = {});
             this.$sesionUnicaTabla = this.$('#sesion-unica-tabla');
             this.$mentoria_masiva = this.$('#mentoria_masiva').val();
             this.$count_asesorias = this.$('#count_asesorias').val();
+            this.$count_desarrollo = 0;
             this.$searchIdSession  = 0;
 
             this.$form_create_session = this.$('#form-create-session');
@@ -252,14 +253,33 @@ app || (app = {});
         onSelectAllItems: function (e) {
             e.preventDefault();
             if($(e.target).is(':checked')){
+                var _this = this;
+
+                this.$array_sesiones = [];
 
                 this.sesionUnicaTabla.rows().every( function ( rowIdx, tableLoop, rowLoop ) {
                     document.getElementById(rowIdx).checked = true;
+
+                    var obj = _this.sesionUnicaTabla.rows(rowIdx).data().toArray();
+                    var codigo_mentoria;
+                    obj.forEach(function(row, i) {
+                        codigo_mentoria = row.codigo_mentoria;
+                    });
+                    _this.$array_sesiones.push(codigo_mentoria);
+                    
                 } );
+                
+
+                this.$count_desarrollo = this.$count_asesorias;
+
             } else {
                 this.sesionUnicaTabla.rows().every( function ( rowIdx, tableLoop, rowLoop ) {
                     document.getElementById(rowIdx).checked = false;
                 } );
+
+                this.$array_sesiones = [];
+                this.$count_desarrollo = 0;
+
             }
         },
 
@@ -270,7 +290,6 @@ app || (app = {});
         onSelectOneItem: function (e) {
             e.preventDefault();
             var rowIdx = e.currentTarget.id;
-
             if($(e.target).is(':checked')){
                 // var obj = this.sesionUnicaTabla.rows(rowIdx).data().splice();
                 var obj = this.sesionUnicaTabla.rows(rowIdx).data().toArray();
@@ -281,15 +300,18 @@ app || (app = {});
                 this.$array_sesiones.push(codigo_mentoria);
 
                 //reestablecemos este valor para indicar el numero de sesiones seleccionadas
-                this.$count_asesorias = this.$array_sesiones.length;
+                // this.$count_desarrollo = this.$array_sesiones.length;
 
             } else {
                 var obj = this.sesionUnicaTabla.rows(rowIdx).data().toArray();
-
                 this.$array_sesiones = this.$array_sesiones.filter(function(element){
                     return element != obj[0].codigo_mentoria;
                 });
             }
+            //reestablecemos este valor para indicar el numero de sesiones seleccionadas
+            this.$count_desarrollo = this.$array_sesiones.length;
+
+            document.getElementById('select_all_items').checked = false;
         },
 
         /**
@@ -641,8 +663,22 @@ app || (app = {});
          */
         onRequest: function (data, route, field_name, target) {
             var _this = this;
+            //validar si hay sesiones seleccionadas
+            if (!this.$count_desarrollo > 0) {
+                text = 'Debe seleccionar al menos una sesión';
 
-            var _this = this;
+                var config = {
+                    'text': text,
+                    'type': 'info'
+                };
+
+                _.extend( _this.configAlert, config );
+
+                window.Misc.showAlertBox( _this.configAlert );
+
+                return;
+            }
+            
             if( this.acceptConfirm instanceof Backbone.View ) {
                 this.acceptConfirm.stopListening();
                 this.acceptConfirm.undelegateEvents();
@@ -651,7 +687,7 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
                     template: this.templateConfirmDevelopmentSessions({
-                        count_asesorias: _this.$count_asesorias,
+                        count_asesorias: _this.$count_desarrollo,
                         field_name : field_name
                     }),
                     titleConfirm: "Confirmación",
