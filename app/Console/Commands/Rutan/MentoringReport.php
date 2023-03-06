@@ -211,7 +211,7 @@ class MentoringReport extends Command
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';
-            $data['_subject'] = "Reporte Acompañamientos";
+            $data['_subject'] = "REPORTE EVALUACIÓN ACOMPAÑAMIENTOS";
             $data['_to'] = $user->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institution->codigo_institucion;
