@@ -101,7 +101,7 @@
 											class="btn btn-block btn-success"
 											id="report-mentorias"
 										>
-											Reporte de acompañamiento
+											Reporte evaluación de acompañamientos
 										</button>
 									</div>
 								</div>
