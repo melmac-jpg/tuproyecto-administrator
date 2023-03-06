@@ -268,6 +268,7 @@
 					name="mentoring_description"
 					class="form-control"
 					placeholder="Descripción..."
+					required
 					></textarea>
 			</div>
 			<div class="col-md-2 col-sm-12 col-xs-12">
@@ -292,6 +293,7 @@
 					name="mentoring-task-session"
 					placeholder="Agrega un acuerdo aqui"
 					style="width: 100%"
+					required
 				/>
 			</div>
 			<div class="col-md-2 col-sm-12 col-xs-12">
@@ -319,6 +321,7 @@
 					type="text"
 					placeholder="Agrega un titulo aqui"
 					value=""
+					required
 					/>
 			</div>
 			<div class="col-md-5 col-sm-12 col-xs-12">
@@ -330,6 +333,7 @@
 					max="100"
 					placeholder="Agrega un valor aqui"
 					value=""
+					required
 					/>
 			</div>
 			<div class="col-md-2 col-sm-12 col-xs-12">
@@ -360,6 +364,7 @@
 					placeholder="Agrega tus observaciones aquí..."
 					rows="2"
 					value=""
+					required
 					></textarea>
 			</div>
 			<div class="col-md-2 col-sm-12 col-xs-12">
@@ -424,6 +429,7 @@
                     class="form-control"
 					name="mentoring-phase"
 					style="width: 100%"
+					required
                     {{-- <%- finished || estado === window._tp.getState['closed'] || estado === window._tp.getState['pending_accept']  ? 'readonly' : null %> --}}
                     >
                     <option value=""> Selecciona</option>
@@ -501,6 +507,7 @@
 					class="form-control"
 					name="mentoring-recommends"
 					style="width: 100%"
+					required
 					>
 					<option value="" selectec> Selecciona</option>
 					<option
@@ -546,6 +553,7 @@
 					maxlength="255"
 					max="255"
 					placeholder="Seguimiento..."
+					required
 					></textarea>
 			</div>
 			<div class="col-md-2 col-sm-12 col-xs-12">

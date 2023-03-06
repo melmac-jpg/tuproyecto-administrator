@@ -61,6 +61,31 @@ class MentoriaSesionesController extends Controller
      */
     public function descriptionMentoring(Request $request) {
         $data = $request->all();
+
+        //validaciones
+        $messages = [
+            'mentoring_description.string' => 'La descripción debe ser un texto.',
+            'mentoring_description.max' => 'La descripción no debe ser mayor a 300 caracteres.',
+            'mentoring_description.required' => 'El campo no puede estar vacío.',
+        ];
+
+        $rules = [
+            'mentoring_description'     => 'required|string|max:300',
+        ];
+
+        $validator = \Validator::make($request->all(), $rules, $messages);
+        $errors = $validator->errors();
+        $error = '';
+
+        foreach ($errors->all() as $message) {
+            $error .= $message . '<br>';
+        }
+
+        if ($validator->fails()) {
+            return Response::json(['success' => false, 'errors' => $error ]);
+        }
+
+
         $array_sesiones = null;
         if ($request->has('array_sesiones')) {
             $array_sesiones = $request->array_sesiones;
@@ -117,6 +142,30 @@ class MentoriaSesionesController extends Controller
      */
     public function TareaMentoria(Request $request) {
         $data = $request->all();
+
+        //validaciones
+        $messages = [
+            'mentoring-task-session.string' => 'El Acuerdos/Plan de acción debe ser un texto.',
+            'mentoring-task-session.max' => 'La descripción no debe ser mayor a 250 caracteres.',
+            'mentoring-task-session.required' => 'El campo no puede estar vacío.',
+        ];
+
+        $rules = [
+            'mentoring-task-session'     => 'required|string|max:250',
+        ];
+
+        $validator = \Validator::make($request->all(), $rules, $messages);
+        $errors = $validator->errors();
+        $error = '';
+
+        foreach ($errors->all() as $message) {
+            $error .= $message . '<br>';
+        }
+
+        if ($validator->fails()) {
+            return Response::json(['success' => false, 'errors' => $error ]);
+        }
+
         $array_sesiones = null;
         if ($request->has('array_sesiones')) {
             $array_sesiones = $request->array_sesiones;
@@ -162,6 +211,34 @@ class MentoriaSesionesController extends Controller
      */
     public function TagSesionMentoria(Request $request){
         $data = $request->all();
+
+        //validaciones
+        $messages = [
+            'mentoring-tags-title.string' => 'El titulo debe ser un texto.',
+            'mentoring-tags-title.max' => 'El titulo no debe ser mayor a 250 caracteres.',
+            'mentoring-tags-title.required' => 'El titulo no puede estar vacío.',
+            'mentoring-tags-value.string' => 'El valor debe ser un texto.',
+            'mentoring-tags-value.max' => 'El valor no debe ser mayor a 250 caracteres.',
+            'mentoring-tags-value.required' => 'El valor no puede estar vacío.',
+        ];
+
+        $rules = [
+            'mentoring-tags-title'     => 'required|string|max:250',
+            'mentoring-tags-value'     => 'required|string|max:250',
+        ];
+
+        $validator = \Validator::make($request->all(), $rules, $messages);
+        $errors = $validator->errors();
+        $error = '';
+
+        foreach ($errors->all() as $message) {
+            $error .= $message . '<br>';
+        }
+
+        if ($validator->fails()) {
+            return Response::json(['success' => false, 'errors' => $error ]);
+        }
+
         $array_sesiones = null;
         if ($request->has('array_sesiones')) {
             $array_sesiones = $request->array_sesiones;
@@ -203,6 +280,30 @@ class MentoriaSesionesController extends Controller
 
     public function generalObjetive(Request $request) {
         $data = $request->all();
+
+        //validaciones
+        $messages = [
+            'mentoring-objetive-general.string' => 'La Observación debe ser un texto.',
+            'mentoring-objetive-general.max' => 'La Observación no debe ser mayor a 500 caracteres.',
+            'mentoring-objetive-general.required' => 'Debe escribir algo en la observación',
+        ];
+
+        $rules = [
+            'mentoring-objetive-general'     => 'required|string|max:500',
+        ];
+
+        $validator = \Validator::make($request->all(), $rules, $messages);
+        $errors = $validator->errors();
+        $error = '';
+
+        foreach ($errors->all() as $message) {
+            $error .= $message . '<br>';
+        }
+
+        if ($validator->fails()) {
+            return Response::json(['success' => false, 'errors' => $error ]);
+        }
+        
         $array_sesiones = null;
         if ($request->has('array_sesiones')) {
             $array_sesiones = $request->array_sesiones;
