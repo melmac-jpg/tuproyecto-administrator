@@ -803,8 +803,8 @@ class ConvocatoriaController extends Controller
 			->withProperties([
 				'attributes' => [
 					'mentoring' => $mentoring->codigo_asesoria,
-         	'user_asign' => $user_mentoring->nombre_usuario,
-          	'entity' => $user_entity->nombre_usuario
+					'user_asign' => $user_mentoring->nombre_usuario,
+					'entity' => $user_entity->nombre_usuario
 				] ])
 			->log('activitylog.mentoring.deleted');
 
