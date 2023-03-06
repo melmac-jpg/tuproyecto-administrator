@@ -169,8 +169,8 @@ class SessionReport extends Command
 
             // Prepare header
             $header = [];
-            //$header[] = 'Nº Postulación';
-            //$header[] = 'Estado Postulación';
+            $header[] = 'Nº Postulación';
+            $header[] = 'Estado Postulación';
 
             //headers user
 
@@ -186,7 +186,7 @@ class SessionReport extends Command
 
             //headers entity
             $header[] = 'Nombre Emprendimiento';
-            $header[] = 'Codigo Proyecto';
+            //$header[] = 'Codigo Proyecto';
 
 
 
@@ -199,7 +199,7 @@ class SessionReport extends Command
             $header[] = 'Titulo Sesión';
             $header[] = 'Estado Sesión';
             $header[] = 'Descripción Sesión';
-            $header[] = 'Ciudad';
+            $header[] = 'Ciudad Sesión';
             $header[] = 'Link O Lugar Reunión';
             $header[] = 'Fecha Inicio';
             $header[] = 'Hora Inicio';
@@ -299,17 +299,13 @@ class SessionReport extends Command
               //data convocatory
 
               $data_convocatory = $this->getRecordConvocatory($value->codigo_proyecto);
-Log::info('vamos_bien_0');
-              $record[] = (string) $data_convocatory['num_convocatory'];
-              //dd($data_convocatory['num_convocatory'] );
-              Log::info('vamos_bien_1');
 
+              $record[] = (string) $data_convocatory['num_convocatory'];
               $record[] = (string) $data_convocatory['status_convocatory'];
-              //dd($data_convocatory['status_convocatory'] );
 
               //data user
               $record[] = $value->correo_electronico;
-              $record[] = $value->nombre_emprendedor;
+              $record[] = mb_convert_case($value->nombre_emprendedor, MB_CASE_TITLE, "UTF-8");
               $record[] = $value->tipo_identificacion;
               $record[] = $value->numero_identificacion;
               //$record[] = $this->getBirthCity($value->codigo_usuario);
@@ -324,26 +320,26 @@ Log::info('vamos_bien_0');
 
               //data mentoring-session
               $record[] = $value->codigo_sesion;
-              $record[] = $value->nombre_mentor;
+              $record[] = mb_convert_case($value->nombre_mentor, MB_CASE_TITLE, "UTF-8");
               $record[] = $value->correo_electronico_mentor;
-              $record[] = $value->nombre_tipo_asesoria;
+              $record[] = mb_convert_case($value->nombre_tipo_asesoria, MB_CASE_TITLE, "UTF-8");
               $record[] = Estado::getNameState($value->estado_mentoria);
-              $record[] = $value->titulo_sesion;
+              $record[] = mb_convert_case($value->titulo_sesion, MB_CASE_TITLE, "UTF-8");
               $record[] = $value->estado_sesion;
-              $record[] = $value->descripcion_sesion;
-              $record[] = $value->nombre_ciudad;
-              $record[] = $value->lugar_evento;
+              $record[] = $this->mb_ucfirst($value->descripcion_sesion);
+              $record[] = mb_convert_case($value->nombre_ciudad, MB_CASE_TITLE, "UTF-8");
+              $record[] = mb_convert_case($value->lugar_evento, MB_CASE_TITLE, "UTF-8");
               $record[] = $value->fecha_sesion;
               $record[] = $value->hora_inicio;
               $record[] = $value->fecha_fin;
               $record[] = $value->hora_fin;
-              $record[] = $value->beneficio_otorgado;
-              $record[] = $value->descripcion_mentoria;
-              $record[] = $value->acuerdos_plan_accion;
-              $record[] = $value->informacion_emprendimiento;
+              $record[] = mb_convert_case($value->beneficio_otorgado, MB_CASE_TITLE, "UTF-8");
+              $record[] = $this->mb_ucfirst($value->descripcion_mentoria);
+              $record[] = mb_convert_case($value->acuerdos_plan_accion, MB_CASE_TITLE, "UTF-8");
+              $record[] = mb_convert_case($value->informacion_emprendimiento, MB_CASE_TITLE, "UTF-8");
               $record[] = $value->fase_proceso;
-              $record[] = $value->recomendacion;
-              $record[] = $value->objetivo_mentor;
+              $record[] = mb_convert_case($value->recomendacion, MB_CASE_TITLE, "UTF-8");
+              $record[] = $this->mb_ucfirst($value->objetivo_mentor);
               $record[] = $value->duracion_sesion;
               $record[] = $value->aceptacion_sesion;
 
@@ -424,20 +420,36 @@ Log::info('vamos_bien_0');
 
     private function getRecordConvocatory(int $id_entity)
     {
-      Log::info($id_entity);
       $query = UsuarioEncuesta::query();
       $query->select('rec.numero_registro_convocatoria', 'rec.codigo_estado');
       $query->leftJoin('core.registro_convocatoria as rec', 'usuario_encuesta.codigo_usuario_encuesta', '=', 'rec.codigo_usuario_encuesta');
       $query->where('usuario_encuesta.codigo_usuario', $id_entity);
       $query = $query->get();
+      $count = $query->count();
 
-      $data['num_convocatory'] = is_null($query[0]->numero_registro_convocatoria) ? 'Usuario no ha concluido registro' : $query[0]->numero_registro_convocatoria;
-      Log::info($data['num_convocatory'] );
-      $data['status_convocatory'] = is_null($query[0]->codigo_estado) ? 'Usuario no ha concluido registro' : Estado::getNameState($query[0]->codigo_estado);
-      Log::info($data['status_convocatory'] );
+      if ($count > 0) {
+        $data['num_convocatory'] = is_null($query[0]->numero_registro_convocatoria) ? 'Usuario no ha concluido registro' : $query[0]->numero_registro_convocatoria;
+        $data['status_convocatory'] = is_null($query[0]->codigo_estado) ? 'Usuario no ha concluido registro' : Estado::getNameState($query[0]->codigo_estado);
+
+      } else {
+        $data['num_convocatory'] = 'Usuario no se ha apostulado';
+        $data['status_convocatory'] = 'Usuario no se ha apostulado';
+      }
 
       return $data;
+    }
 
+    private function mb_ucfirst($str, $encoding = "UTF-8", $lower_str_end = true) {
+      $first_letter = mb_strtoupper(mb_substr($str, 0, 1, $encoding), $encoding);
+      $str_end = "";
+      if ($lower_str_end) {
+        $str_end = mb_strtolower(mb_substr($str, 1, mb_strlen($str, $encoding), $encoding), $encoding);
+      }
+      else {
+        $str_end = mb_substr($str, 1, mb_strlen($str, $encoding), $encoding);
+      }
+      $str = $first_letter . $str_end;
+      return $str;
     }
 
 
