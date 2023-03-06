@@ -540,7 +540,7 @@ class ConvocatoriaController extends Controller
 											->where('codigo_usuario', $entity->codigo_usuario)
 											->orderBy('codigo_convocatoria_mentoria', 'desc')
 											->get();
-        // dd($query[0]->usuario);
+
 			return Datatables::of($query)
 				->addColumn('nombre_mentor', function ($data) {
 					return $data->mentor->nombre_usuario . ' ' . $data->mentor->persona->primer_apellido_persona;
@@ -619,6 +619,17 @@ class ConvocatoriaController extends Controller
 			return response()->json(['success' => false, 'errors' => 'El mentor no ha aceptado los Términos y Políticas de mentoria en la plataforma']);
 		}
 
+
+		$convocatoria_mentoria = ConvocatoriaMentoria::where('convocatoria_mentoria.codigo_convocatoria', $program->codigo_convocatoria)
+													->join('aprende.asesoria_institucion', 'asesoria_institucion.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
+													->where('convocatoria_mentoria.codigo_fase', $respuesta->codigo_fase)
+													->where('convocatoria_mentoria.codigo_usuario', $entity->codigo_usuario)
+													->where('convocatoria_mentoria.codigo_institucion', session('institution')->codigo_institucion)
+													->where('asesoria_institucion.codigo_estado', Estado::getState('active'))
+													->first();
+		if($convocatoria_mentoria instanceof ConvocatoriaMentoria) {
+			return response()->json(['success' => false, 'errors' => 'No se puede asignar otro mentor a la fase actual']);
+		}
 
 		DB::beginTransaction();
 		try {
