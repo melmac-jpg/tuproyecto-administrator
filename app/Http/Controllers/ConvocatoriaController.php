@@ -10,7 +10,7 @@ use App\Models\Core\TipoRecursoFase;
 use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
-use DB, Lang, App, Log, Auth, TuProyecto;
+use DB, Lang, App, Log, Auth, TuProyecto, Datatables;
 use App\Models\Core\Convocatoria,
 	App\Models\Core\Estado,
 	App\Models\Core\RegistroFaseUsuario,
@@ -25,7 +25,12 @@ use App\Models\Core\Convocatoria,
 	App\Models\Core\LugarAplicacion,
 	App\Models\Core\EncuestaInstitucion,
 	App\Models\Seguridad\Usuario,
-	App\Models\Param\Institucion;
+	App\Models\Param\Institucion,
+	App\Models\Core\ConvocatoriaMentoria,
+	App\Models\Core\Entidad,
+	App\Models\Param\TerminosCondiciones,
+	App\Models\Core\Asesoria,
+	App\Models\Aprende\AsesoriaInstitucion;
 
 
 class ConvocatoriaController extends Controller
@@ -503,5 +508,307 @@ class ConvocatoriaController extends Controller
 			return response()->json(['success' => false, 'errors' => 'Error intentando anular']);
 		}
 	}
+
+	/**
+	 * obtener mentores asignados a la convocatoria
+	 * @param  \Illuminate\Http\Request  $request
+	 * @return \Illuminate\Http\Response
+	 */
+	public function getAssignments(Request $request) {
+		if ($request->ajax()) {
+
+			$entity = Entidad::getEntityUrl($request['nickname_usuario']);
+			if(!$entity instanceof Entidad) {
+				abort(404);
+			}
+
+			$user = Usuario::find($entity->seg_codigo_usuario);
+			if(!$user instanceof Usuario) {
+				abort(404);
+			}
+
+			$query = ConvocatoriaMentoria::select(
+													'convocatoria_mentoria.codigo_usuario',
+													'convocatoria_mentoria.seg_codigo_usuario',
+													'convocatoria_mentoria.codigo_asesoria',
+													'fase.nombre_fase',
+													'asesoria_institucion.codigo_estado'
+												)
+											->where('convocatoria_mentoria.codigo_convocatoria', $request['codigo_convocatoria'])
+											->join('core.fase', 'fase.codigo_fase', '=', 'convocatoria_mentoria.codigo_fase')
+											->join('aprende.asesoria_institucion', 'asesoria_institucion.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
+											->where('codigo_usuario', $entity->codigo_usuario)
+											->orderBy('codigo_convocatoria_mentoria', 'desc')
+											->get();
+
+			return Datatables::of($query)
+				->addColumn('nombre_mentor', function ($data) {
+					return $data->mentor->nombre_usuario . ' ' . $data->mentor->persona->primer_apellido_persona;
+				})
+				->addColumn('correo_mentor', function ($data) {
+					return $data->mentor->correo_electronico;
+				})
+				->make(true);
+		}
+	}
+
+	/**
+	 * permite asignar mentor a entidad
+	 * pero asociada a la convocatoria
+	 * @param  int  $id codigo de convocatoria
+	 * @return \Illuminate\Http\Response
+	 */
+	public function assignmentMentorView($id, $nickname_usuario) {
+
+		return view('program.assignmentmentor');
+	}
+
+	/**
+     * get mentor de mentoria masiva
+     * @param \Illuminate\Http\Request  $request
+     */
+    public function storeMentoria(Request $request)
+    {
+		$program = Convocatoria::find($request['codigo_convocatoria']);
+		$nickname_usuario = [ 'nickname_usuario' => $request['nickname_usuario']];
+		$respuesta = $this->getProgramEntity($program, $nickname_usuario);
+
+		$user_mentoring = Usuario::getUserMail(['email' => $request['correo_electronico']]);
+		if(!$user_mentoring instanceof Usuario) {
+			abort(404);
+		}
+
+		$entity = Entidad::getEntityUrl($request['nickname_usuario']);
+		if(!$entity instanceof Entidad) {
+			abort(404);
+		}
+
+		$user = Usuario::find($entity->seg_codigo_usuario);
+		if(!$user instanceof Usuario) {
+			abort(404);
+		}
+
+		// validation if mentor have mentoring active with the same project
+		$validationMentoring = Asesoria::join('aprende.asesoria_institucion', 'asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
+			->where('asesoria_institucion.codigo_institucion', session('institution')->codigo_institucion)
+			->where('seg_codigo_usuario', $user_mentoring->codigo_usuario)
+			->where('codigo_entidad', $entity->codigo_entidad)
+			->where('asesoria_institucion.codigo_estado', Estado::getState('active'))
+			->first();
+
+		if($validationMentoring instanceof Asesoria){
+			return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
+		}
+
+		// validate if I accept terms
+		$acceptTerms = Usuario::query();
+		$acceptTerms->select(
+				DB::raw("(SELECT CASE WHEN aceptacion_terminos.fecha_aceptacion_terminos IS NULL THEN FALSE ELSE TRUE END  FROM seguridad.aceptacion_terminos
+					JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
+					JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
+					AND terminos_condiciones.codigo_estado = ".Estado::getState('active')."
+					JOIN core.usuario_institucion ON usuario_institucion.codigo_usuario = " . $user_mentoring->codigo_usuario . "
+					AND usuario_institucion.codigo_institucion = ". session('institution')->codigo_institucion ."
+					WHERE terminos_condiciones.tipo_terminos ='".TerminosCondiciones::getTypeTerms('mentoring')."'
+					AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion) AS terminos_aceptados")
+		);
+
+		$acceptTerms = $acceptTerms->first();
+
+		if($acceptTerms->terminos_aceptados != true){
+			return response()->json(['success' => false, 'errors' => 'El mentor no ha aceptado los Términos y Políticas de mentoria en la plataforma']);
+		}
+
+
+		$convocatoria_mentoria = ConvocatoriaMentoria::where('convocatoria_mentoria.codigo_convocatoria', $program->codigo_convocatoria)
+													->join('aprende.asesoria_institucion', 'asesoria_institucion.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
+													->where('convocatoria_mentoria.codigo_fase', $respuesta->codigo_fase)
+													->where('convocatoria_mentoria.codigo_usuario', $entity->codigo_usuario)
+													->where('convocatoria_mentoria.codigo_institucion', session('institution')->codigo_institucion)
+													->where('asesoria_institucion.codigo_estado', Estado::getState('active'))
+													->first();
+		if($convocatoria_mentoria instanceof ConvocatoriaMentoria) {
+			return response()->json(['success' => false, 'errors' => 'No se puede asignar otro mentor a la fase actual']);
+		}
+
+		DB::beginTransaction();
+		try {
+			// Asesoria
+			$asesoria = new Asesoria;
+			$asesoria->descripcion_asesoria = transtp('mentoring.description');
+			$asesoria->codigo_tipo_asesoria = $request['codigo_tipo_asesoria'];
+			$asesoria->codigo_estado = Estado::getState('active');
+			$asesoria->codigo_usuario = $user->codigo_usuario;
+			$asesoria->fecha_asesoria = date('Y-m-d');
+			$asesoria->hora_asesoria = date('H:i:s');
+			$asesoria->seg_codigo_usuario = $user_mentoring->codigo_usuario;
+			$asesoria->codigo_entidad = $entity->codigo_entidad;
+			$asesoria->save();
+
+			$questionInstitution = new AsesoriaInstitucion;
+			$questionInstitution->codigo_asesoria = $asesoria->codigo_asesoria;
+			$questionInstitution->codigo_institucion = session('institution')->codigo_institucion;
+
+			//codigo_estado = activo para que el mentor no tenga que aceptar proceso de mentoria
+			$questionInstitution->codigo_estado = Estado::getState('active');
+			$questionInstitution->save();
+
+			$convocatoriaMentoria = new ConvocatoriaMentoria;
+			$convocatoriaMentoria->codigo_convocatoria	= $program->codigo_convocatoria;
+			$convocatoriaMentoria->codigo_asesoria		= $asesoria->codigo_asesoria;
+			$convocatoriaMentoria->codigo_fase			= $respuesta->codigo_fase;
+			$convocatoriaMentoria->codigo_usuario		= $entity->codigo_usuario;
+			$convocatoriaMentoria->seg_codigo_usuario	= $user_mentoring->codigo_usuario;
+			$convocatoriaMentoria->codigo_institucion	= session('institution')->codigo_institucion;
+			$convocatoriaMentoria->save();
+
+			// Send notification
+			// $data = [];
+			// $data['_template'] = 'emails.mentoring.requestprocess';
+			// $data['_inst'] = session('institution')->codigo_institucion;
+			// $data['_subject'] = transtp('mentoring.subjectApplicationProcess');
+			// $data['_to'] = $user_mentoring->correo_electronico;
+			// $data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
+			// $data['_url_action'] = sprintf("/%s/%s", 'mentoria/preguntas/aceptar', TuProyecto::encryptSrcParams([$asesoria->codigo_asesoria]));
+			// $data['_requesting'] = ucwords(strtolower($user->nombre_usuario));
+			// $data['_entity'] = ucwords(strtolower($entity->nombre_usuario));
+			// $data['_desc'] = $asesoria->descripcion_asesoria;
+			// SendEmail::notification($data);
+
+			activity()
+				->performedOn($entity)
+				->withProperties([
+					'attributes' => [
+						'mentoring' => $asesoria->codigo_asesoria,
+						'entity' => $entity->nombre_usuario,
+						'user_asign' => $user_mentoring->nombre_usuario
+					] ])
+				->log('activitylog.mentoring.created');
+
+			activity()
+				->performedOn($entity)
+				->causedBy($user_mentoring)
+				->withProperties([
+					'attributes' => [
+						'mentoring' => $asesoria->codigo_asesoria,
+						'user_mentor' => Auth::user()->nombre_usuario,
+						'mentor_code' => Auth::user()->codigo_usuario,
+						'entity' => $entity->nombre_usuario,
+						'user_asign' => $user_mentoring->nombre_usuario
+					] ])
+				->log('activitylog.mentoring.received');
+
+			// Commit Transaction
+			DB::commit();
+			return response()->json(['success' => true, 'message' => 'Se asignó mentor y se creó proceso de mentoria']);
+		} catch (\Exception $e) {
+			DB::rollback();
+			Log::error(sprintf('%s:%s', 'MentoriaMasivaController:store', $e->getMessage()));
+			return response()->json(array('success' => false, 'errors' => trans('app.exception')));
+		}
+
+    }
+
+	private function getProgramEntity(Convocatoria $program, array $filters = [])
+	{
+		$participants = [];
+		$query = RegistroFaseUsuario::query();
+		$query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico",
+			DB::raw("initcap((CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END)) as nombre_usuario"), 'numero_registro_convocatoria','fase.codigo_fase', 'fase.nombre_fase', 'estado.nombre_estado as estado',
+			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
+			DB::raw("COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta)) as puntaje")
+		);
+
+		$query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
+		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+		$query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+		$query->leftJoin('core.puntaje_registro_fase', 'puntaje_registro_fase.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+
+		// User / Program
+		$query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
+		$query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
+		$query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
+		$query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
+		$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+		$query->join('core.convocatoria_institucion', function($join) {
+			$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+		$query->join('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
+
+		// City / Country
+		$query->leftjoin('core.ciudad', 'person.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
+		$query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+		$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+		// States filter
+		$query-> whereIn('registro_fase_usuario.codigo_estado', [
+			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected')
+		]);
+
+		if(isset($filters['email']) && !empty($filters['email'])){
+			$email = trim($filters['email']);
+			$query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('$email'))");
+		}
+
+		if(isset($filters['nickname_usuario']) && !empty($filters['nickname_usuario'])){
+			$email = trim($filters['nickname_usuario']);
+			$query->whereRaw("entity.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'");
+		}
+		return $query = $query->first();
+	}
+
+	/**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function deleteMentor(Request $request)
+    {
+
+		if(!is_numeric($request->id)){
+			abort(404);
+		}
+
+		$mentoring = Asesoria::find($request->id);
+		if(!$mentoring instanceof Asesoria){
+			throw new Exception("La asesoría no existe, verifique {$request->id}");
+		}
+
+		$user_mentoring = Usuario::find($mentoring->seg_codigo_usuario);
+		if (!$user_mentoring instanceof Usuario) {
+			throw new Exception("El mentor no existe, verifique {$mentoring->seg_codigo_usuario}");
+		}
+
+		$entity = Entidad::where('codigo_entidad', $mentoring->codigo_entidad)->first();
+		if(!$entity instanceof Entidad){
+			throw new Exception("Entidad no encontrada {$mentoring->codigo_entidad}");
+		}
+
+		$user_entity = Usuario::find($entity->codigo_usuario);
+		if (!$user_entity instanceof Usuario) {
+			throw new Exception("La entidad no existe, verifique {$entity->codigo_usuario}");
+		}
+
+		AsesoriaInstitucion::where('codigo_asesoria', $mentoring->codigo_asesoria)
+						->where('codigo_institucion', session('institution')->codigo_institucion)
+						->update([
+							'codigo_estado' => Estado::getState('inactive')
+						]);
+
+		activity()
+			->performedOn($entity)
+			->withProperties([
+				'attributes' => [
+					'mentoring' => $mentoring->codigo_asesoria,
+					'user_asign' => $user_mentoring->nombre_usuario,
+					'entity' => $user_entity->nombre_usuario
+				] ])
+			->log('activitylog.mentoring.deleted');
+
+		return response()->json(['success' => true, 'message' => 'Se ha removido correctamente el mentor !!']);
+    }
 
 }

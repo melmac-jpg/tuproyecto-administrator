@@ -1766,6 +1766,36 @@
 		</div>
 	</script>
 
+	<script type="text/template" id="buttons-action-rutan-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario ) { %>
+					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
+					</li>
+				<% } %>
+				<li><a href="!#" class="cancel" title="Anular" data-program="<%- full.nombre_entidad %>" data-register="<%- full.codigo_registro_fase_usuario %>" target="_blank"><i class="fa fa-ban"></i> Anular </a>
+				</li>
+				<% if(
+						typeof full.nickname_usuario != 'undefined'
+						&& (full.codigo_fase == 352 || full.codigo_fase == 353 || full.codigo_fase == 354  || full.codigo_fase == 350 || full.codigo_fase == 351)
+					) { %>
+					<li>
+						<a
+							href="<%- window.Misc.urlFull('convocatoria/'+full.codigo_convocatoria+'/asignacionmentor/'+full.nickname_usuario) %>"
+							id="asignar-mentor"
+							title="Asigmar mentor"
+							target="_blank">
+							<i class="fa fa-address-card-o"></i> Asignar mentor
+						</a>
+					</li>
+				<% } %>
+			</ul>
+		</div>
+	</script>
+
 	<script type="text/template" id="buttons-action-entidad-provedor-tpl">
 	  <a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>
 	</script>

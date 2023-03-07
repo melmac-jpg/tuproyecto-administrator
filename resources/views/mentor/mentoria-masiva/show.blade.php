@@ -6,6 +6,11 @@
 		<div class="x_panel">
 			<div class="x_title">
 				<h2>Mentorías masivas<small>vista única</small></h2>
+				<ul class="nav navbar-right panel_toolbox">
+                    <li>
+                    	<a id="history-back" href=""><i class="fa fa-chevron-left"></i> Atrás</a>
+                    </li>
+				</ul>
 			<div class="clearfix"></div>
 			</div>
 
@@ -71,7 +76,7 @@
 				<br/>
 				<h4>Sesión seleccionada</h4>
 				<div class="btn-group tp_btn-group"style="justify-content: flex-end;display: flex;">Seleccionar todos &nbsp;
-					<input type="checkbox" class="select-all-items" title="Por defauld todas las sesiones están selecionadas." />
+					<input type="checkbox" class="select-all-items" id="select_all_items" title="Por defauld todas las sesiones están selecionadas." />
 				</div>
 				<div class="table-responsive">
 					<table id="sesion-unica-tabla" class="table table-striped table-bordered datatable" data-page-length="15">
@@ -263,6 +268,7 @@
 					name="mentoring_description"
 					class="form-control"
 					placeholder="Descripción..."
+					required
 					></textarea>
 			</div>
 			<div class="col-md-2 col-sm-12 col-xs-12">
@@ -287,6 +293,7 @@
 					name="mentoring-task-session"
 					placeholder="Agrega un acuerdo aqui"
 					style="width: 100%"
+					required
 				/>
 			</div>
 			<div class="col-md-2 col-sm-12 col-xs-12">
@@ -314,6 +321,7 @@
 					type="text"
 					placeholder="Agrega un titulo aqui"
 					value=""
+					required
 					/>
 			</div>
 			<div class="col-md-5 col-sm-12 col-xs-12">
@@ -325,6 +333,7 @@
 					max="100"
 					placeholder="Agrega un valor aqui"
 					value=""
+					required
 					/>
 			</div>
 			<div class="col-md-2 col-sm-12 col-xs-12">
@@ -355,6 +364,7 @@
 					placeholder="Agrega tus observaciones aquí..."
 					rows="2"
 					value=""
+					required
 					></textarea>
 			</div>
 			<div class="col-md-2 col-sm-12 col-xs-12">
@@ -419,6 +429,7 @@
                     class="form-control"
 					name="mentoring-phase"
 					style="width: 100%"
+					required
                     {{-- <%- finished || estado === window._tp.getState['closed'] || estado === window._tp.getState['pending_accept']  ? 'readonly' : null %> --}}
                     >
                     <option value=""> Selecciona</option>
@@ -496,6 +507,7 @@
 					class="form-control"
 					name="mentoring-recommends"
 					style="width: 100%"
+					required
 					>
 					<option value="" selectec> Selecciona</option>
 					<option
@@ -541,6 +553,7 @@
 					maxlength="255"
 					max="255"
 					placeholder="Seguimiento..."
+					required
 					></textarea>
 			</div>
 			<div class="col-md-2 col-sm-12 col-xs-12">
