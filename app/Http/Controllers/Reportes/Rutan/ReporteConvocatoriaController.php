@@ -70,6 +70,14 @@ class ReporteConvocatoriaController extends Controller
 					'program' => 634
 					]);
 			break;
+			//session report
+			case 'Sessions_rutan':
+				\Artisan::queue('report:sessions_rutan', [
+					'user' => \Auth::user()->codigo_usuario,
+					'institution' => session('institution')->codigo_institucion,
+					'program' => 634
+					]);
+			break;
 			default:
 				$message = 'No existe el reporte';
 				return response()->json(['success' => false, 'errors' => $message]);
