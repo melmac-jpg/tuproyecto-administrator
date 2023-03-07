@@ -665,7 +665,7 @@ class LoadData extends Command
             }
 
             if (empty($data_survey[6327][13746][13742])) {
-                $data_survey[6327][13747][13742] = 'Sin Registro';
+                $data_survey[6327][13746][13742] = 'Sin Registro';
                 array_push($homologate, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 11" . "\n");
             }
 
