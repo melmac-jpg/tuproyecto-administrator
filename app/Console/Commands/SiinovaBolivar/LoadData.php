@@ -5,14 +5,22 @@ namespace App\Console\Commands\SiinovaBolivar;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
-use DB, Excel, Log, Storage, SendEmail, TuProyecto;
+use Config, DB, DateTime, Excel, Hash, Log, Storage, SendEmail, TuProyecto;
 
 use App\Models\Core\ClaseEmprendimiento,
+    App\Models\Core\ClaseEmprendimientoInstitucion,
+    App\Models\Core\DatoEntidad,
     App\Models\Core\Entidad,
+    App\Models\Core\Estado,
+    App\Models\Core\Persona,
+    App\Models\Core\OcupacionPersona,
+    App\Models\Core\PrivacidadContenido,
+    App\Models\Core\ProfesionPersona,
     App\Models\Core\UsuarioInstitucion,
+    App\Models\Param\Institucion,
     App\Models\Seguridad\Rol,
-    App\Models\Seguridad\Usuario,
-    App\Models\Param\Institucion;
+    App\Models\Seguridad\RolUsuario,
+    App\Models\Seguridad\Usuario;
 
 use App\Console\Commands\LoadSurvey\CargaEncuesta,
     App\Console\Commands\LoadEntities\CargaEntidad,
@@ -157,32 +165,123 @@ class LoadData extends Command
 
                             $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
 
-                            if (!$user_identification instanceof Usuario) {
+                            if(!$user_identification instanceof Usuario) {
 
                                 $user = CargaUsuarios::store($data_user, $data_require);
                                 $codigo_usuario = $user->codigo_usuario;
                                 $password = $user->password;
-                                $log['usuario'] = "Se crea el usuario";
 
-                            }else {
+                                $log['usuario']      = 'Se crea el usuario';
+
+                            }
+                            else {
 
                                 $log['usuario'] = "Usuario con número de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
+
                                 $history[] = [
                                     'correo'        => $data_user['correo_electronico'],
                                     'usuario'       => $log['usuario'],
                                     'entidad'       => '',
-                                    'convocatoria'  => ''
+                                    'convocatoria'  => '',
+                                    'evaluacion'    => '',
                                 ];
+
+                                continue;
                             }
-                        }else{
+                        }
+                        else{
 
                             //update user
-                            $password = str_random(8);
                             $codigo_usuario = $user->codigo_usuario;
 
-                            $user = CargaUsuarios::update($data_user, $data_require, $user, $password);
-                            $password = $user->password;
-                            $log['usuario'] = "Se actualiza el usuario";
+                            if($data_require['nombre_usuario'])
+                                $user->nombre_usuario = $data_user['nombre_usuario'];
+
+                            if($data_require['fecha_nacimiento'])
+                                $user->fecha_nacimiento_usuario = $data_user['fecha_nacimiento'];
+
+                            if($data_require['movil'])
+                                $user->movil_usuario = $data_user['movil'];
+
+                            if($data_require['telefono'])
+                                $user->telefono_usuario = $data_user['telefono'];
+
+                            if($data_require['tipo_identificacion'])
+                                $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
+
+                            if($data_require['numero_identificacion'])
+                                $user->identificacion_usuario = $data_user['numero_identificacion'];
+
+                            if($data_require['ciudad_nacimiento'])
+                                $user->codigo_ciudad = $data_user['ciudad_nacimiento'];
+
+                            $password = str_random(8);
+                            $user->password = Hash::make($password);
+                            $user->save();
+
+                            $user_institution = $this->getusuarioInstitucion($codigo_usuario, ID_INSTITUTION);
+
+                            if(!$user_institution instanceof UsuarioInstitucion){
+
+                                $user_identification = $this->getIdentificationUser($data_user['numero_identificacion']);
+
+                                if (!$user_identification instanceof Usuario) {
+
+                                    $n_user_institution = new UsuarioInstitucion;
+                                    $n_user_institution->codigo_usuario = $codigo_usuario;
+                                    $n_user_institution->codigo_institucion = ID_INSTITUTION;
+                                    $n_user_institution->codigo_estado = Estado::getState('active');
+                                    $n_user_institution->codigo_rol = ID_ROL_USER;
+                                    $n_user_institution->fecha_registro_usuario = date('Y-m-d');
+                                    $n_user_institution->hora_registro_usuario = date('H:m:i');
+                                    $n_user_institution->save();
+
+                                    $id_user_institution = $n_user_institution->codigo_usuario_institucion;
+
+                                    $user_rol = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
+                                                                ->where('role_id', ID_ROL_INSTITUTION)
+                                                                ->where('user_id', $codigo_usuario)
+                                                                ->first();
+
+                                    if(!$user_rol instanceof RolUsuario) {
+                                        $user_rol = new RolUsuario;
+                                        $user_rol->role_id = ID_ROL_INSTITUTION;
+                                        $user_rol->user_id = $codigo_usuario;
+                                        $user_rol->codigo_institucion = ID_INSTITUTION;
+                                        $user_rol->save();
+                                    }
+
+                                    $user_rol_associated = RolUsuario::where('codigo_institucion', ID_INSTITUTION)
+                                                                        ->where('role_id', ID_ROL_ASSOCIATED)
+                                                                        ->where('user_id', $codigo_usuario)
+                                                                        ->first();
+
+                                    if(!$user_rol_associated instanceof RolUsuario) {
+                                        $user_rol_associated = new RolUsuario;
+                                        $user_rol_associated->role_id = ID_ROL_ASSOCIATED;
+                                        $user_rol_associated->user_id = $codigo_usuario;
+                                        $user_rol_associated->codigo_institucion = ID_INSTITUTION;
+                                        $user_rol_associated->save();
+                                    }
+
+                                    $log['usuario'] = "Se actualiza el usuario";
+                                }
+                                else {
+                                    $log['usuario'] = "Usuario con número de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado en la institución";
+                                    $history[] = [
+                                        'correo'        => $data_user['correo_electronico'],
+                                        'usuario'       => $log['usuario'],
+                                        'entidad'       => '',
+                                        'convocatoria'  => '',
+                                        'evaluacion'  => '',
+                                    ];
+                                }
+                            }
+                            else {
+
+                                $id_user_institution = $user_institution->codigo_usuario_institucion;
+                                $log['usuario'] = "Se actualiza el usuario";
+                            }
                         }
 
                         //accept terms
@@ -194,26 +293,26 @@ class LoadData extends Command
                         //create entity
                         if (isset($codigo_usuario) && !empty($codigo_usuario)) {
 
-                            // Validate Entity
-                            $entity = Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
-                            ->where('identificacion_usuario', $data_entity['identificacion_usuario'])
-                            ->where('tipo_usuario', Usuario::typeUser('entity'))
-                            ->where('usuario_institucion.codigo_institucion', '=', ID_INSTITUTION)
-                            ->first();
-
-                            if (!$entity) {
-                                $response = CargaEntidad::store($codigo_usuario, $data_entity, ID_INSTITUTION);
-                            }else {
-                                $response = CargaEntidad::update($entity, $data_entity, ID_INSTITUTION);
-                            }
-
+                            $response = CargaEntidad::store($codigo_usuario, $data_entity, ID_INSTITUTION);
                             Log::info($response[1]);
                             $log['entidad'] = $response[1];
 
                             $codigo_usuario_entidad = $response[2];
 
                             if (!$response[0]) {
+
                                 DB::rollback();
+                                $log['convocatoria'] = 'No se inscribió a la convocatoria, revisar respuestas';
+                                $log['evaluacion'] = 'No se efectua la evaluación';
+
+                                $history[] = [
+                                    'correo'        => $data_user['correo_electronico'],
+                                    'usuario'       => $log['usuario'],
+                                    'entidad'       => $log['entidad'],
+                                    'convocatoria'  => $log['convocatoria'],
+                                    'evaluacion'    => $log['evaluacion'],
+                                ];
+
                                 continue;
                             }
                         }
@@ -241,8 +340,10 @@ class LoadData extends Command
                             }
 
                             Log::info("Se inscribió a la convocatoria");
+
                             $log['convocatoria'] = 'Se inscribió a la convocatoria';
-                        } else {
+                        }
+                        else {
                             $log['convocatoria'] = 'No se inscribió a la convocatoria, revisar respuestas';
                         }
 
@@ -264,8 +365,11 @@ class LoadData extends Command
                             CargaEvaluacion::update($data_for_evaluation);
 
                             Log::info('Se efectua la evaluación por: ' . EMAIL_EVALUATOR);
+
                             $log['evaluacion'] = 'Se efectua la evaluación por: ' . EMAIL_EVALUATOR;
-                        } else {
+
+                        }
+                        else {
                             $log['evaluacion'] = 'No se efectua la evaluación';
                         }
 
@@ -283,20 +387,21 @@ class LoadData extends Command
 
                         DB::commit();
 
-                    } catch (\Exception $e) {
-                    DB::rollback();
-                    Log::info('Error catch LoadData Siinova');
-                    Log::error($e->getMessage());
-                    die;
+                    }
+                    catch (\Exception $e) {
+                        DB::rollback();
+                        Log::info('Error catch LoadData Siinova');
+                        Log::error($e->getMessage());
+                        die;
                     }
 
-                    $history[] = [
-                        'correo'        => $data_user['correo_electronico'],
-                        'entidad'       => $log['entidad'],
-                        'usuario'       => $log['usuario'],
-                        'convocatoria'  => $log['convocatoria'],
-                        'evaluacion'    => $log['evaluacion']
-                    ];
+                $history[] = [
+                    'correo'        => $data_user['correo_electronico'],
+                    'usuario'       => $log['usuario'],
+                    'entidad'       => $log['entidad'],
+                    'convocatoria'  => $log['convocatoria'],
+                    'evaluacion'    => $log['evaluacion']
+                ];
             }
 
             $filename = sprintf('%s_%s.xlsx', 'reporte_cargue_datos', date('YmdHms'));
@@ -307,11 +412,11 @@ class LoadData extends Command
                 $excel->sheet('Reporte_Cargue_Bolivar', function($sheet)  use($history) {
                     $sheet->setAllBorders('thin');
                     $array = array(
-                        'correo',
-                        'usuario',
-                        'entidad',
-                        'convocatoria',
-                        'evaluacion'
+                        'Correo',
+                        'Usuario',
+                        'Entidad',
+                        'Convocatoria',
+                        'Evaluación'
                     );
 
                     $sheet->rows(array(
