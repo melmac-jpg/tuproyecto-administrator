@@ -20,6 +20,8 @@ app || (app = {});
             'submit #form-report-rutan-209': 'export_report',
             'submit #form-report-rutan-200': 'export_report',
             'submit #form-general_convocatoria_ruta_emprendimiento' : 'export_report',
+            'submit #form-report-mentorias' : 'export_report',
+
         },
         parameters: {
             dataFilter: {}

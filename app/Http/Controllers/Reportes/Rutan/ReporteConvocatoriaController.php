@@ -62,6 +62,14 @@ class ReporteConvocatoriaController extends Controller
 					'program' => 634
 					]);
 			break;
+			//mentoring report
+			case 'Mentorias':
+				\Artisan::queue('reports:acompaniamientos', [
+					'user' => \Auth::user()->codigo_usuario,
+					'institution' => session('institution')->codigo_institucion,
+					'program' => 634
+					]);
+			break;
 			default:
 				$message = 'No existe el reporte';
 				return response()->json(['success' => false, 'errors' => $message]);
