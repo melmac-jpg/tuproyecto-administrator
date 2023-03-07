@@ -9,7 +9,7 @@ use App\Models;
 
 use Datatables;
 
-use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
+use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache, Log;
 
 use App\Models\Core\Estado,
 	App\Models\Core\Convocatoria,
@@ -350,7 +350,7 @@ class Convocatoria extends Model
 		// Phase register
 		$fase = $this->fase_registro();
 		if(!$fase instanceof Fase) {
-			throw new \Exception(sprintf('%s:%s', 'Convocatoria apply', "find fase $this->codigo_convocatoria"));
+			Log::critical("FATAL ERROR => No se encuentra la fase de registro de la convocatoria $this->codigo_convocatoria");
 		}
 
 		$registro_fase = new RegistroFaseUsuario;
@@ -369,9 +369,10 @@ class Convocatoria extends Model
 		$query = $this->fases()
 						->where('fase.codigo_estado', Estado::getState('active'))
 						->where('fase.fase_registro', true);
-		if(!$this->permanente_convocatoria) {
+        /*if(!$this->permanente_convocatoria) {
 			$query->whereRaw('CURRENT_DATE between fase.fecha_inicio_fase and fase.fecha_fin_fase');
-		}
+		} */
+		//Log::info($query->first());
 		return $query->first();
 	}
 

@@ -47,6 +47,8 @@ class CargaEvaluacion
 		switch ($institution) {
 			case 61: $id_evaluation_enterprenurship = 28;
 			break;
+			case 62: $id_evaluation_enterprenurship = 29;
+			break;
 		}
 
         $entrepreneurship_evaluation = EvaluacionEmprendimiento::find($id_evaluation_enterprenurship);

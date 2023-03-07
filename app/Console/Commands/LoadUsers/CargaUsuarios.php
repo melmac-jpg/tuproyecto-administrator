@@ -116,6 +116,7 @@ class CargaUsuarios
             $user_rol_associated->save();
             }
 
+            Log::info("Se crea el usuario...");
             return $user;
 
         } catch (\Exception $e) {
@@ -130,38 +131,60 @@ class CargaUsuarios
      * @param  array $data_user
      * @return string $password
      */
-    public static function update($data_user, $data_require, $id_user, $password)
+    public static function update($data_user, $data_require, $user, $password)
     {
 
         Log::info($password);
-        $codigo_usuario = $id_user;
 
-        if ($data_require['nombre_usuario'] == true && $data_require['fecha_nacimiento'] == true && $data_require['movil'] == true &&
-            $data_require['tipo_identificacion'] == true && $data_user['numero_identificacion'] == true && $data_require['sexo'] == true &&
-            $data_require['primer_apellido'] == true && $data_require['segundo_apellido'])
-        {
-
-            Usuario::where('codigo_usuario', '=', $codigo_usuario)
-            ->update(['nombre_usuario'              => "hola",//$data_user['nombre_usuario'],
-                    'fecha_nacimiento_usuario'      => $data_user['fecha_nacimiento'],
-                    'telefono_usuario'              => $data_user['movil'],
-                    'tipo_identificacion_usuario'   => $data_user['tipo_identificacion'] ,
-                    'identificacion_usuario'        => $data_user['numero_identificacion'],
-                    'codigo_ciudad'                 => $data_user['ciudad_nacimiento'],
-                    'password'                      => Hash::make($password),
-                ]);
-
-            Persona::where('codigo_usuario', '=', $codigo_usuario)
-                ->update(['genero_persona'          => $data_user['sexo'],
-                        'primer_apellido_persona'   => $data_user['primer_apellido'],
-                        'segundo_apellido_persona'  => $data_user['segundo_apellido'],
-                ]);
-
-                Log::info($codigo_usuario);
-                Log::info('***********************');
+        if (!$user->nickname_usuario) {
+            $username = TuProyecto::unwantedCharacters($data_user['nombre_usuario']);
+            $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
+            $user->nickname_usuario = $usernickname;
         }
 
-        Log::info("Se actualiza el usuario...");
+        if($data_require['nombre_usuario'])
+            $user->nombre_usuario = $data_user['nombre_usuario'];
+
+        if($data_require['fecha_nacimiento'])
+            $user->fecha_nacimiento_usuario = $data_user['fecha_nacimiento'];
+
+        if($data_require['movil'])
+            $user->movil_usuario = $data_user['movil'];
+
+        if($data_require['telefono'])
+            $user->telefono_usuario = $data_user['telefono'];
+
+        if($data_require['tipo_identificacion'])
+            $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
+
+        if($data_require['numero_identificacion'])
+            $user->identificacion_usuario = $data_user['numero_identificacion'];
+
+        if($data_require['ciudad_nacimiento'])
+            $user->codigo_ciudad = $data_user['ciudad_nacimiento'];
+
+        $user->password = Hash::make($password);
+        $user->save();
+
+        $user->password = $password;
+
+        $person = Persona::where('codigo_usuario', '=', $user->codigo_usuario);
+
+        //$person->codigo_usuario = $user->codigo_usuario;
+
+        if($data_require['sexo'])
+            $person->genero_persona = $data_user['sexo'];
+
+        if($data_require['primer_apellido'])
+            $person->primer_apellido_persona = $data_user['primer_apellido'];
+
+        if($data_require['segundo_apellido'])
+            $person->segundo_apellido_persona = $data_user['segundo_apellido'];
+
+        if($data_require['nivel_academico'])
+            $person->codigo_nivel_educacion = $data_user['nivel_academico'];
+
+        $person->save();
 
         $user_institution = LoadData::getusuarioInstitucion($codigo_usuario, ID_INSTITUTION);
 
@@ -204,31 +227,31 @@ class CargaUsuarios
                     $user_rol_associated->codigo_institucion = ID_INSTITUTION;
                     $user_rol_associated->save();
                 }
-
             } else {
-                    DB::rollback();
 
-                    $log['usuario'] = "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
+                    $log['usuario'] = "Usuario con número de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
                     $history[] = [
                         'correo'        => $data_user['correo_electronico'],
                         'usuario'       => $log['usuario'],
                         'entidad'       => '',
-                        'convocatoria'  => ''
+                        'convocatoria'  => '',
+                        'evaluacion'    => '',
                     ];
-                    //continue;
             }
         } else {
             $id_user_institution = $user_institution->codigo_usuario_institucion;
-            $log['usuario'] = 'Usuario ya existe';
-            DB::rollback();
+            $log['usuario'] = 'Se actualiza el usuario...';
             $history[] = [
                 'correo'        => $data_user['correo_electronico'],
                 'usuario'       => $log['usuario'],
                 'entidad'       => '',
-                'convocatoria'  => ''
+                'convocatoria'  => '',
+                'evaluacion'    => '',
             ];
-                //continue;
         }
+
+        Log::info("Se actualiza el usuario...");
+        return $user;
     }
 
     /**

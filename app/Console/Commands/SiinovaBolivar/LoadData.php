@@ -72,7 +72,7 @@ class LoadData extends Command
         define("ID_SURVEY", 287); // encuesta 287
         define("ID_ANNOUNCEMENT", 648); //convocatoria 648 bolivar
         define("ID_PHASE", 366); // fase registro 366
-        define("EMAIL_EVALUATOR", 'hartuproyecto@gmail.com'); //email del evaluador
+        define("EMAIL_EVALUATOR", 'monica.carrillo@ocaribe.email'); //email del evaluador
 
         //$history keep record of actions then, send email
         $history = array();
@@ -87,10 +87,10 @@ class LoadData extends Command
             $log['usuario']      = '';
             $log['entidad']      = '';
             $log['convocatoria'] = '';
-            $log['evaluacion'] = '';
+            $log['evaluacion']   = '';
 
             foreach($results as $key => $resul){
-                Log::info('Registrando...');
+                Log::info("Registrando " . strtolower(trim($resul['correo_electronico'])));
 
                 //user data
                 $data_user = [];
@@ -109,7 +109,7 @@ class LoadData extends Command
                 $data_user['id_rol_institucion']           = ID_ROL_INSTITUTION;
                 $data_user['id_rol_associated']            = ID_ROL_ASSOCIATED;
 
-                    //Allows you to identify the fields to be loaded by institution
+                //Allows you to identify the fields to be loaded by institution
                 $data_require = ["correo_electronico"   => true,
                                 "nombre_usuario"        => true,
                                 "primer_apellido"       => true,
@@ -139,7 +139,7 @@ class LoadData extends Command
                 $data_entity['cubrimiento_entidad']         = $this->getIdOption(trim($resul['tamanio_empresa']), 2);
                 $data_entity['correo_contacto']             = trim($resul['correo_contacto']);
                 $data_entity['pagina_web_usuario']          = trim($resul['pagina_web']);
-                $data_entity['biografia_usuario']           = "No Registra Información"; //user bio
+                $data_entity['biografia_usuario']           = "Sin Registro"; //user bio
                 $data_entity['telefono_usuario']            = trim($resul['telefono']);
                 $data_entity['numero_whatsapp']             = trim($resul['celular']);;
 
@@ -166,25 +166,23 @@ class LoadData extends Command
 
                             }else {
 
-                                DB::rollback();
-                                $log['usuario'] = "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
+                                $log['usuario'] = "Usuario con número de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado";
                                 $history[] = [
                                     'correo'        => $data_user['correo_electronico'],
                                     'usuario'       => $log['usuario'],
                                     'entidad'       => '',
                                     'convocatoria'  => ''
                                 ];
-                                continue;
                             }
                         }else{
 
                             //update user
-                            $codigo_usuario = $user->codigo_usuario;
                             $password = str_random(8);
+                            $codigo_usuario = $user->codigo_usuario;
 
-                            CargaUsuarios::update($data_user, $data_require, $codigo_usuario, $password);
+                            $user = CargaUsuarios::update($data_user, $data_require, $user, $password);
+                            $password = $user->password;
                             $log['usuario'] = "Se actualiza el usuario";
-
                         }
 
                         //accept terms
@@ -197,32 +195,25 @@ class LoadData extends Command
                         if (isset($codigo_usuario) && !empty($codigo_usuario)) {
 
                             // Validate Entity
-                            $validate_entity = Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+                            $entity = Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
                             ->where('identificacion_usuario', $data_entity['identificacion_usuario'])
                             ->where('tipo_usuario', Usuario::typeUser('entity'))
                             ->where('usuario_institucion.codigo_institucion', '=', ID_INSTITUTION)
                             ->first();
 
-                            if (!$validate_entity) {
+                            if (!$entity) {
                                 $response = CargaEntidad::store($codigo_usuario, $data_entity, ID_INSTITUTION);
                             }else {
-                                $id_entity = $validate_entity->codigo_usuario;
-                                $response = CargaEntidad::update($id_entity, $data_entity);
+                                $response = CargaEntidad::update($entity, $data_entity, ID_INSTITUTION);
                             }
 
-                            Log::warning($response[1]);
+                            Log::info($response[1]);
                             $log['entidad'] = $response[1];
 
                             $codigo_usuario_entidad = $response[2];
 
                             if (!$response[0]) {
                                 DB::rollback();
-                                $history[] = [
-                                    'correo'        => $data_user['correo_electronico'],
-                                    'usuario'       => $log['usuario'],
-                                    'entidad'       => $log['entidad'],
-                                    'convocatoria'  => ''
-                                ];
                                 continue;
                             }
                         }
@@ -249,9 +240,10 @@ class LoadData extends Command
                                 CargaEncuesta::store($data_for_inscription);
                             }
 
+                            Log::info("Se inscribió a la convocatoria");
                             $log['convocatoria'] = 'Se inscribió a la convocatoria';
                         } else {
-                            $log['convocatoria'] = 'No Se inscribió a la convocatoria por alguna respuesta';
+                            $log['convocatoria'] = 'No se inscribió a la convocatoria, revisar respuestas';
                         }
 
                         //validate responses convocatory for register
@@ -266,10 +258,13 @@ class LoadData extends Command
                             $data_for_evaluation->codigo_asignacion_jurado = $data_for_evaluation_phase->id_assignment_jury;
                             $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
                             $data_for_evaluation->answers_form_evaluation = $evaluation[1];
+                            $data_for_evaluation->id_institution = ID_INSTITUTION;
+
 
                             CargaEvaluacion::update($data_for_evaluation);
 
-                            $log['evaluacion'] = 'Se efectua la evaluación';
+                            Log::info('Se efectua la evaluación por: ' . EMAIL_EVALUATOR);
+                            $log['evaluacion'] = 'Se efectua la evaluación por: ' . EMAIL_EVALUATOR;
                         } else {
                             $log['evaluacion'] = 'No se efectua la evaluación';
                         }
@@ -296,15 +291,15 @@ class LoadData extends Command
                     }
 
                     $history[] = [
-                        'entidad'       => $log['entidad'],
                         'correo'        => $data_user['correo_electronico'],
+                        'entidad'       => $log['entidad'],
                         'usuario'       => $log['usuario'],
                         'convocatoria'  => $log['convocatoria'],
                         'evaluacion'    => $log['evaluacion']
                     ];
             }
 
-            $filename = sprintf('%s_%s.xlsx', 'reporte_cargue usuarios entidades respuestas', date('YmdHms'));
+            $filename = sprintf('%s_%s.xlsx', 'reporte_cargue_datos', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s', ID_INSTITUTION, $filename);
 
 
@@ -348,8 +343,8 @@ class LoadData extends Command
             // Send notification
             $data = [];
             $data['_inst'] = ID_INSTITUTION;
-            $data['_to'] = 'hartuproyecto@gmail.com';
-            $data['to_copy'] = 'administracion@tuproyecto.com';
+            $data['_to'] = 'monica.carrillo@ocaribe.email';
+            $data['to_copy'] = ['administracion@tuproyecto.com', "testertuproyecto@gmail.com"];
             $data['_to_name'] = 'BOLIVAR SIINOVA';
             $data['_subject'] = 'Carga de datos';
             $data['_template'] = 'emails.user.reportnotification';
@@ -669,8 +664,8 @@ class LoadData extends Command
                 array_push($homologate, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con nombre en integrante 11" . "\n");
             }
 
-            if (empty($data_survey[6327][13747][13742])) {
-                $data_survey[6327][13747][13742] = 'Sin Registro';
+            if (empty($data_survey[6327][13746][13742])) {
+                $data_survey[6327][13746][13742] = 'Sin Registro';
                 array_push($homologate, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono en integrante 11" . "\n");
             }
 
