@@ -42,6 +42,7 @@ class CargaEntidad
             $user->telefono_usuario = $data_entity['telefono_usuario'];
             $user->numero_whatsapp = $data_entity['numero_whatsapp'];
             $user->fecha_nacimiento_usuario = $data_entity['fecha_nacimiento_usuario'];
+            $user->pagina_web_usuario = $data_entity['pagina_web_usuario'];
 
             $username = TuProyecto::unwantedCharacters($data_entity['nombre_usuario']);
 
