@@ -112,7 +112,7 @@ class MentoringReport extends Command
 
             //dd($registers);
 
-            $questions = ItemMentoria::itemsEvaluation((int) $institution->codigo_institucion, (int) EvaluacionAsesoria::typeEvaluation('entrepreneur'));
+            $questions = ItemMentoria::itemsEvaluation((int) $institution->codigo_institucion, (int) EvaluacionAsesoria::typeEvaluation('adviser'));
 
             //dd($questions);
 

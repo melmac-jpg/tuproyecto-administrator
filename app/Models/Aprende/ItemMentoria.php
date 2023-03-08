@@ -5,6 +5,8 @@ use Illuminate\Database\Eloquent\Model;
 
 use DB, Input, Auth, Log, Artisan, Config, Validator, Lang, URL, SendEmail, Datatables;
 
+use App\Models\Core\Estado;
+
 class ItemMentoria extends Model {
 	/**
 	 * The database table used by the model.
@@ -22,6 +24,7 @@ class ItemMentoria extends Model {
         $query = ItemMentoria::query();
         $query->where('codigo_institucion', '=', $id_institution);
         $query->where('tipo_item_general_mentoria', '=', $id_type);
+        $query->where('codigo_estado', '=', Estado::getState('active'));
         $query->orderBy('codigo_item_general_mentoria', 'asc');
         $data = $query->get();
         return $data;
