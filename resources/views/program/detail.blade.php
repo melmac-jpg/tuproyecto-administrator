@@ -1792,6 +1792,15 @@
 						</a>
 					</li>
 				<% } %>
+				<li>
+					<a
+						href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.exportar', {'usersurvey': full.codigo_usuario_encuesta})) %>"
+						title="Ver pdf"
+						target="_blank">
+						<i class="fa fa-file-pdf-o"></i>
+						PDF
+					</a>
+				</li>
 			</ul>
 		</div>
 	</script>

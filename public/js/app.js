@@ -20105,6 +20105,9 @@ app || (app = {});
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 915b962e (add pdf a tabla convocatoria ruta emprendimiento)
 * Class EditingView extends of Backbone View
 * @author TuProyecto || Desarrollador : @danielortegon
 * @link http://TuProyecto.com
@@ -20819,8 +20822,11 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD
 =======
 >>>>>>> b78a4aa4 (ajustes selector)
+=======
+>>>>>>> 915b962e (add pdf a tabla convocatoria ruta emprendimiento)
 * Class AssignmentAutoView extends of Backbone View
 * @author TuProyecto || Desarrolladora : @ayn
 * @link http://TuProyecto.com
@@ -23238,6 +23244,7 @@ app || (app = {});
 
 /**
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 * Class EditingView extends of Backbone View
 * @author TuProyecto || Desarrollador : @danielortegon
@@ -23954,6 +23961,8 @@ app || (app = {});
 
 /**
 >>>>>>> b78a4aa4 (ajustes selector)
+=======
+>>>>>>> 915b962e (add pdf a tabla convocatoria ruta emprendimiento)
 * Class EventAttachedDocuments extends of Backbone View
 * @author TuProyecto || Desarrollador : @ayn
 * @link http://TuProyecto.com
