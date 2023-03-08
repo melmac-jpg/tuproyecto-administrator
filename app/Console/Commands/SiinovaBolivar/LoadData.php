@@ -602,13 +602,9 @@ class LoadData extends Command
                 array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con telefono" . "\n");
             }
 
-            if (is_null($data_survey[6322])) {
-                array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con red social" . "\n");
-            } elseif ($data_survey[6322] != 13680) {
-                if (empty($data_survey[6323])) {
-                    $data_survey[6323] = "Sin Registro";
-                    //array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con usuario red social" . "\n");
-                }
+            if (empty($data_survey[6323])) {
+                $data_survey[6323] = "Sin Registro";
+                array_push($homologate, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con usuario_red_social" . "\n");
             }
 
             if (is_null($data_survey[6324])) {
