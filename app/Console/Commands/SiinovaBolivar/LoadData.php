@@ -375,7 +375,7 @@ class LoadData extends Command
 
 
                         // Send notification to new user
-                        $data = [];
+                        /* $data = [];
                         $data['_inst'] = ID_INSTITUTION;
                         $data['_to'] = $data_user['correo_electronico'];
                         $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
@@ -383,7 +383,7 @@ class LoadData extends Command
                         $data['_template'] = 'emails.user.restorepassword';
                         $data['_current_password'] = $password;
                         $data['_change_password']  = '/password/email';
-                        SendEmail::notification($data);
+                        SendEmail::notification($data); */
 
                         DB::commit();
 
