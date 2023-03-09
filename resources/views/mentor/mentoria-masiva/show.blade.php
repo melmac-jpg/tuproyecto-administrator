@@ -551,7 +551,6 @@
 					class="form-control"
 					name="mentoring-tracing"
 					maxlength="255"
-					max="255"
 					placeholder="Seguimiento..."
 					required
 					></textarea>

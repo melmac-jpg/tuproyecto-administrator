@@ -733,7 +733,7 @@ app || (app = {});
                             document.getElementById(target.id).reset();
 
                             // recargamos tabla de sesiones
-                            _this.sesionUnicaTabla.ajax.reload();
+                            // _this.sesionUnicaTabla.ajax.reload();
                         })
                         .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
                             const text = 'Contacte con el administrador';
