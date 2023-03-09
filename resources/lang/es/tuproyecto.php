@@ -46,7 +46,8 @@ return [
 		// 'Nos alegra informarte que el Programa de Emprendimiento Compensar te ha asignado la empresa :entity, ya puedes iniciar el proceso de acompañamiento con el(a) empresario(a) :requesting. <br><br> Cualquier inquietud, por favor comunicarse con Maribel Carrión al correo mcarriong@compensar.com'
 	],
 		'processMassive' => [
-			'request' => 'Nos alegra informarte que te hemos asignado las siguientes empresas, ya puedes iniciar el proceso de acompañamiento con los(a) respectivos empresarios(a):'
+			'request' => 'Nos alegra informarte que te hemos asignado las siguientes empresas, ya puedes iniciar el proceso de acompañamiento con los(a) respectivos empresarios(a):',
+			'processAccept' => 'Cordialmente te informamos que tu solicitud realizada al mentor :requesting ha sido aceptada para iniciar el proceso de acompañamiento.',
 		],
 		'event' => [
 			'description' => 'Espacio disponible sesión de mentoría.'

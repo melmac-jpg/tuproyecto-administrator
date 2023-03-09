@@ -143,18 +143,16 @@ class MentoriaMasivaController extends Controller
                     //guarda codigo_asesoria de asesorias creadas
                     $codigos_asesorias[] = $asesoria->codigo_asesoria;
 
-                    // Send notification
-                    // $data = [];
-                    // $data['_template'] = 'emails.mentoring.requestprocess';
-                    // $data['_inst'] = session('institution')->codigo_institucion;
-                    // $data['_subject'] = transtp('mentoring.subjectApplicationProcess');
-                    // $data['_to'] = $user_mentoring->correo_electronico;
-                    // $data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
-                    // $data['_url_action'] = sprintf("/%s/%s", 'mentoria/preguntas/aceptar', TuProyecto::encryptSrcParams([$asesoria->codigo_asesoria]));
-                    // $data['_requesting'] = ucwords(strtolower($user->nombre_usuario));
-                    // $data['_entity'] = ucwords(strtolower($entity->nombre_usuario));
-                    // $data['_desc'] = $asesoria->descripcion_asesoria;
-                    // SendEmail::notification($data);
+                    // Send notification to entrepreneur
+                    $data = [];
+                    $data['_template']  = 'emails.mentoring.acceptadvice';
+                    $data['_inst']      = session('institution')->codigo_institucion;
+                    $data['_subject']   = transtp('mentoring.subjectApplicationProcess');
+                    $data['_to']        = $user->correo_electronico;
+                    $data['_to_name']   = ucwords(strtolower($user->nombre_usuario));
+                    $data['_url_action'] = sprintf("/%s", 'mentoria/mentores/procesos');
+                    $data['_requesting'] = ucwords(strtolower($user_mentoring->nombre_usuario));
+                    SendEmail::notification($data);
 
 
                     activity()
