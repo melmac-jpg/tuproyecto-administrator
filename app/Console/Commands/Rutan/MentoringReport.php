@@ -92,9 +92,9 @@ class MentoringReport extends Command
                 DB::raw("initcap( (CASE emprendedor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN emprendedor.nombre_usuario || ' ' || COALESCE(pemprendedor.primer_apellido_persona, '') || ' ' || COALESCE(pemprendedor.segundo_apellido_persona, '') ELSE emprendedor.nombre_usuario END) ) as nombre_emprendedor"),
                 DB::raw("(CURRENT_DATE - fecha_asesoria ) as dias")
             );
-            $query->join('aprende.asesoria_institucion', function($join) {
+            $query->join('aprende.asesoria_institucion', function($join) use($institution){
                 $join->on('asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
-                    ->where('asesoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+                    ->where('asesoria_institucion.codigo_institucion', '=', $institution->codigo_institucion);
             });
 
             $query->join('core.estado', 'asesoria_institucion.codigo_estado', '=', 'estado.codigo_estado');
