@@ -432,6 +432,30 @@ class MentoriaMasivaController extends Controller
                     // confirmacion de mentoría
                     Evento::confirmMentoring($event);
 
+                    //contact email
+                    // Send notification to entrepreneur
+                    $data = [];
+                    switch (session('institution')->codigo_institucion ) {
+                        case '61':
+                            Log::info('template de ruta n');
+                            $data['_template'] = 'emails.mentoring.confirmrutan';
+					        $contactEmail = 'rutan@rutan.co';
+                            break;
+                        default:
+                            $data['_template'] = 'emails.mentoring.confirm';
+					        $contactEmail = '';
+                            break;
+                    }
+                    $data['_contactEmail'] = $contactEmail;
+			        $data['_subject'] = transtp('mentoring.processMassive.mentorconfirm_subject', ['user' => $mentoriaMasiva->usuario->nombre_usuario]);
+                    $data['_name_user_action'] = $event->usuario->nombre_usuario;
+                    $data['_inst'] = session('institution')->codigo_institucion;
+                    $data['date_start'] = sprintf("%s %s", TuProyecto::dateFormat($event->fecha_evento, "complete"), TuProyecto::timeFormat($event->hora_inicio_evento));
+                    $data['date_end'] = sprintf("%s %s", TuProyecto::dateFormat($event->fecha_fin_evento, "complete"), TuProyecto::timeFormat($event->hora_fin_evento));
+                    $data['_to'] = $asesoria->usuario->correo_electronico;
+                    $data['_to_name'] = $asesoria->usuario->nombre_usuario;
+                    SendEmail::notification($data);
+
                     // Commit Transaction
                     DB::commit();
 

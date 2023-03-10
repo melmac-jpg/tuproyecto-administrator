@@ -500,4 +500,9 @@ class Evento extends BaseModel
     {
         return $this->belongsToMany('App\Models\Core\Tag', 'core.tag_evento', 'codigo_evento', 'codigo_tag');
     }
+
+	public function usuario()
+    {
+        return $this->hasOne('App\Models\Seguridad\Usuario','codigo_usuario','codigo_usuario');
+    }
 }

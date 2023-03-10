@@ -72,6 +72,14 @@ class TuProyecto
     }
   }
 
+  public static function timeFormat($time = NULL)
+  {
+	  if($time === NULL) {
+		  return;
+	  };
+	  return sprintf(date("g:i A", strtotime($time)));
+	}
+
 	public static function getPastYears($data)
 	{
 	    $anios = [];

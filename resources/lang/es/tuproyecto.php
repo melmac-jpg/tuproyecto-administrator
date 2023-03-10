@@ -48,6 +48,7 @@ return [
 		'processMassive' => [
 			'request' => 'Nos alegra informarte que te hemos asignado las siguientes empresas, ya puedes iniciar el proceso de acompañamiento con los(a) respectivos empresarios(a):',
 			'processAccept' => 'Cordialmente te informamos que tu solicitud realizada al mentor :requesting ha sido aceptada para iniciar el proceso de acompañamiento.',
+			'mentorconfirm_subject' => 'Se ha programado una sesión de mentoría con :user .',
 		],
 		'event' => [
 			'description' => 'Espacio disponible sesión de mentoría.'
