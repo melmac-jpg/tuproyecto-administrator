@@ -35,7 +35,7 @@ class LoadUsers extends Command
      *
      * @var string
      */
-    protected $signature = 'prueba:prueba {institution}';
+    protected $signature = 'general:loadusers {institution}';
 
     /**
      * The console command description.
@@ -64,12 +64,17 @@ class LoadUsers extends Command
     {
         Log::info('inicia ');
 
-        $url = 'https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/2023/2/cargue_usuarios_propace.xlsx';
+        $institution = Institucion::find($this->argument('institution'));
+        if(!$institution instanceof Institucion) {
+            throw new \Exception("Error recuperando institucion {$this->argument('institution')}.");
+        }
+
+        $nombre_archivo = 'cargue_usuarios_' . $institution->slug_institucion . '.xlsx';
+        // $url = 'https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/2023/2/cargue_usuarios_propace.xlsx';
         // $var = Storage::disk('s3')->exists($url);
         // $contents = Storage::disk('s3')->get($url);
         $type ='documents';
-
-        $key = sprintf('%s/%d/%d/%s', $type, date('Y'), date('m'), 'cargue_usuarios_propace.xlsx');
+        $key = sprintf('%s/%d/%d/%s', $type, date('Y'), date('m'), $nombre_archivo);
         // $filepath =  sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
         $bucket = 'static.tuproyecto.com';
         $s3 = \AWS::createClient('s3');
@@ -80,14 +85,15 @@ class LoadUsers extends Command
         ]);
 
         try {
-            Storage::disk('local')->put('LogRutaN/prueba.xlsx', $result['Body']);
+            Storage::disk('local')->put('LogRutaN/' . $nombre_archivo, $result['Body']);
         } catch (S3Exception $e) {
             $message = sprintf('%s/', $e->getMessage());
             Log::error($message);
             Log::error('Error al recuperar excel');
         }
 
-        $path = '/storage/app/LogRutaN/prueba.xlsx';
+        $path = '/storage/app/LogRutaN/' . $nombre_archivo;
+
 
         Excel::load($path, function($reader) {
             $results = $reader->get()->toArray();

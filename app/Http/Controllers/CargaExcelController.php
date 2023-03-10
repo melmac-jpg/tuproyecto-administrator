@@ -158,8 +158,8 @@ class CargaExcelController extends Controller {
 
 					if($attached instanceof Adjunto) {
 						//Run Jobs ProcessLoadUsers
-						ProcessLoadUsers::dispatch()->onConnection('database');
-
+						// ProcessLoadUsers::dispatch()->onConnection('database');
+						
 						// Adjunto Usuario
 						$attachedUser->fill($data);
 						$attachedUser->codigo_adjunto = $attached->codigo_adjunto;
@@ -170,12 +170,14 @@ class CargaExcelController extends Controller {
 						$attachedUser->fecha_adjunto_usuario = date('Y-m-d');
 						$attachedUser->hora_adjunto_usuario = date('H:i:s');
 						$attachedUser->save();
-
+						
 						// Prepare response
 						$response = AdjuntoUsuario::buildAttached(AdjuntoUsuario::getDataAttached($attachedUser->codigo_adjunto, $attachedUser->codigo_usuario));
 						$response->success = true;
 
-						$response->msg = 'Has cargado con éxito el documento. Se te enviará un correo con la confirmación.';
+						$this->selectRountine();
+
+						$response->msg = 'Has cargado con éxito la información';
 
 						//Log
 						$user = Usuario::find($codigo_usuario);
@@ -202,6 +204,14 @@ class CargaExcelController extends Controller {
 			return Response::json(['success' => false, 'errors' => $attachedUser->errors]);
 		}
     	abort(404);
+	}
+
+	public function selectRountine() {
+
+		\Artisan::queue('general:loadusers', [
+			// 'user' => \Auth::user()->codigo_usuario,
+      		'institution' => session('institution')->codigo_institucion
+		]);
 	}
 
 
