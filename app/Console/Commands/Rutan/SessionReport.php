@@ -378,7 +378,7 @@ class SessionReport extends Command
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';
-            $data['_subject']  = "Reporte Sesiones";
+            $data['_subject']  = "REPORTE SESIONES";
             $data['_to']       = $user->correo_electronico;
             $data['_to_name']  = ucwords(strtolower($user->nombre_usuario));
             $data['_inst']     = $institution->codigo_institucion;
