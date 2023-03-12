@@ -62,7 +62,7 @@ class LoadUsers extends Command
      */
     public function handle()
     {
-        Log::info('inicia ');
+        Log::info('inicia descarga archivo');
 
         $institution = Institucion::find($this->argument('institution'));
         if(!$institution instanceof Institucion) {
@@ -70,12 +70,10 @@ class LoadUsers extends Command
         }
 
         $nombre_archivo = 'cargue_usuarios_' . $institution->slug_institucion . '.xlsx';
-        // $url = 'https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/2023/2/cargue_usuarios_propace.xlsx';
         // $var = Storage::disk('s3')->exists($url);
         // $contents = Storage::disk('s3')->get($url);
         $type ='documents';
         $key = sprintf('%s/%d/%d/%s', $type, date('Y'), date('m'), $nombre_archivo);
-        // $filepath =  sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
         $bucket = 'static.tuproyecto.com';
         $s3 = \AWS::createClient('s3');
 
@@ -84,27 +82,28 @@ class LoadUsers extends Command
             'Key'    =>  $key,
         ]);
 
+        $ruta_archivo = $institution->slug_institucion . '/' . $nombre_archivo;
         try {
-            Storage::disk('local')->put('LogRutaN/' . $nombre_archivo, $result['Body']);
+            Storage::disk('local')->put($ruta_archivo, $result['Body']);
         } catch (S3Exception $e) {
             $message = sprintf('%s/', $e->getMessage());
             Log::error($message);
             Log::error('Error al recuperar excel');
         }
 
-        $path = '/storage/app/LogRutaN/' . $nombre_archivo;
+        $path = '/storage/app/' . $ruta_archivo;
 
-
-        Excel::load($path, function($reader) {
-            $results = $reader->get()->toArray();
-            foreach($results as $key => $resul){
-                Log::info($resul['entidad']);
+        // lectura del excel descargado
+        // Excel::load($path, function($reader) {
+        //     $results = $reader->get()->toArray();
+        //     foreach($results as $key => $resul){
+        //         Log::info($resul['entidad']);
                 //user data
 
-            }
-        });
+        //     }
+        // });
 
-        \Log::info("Finalizo");
+        \Log::info("Finalizo descarga archivo");
     }
 
     //get id from option

@@ -30,7 +30,7 @@ use App\Jobs\ProcessLoadUsers;
 class CargaExcelController extends Controller {
 
 	/**
-     * Instantiate a new AdjuntoUsuarioController instance.
+     * Instantiate a new CargaExcelController instance.
      */
     public function __construct()
     {
@@ -112,7 +112,7 @@ class CargaExcelController extends Controller {
 								$response = new stdClass();
 								DB::rollback();
 								$errmsg = "No se puede volver a cargar este documento";
-								Log::error(sprintf('%s:%s', 'AdjuntoUsuarioController:store', $errmsg ));
+								Log::error(sprintf('%s:%s', 'CargaExcelController:store', $errmsg ));
 								return Response::json(['success' => false, 'msg' =>  $errmsg,'errors' => $errmsg]);
 					}
 
@@ -157,9 +157,6 @@ class CargaExcelController extends Controller {
 
 
 					if($attached instanceof Adjunto) {
-						//Run Jobs ProcessLoadUsers
-						// ProcessLoadUsers::dispatch()->onConnection('database');
-						
 						// Adjunto Usuario
 						$attachedUser->fill($data);
 						$attachedUser->codigo_adjunto = $attached->codigo_adjunto;
@@ -175,6 +172,7 @@ class CargaExcelController extends Controller {
 						$response = AdjuntoUsuario::buildAttached(AdjuntoUsuario::getDataAttached($attachedUser->codigo_adjunto, $attachedUser->codigo_usuario));
 						$response->success = true;
 
+						//seleccionamos rutina
 						$this->selectRountine();
 
 						$response->msg = 'Has cargado con éxito la información';
@@ -197,7 +195,7 @@ class CargaExcelController extends Controller {
 					return Response::json(['success' => false, 'errors' => trans('app.exception')]);
 				}catch(\Exception $e){
 					DB::rollback();
-					Log::error(sprintf('%s:%s', 'AdjuntoUsuarioController:store', $e->getMessage()));
+					Log::error(sprintf('%s:%s', 'CargaExcelController:store', $e->getMessage()));
 					return Response::json(['success' => false, 'errors' => trans('app.exception')]);
 				}
 			}
@@ -206,12 +204,43 @@ class CargaExcelController extends Controller {
     	abort(404);
 	}
 
+	/**
+	 * permite seleccionar rutina
+	 */
 	public function selectRountine() {
 
+		//descargamos excel en esta rutina, esta pensada para cargar datos desde alli,
+		//aun no esta completada
 		\Artisan::queue('general:loadusers', [
-			// 'user' => \Auth::user()->codigo_usuario,
-      		'institution' => session('institution')->codigo_institucion
-		]);
+						// 'user' => \Auth::user()->codigo_usuario,
+						'institution' => session('institution')->codigo_institucion
+					]);
+
+
+		$nombre_archivo = 'cargue_usuarios_' . session('institution')->slug_institucion . '.xlsx';
+		$ruta_archivo = session('institution')->slug_institucion . '/' . $nombre_archivo;
+		$path_archivo = '/storage/app/' . $ruta_archivo;
+		Log::info($path_archivo);
+
+		//seleccionamos rutina por institucion, por ahora será asi
+		switch (session('institution')->codigo_institucion) {
+			case 75:
+				\Artisan::queue('propace:loadusers', [
+					'path_archivo' => $path_archivo
+				]);
+				break;
+			case 51:
+				\Artisan::queue('innpulsa:load_users_entitys', [
+					'path_archivo' => $path_archivo
+				]);
+				break;
+			case 30:
+				\Artisan::queue('compensar:loadusers', [
+					'path_archivo' => $path_archivo
+				]);
+				break;
+		}
+
 	}
 
 
