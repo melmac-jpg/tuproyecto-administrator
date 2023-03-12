@@ -217,7 +217,7 @@ app || (app = {});
             var _this = this,
                 id = $(e.currentTarget).data('id');
             var data = {
-                id,
+                id: id,
             }
 
             _this = this;
