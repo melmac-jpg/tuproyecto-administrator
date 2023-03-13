@@ -127,4 +127,11 @@ return [
 		'add'		=> 'Se agregó archivo de asistencia al evento <strong>:event</strong>',
 		'delete' 	=> 'Se ha eliminado un archivo de asistencia del evento <strong>:event</strong>'
 	],
+	'cargaexcel' => [
+		'usuarios'		=> [
+			'add'		=> 'Se agregó archivo para Carga de Usuarios',
+			'delete' 	=> 'Se ha eliminado archivo para Carga de Usuarios',
+		],
+		// 'delete' 	=> 'Se ha eliminado un archivo de asistencia del evento <strong>:event</strong>'
+	],
 ];

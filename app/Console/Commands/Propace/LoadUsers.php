@@ -22,7 +22,7 @@ class LoadUsers extends Command
      *
      * @var string
      */
-    protected $signature = 'propace:loadusers';
+    protected $signature = 'propace:loadusers {path_archivo}';
 
     /**
      * The console command description.
@@ -49,7 +49,11 @@ class LoadUsers extends Command
     public function handle()
     {
         $history = array();
-        Excel::load('users_propace.xlsx', function($reader) use($history) {
+
+        $path_archivo = $this->argument('path_archivo');
+        // $path_archivo = 'users_propace.xlsx';
+
+        Excel::load($path_archivo, function($reader) use($history) {
             $results = $reader->get()->toArray();
             foreach($results as $resul){
 
