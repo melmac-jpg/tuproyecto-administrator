@@ -82,6 +82,7 @@ app || (app = {});
          */
         selectedMentor: function (e) {
             e.preventDefault();
+            e.stopImmediatePropagation();
             var data =  window.Misc.formToJson(e.currentTarget);
             $.extend( data, this.parameters);
 
@@ -217,7 +218,7 @@ app || (app = {});
             var _this = this,
                 id = $(e.currentTarget).data('id');
             var data = {
-                id,
+                id: id,
             }
 
             _this = this;

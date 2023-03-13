@@ -14,6 +14,8 @@ class SendEmail {
 	 */
     public static function notification($data)
     {
+		Log::info('Log_7 Validando parametros del correo');
+
 		// Validate params mail
 		if(!isset($data['_template']) || trim($data['_template']) == '') {
 			throw new \Exception('SendEmail Can not be empty _template');
@@ -35,6 +37,7 @@ class SendEmail {
 		if(!$institution instanceof Institucion) {
 			throw new \Exception('SendEmail Can not be defined institution');
 		}
+		Log::info('Log_8 fin validación parametros del correo');
 
 		$data['_inst_color'] = $institution->color();
 		$data['_inst_name'] = $institution->nombre_institucion;
@@ -44,7 +47,6 @@ class SendEmail {
 		// Meta tags
 		$meta_tags = $institution->metatags();
 		$data['_inst_url'] = $institution->url_institucion ? $institution->url_institucion : config('tuproyecto.url');
-
 		Mail::send($data['_template'], $data, function($message) use($data, $institution) {
  			$message->from(($institution->correo_envio_notificaciones ? $institution->correo_envio_notificaciones : config('tuproyecto.noreply')), $data['_inst_name']);
  			$message->subject($data['_subject']);
@@ -65,6 +67,7 @@ class SendEmail {
         		}
         	}
 		});
+		Log::info('Log_9 envia correo');
 	}
 
 }

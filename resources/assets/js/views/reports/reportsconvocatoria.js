@@ -102,6 +102,8 @@ app || (app = {});
         },
 
         export_report: function(e) {
+            console.log('Backbone metodo export_report');
+
             e.preventDefault();
             var current_id = e.target.id;
             window.Misc.setSpinner( '#'+current_id );
@@ -111,6 +113,7 @@ app || (app = {});
             if( this.acceptConfirm instanceof Backbone.View ) {
                 this.acceptConfirm.stopListening();
                 this.acceptConfirm.undelegateEvents();
+                console.log('Backbone if export_report');
             }
             var data = window.Misc.formToJson( e.target )
 
@@ -141,7 +144,7 @@ app || (app = {});
                                 _.extend( _this.configAlert, config );
                         
                                 window.Misc.showAlertBox( _this.configAlert );
-                 
+                                console.log('Backbone success');
                             },
                             error: function ( XMLHttpRequest, textStatus, errorThrown ) {
         
@@ -156,6 +159,7 @@ app || (app = {});
                                 _.extend( _this.configAlert, config );
                         
                                 window.Misc.showAlertBox( _this.configAlert );
+                                console.log('Backbone error');
                             }
         
                         });

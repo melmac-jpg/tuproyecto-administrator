@@ -246,6 +246,7 @@ app || (app = {});
          */
         addMentorships: function(e){
             e.preventDefault();
+            e.stopImmediatePropagation();
             _this = this;
 
             //alerta para cuando no ha seleccionado mentor o entidad

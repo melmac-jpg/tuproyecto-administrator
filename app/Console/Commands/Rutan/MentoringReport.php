@@ -55,6 +55,8 @@ class MentoringReport extends Command
      */
     public function handle()
     {
+      Log::info('Log_3.1 Iniciando consulta reporte sesiones');
+
         $evaluation = 28; //Evaluation of Ruta N
 
         try {
@@ -92,9 +94,9 @@ class MentoringReport extends Command
                 DB::raw("initcap( (CASE emprendedor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN emprendedor.nombre_usuario || ' ' || COALESCE(pemprendedor.primer_apellido_persona, '') || ' ' || COALESCE(pemprendedor.segundo_apellido_persona, '') ELSE emprendedor.nombre_usuario END) ) as nombre_emprendedor"),
                 DB::raw("(CURRENT_DATE - fecha_asesoria ) as dias")
             );
-            $query->join('aprende.asesoria_institucion', function($join) {
+            $query->join('aprende.asesoria_institucion', function($join) use($institution){
                 $join->on('asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
-                    ->where('asesoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+                    ->where('asesoria_institucion.codigo_institucion', '=', $institution->codigo_institucion);
             });
 
             $query->join('core.estado', 'asesoria_institucion.codigo_estado', '=', 'estado.codigo_estado');
@@ -120,6 +122,8 @@ class MentoringReport extends Command
             //dd($registers);
 
             $questions = ItemMentoria::itemsEvaluation((int) $institution->codigo_institucion, (int) EvaluacionAsesoria::typeEvaluation('adviser'));
+
+            Log::info('Log_4.1 finaliza consulta acompaniamientos,creando encabezados');
 
             // Prepare header
             $header = [];
@@ -148,7 +152,7 @@ class MentoringReport extends Command
 
             foreach ($registers as $register)
             {
-                $answers = MentoringReport::accompanyingEvaluation ( (int) $register->codigo_asesoria);
+                $answers = $this->accompanyingEvaluation((int) $register->codigo_asesoria);
 
                 //dd($program->codigo_convocatoria . "-" . $institution->codigo_institucion . "-". $register->codigo_asesoria);
                 $phase = $this->getPhase($program->codigo_convocatoria, $institution->codigo_institucion, $register->codigo_asesoria, $register->id_entity);
@@ -201,6 +205,8 @@ class MentoringReport extends Command
 
             \Log::info("Fin Consulta \n");
             // Prepare file
+            Log::info('Log_5.1 creando ruta del excel acompaniamientos');
+
             $filename = sprintf('%s_%s_%s_%s.xlsx', 'accompaniments', '_general', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
@@ -226,6 +232,7 @@ class MentoringReport extends Command
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
             \Log::info("Cargo excel \n");
             // Send mail
+            Log::info('Log_6.1 creacion excel, preparando correo');
             $data = [];
             $data['_template'] = 'emails.report';
             $data['_subject'] = "REPORTE EVALUACIÓN ACOMPAÑAMIENTOS";
@@ -243,7 +250,7 @@ class MentoringReport extends Command
         }
     }
 
-    private static function accompanyingEvaluation(int $id_advisory, int $id_type = 2, int $id_institution = 61)
+    private function accompanyingEvaluation(int $id_advisory, int $id_type = 2, int $id_institution = 61)
 	{
 
         //dd($id_advisory . '-' . $id_type . "-" . $id_institution);
@@ -259,7 +266,7 @@ class MentoringReport extends Command
         return $data;
     }
 
-    private static function getPhase(int $id_announcement = 634, int $id_institution = 61, int $id_mentoring, int $id_entity)
+    private function getPhase(int $id_announcement = 634, int $id_institution = 61, int $id_mentoring, int $id_entity)
 	{
         //dd($id_announcement."-".$id_institution."-".$id_mentoring.'-'.$id_entity);
         $query = ConvocatoriaMentoria::query();

@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
-use Log;
+use Artisan,Log;
 use App\Models\Seguridad\Usuario, App\Models\Core\Convocatoria;
 
 class ReporteConvocatoriaController extends Controller
@@ -39,6 +39,8 @@ class ReporteConvocatoriaController extends Controller
 	 */
 	public function store(Request $request)
 	{
+
+		Log::info('Log _1 reportes (btn)');
 		switch ($request->id_report) {
 			case '209':
 				\Artisan::queue('reports:convocatoriarutan', [
@@ -64,6 +66,7 @@ class ReporteConvocatoriaController extends Controller
 			break;
 			//mentoring report
 			case 'Mentorias':
+				Log::info('Log_2.1 rutina reporte acompaniamientos');
 				\Artisan::queue('reports:acompaniamientos', [
 					'user' => \Auth::user()->codigo_usuario,
 					'institution' => session('institution')->codigo_institucion,
@@ -72,9 +75,18 @@ class ReporteConvocatoriaController extends Controller
 			break;
 			//session report
 			case 'Sessions_rutan':
-				\Artisan::queue('report:sessions_rutan', [
+				Log::info('Log_2.2 rutina reporte sesiones');
+				Log::info('codigo_usuario: '. \Auth::user()->codigo_usuario);
+				Log::info('codigo_institucion: '. session('institution')->codigo_institucion);
+				/* \Artisan::queue('report:sessions_rutan', [
 					'user' => \Auth::user()->codigo_usuario,
 					'institution' => session('institution')->codigo_institucion,
+					'program' => 634
+					]); */
+
+				Artisan::queue('report:sessions_rutan', [
+					'user' => \Auth::user()->codigo_usuario,
+					'institution' => 61,
 					'program' => 634
 					]);
 			break;

@@ -114,6 +114,15 @@ app || (app = {});
                 fnRowCallback: function( row, data ) {
                 }
             });
+
+            // Instance of Documents para carga de usuarios
+			this.uploadUsersDocuments = new app.UploadUsersDocuments({
+				el: this.$('#wrap-documents'),
+				//model: this.modelo,
+				parameters: {
+					//
+				}
+			});
         },
 
         search: function(e) {

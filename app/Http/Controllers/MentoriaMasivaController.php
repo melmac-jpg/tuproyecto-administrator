@@ -17,7 +17,9 @@ use App\Models\Core\TemaMentoria,
     App\Models\Core\EventoInstitucion,
     App\Models\Core\TemaPrincipalEvento,
     App\Models\Core\SesionMasiva,
-    App\Models\Aprende\TareaMentoria;
+    App\Models\Aprende\TareaMentoria,
+    App\Models\Core\Convocatoria,
+	App\Models\Core\RegistroFaseUsuario;
 
 
 class MentoriaMasivaController extends Controller
@@ -83,7 +85,8 @@ class MentoriaMasivaController extends Controller
                 abort(404);
             }
 
-
+            //inicializacion de variable
+            $msg = '';
             // validation if mentor have mentoring active with the same project
             $validationMentoring = Asesoria::join('aprende.asesoria_institucion', 'asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
                 ->where('asesoria_institucion.codigo_institucion', session('institution')->codigo_institucion)
@@ -94,7 +97,18 @@ class MentoriaMasivaController extends Controller
 
             if($validationMentoring instanceof Asesoria){
                 // return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
+                $msg = 'El/Los proyecto(s) seleccionado(s) ya tienen asesoría(s) activa(s) con el mentor';
                 array_push($history, "- El mentor $user_mentoring->nombre_usuario ya tiene una asesoría activa con el proyecto $entity->nombre_usuario." . "\n");
+                continue;
+            }
+
+            //validar si la entidad está registrada en la convocatoria
+            $program = Convocatoria::find(634);
+            $registroFaseUsuario = RegistroFaseUsuario::getProgramEntity($program, ['codigo_usuario' => $entiti['codigo_usuario']]);
+            if(!$registroFaseUsuario instanceof RegistroFaseUsuario){
+                // return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
+                $msg = "El proyecto $entity->nombre_usuario no está registrado en la convocatoria Ruta del Emprendimiento.";
+                array_push($history, "- " . $msg . "\n");
                 continue;
             }
 
@@ -194,7 +208,7 @@ class MentoriaMasivaController extends Controller
             }
         }
 
-        $response = [ 'success' => false, 'errors' => 'Los proyectos seleccionados ya tienen asesorías activas con el mentor'];
+        $response = [ 'success' => false, 'errors' => $msg];
 
         //si por lo menos un proyecto no tiene asesoría activa entonces
         //su codigo_asesoria se guardará en codigos_asesorias
@@ -216,6 +230,7 @@ class MentoriaMasivaController extends Controller
             $data['_inst'] = session('institution')->codigo_institucion;
             $data['_subject'] = transtp('mentoring.subjectApplicationProcess');
             $data['_to'] = $user_mentoring->correo_electronico;
+            $data['to_copy'] = ['administracion@tuproyecto.com', 'juan.tabares@rutanmedellin.org'];
             $data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
             $data['_history'] = $history;
             SendEmail::notification($data);

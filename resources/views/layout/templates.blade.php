@@ -3,6 +3,115 @@
 	<span>Mostrando registros del <%- from %> al <%- to %> de un total de <%- totalRecords %> registros</span>
 </script>
 
+	{{-- Template attachments file excel uploader --}}
+<script type="text/template" id="qq-attachments-uploadexcel-template">
+	<div class="qq-uploader-selector qq-uploader qq-uploader-attachments" qq-drop-area-text="Documentos">
+		<div
+		class="row"
+		style="justify-content: center;"
+		>
+		<div class="clases borradas">
+			<div id="button-upload" class="qq-upload-button-selector qq-upload-btn-file btn btn-success btn-block">
+			<div>Selecciona tu archivo</div>
+			</div>
+		</div>
+		</div>
+		<div id="bar-progress" class="qq-total-progress-bar-container-selector qq-total-progress-bar-container">
+		<div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="qq-total-progress-bar-selector qq-progress-bar qq-total-progress-bar"></div>
+		</div>
+		<div class="qq-upload-drop-area-selector qq-upload-drop-area" qq-hide-dropzone>
+		<span class="qq-upload-drop-area-text-selector"></span>
+		</div>
+		<span class="qq-drop-processing-selector qq-drop-processing">
+		<span>Processing dropped files...</span>
+		<span class="qq-drop-processing-spinner-selector qq-drop-processing-spinner"></span>
+		</span>
+		<div class="content-list-attachments scroll-general-v">
+		<ul
+			class="qq-upload-list-selector qq-upload-list-attachments"
+			aria-live="polite"
+			aria-relevant="additions removals"
+			style="list-style: none;padding: 0;"
+		>
+			<li
+			style="padding: 5px;
+					border-style: dotted;
+					border-width: 1px;"
+			>
+			<div class="qq-progress-bar-container-selector">
+				<div
+				role="progressbar"
+				aria-valuenow="0"
+				aria-valuemin="0"
+				aria-valuemax="100"
+				class="qq-progress-bar-selector qq-progress-bar"
+				>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-md-6 columns">
+				<span class="qq-upload-spinner-selector qq-upload-spinner-circle"></span>
+				<img class="qq-thumbnail-selector" qq-max-size="50" qq-server-scale>
+				<a class="preview-link" target="_blank">
+					<span class="qq-upload-file-selector qq-upload-file"></span>
+				</a>
+				<span class="qq-upload-size-selector qq-upload-size"></span>
+
+				<span class="qq-edit-filename-icon-selector qq-edit-filename-icon" aria-label="Edit filename"></span>
+				<input class="qq-edit-filename-selector qq-edit-filename" tabindex="0" type="text">
+				<button class="qq-btn qq-upload-cancel-selector qq-upload-cancel">Cancelar</button>
+				<button class="qq-btn qq-upload-retry-selector qq-upload-retry">Procesar de nuevo</button>
+				<button id="clean-upload" class="qq-btn qq-upload-delete-selector qq-upload-delete">Borrar</button>
+				<span role="status" class="qq-upload-status-text-selector qq-upload-status-text"></span>
+				</div>
+				<div class="col-md-6 columns">
+				<div
+					class="row"
+					style="font-size: 10px;"
+				>
+					<div class="col-xs-12  col-sm-4 col-md-6">
+						<label class="label-codigo-documento dark-text" for="codigo_documento">
+							Documento
+						</label>
+						<select
+							name="codigo_documento"
+							id="codigo_documento"
+							class="browser-default valid  form-control parsley-success"
+							required
+							data-placeholder="Tipo"
+							placeholder="Tipo">
+							<option
+								value="17">
+								Excel carga usuarios
+							</option>
+						</select>
+					</div>
+					<div class="col-xs-12  col-sm-4 col-md-6">
+						<label class="label-codigo_privacidad dark-text"  for="codigo_privacidad_contenido">
+							Privacidad
+						</label>
+						<select
+							name="codigo_privacidad_contenido"
+							id="codigo_privacidad_contenido"
+							class="browser-default valid form-control parsley-success"
+							required
+							data-placeholder="Privacidad"
+							placeholder="Privacidad">
+							<option
+							value="1">
+							Solo yo
+							</option>
+						</select>
+					</div>
+				</div>
+				</div>
+			</div>
+			</li>
+		</ul>
+		</div>
+	</div>
+</script>
+
 {{-- Pagination template --}}
 <script type="text/template" id="pagination-tpl">
 	<li class="arrow prev-page">

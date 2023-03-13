@@ -263,6 +263,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('proyecto', 'AdjuntoProyectoController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('evento', 'AdjuntoEventoController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('cursos', 'AdjuntoCursosController', ['only' => ['index', 'store', 'update', 'destroy']]);
+		Route::resource('uploadexcel', 'CargaExcelController', ['only' => ['index', 'store', 'update', 'destroy']]);
 	});
 	Route::resource('adjuntos', 'AdjuntoConvocatoriaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 

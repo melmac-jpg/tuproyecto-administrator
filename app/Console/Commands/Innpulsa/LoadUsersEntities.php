@@ -31,7 +31,7 @@ class LoadUsersEntities extends Command
      *
      * @var string
      */
-    protected $signature = 'innpulsa:load_users_entitys';
+    protected $signature = 'innpulsa:load_users_entitys {path_archivo}';
 
     /**
      * The console command description.
@@ -66,7 +66,11 @@ class LoadUsersEntities extends Command
         define("ID_ROL_USER", 3);
 
         $history = array();
-        Excel::load('users_entity_innpulsa.xlsx', function($reader) use($history) {
+
+        $path_archivo = $this->argument('path_archivo');
+        // $path_archivo = 'users_entity_innpulsa.xlsx';
+
+        Excel::load($path_archivo, function($reader) use($history) {
             $results = $reader->get()->toArray();
             //Valicación de datos
             $this->validateData($results);
