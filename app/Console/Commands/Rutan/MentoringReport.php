@@ -152,7 +152,7 @@ class MentoringReport extends Command
 
             foreach ($registers as $register)
             {
-                $answers = MentoringReport::accompanyingEvaluation ( (int) $register->codigo_asesoria);
+                $answers = $this->accompanyingEvaluation((int) $register->codigo_asesoria);
 
                 //dd($program->codigo_convocatoria . "-" . $institution->codigo_institucion . "-". $register->codigo_asesoria);
                 $phase = $this->getPhase($program->codigo_convocatoria, $institution->codigo_institucion, $register->codigo_asesoria, $register->id_entity);
@@ -250,7 +250,7 @@ class MentoringReport extends Command
         }
     }
 
-    private static function accompanyingEvaluation(int $id_advisory, int $id_type = 2, int $id_institution = 61)
+    private function accompanyingEvaluation(int $id_advisory, int $id_type = 2, int $id_institution = 61)
 	{
 
         //dd($id_advisory . '-' . $id_type . "-" . $id_institution);
@@ -266,7 +266,7 @@ class MentoringReport extends Command
         return $data;
     }
 
-    private static function getPhase(int $id_announcement = 634, int $id_institution = 61, int $id_mentoring, int $id_entity)
+    private function getPhase(int $id_announcement = 634, int $id_institution = 61, int $id_mentoring, int $id_entity)
 	{
         //dd($id_announcement."-".$id_institution."-".$id_mentoring.'-'.$id_entity);
         $query = ConvocatoriaMentoria::query();
