@@ -343,6 +343,12 @@ app || (app = {});
 				'codigo_privacidad_contenido': $itemFile.find('select[name="codigo_privacidad_contenido"]').val()
 			};
 
+            window.Misc.showAlertBox({
+                text: 'Espera mientras se cargan los datos...',
+                type: 'info',
+                closeTime: 3000
+            });
+
 			this.$uploaderFile.fineUploader('setParams', params, id);
 		},
 
