@@ -3140,7 +3140,7 @@ Transport.prototype.onClose = function () {
  * Module dependencies
  */
 
-var XMLHttpRequest = require('./xmlhttprequest');
+var XMLHttpRequest = require('xmlhttprequest-ssl');
 var XHR = require('./polling-xhr');
 var JSONP = require('./polling-jsonp');
 var websocket = require('./websocket');
@@ -3190,7 +3190,7 @@ function polling (opts) {
   }
 }
 
-},{"./polling-jsonp":17,"./polling-xhr":18,"./websocket":20,"./xmlhttprequest":21}],17:[function(require,module,exports){
+},{"./polling-jsonp":17,"./polling-xhr":18,"./websocket":20,"xmlhttprequest-ssl":21}],17:[function(require,module,exports){
 /**
  * Module requirements.
  */
@@ -3429,7 +3429,7 @@ JSONPPolling.prototype.doWrite = function (data, fn) {
  * Module requirements.
  */
 
-var XMLHttpRequest = require('./xmlhttprequest');
+var XMLHttpRequest = require('xmlhttprequest-ssl');
 var Polling = require('./polling');
 var Emitter = require('component-emitter');
 var inherit = require('component-inherit');
@@ -3842,7 +3842,7 @@ function unloadHandler () {
   }
 }
 
-},{"../globalThis":12,"./polling":19,"./xmlhttprequest":21,"component-emitter":10,"component-inherit":11,"debug":22}],19:[function(require,module,exports){
+},{"../globalThis":12,"./polling":19,"component-emitter":10,"component-inherit":11,"debug":22,"xmlhttprequest-ssl":21}],19:[function(require,module,exports){
 /**
  * Module dependencies.
  */
@@ -3865,7 +3865,7 @@ module.exports = Polling;
  */
 
 var hasXHR2 = (function () {
-  var XMLHttpRequest = require('./xmlhttprequest');
+  var XMLHttpRequest = require('xmlhttprequest-ssl');
   var xhr = new XMLHttpRequest({ xdomain: false });
   return null != xhr.responseType;
 })();
@@ -4089,7 +4089,7 @@ Polling.prototype.uri = function () {
   return schema + '://' + (ipv6 ? '[' + this.hostname + ']' : this.hostname) + port + this.path + query;
 };
 
-},{"../transport":15,"./xmlhttprequest":21,"component-inherit":11,"debug":22,"engine.io-parser":25,"parseqs":34,"yeast":53}],20:[function(require,module,exports){
+},{"../transport":15,"component-inherit":11,"debug":22,"engine.io-parser":25,"parseqs":34,"xmlhttprequest-ssl":21,"yeast":53}],20:[function(require,module,exports){
 (function (Buffer){
 /**
  * Module dependencies.
@@ -4396,7 +4396,7 @@ WS.prototype.check = function () {
 // browser shim for xmlhttprequest module
 
 var hasCORS = require('has-cors');
-var globalThis = require('../globalThis');
+var globalThis = require('./globalThis');
 
 module.exports = function (opts) {
   var xdomain = opts.xdomain;
@@ -4432,7 +4432,7 @@ module.exports = function (opts) {
   }
 };
 
-},{"../globalThis":12,"has-cors":30}],22:[function(require,module,exports){
+},{"./globalThis":12,"has-cors":30}],22:[function(require,module,exports){
 (function (process){
 /**
  * This is the web browser implementation of `debug()`.
@@ -7377,8 +7377,8 @@ Socket.prototype.onack = function (packet) {
 Socket.prototype.onconnect = function () {
   this.connected = true;
   this.disconnected = false;
-  this.emitBuffered();
   this.emit('connect');
+  this.emitBuffered();
 };
 
 /**
@@ -7638,16 +7638,8 @@ exports.reconstructPacket = function(packet, buffers) {
 function _reconstructPacket(data, buffers) {
   if (!data) return data;
 
-  if (data && data._placeholder === true) {
-    var isIndexValid =
-      typeof data.num === "number" &&
-      data.num >= 0 &&
-      data.num < buffers.length;
-    if (isIndexValid) {
-      return buffers[data.num]; // appropriate buffer (should be natural order anyway)
-    } else {
-      throw new Error("illegal attachments");
-    }
+  if (data && data._placeholder) {
+    return buffers[data.num]; // appropriate buffer (should be natural order anyway)
   } else if (isArray(data)) {
     for (var i = 0; i < data.length; i++) {
       data[i] = _reconstructPacket(data[i], buffers);
@@ -7958,9 +7950,6 @@ Emitter(Decoder.prototype);
 Decoder.prototype.add = function(obj) {
   var packet;
   if (typeof obj === 'string') {
-    if (this.reconstructor) {
-      throw new Error("got plaintext data when reconstructing a packet");
-    }
     packet = decodeString(obj);
     if (exports.BINARY_EVENT === packet.type || exports.BINARY_ACK === packet.type) { // binary packet's json
       this.reconstructor = new BinaryReconstructor(packet);
