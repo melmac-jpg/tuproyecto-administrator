@@ -39,6 +39,8 @@ class ReporteConvocatoriaController extends Controller
 	 */
 	public function store(Request $request)
 	{
+
+		Log::info('Log _1 reportes (btn)');
 		switch ($request->id_report) {
 			case '209':
 				\Artisan::queue('reports:convocatoriarutan', [
@@ -64,6 +66,7 @@ class ReporteConvocatoriaController extends Controller
 			break;
 			//mentoring report
 			case 'Mentorias':
+				Log::info('Log_2.1 rutina reporte acompaniamientos');
 				\Artisan::queue('reports:acompaniamientos', [
 					'user' => \Auth::user()->codigo_usuario,
 					'institution' => session('institution')->codigo_institucion,
@@ -72,6 +75,7 @@ class ReporteConvocatoriaController extends Controller
 			break;
 			//session report
 			case 'Sessions_rutan':
+				Log::info('Log_2.2 rutina reporte sesiones');
 				\Artisan::queue('report:sessions_rutan', [
 					'user' => \Auth::user()->codigo_usuario,
 					'institution' => session('institution')->codigo_institucion,

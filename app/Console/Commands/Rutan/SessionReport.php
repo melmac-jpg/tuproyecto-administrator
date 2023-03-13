@@ -56,6 +56,7 @@ class SessionReport extends Command
     public function handle()
     {
 
+      Log::info('Log_3.2 Iniciando consulta reporte sesiones');
       try {
             $header = $data = [];
 
@@ -166,6 +167,8 @@ class SessionReport extends Command
             $query->orderBy('mentoria.codigo_mentoria', 'DESC');
 
             $data_query = $query->get();
+
+            Log::info('Log_4.2 finaliza consulta sesiones,creando encabezados');
 
             // Prepare header
             $header = [];
@@ -350,6 +353,7 @@ class SessionReport extends Command
             \Log::info("Fin Consulta \n");
 
             // Prepare file
+            Log::info('Log_5.2 creando ruta del excel acompaniamientos');
             $filename = sprintf('%s_%s_%s_%s.xlsx', 'sessions', '_general', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
@@ -376,6 +380,7 @@ class SessionReport extends Command
             \Log::info("Excel saved \n");
 
             // Send mail
+            Log::info('Log_6.2 creacion excel, preparando correo');
             $data = [];
             $data['_template'] = 'emails.report';
             $data['_subject']  = "REPORTE SESIONES";
