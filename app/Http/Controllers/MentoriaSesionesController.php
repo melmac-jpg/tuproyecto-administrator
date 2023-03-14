@@ -128,6 +128,7 @@ class MentoriaSesionesController extends Controller
         $sesion_masiva->join('aprende.mentoria', 'sesiones_masivas.codigo_sesion_masiva', '=', 'mentoria.codigo_sesion_masiva');
         $sesion_masiva->where('sesiones_masivas.codigo_mentoria_masiva', $codigo_mentoria_masiva);
         $sesion_masiva->where('sesiones_masivas.codigo_sesion_masiva', $codigo_sesion_masiva);
+        $sesion_masiva->where('mentoria.codigo_estado', 8);
 
         if (isset($array_sesiones)) {
             $sesion_masiva->whereIn('mentoria.codigo_mentoria', $array_sesiones);

@@ -165,7 +165,7 @@ app || (app = {});
                         targets: 0,
                         // width: '8%',
                         render: function ( data, type, full, row ) {
-                                _this.$codigo_sesion_masiva = full.codigo_sesion_masiva;
+                                // _this.$codigo_sesion_masiva = full.codigo_sesion_masiva;
                                     return '<input type="button" class="select_session"' + 'value="'+full.codigo_sesion_masiva+ '" title="Ver sesión masiva">';
                                 }
                     },
@@ -733,7 +733,7 @@ app || (app = {});
                             document.getElementById(target.id).reset();
 
                             // recargamos tabla de sesiones
-                            // _this.sesionUnicaTabla.ajax.reload();
+                            _this.onReloadSesionUnicaTabla(route);
                         })
                         .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
                             const text = 'Contacte con el administrador';
@@ -766,7 +766,10 @@ app || (app = {});
             // e.stopImmediatePropagation();
             if (e.target.value == null) return;
 
-            this.$searchIdSession  = e.target.value;
+            this.$searchIdSession = this.$codigo_sesion_masiva = e.target.value;
+
+            this.$array_sesiones = [];
+            this.$count_desarrollo = 0;
 
             this.sesionUnicaTabla.ajax.reload();
 
@@ -838,6 +841,25 @@ app || (app = {});
             window.history.back();
         },
 
+        /**
+         * @param {string} route
+         * @return {void} void
+         */
+        onReloadSesionUnicaTabla: function (route) {
+
+            if (
+                route === 'mentorias.finalizar'
+                || route === 'mentorias.cancelar'
+            ) {
+                // recargamos tabla de sesiones
+                this.sesionUnicaTabla.ajax.reload();
+
+                this.$array_sesiones = [];
+                this.$count_desarrollo = 0;
+            }
+
+            return;
+        },
     });
 
 })(jQuery, this, this.document);
