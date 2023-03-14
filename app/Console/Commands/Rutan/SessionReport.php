@@ -120,7 +120,7 @@ class SessionReport extends Command
                 'mentoria.fecha_finalizo_mentoria as aceptacion_sesion',
 
                 'asesoria.codigo_estado as estado_mentoria',
-                'tema_asesoria.nombre_tipo_asesoria',
+                'tema_asesoria.nombre_tipo_asesoria'
             );
             $query->join('aprende.mentoria_institucion as mi', 'mentoria.codigo_mentoria', '=', 'mi.codigo_mentoria');
             $query->join('core.asesoria as asesoria', 'mentoria.codigo_asesoria', '=', 'asesoria.codigo_asesoria');
