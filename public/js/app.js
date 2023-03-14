@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 function countChecked(){"all"===checkState&&$(".bulk_action input[name='table_records']").iCheck("check"),"none"===checkState&&$(".bulk_action input[name='table_records']").iCheck("uncheck");var e=$(".bulk_action input[name='table_records']:checked").length;e?($(".column-title").hide(),$(".bulk-actions").show(),$(".action-cnt").html(e+" Records Selected")):($(".column-title").show(),$(".bulk-actions").hide())}!function(e){"function"==typeof define&&define.amd?define(["jquery",window,window.document],e):"object"==typeof module&&module.exports?window?module.exports=exports["default"]=e(window.jQuery||require("jquery"),window,window.document):module.exports=exports["default"]=e(require("jquery"),global,global.document):window.Misc=e(window.jQuery,window,window.document)}(function(e,t,i,o){var r={formToJson:function(t){var i={},r=[];return r=e.prototype.isPrototypeOf(t)?t.serializeArray():e(t).serializeArray(),e.each(r,function(){i[this.name]!==o?(i[this.name].push||(i[this.name]=[i[this.name]]),i[this.name].push(this.value||"")):i[this.name]=this.value||""}),i},ajaxHandler:function(t,i){var o,r={type:"post",url:"index.php",data:i,async:!1,success:function(e){o=e},error:function(e,t,i){}};return t=e.extend({},r,t),e.ajax(t),o},validateEmptyFields:function(t,i,o){return e.each(t,function(e,t){null!=i[t]&&""!=i[t]||o.push(t)}),o},validateEmptyObjectAttrs:function(t,i){return e.each(t,function(e,t){null!=t&&""!=t||i.push(e)}),i},justNumbers:function(e){var t=/^\d+$/,i=new RegExp(t);return"undefined"!=typeof e&&i.test(e)},justLetters:function(e){var t=/^[ñA-Za-z _]*[ñA-Za-z][ñA-Za-z _]*$/,i=new RegExp(t);return"undefined"!=typeof e&&i.test(e)},latinToAnglo:function(e,t,i,o,r){return"undefined"!=typeof r&&null!=r||(r=""),e=e.replace(/[ÀÁÂÃÄÅ]/,"A"),e=e.replace(/[àáâãäå]/,"a"),e=e.replace(/[ÈÉÊË]/,"E"),e=e.replace(/[èéêë]/,"e"),e=e.replace(/[íìîï]/,"i"),e=e.replace(/[ÍÌÎÏ]/,"I"),e=e.replace(/[óòôö]/,"o"),e=e.replace(/[ÒÓÔÖ]/,"O"),e=e.replace(/[úùûü]/,"u"),e=e.replace(/[ÚÙÛÜ]/,"U"),e=e.replace(/[çÇ]/,"c"),e=e.replace(/[ñ]/,"n"),e=e.replace(/[Ñ]/,"N"),t||(e=e.replace(/[1234567890]/g,"")),i||(e=e.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g,"")),o||(e=e.replace(/[  ]/g,r)),e},isEmail:function(e){var t=/^([a-zA-Z0-9_\.\-])+\@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;return t.test(e)},setCountdown:function(t){function i(){return t.count=t.count-1,t.count<=t.limit?(clearInterval(o),void(null!==t.callback&&t.callback.call())):void e(t.selector).text(t.count)}var o=setInterval(i,1e3)},humanCountDown:function(t){function i(){t.duration=t.duration-t.interval;var i=moment(t.duration).format("mm:ss");return t.duration<t.limit?(clearInterval(o),void(null!==t.callback&&t.callback.call())):void e(t.selector).text(i)}var o=setInterval(i,1e3)},showNotification:function(t,i,o){var r=e("<div>"),n=e("<span>"),a=e("<i>");if(n.html(i),r.addClass("global-notification"),r.addClass(t),r.css("display","none"),r.append(a),r.append(n),e("body").append(r),e(".global-notification").fadeIn(),this.closeOnClickOut(r[0],!0),0!=o)return void setTimeout(function(){e(".global-notification").fadeOut("normal",function(){e(this).remove()})},o)},isEmptyObject:function(e){var t=Object.prototype.hasOwnProperty;if(null==e)return!0;if(e.length&&e.length>0)return!1;if(0===e.length)return!0;for(var i in e)if(t.call(e,i))return!1;return!0},closeOnClickOut:function(t,o,r){o=!1,e(i).mouseup(function(i){e(t).is(":visible")&&0===e(t).has(i.target).length&&(o?e(t).fadeOut("normal",function(){e(this).remove()}):e(t).fadeOut(),null!=r&&r.call())})},numberDots:function(e){for(var t=new String(e),i="";t.length>3;)i="."+t.substr(t.length-3)+i,t=t.substring(0,t.length-3);return i=t+i},clearAllIntervals:function(){for(var e=t.setInterval("",9999),i=1;i<e;i++)t.clearInterval(i)},showModalWindow:function(t){if("Object"!==!{}.toString.call(t).slice(8,-1)){var i='<div class="modal-over-screen"></div><div class="box-modal-single">';i+='<a href="../images" class="close-modal-button"></a>',typeof t.title!=o&&(i+='<h4 class="title-modal-single">'+t.title+"</h4>"),i+='<div class="content-modal-single">'+t.content+"</div>",i+="</div>",e("body ").append(i),e(".box-modal-pqr").css({display:"none",position:"fixed","z-index":"99999",left:"50%",top:"50%",width:t.width-28,height:t.height-28,"margin-left":"-"+t.width/2+"px","margin-top":"-"+t.height/2+"px"}),e(".modal-over-screen").css({display:"none",position:"fixed",top:"0",left:"0",width:"100%",height:"100%","z-index":"9999","background-color":"rgba(0, 0, 0, 0.5)",color:"#FFF"}),e(".content-modal-pqr").css({width:"100%",height:"100%"}),e(".titulo-modal-pqr").css({"text-align":"left",margin:"0px",padding:"0px","font-family":"Open Sans","font-style":"italic","font-weight":"bold","font-size":"16px",color:"#E02229"}),e(".modal-over-screen").fadeIn(),e(".box-modal-pqr").fadeIn(),this.closeModalWindow(),"undefined"!=typeof callback&&callback.call()}},closeModalWindow:function(){var t=function(){e(this).remove()};e(i).ready(function(){e("body").delegate(".close-modal-button","click",function(i){i.preventDefault(),e(".content-modal-pqr").html(""),e(".modal-over-screen").fadeOut("normal",t),e(".box-modal-pqr").fadeOut("normal",t)}),e("body").delegate(".modal-over-screen","click",function(i){e(".content-modal-pqr").html(""),e(".modal-over-screen").fadeOut("normal",t),e(".box-modal-pqr").fadeOut("normal",t)})}),e(i).keyup(function(i){var o=i.which||i.keyCode;27==o&&(e(".content-modal-pqr").html(""),e(".modal-over-screen").fadeOut("normal",t),e(".box-modal-pqr").fadeOut("normal",t))})},_closeModalWindow:function(){e(".box-modal-pqr .body").html(""),e(".modal-over-screen").fadeOut(),e(".box-modal-pqr").fadeOut()},htmlEntities:function(e){return String(e).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")},jsonToObject:function(e){e=e.replace(/'/g,'"');var i=JSON.parse(e,function(e,i){var o;return i&&"object"==typeof i&&(o=i.type,"string"==typeof o&&"function"==typeof t[o])?new t[o](i):i});return i},randomFrom:function(e,t){var i,o,r=0,n=e.length;if(n)for(;--n&&r++<t;)o=Math.floor(Math.random()*(n-1)),i=e[o],e[o]=e[n],e[n]=i;return e.slice(-t)},customizeDate:function(){Date.prototype.getHoursTwoDigits=function(){var e=this.getHours();return e<10?"0"+e.toString():e.toString()},Date.prototype.getMinutesTwoDigits=function(){var e=this.getMinutes();return e<10?"0"+e.toString():e.toString()}},redirect:function(e){e!=o&&""!=e&&this.isUrl(e)?t.location=e:t.location.reload()},shuffle:function(e){for(var t,i,o=e.length-1;o>0;o--)t=Math.floor(Math.random()*(o+1)),i=e[o],e[o]=e[t],e[t]=i;return e},rtrim:function(e,t){if(null===e||e===o)return e;t||(t="\\s|\\&nbsp;");var i=new RegExp("("+t+")*$","g");return e.toString().replace(i,"")},ltrim:function(e,t){if(null===e||e===o)return e;t||(t="\\s|\\&nbsp;");var i=new RegExp("^("+t+")*","g");return e.toString().replace(i,"")},trim:function(e,t){return t||(t="\\s|\\&nbsp;"),this.ltrim(this.rtrim(e,t),t)},isUrl:function(e){var t=/^(http[s]?:\/\/(www\.)?|ftp:\/\/(www\.)?|www\.){1}([0-9A-Za-z-\.@:%_\+~#=]+)+(\/(.)*)?(\?(.)*)?/i;return t.test(e)},pullUrl:function(e){var t=/((http[s]?:\/\/(www\.)?|ftp:\/\/(www\.)?|www\.){1}([0-9A-Za-z-\.@:%_\+~#=]+)+\.[a-zA-Z]{2,3}(\/([^\n\r\s])*)?(\?([^\n\r\s])*)?)/gi,i=t.exec(e);return"Array"==={}.toString.call(i).slice(8,-1)?i[0]:i},urlWrapLink:function(e){var t=/((http[s]?:\/\/(www\.)?|ftp:\/\/(www\.)?|www\.){1}([0-9A-Za-z-\.@:%_\+~#=]+)+\.[a-zA-Z]{2,3}(\/([^\n\r\s])*)?(\?([^\n\r\s])*)?)/gi;return e.replace(t,'<a href="$&" target="_blank">$&</a>')},setSpinner:function(t,i){if(i||(i=""),t){var o=e(t).find(".wrapper-spinner").length?e(t).find(".wrapper-spinner"):e('<div class="wrapper-spinner">');o.html('<div class="inner-spinner"></div>'),i.length&&o.find("> .inner-spinner").prepend("<p>"+i+"</p>"),o.appendTo(t),o.each(function(t,i){var o=e(i).parent(),r=o.outerWidth(!0);o.outerHeight(!0);e(i).css({display:"block",position:"absolute",top:"0px",left:"0px",width:r,"min-height":"30px",height:"100%","z-index":"1006"}).find(".inner-spinner").css({display:"block",position:"absolute",top:"50%",left:"50%","margin-left":function(t){return"-"+e(this).outerWidth(!0)/2+"px"},"margin-top":function(t){return"-"+e(this).outerHeight(!0)/2+"px"}}).end().parent().css({position:function(e,t){var i=t;return"static"==i&&(i="relative"),i},"min-height":function(t){return e(i).css("min-height")}})})}},removeSpinner:function(t){t||(t={});var i={time:0,callback:null,wrap:"body",direct:!1},o={};o=e.extend({},i,t);var r=o.direct&&o.wrap?"> .wrapper-spinner":".wrapper-spinner",n=null;n=e.prototype.isPrototypeOf(o.wrap)?o.wrap.find(r):o.wrap?e(o.wrap).find(r):e(r),setTimeout(function(){n.remove(),"Function"==={}.toString.call(o.callback).slice(8,-1)&&o.callback.call()},o.time)},convertVideoEmbed:function(t,i){t=this.trim(t),i||(i="default");var o=!1;if(!this.isUrl(t))return"";var r=null,n={youtube:function(e){switch(r=/watch\?v\=/gi,e.toLowerCase()){case"videoid":r=/^(http[s]?:\/\/(www\.)?|ftp:\/\/(www\.)?|www\.){1}youtube\.com\/(watch\?v=|v\/|embed\/)/i;break;case"watch":r=/(v\/|u\/\w\/|embed\/|\&v=)/gi;break;case"embed":r||(r=r);break;default:r=""}var i={embed:"embed/",swfobject:"v/",videoid:"","default":"embed/",watch:"watch?v="};t=t.replace(r,i[e])},"youtu.be":function(e){switch(r=/^http[s]?:\/\/youtu\.be\/([\w]+)/gi,e.toLowerCase()){case"videoid":r=/^(http[s]?:\/\/youtu\.be\/)/gi;break;case"embed":r||(r=r);break;default:r=""}var i={embed:"https://www.youtube.com/embed/$1",swfobject:"https://www.youtube.com/v/$1",videoid:"","default":"https://www.youtube.com/embed/$1",watch:"https://www.youtube.com/watch?v=$1"};t=t.replace(r,i[e])},vimeo:function(e){},"default":function(e){}};return e.each(n,function(e,r){t.search(e)!==-1&&(n[e](i),o=!0)}),o||n["default"](i),t},formatDateSpanish:function(e,t){"undefined"==typeof t&&(t=!1);var i=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];if(!e instanceof Date)return!1;var o=e.getDate(),r=e.getMonth(),n=e.getFullYear(),a=i[r]+" "+o+" de "+n;if(t){var s=o,c=r+1,l=n;1==s.length&&(s="0"+s),1==c.length&&(c="0"+c),a=l+"-"+c+"-"+s}return a},urlFull:function(e){if(!this.isUrl(i.url)||this.isUrl(e))return e;e||(e="");var t=/^\//;return t.test(e)||(e="/"+e),i.url+e},urlPlatform:function(e){if(!this.isUrl(i.url)||this.isUrl(e))return e;e||(e="");var t=/^\//;return t.test(e)||(e="/"+e),i.platform+e},showAlertBox:function(t){t||(t={});var i={title:!1,text:"",wrapper:"body",type:"",close:!0,closeTime:0,speedOpen:"slow",speedClose:"slow"},o={};o=e.extend({},i,t),new PNotify({title:o.title,text:o.text,type:o.type,hide:o.close,styling:"bootstrap3",onShow:function(e,t){setTimeout(t.remove,o.closeTime)}})},anchorJumpTo:function(i){i||(i={});var o={parentDelegate:"body",anchorLink:"",duration:500,easing:"swing",complete:null,gutter:0},r={};r=e.extend({},o,i);var n="";n=e.prototype.isPrototypeOf(r.parentDelegate)?r.parentDelegate:e(r.parentDelegate),n.on("click",r.anchorLink,function(i){i.preventDefault(),$target=e(e(this).attr("href")),navigator.userAgent.match(/(iPod|iPhone|iPad|Android)/)?t.scrollTo(0,$target.offset().top+r.gutter):e("html, body").animate({scrollTop:$target.offset().top+r.gutter+"px"},{duration:r.duration,easing:r.easing,complete:r.complete})})},strToBool:function(e){return/^(true|1)$/i.test(e.toString())},stripTags:function(e,t){if(t||(t="a-z0-9"),null===e||e===o)return e;var i=new RegExp("(<\\?["+t+"]*(\\s[^>]*)?\\?(>|$)|<!\\[["+t+"]*\\[|\\]\\]>|<!DOCTYPE[^>]*?(>|$)|<\\!\\-\\-[\\s\\S]*?(\\-\\->|$)|<["+t+"\\?\\!\\/](["+t+"\\_\\:\\.])*(\\s[^>]*)?(>|$))","gi");return e.replace(i,"")},strToNickname:function(e,t){return t||(t="@"),t+e},showMore:function(t){t||(t={});var o={parentDelegate:i,container:".container-more",maxlen:150,toggle:!1},r={};r=e.extend({},o,t);var n="",a="",s="",c="";if(n=e.prototype.isPrototypeOf(r.container)?r.container:e(r.container),!n.find(".wrapper-more").length){n.wrapInner('<div class="wrapper-more"></div>'),a=n.find(".wrapper-more");var l=e('<a href="#" class="link-more">').text("Ver más"),u=e('<a href="#" class="link-less">').text("Ver menos");if(l.appendTo(n),u.appendTo(n),s=a.html(),a.text().length>r.maxlen&&(c=a.text().slice(0,r.maxlen)+"...",a.text(c)),l.click(function(e){e.stopPropagation(),e.preventDefault(),a.html(s),l.hide(),u.show()}),u.click(function(e){e.stopPropagation(),e.preventDefault(),a.text(c),l.show(),u.hide()}),a.text().length<r.maxlen)return l.hide(),void u.hide();l.show(),u.hide()}},getCsrf:function(){var e={};return e={getCookie:function(e){var t=null;if(i.cookie&&""!=i.cookie)for(var o=i.cookie.split(";"),r=0;r<o.length;r++){var n=jQuery.trim(o[r]);if(n.substring(0,e.length+1)==e+"="){t=decodeURIComponent(n.substring(e.length+1));break}}return t},sameOrigin:function(e){var t=i.location.host,o=i.location.protocol,r="//"+t,n=o+r;return e==n||e.slice(0,n.length+1)==n+"/"||e==r||e.slice(0,r.length+1)==r+"/"||!/^(\/\/|http:|https:).*/.test(e)},safeMethod:function(e){return/^(GET|HEAD|OPTIONS|TRACE)$/.test(e)}}},checkSession:function(t){t=t===o||t;var i=e('meta[name="login-tp"]').attr("content");return 1===parseInt(i)||(t===!0&&this.redirect(),!1)},getState:function(e){switch(e){case"progress":return 1;case"review":return 2;case"cancelled":return 3;case"live":return 4;case"correction":return 5;case"confirm":return 6;case"confirmed":return 7;case"active":return 8;case"inactive":return 9;case"feedback":return 10;case"complete":return 11;case"qualified":return 12;case"removed":return 13;case"pending":return 14;case"evaluated":return 15;case"closed":return 16;default:return"Not state identified"}},getOrientation:function(e){switch(e){case"internal":return 1;case"external":return 2;default:return"Not orientation identified"}},dv:function(){return{avatar:"http://static.tuproyecto.com/images/svg/no-user-image.svg"}},renderSocialBtns:function(){t.twttr&&t.twttr.widgets&&t.twttr.widgets.load(),t.FB&&t.FB.XFBML&&t.FB.XFBML.parse(),t.IN&&"function"==typeof t.IN.parse&&t.IN.parse()},maxLen:function(e,t,i){if("String"!=={}.toString.call(e).slice(8,-1))return!1;t||(t=e.length),i||(i="...");var o=e.slice(0,t);return e.length!=o.length&&(o+="..."),o},codInDoc:function(e){var i=_.findIndex(t._tp.inDocs,function(i,o,r){var n=_.findKey(t._tp.getTypeAttached,function(t,i,o){return t==e});return n==i});return i},formatTime:function(e){var t=parseInt(e),i=Math.floor(t/3600),o=Math.floor((t-3600*i)/60)+60*i,r=t-3600*i-60*o;return r<10&&(r="0"+r),o+":"+r},getCookie:function(e){var t=null;if(i.cookie&&""!=i.cookie)for(var o=i.cookie.split(";"),r=0;r<o.length;r++){var n=jQuery.trim(o[r]);if(n.substring(0,e.length+1)==e+"="){t=decodeURIComponent(n.substring(e.length+1));break}}return t},parseCookies:function(e){e||(e=i.cookie);var t={};return e&&e.split(";").forEach(function(e){var i=e.split("=");t[i.shift().trim()]=decodeURI(i.join("="))}),t},dataTableES:function(){return{sProcessing:'<div class="overlay"><i class="fa fa-refresh fa-spin"></i></div>',sLengthMenu:"Mostrar _MENU_ registros",sZeroRecords:"No se encontraron resultados",sEmptyTable:"Ningún dato disponible en esta tabla",sInfo:"Registros del _START_ al _END_ de un total de _TOTAL_",sInfoEmpty:"Registros del 0 al 0 de un total de 0",sInfoFiltered:"(filtrado de un total de _MAX_ registros)",sInfoPostFix:"",sSearch:"Buscar:",sUrl:"",sInfoThousands:",",sLoadingRecords:"Cargando...",oPaginate:{sFirst:"Primero",sLast:"Último",sNext:"Siguiente",sPrevious:"Anterior"},oAria:{sSortAscending:": Activar para ordenar la columna de manera ascendente",sSortDescending:": Activar para ordenar la columna de manera descendente"}}},alertDialog:function(t){t||(t={});var i={title:!1,text:""},o=e.extend({},i,t);new PNotify({title:o.title,text:o.text,icon:"glyphicon glyphicon-info-sign",hide:!1,type:"info",confirm:{confirm:!0,buttons:[{text:"Ok",addClass:"btn-default",click:function(e){e.remove()}},null]},buttons:{closer:!1,sticker:!1},history:{history:!1},addclass:"stack-modal",styling:"bootstrap3",stack:{dir1:"down",dir2:"right",modal:!1,overlay_close:!0}})},confirmDialog:function(t){t||(t={});var i={title:!1,text:"",onConfirm:function(){},onCancel:function(){}},o=e.extend({},i,t);new PNotify({title:o.title,text:o.text,icon:"glyphicon glyphicon-question-sign",hide:!1,type:"info",confirm:{confirm:!0},buttons:{closer:!1,sticker:!1},history:{history:!1},addclass:"stack-modal",styling:"bootstrap3",stack:{dir1:"down",dir2:"right",modal:!1,overlay_close:!0}}).get().on("pnotify.confirm",function(e){o.onConfirm.call(null,e,!0)}).on("pnotify.cancel",function(e){o.onCancel.call(null,e,!1)})},promptDialog:function(t){t||(t={});var i={title:!1,text:"",prompt_default:"",onConfirm:function(){},onCancel:function(){}},o=e.extend({},i,t);new PNotify({title:o.title,text:o.text,icon:"glyphicon glyphicon-question-sign",hide:!1,type:"info",confirm:{prompt:!0,prompt_default:o.prompt_default},buttons:{closer:!1,sticker:!1},history:{history:!1},addclass:"stack-modal",styling:"bootstrap3",stack:{dir1:"down",dir2:"right",modal:!1,overlay_close:!0}}).get().on("pnotify.confirm",function(e,t,i){o.onConfirm.call(null,t,i)}).on("pnotify.cancel",function(e,t){o.onCancel.call(null,t)})}};return r}),function(){var e=function(){var e={absolute:!1,rootUrl:"http://localhost",routes:[{host:null,methods:["GET","HEAD"],uri:"login",name:"login",action:"AppHttpControllersAuthLoginController@showLoginForm"},{host:null,methods:["POST"],uri:"login",name:null,action:"AppHttpControllersAuthLoginController@login"},{host:null,methods:["GET","HEAD"],uri:"logout",name:"auth.logout",action:"AppHttpControllersAuthLoginController@logout"},{host:null,methods:["GET","HEAD"],uri:"/",name:"dashboard",action:"AppHttpControllersHomeController@index"},{host:null,methods:["GET","HEAD"],uri:"valid",name:"usuario.valid.email",action:"AppHttpControllersUsuarioController@verifyEmail"},{host:null,methods:["GET","HEAD"],uri:"validIdent",name:"usuario.valid.identification",action:"AppHttpControllersUsuarioController@verifyIdentification"},{host:null,methods:["GET","HEAD"],uri:"usuario/search",name:"usuario.search",action:"AppHttpControllersUsuarioController@search"},{host:null,methods:["GET","HEAD"],uri:"usuario/searchEntities",name:"usuario.searchEntities",action:"AppHttpControllersUsuarioController@searchEntities"},{host:null,methods:["GET","HEAD"],uri:"usuario/unlinkEntities",name:"usuario.unlinkEntities",action:"AppHttpControllersUsuarioController@unlinkEntities"},{host:null,methods:["GET","HEAD"],uri:"usuario/exportar",name:"usuario.exportar",action:"AppHttpControllersUsuarioController@exportar"},{host:null,methods:["GET","HEAD"],uri:"usuario/detail/{user}",name:"usuario.detail",action:"AppHttpControllersUsuarioController@userDetail"},{host:null,methods:["GET","HEAD"],uri:"usuario/profesion",name:"usuario.profesion.index",action:"AppHttpControllersProfesionPersonaController@index"},{host:null,methods:["GET","HEAD"],uri:"usuario/profesion/create",name:"usuario.profesion.create",action:"AppHttpControllersProfesionPersonaController@create"},{host:null,methods:["POST"],uri:"usuario/profesion",name:"usuario.profesion.store",action:"AppHttpControllersProfesionPersonaController@store"},{host:null,methods:["GET","HEAD"],uri:"usuario/profesion/{profesion}",name:"usuario.profesion.show",action:"AppHttpControllersProfesionPersonaController@show"},{host:null,methods:["GET","HEAD"],uri:"usuario/profesion/{profesion}/edit",name:"usuario.profesion.edit",action:"AppHttpControllersProfesionPersonaController@edit"},{host:null,methods:["PUT","PATCH"],uri:"usuario/profesion/{profesion}",name:"usuario.profesion.update",action:"AppHttpControllersProfesionPersonaController@update"},{host:null,methods:["GET","HEAD"],uri:"usuario/ocupacion",name:"usuario.ocupacion.index",action:"AppHttpControllersOcupacionPersonaController@index"},{host:null,methods:["GET","HEAD"],uri:"usuario/ocupacion/create",name:"usuario.ocupacion.create",action:"AppHttpControllersOcupacionPersonaController@create"},{host:null,methods:["POST"],uri:"usuario/ocupacion",name:"usuario.ocupacion.store",action:"AppHttpControllersOcupacionPersonaController@store"},{host:null,methods:["GET","HEAD"],uri:"usuario/ocupacion/{ocupacion}",name:"usuario.ocupacion.show",action:"AppHttpControllersOcupacionPersonaController@show"},{host:null,methods:["GET","HEAD"],uri:"usuario/ocupacion/{ocupacion}/edit",name:"usuario.ocupacion.edit",action:"AppHttpControllersOcupacionPersonaController@edit"},{host:null,methods:["PUT","PATCH"],uri:"usuario/ocupacion/{ocupacion}",name:"usuario.ocupacion.update",action:"AppHttpControllersOcupacionPersonaController@update"},{host:null,methods:["GET","HEAD"],uri:"usuario/rol",name:"usuario.rol.index",action:"AppHttpControllersRolUsuarioController@index"},{host:null,methods:["POST"],uri:"usuario/rol",name:"usuario.rol.store",action:"AppHttpControllersRolUsuarioController@store"},{host:null,methods:["DELETE"],uri:"usuario/rol/{rol}",name:"usuario.rol.destroy",action:"AppHttpControllersRolUsuarioController@destroy"},{host:null,methods:["GET","HEAD"],uri:"usuario/equipo",name:"usuario.equipo.index",action:"AppHttpControllersGrupoUsuarioController@index"},{host:null,methods:["GET","HEAD"],uri:"usuario/equipo/{equipo}",name:"usuario.equipo.show",action:"AppHttpControllersGrupoUsuarioController@show"},{host:null,methods:["GET","HEAD"],uri:"usuario/mentoria/sectoreconomico",name:"usuario.mentoria.sectoreconomico.index",action:"AppHttpControllersSectorEconomicoController@index"},{host:null,methods:["POST"],uri:"usuario/mentoria/sectoreconomico",name:"usuario.mentoria.sectoreconomico.store",action:"AppHttpControllersSectorEconomicoController@store"},{host:null,methods:["DELETE"],uri:"usuario/mentoria/sectoreconomico/{sectoreconomico}",name:"usuario.mentoria.sectoreconomico.destroy",action:"AppHttpControllersSectorEconomicoController@destroy"},{host:null,methods:["GET","HEAD"],uri:"usuario/mentoria/especialidades",name:"usuario.mentoria.especialidades.index",action:"AppHttpControllersEspecialidadUsuarioController@index"},{host:null,methods:["POST"],uri:"usuario/mentoria/especialidades",name:"usuario.mentoria.especialidades.store",action:"AppHttpControllersEspecialidadUsuarioController@store"},{host:null,methods:["DELETE"],uri:"usuario/mentoria/especialidades/{especialidade}",name:"usuario.mentoria.especialidades.destroy",action:"AppHttpControllersEspecialidadUsuarioController@destroy"},{host:null,methods:["GET","HEAD"],uri:"usuario",name:"usuario.index",action:"AppHttpControllersUsuarioController@index"},{host:null,methods:["GET","HEAD"],uri:"usuario/create",name:"usuario.create",action:"AppHttpControllersUsuarioController@create"},{host:null,methods:["POST"],uri:"usuario",name:"usuario.store",action:"AppHttpControllersUsuarioController@store"},{host:null,methods:["GET","HEAD"],uri:"usuario/{usuario}",name:"usuario.show",action:"AppHttpControllersUsuarioController@show"},{host:null,methods:["PUT","PATCH"],uri:"usuario/{usuario}",name:"usuario.update",action:"AppHttpControllersUsuarioController@update"},{host:null,methods:["GET","HEAD"],uri:"rol/usuario",name:"rol.usuario.index",action:"AppHttpControllersUsuarioRolController@index"},{host:null,methods:["POST"],uri:"rol/usuario",name:"rol.usuario.store",action:"AppHttpControllersUsuarioRolController@store"},{host:null,methods:["DELETE"],uri:"rol/usuario/{usuario}",name:"rol.usuario.destroy",action:"AppHttpControllersUsuarioRolController@destroy"},{host:null,methods:["GET","HEAD"],uri:"rol/permiso",name:"rol.permiso.index",action:"AppHttpControllersPermisoModuloController@index"},{host:null,methods:["POST"],uri:"rol/permiso",name:"rol.permiso.store",action:"AppHttpControllersPermisoModuloController@store"},{host:null,methods:["DELETE"],uri:"rol/permiso/{permiso}",name:"rol.permiso.destroy",action:"AppHttpControllersPermisoModuloController@destroy"},{host:null,methods:["GET","HEAD"],uri:"rol",name:"rol.index",action:"AppHttpControllersRolController@index"},{host:null,methods:["GET","HEAD"],uri:"rol/create",name:"rol.create",action:"AppHttpControllersRolController@create"},{host:null,methods:["POST"],uri:"rol",name:"rol.store",action:"AppHttpControllersRolController@store"},{host:null,methods:["GET","HEAD"],uri:"rol/{rol}",name:"rol.show",action:"AppHttpControllersRolController@show"},{host:null,methods:["GET","HEAD"],uri:"rol/{rol}/edit",name:"rol.edit",action:"AppHttpControllersRolController@edit"},{host:null,methods:["PUT","PATCH"],uri:"rol/{rol}",name:"rol.update",action:"AppHttpControllersRolController@update"},{host:null,methods:["GET","HEAD"],uri:"comunidad/categoria/categories",name:"comunidad.categoria.categories",action:"AppHttpControllersCategoriaCanalController@categories"},{host:null,methods:["GET","HEAD"],uri:"comunidad/canal/usuario",name:"comunidad.canal.usuario.index",action:"AppHttpControllersCanalUsuarioController@index"},{host:null,methods:["POST"],uri:"comunidad/canal/usuario",name:"comunidad.canal.usuario.store",action:"AppHttpControllersCanalUsuarioController@store"},{host:null,methods:["PUT","PATCH"],uri:"comunidad/canal/usuario/{usuario}",name:"comunidad.canal.usuario.update",action:"AppHttpControllersCanalUsuarioController@update"},{host:null,methods:["DELETE"],uri:"comunidad/canal/usuario/{usuario}",name:"comunidad.canal.usuario.destroy",action:"AppHttpControllersCanalUsuarioController@destroy"},{host:null,methods:["GET","HEAD"],uri:"comunidad/canal/profesion",name:"comunidad.canal.profesion.index",action:"AppHttpControllersVinculoCanalController@index"},{host:null,methods:["POST"],uri:"comunidad/canal/profesion",name:"comunidad.canal.profesion.store",action:"AppHttpControllersVinculoCanalController@store"},{host:null,methods:["DELETE"],uri:"comunidad/canal/profesion/{profesion}",name:"comunidad.canal.profesion.destroy",action:"AppHttpControllersVinculoCanalController@destroy"},{host:null,methods:["GET","HEAD"],uri:"comunidad/categoria",name:"comunidad.categoria.index",action:"AppHttpControllersCategoriaCanalController@index"},{host:null,methods:["GET","HEAD"],uri:"comunidad/categoria/create",name:"comunidad.categoria.create",action:"AppHttpControllersCategoriaCanalController@create"},{host:null,methods:["POST"],uri:"comunidad/categoria",name:"comunidad.categoria.store",action:"AppHttpControllersCategoriaCanalController@store"},{host:null,methods:["GET","HEAD"],uri:"comunidad/categoria/{categorium}",name:"comunidad.categoria.show",action:"AppHttpControllersCategoriaCanalController@show"},{host:null,methods:["GET","HEAD"],uri:"comunidad/categoria/{categorium}/edit",name:"comunidad.categoria.edit",action:"AppHttpControllersCategoriaCanalController@edit"},{host:null,methods:["PUT","PATCH"],uri:"comunidad/categoria/{categorium}",name:"comunidad.categoria.update",action:"AppHttpControllersCategoriaCanalController@update"},{host:null,methods:["GET","HEAD"],uri:"comunidad/canal",name:"comunidad.canal.index",action:"AppHttpControllersCanalController@index"},{host:null,methods:["GET","HEAD"],uri:"comunidad/canal/create",name:"comunidad.canal.create",action:"AppHttpControllersCanalController@create"},{host:null,methods:["POST"],uri:"comunidad/canal",name:"comunidad.canal.store",action:"AppHttpControllersCanalController@store"},{host:null,methods:["GET","HEAD"],uri:"comunidad/canal/{canal}",name:"comunidad.canal.show",action:"AppHttpControllersCanalController@show"},{host:null,methods:["GET","HEAD"],uri:"comunidad/canal/{canal}/edit",name:"comunidad.canal.edit",action:"AppHttpControllersCanalController@edit"},{host:null,methods:["PUT","PATCH"],uri:"comunidad/canal/{canal}",name:"comunidad.canal.update",action:"AppHttpControllersCanalController@update"},{host:null,methods:["GET","HEAD"],uri:"comunidad/publicacion",name:"comunidad.publicacion.index",action:"AppHttpControllersPublicacionCotroller@index"},{host:null,methods:["POST"],uri:"comunidad/publicacion",name:"comunidad.publicacion.store",action:"AppHttpControllersPublicacionCotroller@store"},{host:null,methods:["GET","HEAD"],uri:"mentoria/mentores",name:"mentoria.mentores.index",action:"AppHttpControllersMentorController@index"},{host:null,methods:["GET","HEAD"],uri:"mentoria/mentores/{mentore}",name:"mentoria.mentores.show",action:"AppHttpControllersMentorController@show"},{host:null,methods:["PUT","PATCH"],uri:"mentoria/mentores/{mentore}",name:"mentoria.mentores.update",action:"AppHttpControllersMentorController@update"},{host:null,methods:["GET","HEAD"],uri:"mentoria/mentorprofile",name:"mentoria.mentorprofile.index",action:"AppHttpControllersProfileMentorController@index"},{host:null,methods:["GET","HEAD"],uri:"mentoria/mentorprofile/{mentorprofile}",name:"mentoria.mentorprofile.show",action:"AppHttpControllersProfileMentorController@show"},{host:null,methods:["PUT","PATCH"],uri:"mentoria/mentorprofile/{mentorprofile}",name:"mentoria.mentorprofile.update",action:"AppHttpControllersProfileMentorController@update"},{host:null,methods:["GET","HEAD"],uri:"mentoria/discusion",name:"mentoria.discusion.index",action:"AppHttpControllersDiscusionMentoriaController@index"},{host:null,methods:["GET","HEAD"],uri:"mentoria/enviarterminosmentor/{usuario}",name:"mentoria.terminos.enviar",action:"AppHttpControllersProfileMentorController@sendMentorTerms"},{host:null,methods:["GET","HEAD"],uri:"mentoria",name:"mentoria.index",action:"AppHttpControllersAsesoriaController@index"},{host:null,methods:["POST"],uri:"mentoria",name:"mentoria.store",action:"AppHttpControllersAsesoriaController@store"},{host:null,methods:["GET","HEAD"],uri:"mentoria/{mentorium}",name:"mentoria.show",action:"AppHttpControllersAsesoriaController@show"},{host:null,methods:["DELETE"],uri:"mentoria/{mentorium}",name:"mentoria.destroy",action:"AppHttpControllersAsesoriaController@destroy"},{host:null,methods:["GET","HEAD"],uri:"mentoriasesiones",name:"mentoria.sesiones",action:"AppHttpControllersAsesoriaController@getSessionMentorings"},{host:null,methods:["GET","HEAD"],uri:"mentoria/reporte",name:"mentoria.reporte.index",action:"AppHttpControllersReportesReporteMentoriaController@index"},{host:null,methods:["GET","HEAD"],uri:"mentorias/masivas",name:"mentorias.masivas.index",action:"AppHttpControllersMentoriaMasivaController@index"},{host:null,methods:["POST"],uri:"mentorias/masivas",name:"mentorias.masivas.store",action:"AppHttpControllersMentoriaMasivaController@store"},{host:null,methods:["GET","HEAD"],uri:"mentorias/masivas/{mentoria}",name:"mentorias.masivas.show",action:"AppHttpControllersMentoriaMasivaController@show"},{host:null,methods:["GET","HEAD"],uri:"mentorias/masivas/show/table/{mentor}",name:"mentorias.masivas.show.table",action:"AppHttpControllersMentoriaMasivaController@show"},{host:null,methods:["GET","HEAD"],uri:"mentorias/getMentor",name:"mentorias.getMentor",action:"AppHttpControllersMentoriaMasivaController@getMentor"},{host:null,methods:["GET","HEAD"],uri:"mentorias/masivas/lista",name:"mentorias.masivas.lista",action:"AppHttpControllersMentoriaMasivaController@getMassiveMentoring"},{host:null,methods:["POST"],uri:"mentorias/sesiones",name:"mentorias.sesiones.store",action:"AppHttpControllersMentoriaMasivaController@storeSessions"},{host:null,methods:["GET","HEAD"],uri:"mentorias/sesiones/table/{mentoriamasiva}",name:"mentorias.sesiones.table",action:"AppHttpControllersMentoriaMasivaController@getSessionsMass"},{host:null,methods:["GET","HEAD"],uri:"mentorias/sesion/table/{mentoriamasiva}",name:"mentorias.sesion.table",action:"AppHttpControllersMentoriaMasivaController@getSingleSession"},{host:null,methods:["POST"],uri:"mentorias/descripcion",name:"mentorias.descripcion",action:"AppHttpControllersMentoriaSesionesController@descriptionMentoring"},{host:null,methods:["POST"],uri:"mentorias/tasks",name:"mentorias.tasks",action:"AppHttpControllersMentoriaSesionesController@TareaMentoria"},{host:null,methods:["POST"],uri:"mentorias/TagSesion",name:"mentorias.TagSesion",action:"AppHttpControllersMentoriaSesionesController@TagSesionMentoria"},{host:null,methods:["POST"],uri:"mentorias/generalObjetive",name:"mentorias.generalObjetive",
 action:"AppHttpControllersMentoriaSesionesController@generalObjetive"},{host:null,methods:["POST"],uri:"mentorias/duracion",name:"mentorias.duracion",action:"AppHttpControllersMentoriaSesionesController@durationMentoring"},{host:null,methods:["POST"],uri:"mentorias/phase",name:"mentorias.phase",action:"AppHttpControllersMentoriaSesionesController@phaseMentoring"},{host:null,methods:["POST"],uri:"mentorias/diagnosis",name:"mentorias.diagnosis",action:"AppHttpControllersMentoriaSesionesController@diagnosisMentoring"},{host:null,methods:["POST"],uri:"mentorias/recommends",name:"mentorias.recommends",action:"AppHttpControllersMentoriaSesionesController@recommendsMentoring"},{host:null,methods:["POST"],uri:"mentorias/seguimientos",name:"mentorias.seguimientos",action:"AppHttpControllersMentoriaSesionesController@tracingMentoring"},{host:null,methods:["POST"],uri:"mentorias/finalizar",name:"mentorias.finalizar",action:"AppHttpControllersMentoriaSesionesController@finishMentoring"},{host:null,methods:["POST"],uri:"mentorias/cancelar",name:"mentorias.cancelar",action:"AppHttpControllersMentoriaSesionesController@cancelMentoring"},{host:null,methods:["POST"],uri:"convocatoria/storementoria",name:"convocatoria.storementoria",action:"AppHttpControllersConvocatoriaController@storeMentoria"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/getAssignments",name:"convocatoria.getAssignments",action:"AppHttpControllersConvocatoriaController@getAssignments"},{host:null,methods:["POST"],uri:"convocatoria/deleteMentor",name:"convocatoria.deleteMentor",action:"AppHttpControllersConvocatoriaController@deleteMentor"},{host:null,methods:["GET","HEAD"],uri:"adjunto/uploadexcel",name:"adjunto.uploadexcel.index",action:"AppHttpControllersCargaExcelController@index"},{host:null,methods:["POST"],uri:"adjunto/uploadexcel",name:"adjunto.uploadexcel.store",action:"AppHttpControllersCargaExcelController@store"},{host:null,methods:["PUT","PATCH"],uri:"adjunto/uploadexcel/{usuario}",name:"adjunto.uploadexcel.update",action:"AppHttpControllersCargaExcelController@update"},{host:null,methods:["DELETE"],uri:"adjunto/uploadexcel/{usuario}",name:"adjunto.uploadexcel.destroy",action:"AppHttpControllersCargaExcelController@destroy"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/search",name:"convocatoria.search",action:"AppHttpControllersConvocatoriaController@search"},{host:null,methods:["POST"],uri:"convocatoria/cancel",name:"convocatoria.cancel",action:"AppHttpControllersConvocatoriaController@cancelRegister"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/fase/documentador/exportar/{register}",name:"convocatoria.fase.documentador.exportar",action:"AppHttpControllersDocumentadorController@exportar"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/fase/documentador",name:"convocatoria.fase.documentador.index",action:"AppHttpControllersDocumentadorController@index"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/fase/documentador/{documentador}",name:"convocatoria.fase.documentador.show",action:"AppHttpControllersDocumentadorController@show"},{host:null,methods:["PUT","PATCH"],uri:"convocatoria/fase/documentador/{documentador}",name:"convocatoria.fase.documentador.update",action:"AppHttpControllersDocumentadorController@update"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/fase/compromiso",name:"convocatoria.fase.compromiso.index",action:"AppHttpControllersCartaCompromisoController@index"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/fase/compromiso/{compromiso}",name:"convocatoria.fase.compromiso.show",action:"AppHttpControllersCartaCompromisoController@show"},{host:null,methods:["PUT","PATCH"],uri:"convocatoria/fase/compromiso/{compromiso}",name:"convocatoria.fase.compromiso.update",action:"AppHttpControllersCartaCompromisoController@update"},{host:null,methods:["POST"],uri:"convocatoria/fase/orden",name:"convocatoria.fase.orden",action:"AppHttpControllersFaseController@order"},{host:null,methods:["POST"],uri:"convocatoria/fase/orderAdjuntoFase",name:"convocatoria.fase.orderAdjuntoFase",action:"AppHttpControllersFaseController@orderAdjuntoFase"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/fase/notificacion/{usuario}",name:"convocatoria.fase.notificacion",action:"AppHttpControllersFaseUsuarioController@notification"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/fase/recurso",name:"convocatoria.fase.recurso.index",action:"AppHttpControllersFaseRecursoController@index"},{host:null,methods:["POST"],uri:"convocatoria/fase/recurso",name:"convocatoria.fase.recurso.store",action:"AppHttpControllersFaseRecursoController@store"},{host:null,methods:["PUT","PATCH"],uri:"convocatoria/fase/recurso/{recurso}",name:"convocatoria.fase.recurso.update",action:"AppHttpControllersFaseRecursoController@update"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/respuestas/evaluacion",name:"convocatoria.respuestas.evaluacion.index",action:"AppHttpControllersRespuestaEvaluacionController@index"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/respuestas/evaluacion/{evaluacion}",name:"convocatoria.respuestas.evaluacion.show",action:"AppHttpControllersRespuestaEvaluacionController@show"},{host:null,methods:["PUT","PATCH"],uri:"convocatoria/respuestas/evaluacion/{evaluacion}",name:"convocatoria.respuestas.evaluacion.update",action:"AppHttpControllersRespuestaEvaluacionController@update"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/carta/llave/{llave}",name:"convocatoria.carta.llave.show",action:"AppHttpControllersCartaLlaveController@show"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/fase",name:"convocatoria.fase.index",action:"AppHttpControllersFaseController@index"},{host:null,methods:["POST"],uri:"convocatoria/fase",name:"convocatoria.fase.store",action:"AppHttpControllersFaseController@store"},{host:null,methods:["PUT","PATCH"],uri:"convocatoria/fase/{fase}",name:"convocatoria.fase.update",action:"AppHttpControllersFaseController@update"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/usuario",name:"convocatoria.usuario.index",action:"AppHttpControllersFaseUsuarioController@index"},{host:null,methods:["POST"],uri:"convocatoria/usuario",name:"convocatoria.usuario.store",action:"AppHttpControllersFaseUsuarioController@store"},{host:null,methods:["PUT","PATCH"],uri:"convocatoria/usuario/{usuario}",name:"convocatoria.usuario.update",action:"AppHttpControllersFaseUsuarioController@update"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/reporte",name:"convocatoria.reporte.index",action:"AppHttpControllersReportesConvocatoriaController@index"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/categoria",name:"convocatoria.categoria.index",action:"AppHttpControllersCategoriaProcesoController@index"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/categoria/create",name:"convocatoria.categoria.create",action:"AppHttpControllersCategoriaProcesoController@create"},{host:null,methods:["POST"],uri:"convocatoria/categoria",name:"convocatoria.categoria.store",action:"AppHttpControllersCategoriaProcesoController@store"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/categoria/{categorium}",name:"convocatoria.categoria.show",action:"AppHttpControllersCategoriaProcesoController@show"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/categoria/{categorium}/edit",name:"convocatoria.categoria.edit",action:"AppHttpControllersCategoriaProcesoController@edit"},{host:null,methods:["PUT","PATCH"],uri:"convocatoria/categoria/{categorium}",name:"convocatoria.categoria.update",action:"AppHttpControllersCategoriaProcesoController@update"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/convocatoriacategoria",name:"convocatoria.convocatoriacategoria.index",action:"AppHttpControllersConvocatoriaCategoriaController@index"},{host:null,methods:["POST"],uri:"convocatoria/convocatoriacategoria",name:"convocatoria.convocatoriacategoria.store",action:"AppHttpControllersConvocatoriaCategoriaController@store"},{host:null,methods:["DELETE"],uri:"convocatoria/convocatoriacategoria/{convocatoriacategorium}",name:"convocatoria.convocatoriacategoria.destroy",action:"AppHttpControllersConvocatoriaCategoriaController@destroy"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/convocatoriaetapa",name:"convocatoria.convocatoriaetapa.index",action:"AppHttpControllersConvocatoriaEtapaController@index"},{host:null,methods:["POST"],uri:"convocatoria/convocatoriaetapa",name:"convocatoria.convocatoriaetapa.store",action:"AppHttpControllersConvocatoriaEtapaController@store"},{host:null,methods:["DELETE"],uri:"convocatoria/convocatoriaetapa/{convocatoriaetapa}",name:"convocatoria.convocatoriaetapa.destroy",action:"AppHttpControllersConvocatoriaEtapaController@destroy"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/registro/usuario",name:"convocatoria.registro.usuario.index",action:"AppHttpControllersRegistroConvocatoriaController@index"},{host:null,methods:["POST"],uri:"convocatoria/registro/usuario",name:"convocatoria.registro.usuario.store",action:"AppHttpControllersRegistroConvocatoriaController@store"},{host:null,methods:["PUT","PATCH"],uri:"convocatoria/registro/usuario/{usuario}",name:"convocatoria.registro.usuario.update",action:"AppHttpControllersRegistroConvocatoriaController@update"},{host:null,methods:["GET","HEAD"],uri:"convocatoria",name:"convocatoria.index",action:"AppHttpControllersConvocatoriaController@index"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/create",name:"convocatoria.create",action:"AppHttpControllersConvocatoriaController@create"},{host:null,methods:["POST"],uri:"convocatoria",name:"convocatoria.store",action:"AppHttpControllersConvocatoriaController@store"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/{convocatorium}",name:"convocatoria.show",action:"AppHttpControllersConvocatoriaController@show"},{host:null,methods:["GET","HEAD"],uri:"convocatoria/{convocatorium}/edit",name:"convocatoria.edit",action:"AppHttpControllersConvocatoriaController@edit"},{host:null,methods:["PUT","PATCH"],uri:"convocatoria/{convocatorium}",name:"convocatoria.update",action:"AppHttpControllersConvocatoriaController@update"},{host:null,methods:["GET","HEAD"],uri:"categoriaproducto",name:"categoriaproducto.index",action:"AppHttpControllersCategoriaProductoController@index"},{host:null,methods:["GET","HEAD"],uri:"resultadoevaluacion",name:"resultadoevaluacion.index",action:"AppHttpControllersResultadoEvaluacionController@index"},{host:null,methods:["POST"],uri:"institucion/upload",name:"institucion.upload",action:"AppHttpControllersInstitucionController@upload"},{host:null,methods:["GET","HEAD"],uri:"institucion/attachment",name:"institucion.attachment",action:"AppHttpControllersInstitucionController@viewAttachment"},{host:null,methods:["DELETE"],uri:"institucion/deleteAttach/{id}",name:"institucion.deleteAttach",action:"AppHttpControllersInstitucionController@deleteAttachment"},{host:null,methods:["GET","HEAD"],uri:"institucion",name:"institucion.index",action:"AppHttpControllersInstitucionController@index"},{host:null,methods:["GET","HEAD"],uri:"institucion/create",name:"institucion.create",action:"AppHttpControllersInstitucionController@create"},{host:null,methods:["POST"],uri:"institucion",name:"institucion.store",action:"AppHttpControllersInstitucionController@store"},{host:null,methods:["GET","HEAD"],uri:"institucion/{institucion}",name:"institucion.show",action:"AppHttpControllersInstitucionController@show"},{host:null,methods:["GET","HEAD"],uri:"institucion/{institucion}/edit",name:"institucion.edit",action:"AppHttpControllersInstitucionController@edit"},{host:null,methods:["PUT","PATCH"],uri:"institucion/{institucion}",name:"institucion.update",action:"AppHttpControllersInstitucionController@update"},{host:null,methods:["GET","HEAD"],uri:"entidad/search",name:"entidad.search",action:"AppHttpControllersEntidadController@search"},{host:null,methods:["GET","HEAD"],uri:"entidad/searchDataTable",name:"entidad.searchDatatable",action:"AppHttpControllersEntidadController@searchDataTable"},{host:null,methods:["GET","HEAD"],uri:"entidad/etapa",name:"entidad.etapa.index",action:"AppHttpControllersEtapaProyectoController@index"},{host:null,methods:["GET","HEAD"],uri:"entidad/etapa/create",name:"entidad.etapa.create",action:"AppHttpControllersEtapaProyectoController@create"},{host:null,methods:["POST"],uri:"entidad/etapa",name:"entidad.etapa.store",action:"AppHttpControllersEtapaProyectoController@store"},{host:null,methods:["GET","HEAD"],uri:"entidad/etapa/{etapa}",name:"entidad.etapa.show",action:"AppHttpControllersEtapaProyectoController@show"},{host:null,methods:["GET","HEAD"],uri:"entidad/etapa/{etapa}/edit",name:"entidad.etapa.edit",action:"AppHttpControllersEtapaProyectoController@edit"},{host:null,methods:["PUT","PATCH"],uri:"entidad/etapa/{etapa}",name:"entidad.etapa.update",action:"AppHttpControllersEtapaProyectoController@update"},{host:null,methods:["GET","HEAD"],uri:"entidad/industria",name:"entidad.industria.index",action:"AppHttpControllersCategoriaProyectoController@index"},{host:null,methods:["GET","HEAD"],uri:"entidad/industria/create",name:"entidad.industria.create",action:"AppHttpControllersCategoriaProyectoController@create"},{host:null,methods:["POST"],uri:"entidad/industria",name:"entidad.industria.store",action:"AppHttpControllersCategoriaProyectoController@store"},{host:null,methods:["GET","HEAD"],uri:"entidad/industria/{industrium}",name:"entidad.industria.show",action:"AppHttpControllersCategoriaProyectoController@show"},{host:null,methods:["GET","HEAD"],uri:"entidad/industria/{industrium}/edit",name:"entidad.industria.edit",action:"AppHttpControllersCategoriaProyectoController@edit"},{host:null,methods:["PUT","PATCH"],uri:"entidad/industria/{industrium}",name:"entidad.industria.update",action:"AppHttpControllersCategoriaProyectoController@update"},{host:null,methods:["GET","HEAD"],uri:"entidad",name:"entidad.index",action:"AppHttpControllersEntidadController@index"},{host:null,methods:["GET","HEAD"],uri:"entidad/reporte",name:"entidad.reporte.index",action:"AppHttpControllersReportesReporteEntidadController@index"},{host:null,methods:["GET","HEAD"],uri:"entidad/create",name:"entidad.create",action:"AppHttpControllersEntidadController@create"},{host:null,methods:["POST"],uri:"entidad",name:"entidad.store",action:"AppHttpControllersEntidadController@store"},{host:null,methods:["GET","HEAD"],uri:"entidad/{entidad}",name:"entidad.show",action:"AppHttpControllersEntidadController@show"},{host:null,methods:["GET","HEAD"],uri:"entidad/{entidad}/edit",name:"entidad.edit",action:"AppHttpControllersEntidadController@edit"},{host:null,methods:["PUT","PATCH"],uri:"entidad/{entidad}",name:"entidad.update",action:"AppHttpControllersEntidadController@update"},{host:null,methods:["GET","HEAD"],uri:"evaluacion/emprendimiento",name:"evaluacion.emprendimiento",action:"AppHttpControllersEvaluacionEmprendimientoController@evaluations"},{host:null,methods:["GET","HEAD"],uri:"evaluacion/exportar",name:"evaluacion.exportar",action:"AppHttpControllersEvaluacionEmprendimientoController@exportar"},{host:null,methods:["GET","HEAD"],uri:"evaluacion/exportarevaluacion/{purchase}",name:"evaluacion.exportarevaluacion",action:"AppHttpControllersEvaluacionEmprendimientoController@exportarEvaluacion"},{host:null,methods:["GET","HEAD"],uri:"evaluacion/asignacion",name:"evaluacion.asignacion.index",action:"AppHttpControllersAsignacionJuradoController@index"},{host:null,methods:["GET","HEAD"],uri:"evaluacion/asignacion/{asignacion}",name:"evaluacion.asignacion.show",action:"AppHttpControllersAsignacionJuradoController@show"},{host:null,methods:["GET","HEAD"],uri:"evaluacion/evaluacionescomentarios",name:"evaluacion.evaluacionescomentarios",action:"AppHttpControllersEvaluacionComentarioController@evaluations"},{host:null,methods:["GET","HEAD"],uri:"evaluacion/comentario",name:"evaluacion.comentario.index",action:"AppHttpControllersEvaluacionComentarioController@index"},{host:null,methods:["GET","HEAD"],uri:"evaluacion/comentario/create",name:"evaluacion.comentario.create",action:"AppHttpControllersEvaluacionComentarioController@create"},{host:null,methods:["POST"],uri:"evaluacion/comentario",name:"evaluacion.comentario.store",action:"AppHttpControllersEvaluacionComentarioController@store"},{host:null,methods:["GET","HEAD"],uri:"evaluacion/comentario/{comentario}",name:"evaluacion.comentario.show",action:"AppHttpControllersEvaluacionComentarioController@show"},{host:null,methods:["GET","HEAD"],uri:"evaluacion/comentario/{comentario}/edit",name:"evaluacion.comentario.edit",action:"AppHttpControllersEvaluacionComentarioController@edit"},{host:null,methods:["PUT","PATCH"],uri:"evaluacion/comentario/{comentario}",name:"evaluacion.comentario.update",action:"AppHttpControllersEvaluacionComentarioController@update"},{host:null,methods:["DELETE"],uri:"evaluacion/comentario/{comentario}",name:"evaluacion.comentario.destroy",action:"AppHttpControllersEvaluacionComentarioController@destroy"},{host:null,methods:["GET","HEAD"],uri:"evaluacion",name:"evaluacion.index",action:"AppHttpControllersEvaluacionEmprendimientoController@index"},{host:null,methods:["GET","HEAD"],uri:"evaluacion/{evaluacion}",name:"evaluacion.show",action:"AppHttpControllersEvaluacionEmprendimientoController@show"},{host:null,methods:["GET","HEAD"],uri:"curso/search",name:"curso.search",action:"AppHttpControllersCursoController@search"},{host:null,methods:["POST"],uri:"curso/tema/contenido/orden",name:"curso.tema.contenido.orden",action:"AppHttpControllersContenidoCursoController@order"},{host:null,methods:["GET","HEAD"],uri:"curso/tema/contenido",name:"curso.tema.contenido.index",action:"AppHttpControllersContenidoCursoController@index"},{host:null,methods:["POST"],uri:"curso/tema/contenido",name:"curso.tema.contenido.store",action:"AppHttpControllersContenidoCursoController@store"},{host:null,methods:["PUT","PATCH"],uri:"curso/tema/contenido/{contenido}",name:"curso.tema.contenido.update",action:"AppHttpControllersContenidoCursoController@update"},{host:null,methods:["GET","HEAD"],uri:"curso/tema",name:"curso.tema.index",action:"AppHttpControllersTemaCursoController@index"},{host:null,methods:["POST"],uri:"curso/tema",name:"curso.tema.store",action:"AppHttpControllersTemaCursoController@store"},{host:null,methods:["PUT","PATCH"],uri:"curso/tema/{tema}",name:"curso.tema.update",action:"AppHttpControllersTemaCursoController@update"},{host:null,methods:["GET","HEAD"],uri:"curso/evaluacion/exportar",name:"curso.evaluacion.exportar.index",action:"AppHttpControllersReportesFormularioController@index"},{host:null,methods:["GET","HEAD"],uri:"curso/evaluacion",name:"curso.evaluacion.index",action:"AppHttpControllersEvaluacionCursoController@index"},{host:null,methods:["GET","HEAD"],uri:"curso/evaluacion/{evaluacion}",name:"curso.evaluacion.show",action:"AppHttpControllersEvaluacionCursoController@show"},{host:null,methods:["GET","HEAD"],uri:"curso/evaluacion/{evaluacion}/edit",name:"curso.evaluacion.edit",action:"AppHttpControllersEvaluacionCursoController@edit"},{host:null,methods:["PUT","PATCH"],uri:"curso/evaluacion/{evaluacion}",name:"curso.evaluacion.update",action:"AppHttpControllersEvaluacionCursoController@update"},{host:null,methods:["GET","HEAD"],uri:"curso",name:"curso.index",action:"AppHttpControllersCursoController@index"},{host:null,methods:["GET","HEAD"],uri:"curso/create",name:"curso.create",action:"AppHttpControllersCursoController@create"},{host:null,methods:["POST"],uri:"curso",name:"curso.store",action:"AppHttpControllersCursoController@store"},{host:null,methods:["GET","HEAD"],uri:"curso/{curso}",name:"curso.show",action:"AppHttpControllersCursoController@show"},{host:null,methods:["GET","HEAD"],uri:"curso/{curso}/edit",name:"curso.edit",action:"AppHttpControllersCursoController@edit"},{host:null,methods:["PUT","PATCH"],uri:"curso/{curso}",name:"curso.update",action:"AppHttpControllersCursoController@update"},{host:null,methods:["GET","HEAD"],uri:"contenido/search",name:"contenido.search",action:"AppHttpControllersContenidoController@search"},{host:null,methods:["GET","HEAD"],uri:"contenido",name:"contenido.index",action:"AppHttpControllersContenidoController@index"},{host:null,methods:["GET","HEAD"],uri:"contenido/create",name:"contenido.create",action:"AppHttpControllersContenidoController@create"},{host:null,methods:["POST"],uri:"contenido",name:"contenido.store",action:"AppHttpControllersContenidoController@store"},{host:null,methods:["GET","HEAD"],uri:"contenido/{contenido}",name:"contenido.show",action:"AppHttpControllersContenidoController@show"},{host:null,methods:["GET","HEAD"],uri:"contenido/{contenido}/edit",name:"contenido.edit",action:"AppHttpControllersContenidoController@edit"},{host:null,methods:["PUT","PATCH"],uri:"contenido/{contenido}",name:"contenido.update",action:"AppHttpControllersContenidoController@update"},{host:null,methods:["GET","HEAD"],uri:"contenidocanal",name:"contenidocanal.index",action:"AppHttpControllersContenidoCanalController@index"},{host:null,methods:["POST"],uri:"contenidocanal",name:"contenidocanal.store",action:"AppHttpControllersContenidoCanalController@store"},{host:null,methods:["DELETE"],uri:"contenidocanal/{contenidocanal}",name:"contenidocanal.destroy",action:"AppHttpControllersContenidoCanalController@destroy"},{host:null,methods:["POST"],uri:"file/temp",name:"file.temp",action:"AppHttpControllersFileController@temp"},{host:null,methods:["POST"],uri:"file/crop",name:"file.crop",action:"AppHttpControllersFileController@crop"},{host:null,methods:["POST"],uri:"file/upload",name:"file.upload",action:"AppHttpControllersFileController@upload"},{host:null,methods:["POST"],uri:"file/course/upload",name:"file.course",action:"AppHttpControllersFileController@uploadCourseAttachment"},{host:null,methods:["GET","HEAD"],uri:"adjunto/documentador",name:"adjunto.documentador.index",action:"AppHttpControllersAdjuntoDocumentadorController@index"},{host:null,methods:["POST"],uri:"adjunto/documentador",name:"adjunto.documentador.store",action:"AppHttpControllersAdjuntoDocumentadorController@store"},{host:null,methods:["GET","HEAD"],uri:"adjunto/usuario",name:"adjunto.usuario.index",action:"AppHttpControllersAdjuntoUsuarioController@index"},{host:null,methods:["POST"],uri:"adjunto/usuario",name:"adjunto.usuario.store",action:"AppHttpControllersAdjuntoUsuarioController@store"},{host:null,methods:["PUT","PATCH"],uri:"adjunto/usuario/{usuario}",name:"adjunto.usuario.update",action:"AppHttpControllersAdjuntoUsuarioController@update"},{host:null,methods:["DELETE"],uri:"adjunto/usuario/{usuario}",name:"adjunto.usuario.destroy",action:"AppHttpControllersAdjuntoUsuarioController@destroy"},{host:null,methods:["GET","HEAD"],uri:"adjunto/cursos",name:"adjunto.cursos.index",action:"AppHttpControllersAdjuntoCursosController@index"},{host:null,methods:["POST"],uri:"adjunto/cursos",name:"adjunto.cursos.store",action:"AppHttpControllersAdjuntoCursosController@store"},{host:null,methods:["PUT","PATCH"],uri:"adjunto/cursos/{curso}",name:"adjunto.cursos.update",action:"AppHttpControllersAdjuntoCursosController@update"},{host:null,methods:["DELETE"],uri:"adjunto/cursos/{curso}",name:"adjunto.cursos.destroy",action:"AppHttpControllersAdjuntoCursosController@destroy"},{host:null,methods:["GET","HEAD"],uri:"adjuntos",name:"adjuntos.index",action:"AppHttpControllersAdjuntoConvocatoriaController@index"},{host:null,methods:["POST"],uri:"adjuntos",name:"adjuntos.store",action:"AppHttpControllersAdjuntoConvocatoriaController@store"},{host:null,methods:["PUT","PATCH"],uri:"adjuntos/{adjunto}",name:"adjuntos.update",action:"AppHttpControllersAdjuntoConvocatoriaController@update"},{host:null,methods:["DELETE"],uri:"adjuntos/{adjunto}",name:"adjuntos.destroy",action:"AppHttpControllersAdjuntoConvocatoriaController@destroy"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/acuerdo/exportar/{acuerdo}",name:"marketplace.transacciones.acuerdo.exportar",action:"AppHttpControllersAcuerdoCompraController@exportar"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/acuerdo/actividad",name:"marketplace.transacciones.acuerdo.actividad.index",action:"AppHttpControllersActividadAcuerdoController@index"},{host:null,methods:["POST"],uri:"marketplace/transacciones/acuerdo/actividad",name:"marketplace.transacciones.acuerdo.actividad.store",action:"AppHttpControllersActividadAcuerdoController@store"},{host:null,methods:["PUT","PATCH"],uri:"marketplace/transacciones/acuerdo/actividad/{actividad}",name:"marketplace.transacciones.acuerdo.actividad.update",action:"AppHttpControllersActividadAcuerdoController@update"},{host:null,methods:["DELETE"],uri:"marketplace/transacciones/acuerdo/actividad/{actividad}",name:"marketplace.transacciones.acuerdo.actividad.destroy",action:"AppHttpControllersActividadAcuerdoController@destroy"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/acuerdo/entregable",name:"marketplace.transacciones.acuerdo.entregable.index",action:"AppHttpControllersEntregableAcuerdoController@index"},{host:null,methods:["POST"],uri:"marketplace/transacciones/acuerdo/entregable",name:"marketplace.transacciones.acuerdo.entregable.store",action:"AppHttpControllersEntregableAcuerdoController@store"},{host:null,methods:["PUT","PATCH"],uri:"marketplace/transacciones/acuerdo/entregable/{entregable}",name:"marketplace.transacciones.acuerdo.entregable.update",action:"AppHttpControllersEntregableAcuerdoController@update"},{host:null,methods:["DELETE"],uri:"marketplace/transacciones/acuerdo/entregable/{entregable}",name:"marketplace.transacciones.acuerdo.entregable.destroy",action:"AppHttpControllersEntregableAcuerdoController@destroy"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/acuerdo/usuario",name:"marketplace.transacciones.acuerdo.usuario.index",action:"AppHttpControllersUsuarioAcuerdoController@index"},{host:null,methods:["POST"],uri:"marketplace/transacciones/acuerdo/usuario",name:"marketplace.transacciones.acuerdo.usuario.store",action:"AppHttpControllersUsuarioAcuerdoController@store"},{host:null,methods:["DELETE"],uri:"marketplace/transacciones/acuerdo/usuario/{usuario}",name:"marketplace.transacciones.acuerdo.usuario.destroy",action:"AppHttpControllersUsuarioAcuerdoController@destroy"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/acuerdo/empresario",name:"marketplace.transacciones.acuerdo.empresario.index",action:"AppHttpControllersUsuarioEmpresarioController@index"},{host:null,methods:["POST"],uri:"marketplace/transacciones/acuerdo/empresario",name:"marketplace.transacciones.acuerdo.empresario.store",action:"AppHttpControllersUsuarioEmpresarioController@store"},{host:null,methods:["PUT","PATCH"],uri:"marketplace/transacciones/acuerdo/empresario/{empresario}",name:"marketplace.transacciones.acuerdo.empresario.update",action:"AppHttpControllersUsuarioEmpresarioController@update"},{host:null,methods:["DELETE"],uri:"marketplace/transacciones/acuerdo/empresario/{empresario}",name:"marketplace.transacciones.acuerdo.empresario.destroy",action:"AppHttpControllersUsuarioEmpresarioController@destroy"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/discusion",name:"marketplace.transacciones.discusion.index",action:"AppHttpControllersDiscusionAcuerdoController@index"},{host:null,methods:["POST"],uri:"marketplace/transacciones/discusion",name:"marketplace.transacciones.discusion.store",action:"AppHttpControllersDiscusionAcuerdoController@store"},{host:null,methods:["DELETE"],uri:"marketplace/transacciones/discusion/{discusion}",name:"marketplace.transacciones.discusion.destroy",action:"AppHttpControllersDiscusionAcuerdoController@destroy"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/acuerdo",name:"marketplace.transacciones.acuerdo.index",action:"AppHttpControllersAcuerdoCompraController@index"},{host:null,methods:["POST"],uri:"marketplace/transacciones/acuerdo",name:"marketplace.transacciones.acuerdo.store",action:"AppHttpControllersAcuerdoCompraController@store"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/acuerdo/{acuerdo}",name:"marketplace.transacciones.acuerdo.show",action:"AppHttpControllersAcuerdoCompraController@show"},{host:null,methods:["PUT","PATCH"],uri:"marketplace/transacciones/acuerdo/{acuerdo}",name:"marketplace.transacciones.acuerdo.update",action:"AppHttpControllersAcuerdoCompraController@update"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/evaluacion",name:"marketplace.transacciones.evaluacion.index",action:"AppHttpControllersEvaluacionCompraController@index"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/evaluacion/{evaluacion}",name:"marketplace.transacciones.evaluacion.show",action:"AppHttpControllersEvaluacionCompraController@show"},{host:null,methods:["PUT","PATCH"],uri:"marketplace/transacciones/evaluacion/{evaluacion}",name:"marketplace.transacciones.evaluacion.update",action:"AppHttpControllersEvaluacionCompraController@update"},{host:null,methods:["DELETE"],uri:"marketplace/transacciones/evaluacion/{evaluacion}",name:"marketplace.transacciones.evaluacion.destroy",action:"AppHttpControllersEvaluacionCompraController@destroy"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/factura",name:"marketplace.transacciones.factura",action:"AppHttpControllersEvaluacionCompraController@bill"},{host:null,methods:["POST"],uri:"marketplace/transacciones/facturauploader",name:"marketplace.transacciones.facturauploader",action:"AppHttpControllersEvaluacionCompraController@billUploader"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones/exportar",name:"marketplace.transacciones.exportar",action:"AppHttpControllersCompraController@exportar"},{host:null,methods:["GET","HEAD"],uri:"marketplace/transacciones",name:"marketplace.transacciones.index",action:"AppHttpControllersCompraController@index"},{host:null,methods:["GET","HEAD"],uri:"marketplace/compra",name:"marketplace.compra.index",action:"AppHttpControllersCompraController@index"},{host:null,methods:["POST"],uri:"marketplace/compra",name:"marketplace.compra.store",action:"AppHttpControllersCompraController@store"},{host:null,methods:["GET","HEAD"],uri:"marketplace/compra/{compra}",name:"marketplace.compra.show",action:"AppHttpControllersCompraController@show"},{host:null,methods:["PUT","PATCH"],uri:"marketplace/compra/{compra}",name:"marketplace.compra.update",action:"AppHttpControllersCompraController@update"},{host:null,methods:["GET","HEAD"],uri:"marketplace/exportar",name:"marketplace.exportar",action:"AppHttpControllersProductoController@exportar"},{host:null,methods:["GET","HEAD"],uri:"marketplace/vouchers",name:"marketplace.vouchers.index",action:"AppHttpControllersDetalleVoucherController@index"},{host:null,methods:["GET","HEAD"],uri:"marketplace/vouchers/{voucher}",name:"marketplace.vouchers.show",action:"AppHttpControllersDetalleVoucherController@show"},{host:null,methods:["GET","HEAD"],uri:"marketplace/asignaciones",name:"marketplace.asignaciones.index",action:"AppHttpControllersAsignacionMarketplaceController@index"},{host:null,methods:["POST"],uri:"marketplace/asignaciones",name:"marketplace.asignaciones.store",action:"AppHttpControllersAsignacionMarketplaceController@store"},{host:null,methods:["GET","HEAD"],uri:"marketplace/asignaciones/{asignacione}",name:"marketplace.asignaciones.show",action:"AppHttpControllersAsignacionMarketplaceController@show"},{host:null,methods:["DELETE"],uri:"marketplace/asignaciones/{asignacione}",name:"marketplace.asignaciones.destroy",action:"AppHttpControllersAsignacionMarketplaceController@destroy"},{host:null,methods:["GET","HEAD"],uri:"marketplace/promociones",name:"marketplace.promociones.index",action:"AppHttpControllersPromocionController@index"},{host:null,methods:["GET","HEAD"],uri:"marketplace/promociones/{promocione}",name:"marketplace.promociones.show",action:"AppHttpControllersPromocionController@show"
 <<<<<<< HEAD
@@ -58,6 +59,8 @@ $SIDEBAR_MENU.find("a").filter(function(){return this.href==CURRENT_URL}).parent
 >>>>>>> 29df1e1b (pull origin)
 =======
 =======
+=======
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
  /**
   * Utilities for seg component
   *
@@ -1894,6 +1897,7 @@ $SIDEBAR_MENU.find("a").filter(function(){return this.href==CURRENT_URL}).parent
                     "name":"adjunto.uploadexcel.destroy",
                     "action":"App\Http\Controllers\CargaExcelController@destroy"
                 },
+<<<<<<< HEAD
                 {
                     "host":null,
                     "methods":["GET","HEAD"],
@@ -1929,6 +1933,8 @@ $SIDEBAR_MENU.find("a").filter(function(){return this.href==CURRENT_URL}).parent
                     "name":"convocatoria.fase.voucher.storeComment",
                     "action":"App\Http\Controllers\FaseVoucherController@storeComment"
                 },
+=======
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
                 {"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/search","name":"convocatoria.search","action":"App\Http\Controllers\ConvocatoriaController@search"},{"host":null,"methods":["POST"],"uri":"convocatoria\/cancel","name":"convocatoria.cancel","action":"App\Http\Controllers\ConvocatoriaController@cancelRegister"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador\/exportar\/{register}","name":"convocatoria.fase.documentador.exportar","action":"App\Http\Controllers\DocumentadorController@exportar"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador","name":"convocatoria.fase.documentador.index","action":"App\Http\Controllers\DocumentadorController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador\/{documentador}","name":"convocatoria.fase.documentador.show","action":"App\Http\Controllers\DocumentadorController@show"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/fase\/documentador\/{documentador}","name":"convocatoria.fase.documentador.update","action":"App\Http\Controllers\DocumentadorController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/compromiso","name":"convocatoria.fase.compromiso.index","action":"App\Http\Controllers\CartaCompromisoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/compromiso\/{compromiso}","name":"convocatoria.fase.compromiso.show","action":"App\Http\Controllers\CartaCompromisoController@show"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/fase\/compromiso\/{compromiso}","name":"convocatoria.fase.compromiso.update","action":"App\Http\Controllers\CartaCompromisoController@update"},{"host":null,"methods":["POST"],"uri":"convocatoria\/fase\/orden","name":"convocatoria.fase.orden","action":"App\Http\Controllers\FaseController@order"},{"host":null,"methods":["POST"],"uri":"convocatoria\/fase\/orderAdjuntoFase","name":"convocatoria.fase.orderAdjuntoFase","action":"App\Http\Controllers\FaseController@orderAdjuntoFase"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/notificacion\/{usuario}","name":"convocatoria.fase.notificacion","action":"App\Http\Controllers\FaseUsuarioController@notification"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/recurso","name":"convocatoria.fase.recurso.index","action":"App\Http\Controllers\FaseRecursoController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/fase\/recurso","name":"convocatoria.fase.recurso.store","action":"App\Http\Controllers\FaseRecursoController@store"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/fase\/recurso\/{recurso}","name":"convocatoria.fase.recurso.update","action":"App\Http\Controllers\FaseRecursoController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/respuestas\/evaluacion","name":"convocatoria.respuestas.evaluacion.index","action":"App\Http\Controllers\RespuestaEvaluacionController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/respuestas\/evaluacion\/{evaluacion}","name":"convocatoria.respuestas.evaluacion.show","action":"App\Http\Controllers\RespuestaEvaluacionController@show"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/respuestas\/evaluacion\/{evaluacion}","name":"convocatoria.respuestas.evaluacion.update","action":"App\Http\Controllers\RespuestaEvaluacionController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/carta\/llave\/{llave}","name":"convocatoria.carta.llave.show","action":"App\Http\Controllers\CartaLlaveController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase","name":"convocatoria.fase.index","action":"App\Http\Controllers\FaseController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/fase","name":"convocatoria.fase.store","action":"App\Http\Controllers\FaseController@store"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/fase\/{fase}","name":"convocatoria.fase.update","action":"App\Http\Controllers\FaseController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.store","action":"App\Http\Controllers\FaseUsuarioController@store"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/usuario\/{usuario}","name":"convocatoria.usuario.update","action":"App\Http\Controllers\FaseUsuarioController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.index","action":"App\Http\Controllers\Reportes\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/categoria","name":"convocatoria.categoria.index","action":"App\Http\Controllers\CategoriaProcesoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/categoria\/create","name":"convocatoria.categoria.create","action":"App\Http\Controllers\CategoriaProcesoController@create"},{"host":null,"methods":["POST"],"uri":"convocatoria\/categoria","name":"convocatoria.categoria.store","action":"App\Http\Controllers\CategoriaProcesoController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/categoria\/{categorium}","name":"convocatoria.categoria.show","action":"App\Http\Controllers\CategoriaProcesoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/categoria\/{categorium}\/edit","name":"convocatoria.categoria.edit","action":"App\Http\Controllers\CategoriaProcesoController@edit"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/categoria\/{categorium}","name":"convocatoria.categoria.update","action":"App\Http\Controllers\CategoriaProcesoController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/convocatoriacategoria","name":"convocatoria.convocatoriacategoria.index","action":"App\Http\Controllers\ConvocatoriaCategoriaController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/convocatoriacategoria","name":"convocatoria.convocatoriacategoria.store","action":"App\Http\Controllers\ConvocatoriaCategoriaController@store"},{"host":null,"methods":["DELETE"],"uri":"convocatoria\/convocatoriacategoria\/{convocatoriacategorium}","name":"convocatoria.convocatoriacategoria.destroy","action":"App\Http\Controllers\ConvocatoriaCategoriaController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/convocatoriaetapa","name":"convocatoria.convocatoriaetapa.index","action":"App\Http\Controllers\ConvocatoriaEtapaController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/convocatoriaetapa","name":"convocatoria.convocatoriaetapa.store","action":"App\Http\Controllers\ConvocatoriaEtapaController@store"},{"host":null,"methods":["DELETE"],"uri":"convocatoria\/convocatoriaetapa\/{convocatoriaetapa}","name":"convocatoria.convocatoriaetapa.destroy","action":"App\Http\Controllers\ConvocatoriaEtapaController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/registro\/usuario","name":"convocatoria.registro.usuario.index","action":"App\Http\Controllers\RegistroConvocatoriaController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/registro\/usuario","name":"convocatoria.registro.usuario.store","action":"App\Http\Controllers\RegistroConvocatoriaController@store"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/registro\/usuario\/{usuario}","name":"convocatoria.registro.usuario.update","action":"App\Http\Controllers\RegistroConvocatoriaController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/create","name":"convocatoria.create","action":"App\Http\Controllers\ConvocatoriaController@create"},{"host":null,"methods":["POST"],"uri":"convocatoria","name":"convocatoria.store","action":"App\Http\Controllers\ConvocatoriaController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatorium}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatorium}\/edit","name":"convocatoria.edit","action":"App\Http\Controllers\ConvocatoriaController@edit"},{"host":null,"methods":["PUT","PATCH"],"uri":"convocatoria\/{convocatorium}","name":"convocatoria.update","action":"App\Http\Controllers\ConvocatoriaController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"categoriaproducto","name":"categoriaproducto.index","action":"App\Http\Controllers\CategoriaProductoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"resultadoevaluacion","name":"resultadoevaluacion.index","action":"App\Http\Controllers\ResultadoEvaluacionController@index"},{"host":null,"methods":["POST"],"uri":"institucion\/upload","name":"institucion.upload","action":"App\Http\Controllers\InstitucionController@upload"},{"host":null,"methods":["GET","HEAD"],"uri":"institucion\/attachment","name":"institucion.attachment","action":"App\Http\Controllers\InstitucionController@viewAttachment"},{"host":null,"methods":["DELETE"],"uri":"institucion\/deleteAttach\/{id}","name":"institucion.deleteAttach","action":"App\Http\Controllers\InstitucionController@deleteAttachment"},{"host":null,"methods":["GET","HEAD"],"uri":"institucion","name":"institucion.index","action":"App\Http\Controllers\InstitucionController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"institucion\/create","name":"institucion.create","action":"App\Http\Controllers\InstitucionController@create"},{"host":null,"methods":["POST"],"uri":"institucion","name":"institucion.store","action":"App\Http\Controllers\InstitucionController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"institucion\/{institucion}","name":"institucion.show","action":"App\Http\Controllers\InstitucionController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"institucion\/{institucion}\/edit","name":"institucion.edit","action":"App\Http\Controllers\InstitucionController@edit"},{"host":null,"methods":["PUT","PATCH"],"uri":"institucion\/{institucion}","name":"institucion.update","action":"App\Http\Controllers\InstitucionController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/search","name":"entidad.search","action":"App\Http\Controllers\EntidadController@search"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/searchDataTable","name":"entidad.searchDatatable","action":"App\Http\Controllers\EntidadController@searchDataTable"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/etapa","name":"entidad.etapa.index","action":"App\Http\Controllers\EtapaProyectoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/etapa\/create","name":"entidad.etapa.create","action":"App\Http\Controllers\EtapaProyectoController@create"},{"host":null,"methods":["POST"],"uri":"entidad\/etapa","name":"entidad.etapa.store","action":"App\Http\Controllers\EtapaProyectoController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/etapa\/{etapa}","name":"entidad.etapa.show","action":"App\Http\Controllers\EtapaProyectoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/etapa\/{etapa}\/edit","name":"entidad.etapa.edit","action":"App\Http\Controllers\EtapaProyectoController@edit"},{"host":null,"methods":["PUT","PATCH"],"uri":"entidad\/etapa\/{etapa}","name":"entidad.etapa.update","action":"App\Http\Controllers\EtapaProyectoController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/industria","name":"entidad.industria.index","action":"App\Http\Controllers\CategoriaProyectoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/industria\/create","name":"entidad.industria.create","action":"App\Http\Controllers\CategoriaProyectoController@create"},{"host":null,"methods":["POST"],"uri":"entidad\/industria","name":"entidad.industria.store","action":"App\Http\Controllers\CategoriaProyectoController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/industria\/{industrium}","name":"entidad.industria.show","action":"App\Http\Controllers\CategoriaProyectoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"entidad\/industria\/{industrium}\/edit","name":"entidad.industria.edit","action":"App\Http\Controllers\CategoriaProyectoController@edit"},{"host":null,"methods":["PUT","PATCH"],"uri":"entidad\/industria\/{industrium}","name":"entidad.industria.update","action":"App\Http\Controllers\CategoriaProyectoController@update"},
                 {
                     "host":null,
@@ -13458,6 +13464,7 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD
 * Class ArticleCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -14466,6 +14473,8 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+=======
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
 * Class CategoryCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -16324,6 +16333,1114 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD
+=======
+* Class ArticleCreateEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleCreateEditView = Backbone.View.extend({
+        el: '#articles-content',
+        events: {
+            'submit #form-article': 'addArticle',
+            'click #twitter-tab': 'onRenderViewTabTwitter',
+            'click #facebook-tab': 'onRenderViewTabFacebook'
+        },
+        parameters: {
+            codigo_contenido: null
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            // Initialize attributes
+            this.$formCreate = this.$('#form-article');
+            this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
+
+            if(this.model.id){
+                this.referenceViews();
+            }
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+
+            // render uploader and cropper of image
+            this.setImgUploaderCrop();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            if( this.$('#section-channel-content').length > 0 ){
+                // Render multiselect channel content
+                this.channelContentView = new app.ChannelContentView({
+                    el: this.$('#section-channel-content'),
+                    parameters:{
+                        id_contenido: this.model.get('codigo_contenido'),
+                        tipo_contenido: window._tp.getModule['blog']
+                    }
+                });
+            }
+
+            if(this.model.id){
+                this.articleSeoView = new app.ArticleSeoView({
+                    model: this.model
+                });
+                this.articleSeoView.render();
+            }
+        },
+
+        /**
+        * Render view tap facebook
+        */
+        onRenderViewTabFacebook: function () {
+            // Tab facebook
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
+            }
+
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_facebook',
+                model: this.model,
+                parameters: {
+                    social: 'facebook',
+                    fieldimage: 'imagen_facebook',
+                    data: {
+                        nombre: this.model.get('nombre_facebook'),
+                        imagen: this.model.get('imagen_facebook'),
+                        descripcion: this.model.get('descripcion_facebook')
+                    }
+                }
+            });
+            this.socialSeoView.render();
+        },
+
+        /**
+        * Render view tap twitter
+        */
+        onRenderViewTabTwitter: function () {
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
+            }
+
+            // Tab twitter
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_twitter',
+                model: this.model,
+                parameters: {
+                    social: 'twitter',
+                    fieldimage: 'imagen_twitter',
+                    data: {
+                        nombre: this.model.get('nombre_twitter'),
+                        imagen: this.model.get('imagen_twitter'),
+                        descripcion: this.model.get('descripcion_twitter')
+                    }
+                }
+            });
+            this.socialSeoView.render();
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
+            });
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+            if( _.isObject( resp.errors ) ) {
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.Misc.showAlertBox(this.configAlert);
+
+                    if(resp.redirect){
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('contenido.edit', {contenido: this.model.get('codigo_contenido')}) ) );
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                }
+            }
+        },
+
+        /*
+         * Add article
+        */
+        addArticle: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target )
+            this.model.save( data, {patch: true, wait: true} );
+        },
+
+        // ===============================================================
+		//              start of image uploader crop
+		// ===============================================================
+
+		/**
+		* set image uploader crop
+		*/
+		setImgUploaderCrop: function () {
+
+			var _this = this;
+
+			this.$wrapperImgToCrop.imageUploaderCrop({
+				formCrop: this.$('#form-article'),
+				imgCrop: this.$('#img-article-tocrop'),
+				previewImg: this.$('#article-preview-tocrop'),
+				uploaderImg: this.$('#uploader-article-image'),
+				templateImgUploader: 'qq-img-uploader-crop-template',
+                btnToCrop: this.$('#btn-to-crop'),
+				configImg: {
+					maxWidthImg : 780 * 4,
+					maxHeightImg : 520 * 4,
+					minWidthImg : 780,
+					minHeightImg : 520
+				},
+				uploadding: {
+					inputName: 'file',
+					endpoint: document.url + Route.route('file.temp'),
+					customHeaders: {
+						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+					},
+					params: {
+						'_token': $('meta[name="csrf-token"]').attr('content')
+					}
+				},
+                messages: window._tp.messages,
+				cropping: {
+					endpoint: document.url + Route.route('file.crop'),
+					params: {}
+				},
+				extraDropzones: [this.$('#image-crop-article')],
+				// Events handlers
+				callbacks: {
+					onLoadImg: function ($uploaderImg, id, name) {
+
+						window.Misc.setSpinner( $uploaderImg );
+					},
+					onCompleteLoad: function ($uploaderImg, id, name, res) {
+						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
+
+						window.Misc.removeSpinner({
+							'wrap': $uploaderImg,
+							'direct': false
+						});
+
+                        if(res.success){
+                            window.Misc.showAlertBox({
+                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
+                                type: 'info'
+                            });
+                        }
+					},
+					onCropping: function (jcrop_img) {
+						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
+					},
+					onCropComplete: function (jcrop_img, resp, jqXHR) {
+						// response success or error
+						var confCrop = {},
+							type = resp.success ? 'success' : 'alert',
+							text = resp.success ?
+								(resp.message !== undefined ? resp.message : '')
+								: resp.errors;
+
+						if( _.isObject( resp.errors ) ){
+
+							var listError = '<ul>';
+
+							$.each(resp.errors, function(field, item) {
+								 listError += '<li>'+ item[0] +'</li>';
+							});
+							listError += '</ul>';
+
+							text = listError;
+						}
+
+						var conf = {
+							wrapper: this.$element.find('.iuc__content-image-to-crop'),
+							text: text,
+							type: type
+						};
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						if( resp.success !== undefined ) {
+							if( resp.success ){
+								_this.model.set('imagen_contenido', resp.file_path);
+                                _this.$('[name="imagen_contenido"]').val(resp.file_path);
+                                window.Misc.showAlertBox( confCrop );
+							}else{
+								window.Misc.showAlertBox( confCrop );
+							}
+						}
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+					},
+					onCropError: function (jcrop_img, jqXHR, error) {
+						var confCrop = {},
+							conf = {
+								wrapper: this.$element.find('.iuc__content-image-to-crop'),
+								text: 'La imagen no puede ser ajustada.',
+								type: 'alert',
+								close: true
+							};
+
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+						window.Misc.showAlertBox( confCrop );
+					}
+				},
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+		}
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ArticleDetailView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleDetailView = Backbone.View.extend({
+        el: '#articles-content',
+        events: {
+            'submit #form-article': 'addArticle'
+        },
+        parameters: {
+            codigo_contenido: null
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+            // this.voucherList = new app.PurchasesList();
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            // Initialize attributes
+            this.referenceViews();
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            //
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        },
+
+        addArticle: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target )
+            data.codigo_contenido = this.model.get('codigo_contenido');
+            this.model.save( data, {patch: true, wait: true} );
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ArticleItemView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleItemView = Backbone.View.extend({
+        tagName: 'li',
+        className: 'article-list',
+        template: _.template( ($('#content-list-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-content-confirm-tpl').html() || '') ),
+        events: {
+            'click .btn-back': 'onModalConfirm',
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-approve': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ) {
+
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // Events Listener
+			this.listenTo( this.model, "change", this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            return this;
+        },
+
+        // Modal confirm
+        onModalConfirm: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+                action = $(e.target).attr('data-value'),
+                article_name = $(e.target).attr('data-name'),
+                data = {
+                    'change_state': true,
+                    'action': action
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: this.templateConfirm({
+                        action : action,
+                        article_name: article_name
+                    }),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        this.model.save(data, {wait: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( confCrop );
+
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ArticleListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleListView = Backbone.View.extend({
+        el: '#articles-content',
+        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+			dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            var _this = this;
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            // initialize reference to elements
+            this.$formFilter = this.$('#form-article-filter');
+            this.$postsWrap = this.$('#tp_list-content-article');
+            this.$wrapPagination = this.$('.wrap-pagination');
+            this.$blockFiltersMenu = this.$('#content-form-article-filter');
+            this.$noResults = this.$('#article-list > .no-results-filter');
+
+			// set paginations
+			this.$wrapPagination.each(function(index, el) {
+				var pagination = new app.Paginator({
+					className: 'right pagination tablet-text-right',
+					collection: _this.collection,
+					parameters: {
+						'nameForm': _this.$formFilter,
+						'data': _this.parameters.dataFilter
+					}
+				});
+
+				$(el).html( pagination.render().el );
+
+			}.bind(this));
+
+            // Events Listeners
+			this.listenTo( this.collection, 'add', this.addOne );
+			this.listenTo( this.collection, 'reset', this.addAll );
+			this.listenTo( this.collection, 'request', this.loadSpinner);
+			this.listenTo( this.collection, 'sync', this.responseServer);
+            this.on('getdata', this.getData);
+        },
+
+        render: function () {
+            var _this = this;
+            // set block filter
+            this.$blockFiltersMenu.each(function(index, el) {
+                var blockFilterMenu = new app.FilterData({
+                    el: el,
+                    collection: _this.collection,
+                    parameters: {
+                        'nameForm': _this.$formFilter,
+                        'callBackFilter': function (newDataFilter) {
+
+                            // navigate to route
+                            // app.AppRouter.navigate(
+                            //     Route.route('contenido.index', _.omit(newDataFilter, function (value, key) {
+                            //         return key === 'codigo_estado' && value == window._tp.getState['active'];
+                            //     })),
+                            //     {trigger: false, replace: true}
+                            // );
+                            _this.getData(newDataFilter, true);
+                        },
+                        'dataFilter': _.extend({}, _this.parameters.dataFilter)
+                    }
+                });
+            });
+        },
+
+        /**
+        * get reset data
+        * @param dataFilter Object
+        * @param replace Boolean
+        */
+        getData: function  (dataFilter, replace) {
+            dataFilter || (dataFilter = {});
+            replace || (replace = false);
+
+            // if data replaced to override dataFilter
+            if(replace) {
+                _.extend(this.parameters.dataFilter, _.omit(this.parameters.dataFilter, function (value, key, object) {
+                    if( !_.findKey(dataFilter, key) ) {
+                        delete object[key];
+                    }
+                    return !_.findKey(dataFilter, key);
+                }), dataFilter);
+            }else{
+                _.extend(this.parameters.dataFilter, dataFilter);
+            }
+
+            var passedPage = parseInt(this.parameters.dataFilter.page),
+                firstPage = this.collection.state.firstPage,
+                pageSize = this.collection.state.pageSize;
+
+            // Calculate passed page from query params
+            passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
+
+            this.collection.getPage(passedPage, {
+                reset: true,
+                data: _.clone(this.parameters.dataFilter)
+            });
+        },
+
+        /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
+
+        /**
+		* Render view comment by model
+		* @param Object marketPlaceModel Model instance
+		*/
+		addOne: function (articleModel) {
+
+		   var view = new app.ArticleItemView({
+				model: articleModel,
+				parameters: {
+					dataFilter: this.parameters.dataFilter
+				}
+			});
+
+			this.$postsWrap.append( view.render().el );
+
+            if( (this.collection.indexOf(articleModel) + 1) >= this.collection.length ) {
+                this.ready();
+            }
+		},
+
+		/**
+		* Render all view Marketplace of the collection
+		*/
+		addAll: function () {
+            if(!this.collection.length) {
+                this.$noResults.show();
+                window.Misc.removeSpinner({'wrap': this.$postsWrap});
+            }else {
+                this.$noResults.hide();
+            }
+
+			this.$postsWrap.html('');
+			this.collection.forEach( this.addOne, this );
+		},
+
+        /**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+			window.Misc.setSpinner( this.$postsWrap );
+		},
+
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+			window.Misc.removeSpinner({
+                'wrap': this.$postsWrap
+            });
+
+			// set result count
+			this.resultCount(this.collection.state);
+		},
+
+		/**
+		* set result count
+		* @param Object states
+		*/
+		resultCount: function (states) {
+            var fromResult = 0,
+                toResult = 0;
+
+			if( !(this.collection instanceof Backbone.PageableCollection) )
+				return;
+
+            if(this.collection.state.totalPages){
+                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
+            }
+
+			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
+
+			this.$('.wrap-result-count').html(this.templateResultCount({
+				'from': fromResult,
+				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
+				'totalRecords': this.collection.state.totalRecords
+			}));
+		},
+
+		/**
+		* change order by
+		*/
+		onOrdering: function (e) {
+			var orderBy = $(e.target).find('option:selected').val();
+			// filter new data
+			this.trigger('getdata', {
+				orderBy: orderBy
+			});
+		}
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ArticleSeoView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleSeoView = Backbone.View.extend({
+        el: '#tab_general',
+        events: {
+            'submit #form-article-seo-general': 'addArticleSeo'
+        },
+        parameters: {
+            codigo_contenido: null
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            // Initialize attributes
+            this.$tags_contenido = this.$('#tags_contenido');
+
+            if(this.model.id){
+                this.referenceViews();
+            }
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+            this.renderTagsPost();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            //
+        },
+
+        /*
+         * Add article seo
+        */
+        addArticleSeo: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+            data.seo = true;
+            data.seo_general = true;
+            data.update_tags = true;
+
+            this.model.save( data, {patch: true, wait: true} );
+        },
+
+        /**
+        * Init Tags Input
+        */
+        renderTagsPost: function () {
+
+            this.$tags_contenido.tagsInput({
+                'autocomplete_url': document.url + Route.route('tag.index'),
+                'autocomplete': { selectFirst:true, width:'300px', autoFill:true },
+                'height': 'auto',
+                'width': '100%',
+                'interactive': true,
+                'defaultText': 'Agrega una etiqueta',
+                'removeWithBackspace' : true,
+                'minChars' : 1,
+                'placeholderColor' : '#666666'
+            });
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class DashboardView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.DashboardView = Backbone.View.extend({
+        el: '#dashboard-content',
+        // template: _.template( ($('#dashboard-list-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+			dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            var _this = this;
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            this.$rowContent = this.$('.tp_row-content');
+            this.$wrapDashboard = this.$('#dashboard-list');
+
+            // Events Listeners
+			this.listenTo( this.model, 'change', this.render );
+			this.listenTo( this.model, 'request', this.loadSpinner);
+			this.listenTo( this.model, 'sync', this.responseServer);
+        },
+
+        render: function () {
+            // Initialize Attributes
+            var _this = this,
+                attributes = this.model.toJSON();
+
+            $.each(attributes, function(key, value){
+                var view = new app.EchartsView({
+                    parameters: {
+                        data: {
+                            title: !_.isUndefined(value['name']) ? value['name'] : key,
+                            elementId: key,
+                            type: value.type,
+                            values: value['data'],
+                            colors: value['colors']
+                        }
+                    }
+                });
+                // view.render();
+                // _this.$el.append( view.render() );
+                _this.$wrapDashboard.append( view.render().el );
+                view.referenceChartsViews();
+            });
+        },
+
+        /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
+
+        /**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+
+			window.Misc.setSpinner( this.$rowContent );
+		},
+
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+
+			window.Misc.removeSpinner({
+				'wrap': this.$rowContent,
+				'direct': false
+			});
+		}
+    });
+
+})(jQuery, this, this.document);
+
+/**
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
 * Class CourseContentItemView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -19083,6 +20200,7 @@ app || (app = {});
     new app.ListOrganizer()
 })(jQuery, this, this.document);
 /**
+<<<<<<< HEAD
 * Class DashboardView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -19180,6 +20298,8 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+=======
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
 * Class DiscussionView of Backbone View
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
@@ -35715,9 +36835,20 @@ app || (app = {});
             this.$projectsListTable = this.$('#projects-list-table');
             this.$mentoriaMasivaTable = this.$('#mentoria-masiva-table');
 
+<<<<<<< HEAD
             this.$email  = this.$('#email');
             this.$emprendimiento  = this.$('#emprendimiento');
             this.$phase  = this.$('#phase');
+=======
+            this.$searchIdentificacion  = this.$('#numero_identificacion');
+            this.$searchNombre  = this.$('#nombre_proyecto');
+            this.$searchStageProyect  = this.$('#codigo_etapa_proyecto');
+            this.$searchCategoryProyect  = this.$('#codigo_categoria_proyecto');
+
+            this.$searchState   = this.$('#codigo_estado');
+            
+
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
 
             // overwrite model id attribute
             this.referenceViews();
@@ -35727,7 +36858,11 @@ app || (app = {});
          * reference to views
          */
         referenceViews: function () {
+<<<<<<< HEAD
             // console.log('reference s');
+=======
+            console.log('reference s');
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
 
             var _this = this;
             this.projectsListTable = this.$projectsListTable.DataTable({
@@ -35742,6 +36877,7 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('mentorias.masivas.index') ),
                     data: function( data ) {
+<<<<<<< HEAD
                         data.email   = _this.$email.val();
                         data.emprendimiento   = _this.$emprendimiento.val();
                         data.phase  = _this.$phase.val();
@@ -35756,6 +36892,20 @@ app || (app = {});
                     { data: 'nombre_fase', name: 'nombre_fase' },
                     { data: 'estado', name: 'estado' },
                     // { data: 'puntaje', name: 'puntaje'}
+=======
+                        data.identificacion_usuario   = _this.$searchIdentificacion.val();
+                        data.nombre_usuario   = _this.$searchNombre.val();
+                        data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
+                        data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
+                    },
+                },
+                columns: [
+                    { data: 'identificacion_usuario', name: 'identificacion_usuario' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'nombre_founder', name: 'nombre_founder' },
+                    { data: 'nombre_etapa_proyecto', name: 'nombre_etapa_proyecto' },
+                    { data: 'nombre_categoria_proyecto', name: 'nombre_categoria_proyecto' }
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
                 ],
                 order: [
                     [ 0, 'desc' ]
@@ -35765,6 +36915,7 @@ app || (app = {});
                         targets: 0,
                         width: '8%',
                     },
+<<<<<<< HEAD
                     // {
                     //     targets: 1,
                     //     render: function ( data, type, full, row ) {
@@ -35773,10 +36924,25 @@ app || (app = {});
                     // },
                     {
                         targets: 6,
+=======
+                    {
+                        targets: 1,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlFull( Route.route('entidad.show', {entidad: full.nickname_usuario})) + '" title="Ver proyecto">'+full.nombre_usuario+'</a>';
+                        }
+                    },
+                    {
+                        targets: 5,
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
                         width: '10%',
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
+<<<<<<< HEAD
+=======
+                            var number_row = row.row;
+                            // console.log('Full', number_row)
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
                             return _this.templateButtonsAction( {full: full, row: row} )
                         }
                     },
@@ -35803,9 +36969,16 @@ app || (app = {});
 
         clear: function(e) {
             e.preventDefault();
+<<<<<<< HEAD
             this.$email.val('');
             this.$emprendimiento.val('');
             this.$phase.val('1');
+=======
+            this.$searchIdentificacion.val('');
+            this.$searchNombre.val('');
+            this.$searchStageProyect.select2('val', '');
+            this.$searchCategoryProyect.select2('val', '');
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
 
             this.projectsListTable.ajax.reload();
         },
@@ -35859,7 +37032,11 @@ app || (app = {});
         },
 
         /**
+<<<<<<< HEAD
          * permite remover entidad desde la lista
+=======
+         * permite remover entidad desde la lista 
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
          * de entidades seleccionadas
          *
          * @param {Event target} e
@@ -35979,7 +37156,11 @@ app || (app = {});
             }).success (function (response, textStatus, jqXHR ) {
                 const text = response.success ? response.message : response.errors;
                 const type = response.success ? 'success' : 'alert';
+<<<<<<< HEAD
                 // console.log('response', response);
+=======
+                console.log('response', response);
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
 
                 _this.$listEvaluators.slideDown("slow").append( _this.templateMentorList(response) );
 
@@ -35993,7 +37174,11 @@ app || (app = {});
                 }
                 _this.mentor = [];
                 _this.mentor.push(dat);
+<<<<<<< HEAD
                 // console.log(_this.mentor);
+=======
+                console.log(_this.mentor);
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
 
             }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
 
@@ -36187,7 +37372,11 @@ app || (app = {});
                         targets: 0,
                         // width: '8%',
                         render: function ( data, type, full, row ) {
+<<<<<<< HEAD
                                 // _this.$codigo_sesion_masiva = full.codigo_sesion_masiva;
+=======
+                                _this.$codigo_sesion_masiva = full.codigo_sesion_masiva;
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
                                     return '<input type="button" class="select_session"' + 'value="'+full.codigo_sesion_masiva+ '" title="Ver sesión masiva">';
                                 }
                     },
@@ -36291,9 +37480,15 @@ app || (app = {});
                     _this.$array_sesiones.push(codigo_mentoria);
                     
                 } );
+<<<<<<< HEAD
 
                 //reestablecemos este valor para indicar el numero de sesiones seleccionadas
                 this.$count_desarrollo = this.$array_sesiones.length;
+=======
+                
+
+                this.$count_desarrollo = this.$count_asesorias;
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
 
             } else {
                 this.sesionUnicaTabla.rows().every( function ( rowIdx, tableLoop, rowLoop ) {
@@ -36755,7 +37950,11 @@ app || (app = {});
                             document.getElementById(target.id).reset();
 
                             // recargamos tabla de sesiones
+<<<<<<< HEAD
                             _this.onReloadSesionUnicaTabla(route);
+=======
+                            // _this.sesionUnicaTabla.ajax.reload();
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
                         })
                         .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
                             const text = 'Contacte con el administrador';
@@ -36788,10 +37987,14 @@ app || (app = {});
             // e.stopImmediatePropagation();
             if (e.target.value == null) return;
 
+<<<<<<< HEAD
             this.$searchIdSession = this.$codigo_sesion_masiva = e.target.value;
 
             this.$array_sesiones = [];
             this.$count_desarrollo = 0;
+=======
+            this.$searchIdSession  = e.target.value;
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
 
             this.sesionUnicaTabla.ajax.reload();
 
@@ -36863,6 +38066,7 @@ app || (app = {});
             window.history.back();
         },
 
+<<<<<<< HEAD
         /**
          * @param {string} route
          * @return {void} void
@@ -36882,6 +38086,8 @@ app || (app = {});
 
             return;
         },
+=======
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
     });
 
 })(jQuery, this, this.document);
@@ -39170,6 +40376,7 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+<<<<<<< HEAD
  * Class AsigmentMentor extends of Backbone View
  * @author TuProyecto || Desarrollador : @AyrielNoriega
  * @link http://TuProyecto.com
@@ -39590,6 +40797,8 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+=======
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
 * Class CategoriesProgramListView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -51789,7 +52998,10 @@ app || (app = {});
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
             'convocatoria/respuestas/evaluacion/:evaluacion': 'getResponseEvaluation',
             'convocatoria/:convocatoria/asignacionmentor/:nickname_usuario': 'getAssignmentMentor',
+<<<<<<< HEAD
             'convocatoria/fase/voucher/:codigo_registro_fase_usuario': 'assignmentVoucher',
+=======
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
             'institucion': 'getInstitutionMain',
             'institucion/create': 'getInstitutionCreate',
             'institucion/:institucion/edit': 'getInstitutionEdit',
@@ -53693,6 +54905,7 @@ app || (app = {});
             };
             this.$asigmentMentorView.render();
         },
+<<<<<<< HEAD
 
         assignmentVoucher: function (codigo_registro_fase_usuario) {
             this.$asigmentVoucherView = new app.AsigmentVoucherView();
@@ -53701,6 +54914,8 @@ app || (app = {});
             };
             this.$asigmentVoucherView.render();
         },
+=======
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
     }) );
 
 })(jQuery, this, this.document);
@@ -54787,6 +56002,7 @@ if (typeof NProgress != 'undefined') {
 
 })(jQuery,'smartresize');
 //# sourceMappingURL=app.js.map
+<<<<<<< HEAD
 >>>>>>> 6b9829ba (add tabla voucher)
 >>>>>>> 66912c31 (add tabla voucher)
 =======
@@ -54817,3 +56033,5 @@ processing:!0,serverSide:!0,language:t.Misc.dataTableES(),ajax:{url:t.Misc.urlFu
 this.agreementView.undelegateEvents()),this.agreementView=new app.AgreementView({model:this.agreementModel,parameters:t}),this.agreementModel.fetch()},getCommitment:function(e){var t={dataFilter:{}};this.commitmentModel=new app.CommitmentModel,this.commitmentModel.idAttribute="codigo_registro_fase_usuario",this.commitmentModel.set({codigo_registro_fase_usuario:e},{silent:!0}),this.programCommitmentView instanceof Backbone.View&&(this.programCommitmentView.stopListening(),this.programCommitmentView.undelegateEvents()),this.programCommitmentView=new app.ProgramCommitmentView({model:this.commitmentModel,parameters:t}),this.commitmentModel.fetch()},getUserMain:function(){this.userListView instanceof Backbone.View&&(this.userListView.stopListening(),this.userListView.undelegateEvents()),this.userListView=new app.UserListView,this.userListView.render()},getUserCreate:function(){this.usuarioModel=new app.UserModel,this.userCreateEditView=new app.UserCreateEditView({model:this.usuarioModel}),this.userCreateEditView.render()},getUserDetail:function(t){this.userDetailView instanceof Backbone.View&&(this.userDetailView.stopListening(),this.userDetailView.undelegateEvents()),this.userDetailView=new app.UserDetailView({collection:this.rolesUserList,parameters:{userCode:t}}),this.rolesUserList.fetch({data:{user:t},reset:!0}),e("#fnuploader-attach-file").html(this.userDetailView.renderUploaderMentorFile())},getRoleMain:function(){this.roleListView instanceof Backbone.View&&(this.roleListView.stopListening(),this.roleListView.undelegateEvents()),this.roleListView=new app.RoleListView,this.roleListView.render()},getRoleCreate:function(){this.roleModel=new app.RoleModel,this.roleCreateEditView=new app.RoleCreateEditView({model:this.roleModel,parameters:{id:""}}),this.roleCreateEditView.render()},getRoleEdit:function(e){this.roleModel=new app.RoleModel,this.roleModel.set({id:e}),this.roleCreateEditView=new app.RoleCreateEditView({model:this.roleModel,collection:this.usersRoleList,parameters:{role:e}}),this.usersRoleList.fetch({data:{role:e},reset:!0}),this.roleCreateEditView.render()},getChannelMain:function(){this.channelListView instanceof Backbone.View&&(this.channelListView.stopListening(),this.channelListView.undelegateEvents()),this.channelListView=new app.ChannelListView,this.channelListView.render()},getChannelCreate:function(){this.channelModel=new app.ChannelModel,this.channelCreateEditView=new app.ChannelCreateEditView({model:this.channelModel,parameters:{codigo_canal:""}}),this.channelCreateEditView.render()},getChannelEdit:function(e,t){var i=this.parseQueryString(t),o={dataFilter:i};this.channelModel=new app.ChannelModel,this.channelModel.set({codigo_canal:e},{silent:!0}),this.channelCreateEditView=new app.ChannelCreateEditView({model:this.channelModel,collection:this.channelUsersList,parameters:o}),this.channelCreateEditView.render()},getCategoryMain:function(){this.categorylListView instanceof Backbone.View&&(this.categorylListView.stopListening(),this.categorylListView.undelegateEvents()),this.categorylListView=new app.CategoyListView,this.categorylListView.render()},getCategoryCreate:function(){this.channelCategoryModel=new app.ChannelCategoryModel,this.categoryCreateEditView=new app.CategoryCreateEditView({model:this.channelCategoryModel,parameters:{codigo_categoria_canal:""}}),this.categoryCreateEditView.render()},getCategoryEdit:function(e){this.channelCategoryModel=new app.ChannelCategoryModel,this.channelCategoryModel.set({codigo_categoria_canal:e},{silent:!0}),this.categoryCreateEditView=new app.CategoryCreateEditView({model:this.channelCategoryModel,parameters:{codigo_categoria_canal:e}}),this.categoryCreateEditView.render()},getPublicacion:function(){this.publishCreateEditView=new app.PublishCreateEditView,this.publishCreateEditView.render()},getMentorMain:function(){this.mentorListView instanceof Backbone.View&&(this.mentorListView.stopListening(),this.mentorListView.undelegateEvents()),this.mentorListView=new app.MentorListView,this.mentorListView.render()},getMentor:function(e){this.mentorDetailView=new app.MentorDetailView({parameters:{codigo_asesoria:e}}),this.mentorDetailView.render()},getMentorsMain:function(){this.mentorsListView instanceof Backbone.View&&(this.mentorsListView.stopListening(),this.mentorsListView.undelegateEvents()),this.mentorsListView=new app.MentorsListView,this.mentorsListView.render()},getFormMain:function(){this.formListView instanceof Backbone.View&&(this.formListView.stopListening(),this.formListView.undelegateEvents()),this.formListView=new app.FormListView,this.formListView.render()},getFormCreate:function(){this.formModel=new app.FormModel,this.formCreateEditView=new app.FormCreateEditView({model:this.formModel}),this.formCreateEditView.render(),ReactDOM.render(React.createElement(ProjectEditor,{content:this.formModel,formCreate:this.formCreateEditView.$formCreate,nameField:"respuesta_encuesta",required:!0},null),i.getElementById("form-project-editor"))},getFormEdit:function(e){this.formModel=new app.FormModel,this.formModel.set({codigo_encuesta:e},{silent:!0}),this.formCreateEditView instanceof Backbone.View&&(this.formCreateEditView.stopListening(),this.formCreateEditView.undelegateEvents()),this.formCreateEditView=new app.FormCreateEditView({model:this.formModel}),this.formModel.fetch(),ReactDOM.render(React.createElement(ProjectEditor,{content:this.formModel,formCreate:this.formCreateEditView.$formCreate,nameField:"respuesta_encuesta",required:!0},null),i.getElementById("form-project-editor"))},getForm:function(e){this.formModel=new app.FormModel,this.formModel.idAttribute="codigo_encuesta",this.formModel.set({codigo_encuesta:e},{silent:!0}),this.formDetailView instanceof Backbone.View&&(this.formDetailView.stopListening(),this.formDetailView.undelegateEvents()),this.formDetailView=new app.FormDetailView({model:this.formModel}),this.formModel.fetch()},getNotificationOutputMain:function(){this.notificationListView instanceof Backbone.View&&(this.notificationListView.stopListening(),this.notificationListView.undelegateEvents()),this.notificationListView=new app.NotificationListView,this.notificationListView.render()},getNotificationOutputCreate:function(){this.notificationCreateEditView=new app.NotificationsCreateEditView,this.notificationCreateEditView.render()},getEventMain:function(){this.eventListView instanceof Backbone.View&&(this.eventListView.stopListening(),this.eventListView.undelegateEvents()),this.eventListView=new app.EventListView,this.eventListView.render()},getEventsForUser:function(){this.eventsForUsersView instanceof Backbone.View&&(this.eventsForUsersView.stopListening(),this.eventsForUsersView.undelegateEvents()),this.eventsForUsersView=new app.EventsForUsersView,this.eventsForUsersView.render()},getEventCreate:function(){this.eventModel=new app.EventModel,this.eventCreateEditView=new app.EventCreateEditView({model:this.eventModel}),this.eventCreateEditView.render(),ReactDOM.render(React.createElement(ProjectEditor,{content:this.eventModel,formCreate:this.eventCreateEditView.$formCreate,nameField:"descripcion_evento",required:!0},null),i.getElementById("event-project-editor"))},getEventEdit:function(e){this.eventModel=new app.EventModel,this.eventModel.set({codigo_evento:e},{silent:!0}),this.eventModel.fetch(),this.eventOrganizersList=new app.EventOrganizersList,this.eventCreateEditView=new app.EventCreateEditView({model:this.eventModel,collection:this.eventOrganizersList}),this.eventOrganizersList.fetch({data:{evento:e},reset:!0}),this.eventCreateEditView.render(),ReactDOM.render(React.createElement(ProjectEditor,{content:this.eventModel,formCreate:this.eventCreateEditView.$formCreate,nameField:"descripcion_evento",required:!0},null),i.getElementById("event-project-editor"))},getExport:function(e){alert("Ingreso")},getProfessionMain:function(){this.professionsView instanceof Backbone.View&&(this.professionsView.stopListening(),this.professionsView.undelegateEvents()),this.professionsView=new app.ProfessionsListView,this.professionsView.render()},getProfessionCreate:function(){this.professionModel=new app.ProfessionModel,this.professionCreateEditView=new app.ProfessionCreateEditView({model:this.professionModel}),this.professionCreateEditView.render()},getProfessionEdit:function(e){this.professionModel=new app.ProfessionModel,this.professionModel.set({codigo_profesion_persona:e},{silent:!0}),this.professionCreateEditView=new app.ProfessionCreateEditView({model:this.professionModel,parameters:{profession:e}}),this.professionCreateEditView.render()},getOccupationMain:function(){this.occupationsView instanceof Backbone.View&&(this.occupationsView.stopListening(),this.occupationsView.undelegateEvents()),this.occupationsView=new app.OccupationsListView,this.occupationsView.render()},getOccupationCreate:function(){this.occupationModel=new app.OccupationModel,this.occupationCreateEditView=new app.OccupationCreateEditView({model:this.occupationModel}),this.occupationCreateEditView.render()},getOccupationEdit:function(e){this.occupationModel=new app.OccupationModel,this.occupationModel.set({codigo_ocupacion_persona:e},{silent:!0}),this.occupationCreateEditView=new app.OccupationCreateEditView({model:this.occupationModel,parameters:{occupation:e}}),this.occupationCreateEditView.render()},getIndustryMain:function(){this.industriesView instanceof Backbone.View&&(this.industriesView.stopListening(),this.industriesView.undelegateEvents()),this.industriesView=new app.IndustriesListView,this.industriesView.render()},getIndustryCreate:function(){this.industryModel=new app.IndustryModel,this.industryCreateEditView=new app.IndustryCreateEditView({model:this.industryModel}),this.industryCreateEditView.render()},getIndustryEdit:function(e){this.industryModel=new app.IndustryModel,this.industryModel.set({codigo_categoria_proyecto:e},{silent:!0}),this.industryCreateEditView=new app.IndustryCreateEditView({model:this.industryModel,parameters:{industry:e}}),this.industryCreateEditView.render()},getProjectMain:function(){this.projectsView instanceof Backbone.View&&(this.projectsView.stopListening(),this.projectsView.undelegateEvents()),this.projectsView=new app.ProjectsListView,this.projectsView.render()},export_report_convocatoria_rutan:function(){this.reportConvocatoria instanceof Backbone.View&&(this.reportConvocatoria.stopListening(),this.reportConvocatoria.undelegateEvents()),this.reportConvocatoria=new app.ReportConvocatoriaView,this.reportConvocatoria.render()},getProjectCreate:function(){this.projectModel=new app.ProjectModel,this.projectCreateEditView instanceof Backbone.View&&(this.projectCreateEditView.stopListening,this.projectCreateEditView.undelegateEvents),this.projectCreateEditView=new app.ProjectCreateEditView({model:this.projectModel}),this.projectCreateEditView.render(),ReactDOM.render(React.createElement(ProjectEditor,{content:this.projectModel,formCreate:this.projectCreateEditView.$formCreate,nameField:"biografia_usuario",required:!0},null),i.getElementById("description-project-editor"))},getProjectEdit:function(e){this.projectModel=new app.ProjectModel,this.projectModel.idAttribute="nickname_usuario",this.projectModel.set({nickname_usuario:e},{silent:!0}),_this=this,this.projectModel.fetch({wait:!0}).done(function(){_this.projectCreateEditView.render()}),this.projectCreateEditView instanceof Backbone.View&&(this.projectCreateEditView.stopListening,this.projectCreateEditView.undelegateEvents),this.projectCreateEditView=new app.ProjectCreateEditView({model:this.projectModel,parameters:{entidad:e}}),this.projectCreateEditView.render(),ReactDOM.render(React.createElement(ProjectEditor,{content:this.projectModel,formCreate:this.projectCreateEditView.$formCreate,nameField:"biografia_usuario",required:!0},null),i.getElementById("description-project-editor"))},getProjectDetail:function(e){this.projectDetailView instanceof Backbone.View&&(this.projectDetailView.stopListening(),this.projectDetailView.undelegateEvents()),this.projectDetailView=new app.ProjectDetailView({parameters:{entity:e}}),this.projectDetailView.render()},getProjectStagesMain:function(){this.projectStagesView instanceof Backbone.View&&(this.projectStagesView.stopListening(),this.projectStagesView.undelegateEvents()),this.projectStagesView=new app.ProjectStagesListView,this.projectStagesView.render()},getProjectStageCreate:function(){this.projectStageModel=new app.ProjectStageModel,this.projectStageCreateEditView=new app.ProjectStageCreateEditView({model:this.projectStageModel}),this.projectStageCreateEditView.render()},getProjectStageEdit:function(e){this.projectStageModel=new app.ProjectStageModel,this.projectStageModel.set({codigo_etapa_proyecto:e},{silent:!0}),this.projectStageCreateEditView=new app.ProjectStageCreateEditView({model:this.projectStageModel,parameters:{stage:e}}),this.projectStageCreateEditView.render()},getMarketplaceEvaluation:function(e){this.evaluationPurchaseModel=new app.EvaluationPurchaseModel,this.evaluationPurchaseModel.idAttribute="codigo_compra",this.evaluationPurchaseModel.set({codigo_compra:e},{silent:!0}),this.marketplaceEvaluationView instanceof Backbone.View&&(this.marketplaceEvaluationView.stopListening(),this.marketplaceEvaluationView.undelegateEvents()),this.marketplaceEvaluationView=new app.MarketplaceEvaluationView({model:this.evaluationPurchaseModel}),this.evaluationPurchaseModel.fetch()},getMarketplaceAssignmentsMain:function(){this.marketplaceAssignmentsView.render()},getMarketplaceAssignment:function(e){this.MarketplaceAssignmentView=new app.MarketplaceAssignmentDetailView({parameters:{codigo_registro_fase:e}}),this.MarketplaceAssignmentView.render()},getMarketplacePromotionsMain:function(){this.marketplacePromotionListView=new app.MarketplacePromotionListView,this.marketplacePromotionListView.render()},viewMentoriasMasivas:function(){this.MentoriaMasivaView=new app.MentoriaMasivaView,this.MentoriaMasivaView.render()},ListaMentoriaMasivaView:function(){this.ListaMentoriaMasivaView=new app.ListaMentoriaMasivaView,this.ListaMentoriaMasivaView.render()},MentoriaMasivaShowView:function(){this.MentoriaMasivaShowView=new app.MentoriaMasivaShowView,this.MentoriaMasivaShowView.render()},getMarketplaceVouchers:function(){this.marketplaceVouchersView.render()},getMarketplaceVoucher:function(e){this.MarketplaceVoucherView=new app.MarketplaceVoucherDetailView({parameters:{codigo_detalle_voucher:e}}),this.MarketplaceVoucherView.render()},getForumMain:function(){this.forumListView instanceof Backbone.View&&(this.forumListView.stopListening(),this.forumListView.undelegateEvents()),this.forumListView=new app.ForumListView,this.forumListView.render()},getForoCategoryMain:function(){this.forumCategoriesList=new app.ForumCategoriesList,this.forumCategorylListView instanceof Backbone.View&&(this.forumCategorylListView.stopListening(),this.forumCategorylListView.undelegateEvents()),this.forumCategorylListView=new app.ForumCategoriesListView({collection:this.forumCategoriesList}),this.forumCategorylListView.render(),this.forumCategorylListView.trigger("getdata")},getGestionMain:function(){this.managementListView=new app.ManagementListView,this.managementListView.render()},getResponseEvaluation:function(e){this.ResponseEvaluationModel=new app.RespuestaEvaluacionModel({codigo_usuario_encuesta:e}),this.ResponseEvaluationView=new app.ResponseEvaluationView({model:this.ResponseEvaluationModel,parameters:{user_survey:e}}),this.ResponseEvaluationView.render()},getAssignmentMentor:function(e,t){this.$asigmentMentorView=new app.AsigmentMentorView,this.$asigmentMentorView.parameters={codigo_convocatoria:e,nickname_usuario:t},this.$asigmentMentorView.render()}}))}(jQuery,this,this.document);var app=app||{};!function(e,t,i,o){var r=function(){e.ajaxSetup({cache:!1,headers:{"X-CSRF-TOKEN":e('meta[name="csrf-token"]').attr("content")}})};r.prototype={initialize:function(){this.initApp(),this.select2Trigger(),this.datepickerTrigger(),this.daterangepickerTrigger(),this.datetimepickerTrigger(),this.autosizeTrigger(),this.icheckTrigger(),this.validateForm(),this.editingForm(),this.configSidemenu(),this.disabledButton(),this.configEllipsis(),this.configCollapse(),this.configNestable(),this.spinnerTrigger(),this.multiselectTrigger(),this.colorpickerTrigger()},initApp:function(){t.app.AppRouter.start({pushState:!0})},icheckTrigger:function(){var t={"table input[type=checkbox], table input[type=radio]":{checkboxClass:"icheckbox_flat-green",radioClass:"iradio_flat-green"},"input.flat":{checkboxClass:"icheckbox_flat-green",radioClass:"iradio_flat-green"}};for(var i in t)e(i).each(function(r,n){var a=e(n);a.data("iCheck")==o&&a.iCheck(t[i])})},select2Trigger:function(){var t={".choice-select":{language:"es",placeholder:"Seleccione una opción"},".choice-select-deselect":{language:"es",placeholder:"Seleccione una opción",allowClear:!0},".choice-select-no-single":{},".choice-select-multiple":{},".choice-select-autocomplete":{language:"es",allowClear:!0,placeholder:"Seleccione una opción",ajax:{delay:250,data:function(t){return{q:t.term,page:t.page,denied:e(this).data("denied"),lang:e(this).data("lang"),data:e(this).data("param"),city:e(e(this).data("val")).find(":selected").val(),location:e("#codigo_localidad_ciudad").find(":selected").val()}},processResults:function(e,t){return t.page=t.page||1,{results:e,pagination:{more:30*t.page<e.total_count}}},escapeMarkup:function(e){return e},cache:!0,minimumInputLength:1}}};for(var i in t)e(i).each(function(r,n){var a=e(n);if(a.data("select2")==o&&(a.select2(t[i]),a.on("select2:open",function(t){var i=e(t.target),o=i.next(".select2-container").css("width");e(".select2-dropdown").css("min-width",o)}),".choice-select-autocomplete"==i)){var s=a.data("initial-value"),c=null;if(s){var l=a.data("select2").dataAdapter.ajaxOptions;c=e("<option selected>Loading...</option>").val(s),a.append(c).trigger("change"),e.get(l.url,{id:s},function(e){c.text(e[0].text).val(e[0].id),c.removeData(),a.trigger("change")})}a.off("select2:unselect"),a.on("select2:unselect",function(t){var i=e('<option value="" selected></option>'),o=e(t.target);o.find("option:selected").remove().end().append(i).trigger("change")})}})},datepickerTrigger:function(){var t={".dateDefault":{startDate:new Date,singleDatePicker:!0,autoUpdateInput:!1,showDropdowns:!0,locale:{format:"YYYY-MM-DD",cancelLabel:"Clear"}},".datepicker":{startDate:new Date,minDate:new Date,singleDatePicker:!0,autoUpdateInput:!1,locale:{format:"YYYY-MM-DD",cancelLabel:"Clear"}}};for(var i in t)e(i).each(function(r,n){var a=e(n);e(a).on("apply.daterangepicker",function(t,i){e(this).val(i.startDate.format("YYYY-MM-DD"))}),e(a).on("cancel.daterangepicker",function(t,i){e(this).val("")}),a.data("daterangepicker")===o&&(a.daterangepicker(t[i]),a.on("apply.daterangepicker",function(e,t){a.parsley().validate()}))})},daterangepickerTrigger:function(){var t={".daterange":{timePicker:!0,timePicker24Hour:!0,autoUpdateInput:!1,opens:"left",locale:{format:"YYYY-MM-DD HH:mm",cancelLabel:"Clear",applyLabel:"Aplicar",cancelLabel:"Cancelar"}}};e(".daterange").on("apply.daterangepicker",function(t,i){e(this).val(i.startDate.format("YYYY-MM-DD HH:mm")+" - "+i.endDate.format("YYYY-MM-DD HH:mm"))}),e(".daterange").on("cancel.daterangepicker",function(t,i){e(this).val("")});for(var i in t)e(i).each(function(r,n){var a=e(n);a.data("daterangepicker")===o&&(a.daterangepicker(t[i]),a.on("apply.daterangepicker",function(e,t){a.parsley().validate()}))})},datetimepickerTrigger:function(){var t={".datetimepicker":{format:"LT"}};for(var i in t)e(i).each(function(r,n){var a=e(n);a.data("DateTimePicker")===o&&(a.datetimepicker(t[i]),a.on("apply.DateTimePicker",function(e,t){a.parsley().validate()}))})},autosizeTrigger:function(){autosize(e(".resizable_textarea"))},validateForm:function(){if(_.extend(validator.message,{invalid:"campo incorrecto",empty:"campo obligatorio",min:"el campo es muy corto",max:"el campo es muy largo",number_min:"demasiado bajo",number_max:"demasiado alto",url:"URL incorrecta",number:"no es un numero",email:"dirección de email incorrecta",email_repeat:"los emails no coinciden",password_repeat:"las contraseñas no coinciden",repeat:"no coincide",complete:"El campo no esta completo",select:"por favor seleccione una opción"}),e(i).on("blur","form:not([data-parsley-validate]) input[required], form:not([data-parsley-validate]) input.optional, form:not([data-parsley-validate]) select.required",validator.checkField).on("change","form:not([data-parsley-validate]) select.required",validator.checkField).on("keypress","form:not([data-parsley-validate]) input[required][pattern]",validator.checkField),e(i).on("keyup blur",".multi.required input",function(){validator.checkField.apply(e(this).siblings().last()[0])}),_.has(e.fn,"parsley")){t.Parsley.options.excluded="input[type=button], input[type=submit], input[type=reset], :not([name])",t.Parsley.options.inputs="input, textarea, select, input[type=hidden], :hidden",e.listen("parsley:field:validate",function(e){var t=e.$element.closest("form");o(t)}),e(i).on("click","form:submit",function(t){var i=e(t.target).closest("form");i.parsley().validate(),o(i)}).on("blur","form input[required], form textarea[required], form select[required]",function(t){var i=e(t.target);i.parsley().validate()}).on("change","form select[required]",function(t){var i=e(t.target);i.parsley().validate()}).on("keypress","form input[required][pattern]",function(t){var i=e(t.target);i.parsley().validate()});var o=function(t){!0===t.parsley().isValid()?(e(".bs-callout-info").removeClass("hidden"),e(".bs-callout-warning").addClass("hidden")):(e(".bs-callout-info").addClass("hidden"),e(".bs-callout-warning").removeClass("hidden"))};try{hljs.initHighlightingOnLoad()}catch(r){}}},wysiwygTrigger:function(){function o(){var t=["Serif","Sans","Arial","Arial Black","Courier","Courier New","Comic Sans MS","Helvetica","Impact","Lucida Grande","Lucida Sans","Tahoma","Times","Times New Roman","Verdana"],o=e("[title=Font]").siblings(".dropdown-menu");if(e.each(t,function(t,i){o.append(e('<li><a data-edit="fontName '+i+'" style="font-family:\''+i+"'\">"+i+"</a></li>"))}),e("a[title]").tooltip({container:"body"}),e(".dropdown-menu input").click(function(){return!1}).change(function(){e(this).parent(".dropdown-menu").siblings(".dropdown-toggle").dropdown("toggle")}).keydown("esc",function(){this.value="",e(this).change()}),e("[data-role=magic-overlay]").each(function(){var t=e(this),i=e(t.data("target"));t.css("opacity",0).css("position","absolute").offset(i.offset()).width(i.outerWidth()).height(i.outerHeight())}),"onwebkitspeechchange"in i.createElement("input")){var r=e("#editor").offset();e(".voiceBtn").css("position","absolute").offset({top:r.top,left:r.left+e("#editor").innerWidth()-35})}else e(".voiceBtn").hide()}function r(t,i){var o="";"unsupported-file-type"===t&&(o="Unsupported format "+i),e('<div class="alert"> <button type="button" class="close" data-dismiss="alert">&times;</button><strong>File upload error</strong> '+o+" </div>").prependTo("#alerts")}o(),e("#editor").wysiwyg({fileUploadError:r}),t.prettyPrint,prettyPrint()},editingForm:function(){e(i).on("click",".editable-item .field-for-edit > p, .editable-item .field-for-edit .prepared-to-edit",function(t){t.preventDefault();var i=e(t.currentTarget);i.parents(".editable-item").addClass("editing"),i.parents(".editable-item").find(".edit-field-text").focus()}),e(i).on("click",".editable-item .edit-field-button",function(t){t.preventDefault();var i=e(t.currentTarget);i.parents(".editable-item").addClass("editing"),i.parents(".editable-item").find(".edit-field-text").focus()}),e(i).on("keydown",".field-editing .edit-field-text",function(t){if(27===t.which||"focusout"==t.type){var i=e(t.target);i.parents(".editable-item").removeClass("editing")}}),e(i).on("click",".editable-item .close-editing",function(t){t.preventDefault();var i=e(t.currentTarget);i.parents(".editable-item").removeClass("editing")})},configSidemenu:function(){Backbone&&Backbone.history&&(t.CURRENT_URL=t.Misc.urlFull(Backbone.history.fragment.split("/",2).join("/")))},disabledButton:function(){e(i).on("click focus","button.disabled, .button.disabled, a.disabled",null,function(e){return e.preventDefault(),e.stopPropagation(),e.stopImmediatePropagation(),!1})},configEllipsis:function(){var t={".ellipsis":{}};for(var i in t)e(i).each(function(r,n){var a=e(n);a.data("dotdotdot")==o&&a.dotdotdot(t[i])})},configCollapse:function(){e(i).on("show.bs.collapse",function(t){e(t.target).parent().find(".collaps-arrow").removeClass("fa-chevron-right"),e(t.target).parent().find(".collaps-arrow").addClass("fa-chevron-down")}),e(i).on("hide.bs.collapse",function(t){e(t.target).parent().find(".collaps-arrow").removeClass("fa-chevron-down"),e(t.target).parent().find(".collaps-arrow").addClass("fa-chevron-right")})},configNestable:function(){e(".dd").nestable()},spinnerTrigger:function(){var t={".spinner-currency":{step:5,start:1e3,min:0,numberFormat:"C",culture:"es-CO",currency:"COP"},".spinner-quantity":{step:1,start:1,min:0,numberFormat:"n"}};for(var i in t)e(i).each(function(e,t){})},multiselectTrigger:function(){var i,r=function(r,n,a){r||(r=""),a||(a="POST"),n||(n={}),e.ajax({method:a,url:t.Misc.urlFull(r),data:{id:i,data:n},success:function(e){e.success!==o&&(e.success?t.Misc.showAlertBox({text:e.message,type:"success",closeTime:3e3}):t.Misc.showAlertBox({text:e.errors,type:"alert",closeTime:3e3}))}})},n={},a={".defaultMulti":{keepOrder:!0},".keepOrder":{keepOrder:!0},".selectableOptgroup":{selectableOptgroup:!0}};for(var s in a)e(s).each(function(t,i){var c=e(i);c.data("multiSelect")===o&&(c.hasClass("keepOrder")&&_.extend(a[s],{afterSelect:function(e){toRoute=c.data("route"),n.data_id=c.data("id"),n.option_id=e[0],n.data_param=c.data("param"),r(Route.route(toRoute+".index"),n)},afterDeselect:function(e){var t="DELETE",i=c.data("route"),o={};if(_.isUndefined(c.data("params")))o[i]=e[0];else var a=JSON.parse(JSON.stringify(c.data("params"))),o=_.mapObject(a,function(t){return e[t]});n.data_id=c.data("id"),n.data_param=c.data("param"),r(Route.route(i+".destroy",o),n,t)}}),c.hasClass("selectableOptgroup")&&_.extend(a[s],{afterSelect:function(e){toRoute=c.data("route"),n.data_id=c.data("id"),n.option_id=e,r(Route.route(toRoute+".index"),n)},afterDeselect:function(e){var t="DELETE",i=c.data("route"),o={};if(_.isUndefined(c.data("params")))o[i]=e[0];else var a=JSON.parse(JSON.stringify(c.data("params"))),o=_.mapObject(a,function(t){return e[t]});n.data_id=c.data("id"),n.option_id=e,r(Route.route(i+".destroy",o),n,t)}}),c.multiSelect(a[s]))})},chosenTrigger:function(){var t=this,r={"select.chosen-select":{width:"100%",no_results_text:"No se encontrarón resultados",placeholder_text_single:" "},"select.chosen-select-nosearch":{width:"100%",no_results_text:"No se encontrarón resultados",placeholder_text_single:" ",disable_search:!0},"select.chosen-select-deselect":{width:"100%",no_results_text:"No se encontrarón resultados",placeholder_text_single:" ",allow_single_deselect:!0},"select.chosen-select-deselect-nosearch":{width:"100%",no_results_text:"No se encontrarón resultados",placeholder_text_single:" ",allow_single_deselect:!0,disable_search:!0},"select.chosen-select-no-single":{disable_search_threshold:10},"select.chosen-select-multiple":{max_selected_options:6,display_selected_options:!1,no_results_text:"¡No se encontrarón resultados! de:"}};e(i).off("chosen:ready","select[data-chosenopts]",this.getItemsChosen),e(i).on("chosen:ready","select[data-chosenopts]",this.getItemsChosen),e(i).on("chosen:ready","select[class*=chosen-select]",function(e,i){var o=i.chosen,r=o.search_results;r.addClass("scroll-chosen"),t.configScrollbar()});for(var n in r)e(n).each(function(t,i){var a=e(i);a.data("chosen")==o&&a.chosen(r[n])})},colorpickerTrigger:function(){e(".sample-selector").colorpicker({format:"hex",colorSelectors:{black:"#000000",white:"#ffffff",red:"#FF0000","default":"#777777",primary:"#337ab7",success:"#5cb85c",info:"#5bc0de",warning:"#f0ad4e",danger:"#d9534f"}})}},!function(){t.copCurrencyF=wNumb({mark:",",thousand:".",decimals:0,prefix:"$",negativeBefore:"- "}),t.dolarCurrencyF=wNumb({mark:".",thousand:",",decimals:0,prefix:"USD ",negativeBefore:"- "})}(),e(function(){t.initComponent=new r,t.initComponent.initialize()})}(jQuery,this,this.document);var CURRENT_URL=window.location.href.split("?")[0],$BODY=$("body"),$MENU_TOGGLE=$("#menu_toggle"),$SIDEBAR_MENU=$("#sidebar-menu"),$SIDEBAR_FOOTER=$(".sidebar-footer"),$LEFT_COL=$(".left_col"),$RIGHT_COL=$(".right_col"),$NAV_MENU=$(".nav_menu"),$FOOTER=$("footer");$(document).ready(function(){var e=function(){$RIGHT_COL.css("min-height",$(window).height());var e=$BODY.outerHeight(),t=$BODY.hasClass("footer_fixed")?0:$FOOTER.height(),i=$LEFT_COL.eq(1).height()+$SIDEBAR_FOOTER.height(),o=e<i?i:e;o-=$NAV_MENU.height()+t,$RIGHT_COL.css("min-height",o)};$SIDEBAR_MENU.find("a").on("click",function(t){var i=$(this).parent();i.is(".active")?(i.removeClass("active active-sm"),$("ul:first",i).slideUp(function(){e()})):(i.parent().is(".child_menu")||($SIDEBAR_MENU.find("li").removeClass("active active-sm"),$SIDEBAR_MENU.find("li ul").slideUp()),i.addClass("active"),$("ul:first",i).slideDown(function(){e()}))}),$MENU_TOGGLE.on("click",function(){$BODY.hasClass("nav-md")?($SIDEBAR_MENU.find("li.active ul").hide(),$SIDEBAR_MENU.find("li.active").addClass("active-sm").removeClass("active")):($SIDEBAR_MENU.find("li.active-sm ul").show(),$SIDEBAR_MENU.find("li.active-sm").addClass("active").removeClass("active-sm")),$BODY.toggleClass("nav-md nav-sm"),e()}),$SIDEBAR_MENU.find('a[href="'+CURRENT_URL+'"]').parent("li").addClass("current-page"),$SIDEBAR_MENU.find("a").filter(function(){return this.href==CURRENT_URL}).parent("li").addClass("current-page").parents("ul").slideDown(function(){e()}).parent().addClass("active"),$(window).smartresize(function(){e()}),e(),$.fn.mCustomScrollbar&&$(".menu_fixed").mCustomScrollbar({autoHideScrollbar:!0,theme:"minimal",mouseWheel:{preventDefault:!0}})}),$(document).ready(function(){$(".collapse-link").on("click",function(){var e=$(this).closest(".x_panel"),t=$(this).find("i"),i=e.find(".x_content");e.attr("style")?i.slideToggle(200,function(){e.removeAttr("style")}):(i.slideToggle(200),e.css("height","auto")),t.toggleClass("fa-chevron-up fa-chevron-down")}),$(".close-link").click(function(){var e=$(this).closest(".x_panel");e.remove()})}),$(document).ready(function(){$('[data-toggle="tooltip"]').tooltip({container:"body"})}),$(".progress .progress-bar")[0]&&$(".progress .progress-bar").progressbar(),$(document).ready(function(){if($(".js-switch")[0]){var e=Array.prototype.slice.call(document.querySelectorAll(".js-switch"));e.forEach(function(e){new Switchery(e,{color:"#26B99A"})})}}),$(document).ready(function(){$("input.flat")[0]&&$(document).ready(function(){$("input.flat").iCheck({checkboxClass:"icheckbox_flat-green",radioClass:"iradio_flat-green"})})}),$("table input").on("ifChecked",function(){checkState="",$(this).parent().parent().parent().addClass("selected"),countChecked()}),$("table input").on("ifUnchecked",function(){checkState="",$(this).parent().parent().parent().removeClass("selected"),countChecked()});var checkState="";$(".bulk_action input").on("ifChecked",function(){checkState="",$(this).parent().parent().parent().addClass("selected"),countChecked()}),$(".bulk_action input").on("ifUnchecked",function(){checkState="",$(this).parent().parent().parent().removeClass("selected"),countChecked()}),$(".bulk_action input#check-all").on("ifChecked",function(){checkState="all",countChecked()}),$(".bulk_action input#check-all").on("ifUnchecked",function(){checkState="none",countChecked()}),$(document).ready(function(){$(".expand").on("click",function(){$(this).next().slideToggle(200),$expand=$(this).find(">:first-child"),"+"==$expand.text()?$expand.text("-"):$expand.text("+")})}),"undefined"!=typeof NProgress&&($(document).ready(function(){NProgress.start();
 }),$(window).load(function(){NProgress.done()})),function(e,t){var i=function(e,t,i){var o;return function(){function r(){i||e.apply(n,a),o=null}var n=this,a=arguments;o?clearTimeout(o):i&&e.apply(n,a),o=setTimeout(r,t||100)}};jQuery.fn[t]=function(e){return e?this.bind("resize",i(e)):this.trigger(t)}}(jQuery,"smartresize");
 >>>>>>> f91284fd (pull origin)
+=======
+>>>>>>> 7ef3d597 (mostrar solo sesiones activas en tabla sesiones)
