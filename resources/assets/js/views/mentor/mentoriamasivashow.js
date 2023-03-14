@@ -269,9 +269,9 @@ app || (app = {});
                     _this.$array_sesiones.push(codigo_mentoria);
                     
                 } );
-                
 
-                this.$count_desarrollo = this.$count_asesorias;
+                //reestablecemos este valor para indicar el numero de sesiones seleccionadas
+                this.$count_desarrollo = this.$array_sesiones.length;
 
             } else {
                 this.sesionUnicaTabla.rows().every( function ( rowIdx, tableLoop, rowLoop ) {
