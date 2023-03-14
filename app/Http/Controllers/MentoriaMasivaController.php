@@ -644,6 +644,7 @@ class MentoriaMasivaController extends Controller
 
                 ->where('mentorias_masivas.codigo_mentoria_masiva', $mentoriamasiva)
                 ->where('sesiones_masivas.codigo_sesion_masiva', $request->idsesionmasiva)
+                ->where('mentoria.codigo_estado', 8)
                 ->orderBy('sesiones_masivas.codigo_sesion_masiva', 'desc')
                 ->get();
 
