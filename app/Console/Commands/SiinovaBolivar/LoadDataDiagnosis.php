@@ -351,6 +351,8 @@ class LoadDataDiagnosis extends Command
         $data_survey[6358] = trim($resul['nueva_organizacion_21_22']);
         $data_survey[6359] = trim($resul['nuevo_bien_servicio_nacional']);
         $data_survey[6360] = trim($resul['nuevo_bien_servicio_internacional']);
+        $data_survey[6361] = trim($resul['indetifica_recursos']);
+
 
 
 
