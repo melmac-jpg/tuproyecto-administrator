@@ -603,7 +603,7 @@ class MentoriaMasivaController extends Controller
     {
         $mentoriaMasiva = MentoriaMasiva::select(
                         'sesiones_masivas.codigo_sesion_masiva',
-                        'sesiones_masivas.created_at as creacion_sesion_masiva',
+                        'sesiones_masivas.created_at as creacion_sesion_masiva'
                         )
                         ->join('core.sesiones_masivas', 'sesiones_masivas.codigo_mentoria_masiva', 'mentorias_masivas.codigo_mentoria_masiva')
 
