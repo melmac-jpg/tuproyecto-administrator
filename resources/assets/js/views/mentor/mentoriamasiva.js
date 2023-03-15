@@ -80,7 +80,7 @@ app || (app = {});
          * reference to views
          */
         referenceViews: function () {
-            console.log('reference s');
+            // console.log('reference s');
 
             var _this = this;
             this.projectsListTable = this.$projectsListTable.DataTable({
@@ -130,7 +130,6 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            var number_row = row.row;
                             return _this.templateButtonsAction( {full: full, row: row} )
                         }
                     },
@@ -333,7 +332,7 @@ app || (app = {});
             }).success (function (response, textStatus, jqXHR ) {
                 const text = response.success ? response.message : response.errors;
                 const type = response.success ? 'success' : 'alert';
-                console.log('response', response);
+                // console.log('response', response);
 
                 _this.$listEvaluators.slideDown("slow").append( _this.templateMentorList(response) );
 
@@ -347,7 +346,7 @@ app || (app = {});
                 }
                 _this.mentor = [];
                 _this.mentor.push(dat);
-                console.log(_this.mentor);
+                // console.log(_this.mentor);
 
             }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
 

@@ -19,7 +19,8 @@ use App\Models\Core\TemaMentoria,
     App\Models\Core\SesionMasiva,
     App\Models\Aprende\TareaMentoria,
     App\Models\Core\Convocatoria,
-	App\Models\Core\RegistroFaseUsuario;
+	App\Models\Core\RegistroFaseUsuario,
+    App\Models\Core\ConvocatoriaMentoria;
 
 
 class MentoriaMasivaController extends Controller
@@ -65,6 +66,7 @@ class MentoriaMasivaController extends Controller
 
         $entities = $request['data'];
         $mentor = $request['mentor'][0];
+        $program = Convocatoria::find(634);//convocatoria rutan emprendimiento
 
         $history = array();
 
@@ -124,6 +126,20 @@ class MentoriaMasivaController extends Controller
                 return response()->json(['success' => false, 'errors' => 'El mentor no ha aceptado los Términos y Políticas de mentoria en la plataforma']);
             }
 
+            $convocatoria_mentoria = ConvocatoriaMentoria::where('convocatoria_mentoria.codigo_convocatoria', $program->codigo_convocatoria)
+													->join('aprende.asesoria_institucion', 'asesoria_institucion.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
+													->where('convocatoria_mentoria.codigo_fase', $entiti['codigo_fase'])
+													->where('convocatoria_mentoria.codigo_usuario', $entity->codigo_usuario)
+													->where('convocatoria_mentoria.codigo_institucion', session('institution')->codigo_institucion)
+													->where('asesoria_institucion.codigo_estado', Estado::getState('active'))
+													->first();
+            if($convocatoria_mentoria instanceof ConvocatoriaMentoria) {
+                // return response()->json(['success' => false, 'errors' => 'No se puede asignar otro mentor a la fase actual']);
+                $msg = "Al proyecto $entity->nombre_usuario no se le puede asignar otro mentor a la fase actual.";
+                array_push($history, "- $msg" . "\n");
+                continue;
+            }
+
             if($request->ajax()){
                 $asesoria = new Asesoria;
                 DB::beginTransaction();
@@ -146,6 +162,15 @@ class MentoriaMasivaController extends Controller
                     //codigo_estado = activo para que el mentor no tenga que aceptar proceso de mentoria
                     $questionInstitution->codigo_estado = Estado::getState('active');
                     $questionInstitution->save();
+
+                    $convocatoriaMentoria = new ConvocatoriaMentoria;
+                    $convocatoriaMentoria->codigo_convocatoria	= $program->codigo_convocatoria;
+                    $convocatoriaMentoria->codigo_asesoria		= $asesoria->codigo_asesoria;
+                    $convocatoriaMentoria->codigo_fase			= $entiti['codigo_fase'];
+                    $convocatoriaMentoria->codigo_usuario		= $entity->codigo_usuario;
+                    $convocatoriaMentoria->seg_codigo_usuario	= $user_mentoring->codigo_usuario;
+                    $convocatoriaMentoria->codigo_institucion	= session('institution')->codigo_institucion;
+                    $convocatoriaMentoria->save();
 
                     //guarda codigo_asesoria de asesorias creadas
                     $codigos_asesorias[] = $asesoria->codigo_asesoria;
