@@ -105,16 +105,6 @@ class MentoriaMasivaController extends Controller
                 continue;
             }
 
-            //validar si la entidad está registrada en la convocatoria
-            $program = Convocatoria::find(634);
-            $registroFaseUsuario = RegistroFaseUsuario::getProgramEntity($program, ['codigo_usuario' => $entiti['codigo_usuario']]);
-            if(!$registroFaseUsuario instanceof RegistroFaseUsuario){
-                // return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
-                $msg = "El proyecto $entity->nombre_usuario no está registrado en la convocatoria Ruta del Emprendimiento.";
-                array_push($history, "- " . $msg . "\n");
-                continue;
-            }
-
             // validate if I accept terms
             $acceptTerms = Usuario::query();
             $acceptTerms->select(
