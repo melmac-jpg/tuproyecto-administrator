@@ -32,7 +32,10 @@ class MentoriaMasivaController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-            return Entidad::entities( $request->all() );
+            // return Entidad::entities( $request->all() );
+            $program = Convocatoria::find(634);
+            return RegistroFaseUsuario::getProgramEntity($program, $request->all());
+
         }
 
         $mentorThemes = TemaMentoria::getThemesList();

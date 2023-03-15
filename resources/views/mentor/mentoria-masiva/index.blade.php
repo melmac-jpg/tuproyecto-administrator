@@ -93,53 +93,38 @@
 				<div class="well">
 					{!! Form::open(array('route' => null, 'id' => 'form-projects-filter', 'class' =>'')) !!}
 					<div class="row">
+		                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				        	<label>Email</label>
+				            <input type="text" id="email" name="email" class="form-control">
+				        </div>
+				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				         	<label>Aplicante</label>
+				            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+				        </div>
 						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-							<label>Número identificación</label>
-							<input
-								type="text"
-								name="numero_identificacion"
-								id="numero_identificacion"
-								class="form-control"
-							>
-						</div>
-						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-							<label>Nombre</label>
-							<input
-								type="text"
-								name="nombre_proyecto"
-								id="nombre_proyecto"
-								class="form-control"
-							>
-						</div>
-
-						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-							<label>Etapa</label>
-							<select
-								name="codigo_etapa_proyecto"
-								id="codigo_etapa_proyecto"
-								class="form-control choice-select-autocomplete"
-								data-ajax--url="{{ route('entidad.etapa.index') }}"
-								data-param="true"
-								data-placeholder="Seleccione..."
-								placeholder="Seleccione..."
-								style="width: 100%">
+							<label>Fase</label>
+							<select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+									<option value="1">General</option>
+									<option value="345">Registro</option>
+									{{-- <option value="346">Registro</option> --}}
+									<option value="350">Ideación </option>
+									<option value="351">Preincubación</option>
+									<option value="352">Incubación</option>
+									<option value="353">Aceleración</option>
+									<option value="354">Consolidación</option>
+									<option value="355">B. Tecnológica</option>
+									<option value="356">NA Edad</option>
+									<option value="357">NA Ciudad</option>
+									<option value="358">Ideación Salida</option>
+									<option value="359">Preincubación Salida</option>
+									<option value="360">Incubación Salida</option>
+									<option value="361">Aceleración Salida</option>
+									<option value="362">Consolidación Salida</option>
+									<option value="363">NA Camara de comercio</option>
+									<option value="364">Lab Innovacion</option>
 							</select>
-						</div>
-
-						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-							<label>Categoría</label>
-							<select
-								name="codigo_categoria_proyecto"
-								id="codigo_categoria_proyecto"
-								class="form-control choice-select-autocomplete"
-								data-ajax--url="{{ route('entidad.industria.index') }}"
-								data-param="true"
-								data-placeholder="Seleccione..."
-								placeholder="Seleccione..."
-								style="width: 100%">
-							</select>
-						</div>
-					</div>
+						 </div>
+				    </div>
 					<div class="text-center">
 						<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 						<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
@@ -152,11 +137,12 @@
 						<table id="projects-list-table" class="table table-striped table-bordered" data-page-length="15">
 							<thead>
 							<tr class="headings">
-								<th class="column-title">Número de documento</th>
-								<th class="column-title">Nombre</th>
-								<th class="column-title">Creador</th>
-								<th class="column-title">Etapa</th>
-								<th class="column-title">Categoría</th>
+								<th>Aplicante</th>
+								<th>Usuario</th>
+								<th>Ciudad</th>
+								<th>Registro</th>
+								<th>Fase</th>
+								<th>Estado</th>
 								<th class="column-title"></th>
 							</tr>
 							</thead>
@@ -291,7 +277,7 @@
 			{{-- <option value="<%- option.id %>" <%- option.comparator ? 'selected' : '' %> ><%- option.title %></option> --}}
 			{{-- <span class="badge"><%- option.nombre_usuario %> - <%- option.nombre_founder %></span> --}}
 			<span class="badge rounded-pill text-bg-success position-relative">
-				<%- option.nombre_usuario %> - <%- option.nombre_founder %>
+				<%- option.nombre_entidad %> - <%- option.nombre_usuario %>
 				<button
 				  type="button"
 				  class="position-absolute top-0 start-100 translate-middle p-1 badge rounded-pill bg-danger border border-light rounded-circle close-button"

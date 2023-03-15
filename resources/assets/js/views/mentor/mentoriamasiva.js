@@ -68,14 +68,9 @@ app || (app = {});
             this.$projectsListTable = this.$('#projects-list-table');
             this.$mentoriaMasivaTable = this.$('#mentoria-masiva-table');
 
-            this.$searchIdentificacion  = this.$('#numero_identificacion');
-            this.$searchNombre  = this.$('#nombre_proyecto');
-            this.$searchStageProyect  = this.$('#codigo_etapa_proyecto');
-            this.$searchCategoryProyect  = this.$('#codigo_categoria_proyecto');
-
-            this.$searchState   = this.$('#codigo_estado');
-            
-
+            this.$email  = this.$('#email');
+            this.$emprendimiento  = this.$('#emprendimiento');
+            this.$phase  = this.$('#phase');
 
             // overwrite model id attribute
             this.referenceViews();
@@ -100,18 +95,20 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('mentorias.masivas.index') ),
                     data: function( data ) {
-                        data.identificacion_usuario   = _this.$searchIdentificacion.val();
-                        data.nombre_usuario   = _this.$searchNombre.val();
-                        data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
-                        data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
+                        data.email   = _this.$email.val();
+                        data.emprendimiento   = _this.$emprendimiento.val();
+                        data.phase  = _this.$phase.val();
                     },
                 },
                 columns: [
-                    { data: 'identificacion_usuario', name: 'identificacion_usuario' },
+                    // { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
-                    { data: 'nombre_founder', name: 'nombre_founder' },
-                    { data: 'nombre_etapa_proyecto', name: 'nombre_etapa_proyecto' },
-                    { data: 'nombre_categoria_proyecto', name: 'nombre_categoria_proyecto' }
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' },
+                    { data: 'estado', name: 'estado' },
+                    // { data: 'puntaje', name: 'puntaje'}
                 ],
                 order: [
                     [ 0, 'desc' ]
@@ -121,20 +118,19 @@ app || (app = {});
                         targets: 0,
                         width: '8%',
                     },
+                    // {
+                    //     targets: 1,
+                    //     render: function ( data, type, full, row ) {
+                    //         return '<a href="' + window.Misc.urlFull( Route.route('entidad.show', {entidad: full.nickname_usuario})) + '" title="Ver proyecto">'+full.nombre_usuario+'</a>';
+                    //     }
+                    // },
                     {
-                        targets: 1,
-                        render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlFull( Route.route('entidad.show', {entidad: full.nickname_usuario})) + '" title="Ver proyecto">'+full.nombre_usuario+'</a>';
-                        }
-                    },
-                    {
-                        targets: 5,
+                        targets: 6,
                         width: '10%',
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
                             var number_row = row.row;
-                            // console.log('Full', number_row)
                             return _this.templateButtonsAction( {full: full, row: row} )
                         }
                     },
@@ -161,10 +157,9 @@ app || (app = {});
 
         clear: function(e) {
             e.preventDefault();
-            this.$searchIdentificacion.val('');
-            this.$searchNombre.val('');
-            this.$searchStageProyect.select2('val', '');
-            this.$searchCategoryProyect.select2('val', '');
+            this.$email.val('');
+            this.$emprendimiento.val('');
+            this.$phase.val('1');
 
             this.projectsListTable.ajax.reload();
         },
@@ -218,7 +213,7 @@ app || (app = {});
         },
 
         /**
-         * permite remover entidad desde la lista 
+         * permite remover entidad desde la lista
          * de entidades seleccionadas
          *
          * @param {Event target} e
