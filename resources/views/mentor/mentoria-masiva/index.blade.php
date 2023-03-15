@@ -105,23 +105,13 @@
 							<label>Fase</label>
 							<select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
 									<option value="1">General</option>
-									<option value="345">Registro</option>
+									{{-- <option value="345">Registro</option> --}}
 									{{-- <option value="346">Registro</option> --}}
 									<option value="350">Ideación </option>
 									<option value="351">Preincubación</option>
 									<option value="352">Incubación</option>
 									<option value="353">Aceleración</option>
 									<option value="354">Consolidación</option>
-									<option value="355">B. Tecnológica</option>
-									<option value="356">NA Edad</option>
-									<option value="357">NA Ciudad</option>
-									<option value="358">Ideación Salida</option>
-									<option value="359">Preincubación Salida</option>
-									<option value="360">Incubación Salida</option>
-									<option value="361">Aceleración Salida</option>
-									<option value="362">Consolidación Salida</option>
-									<option value="363">NA Camara de comercio</option>
-									<option value="364">Lab Innovacion</option>
 							</select>
 						 </div>
 				    </div>

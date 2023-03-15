@@ -20,7 +20,8 @@ use App\Models\Core\TemaMentoria,
     App\Models\Aprende\TareaMentoria,
     App\Models\Core\Convocatoria,
 	App\Models\Core\RegistroFaseUsuario,
-    App\Models\Core\ConvocatoriaMentoria;
+    App\Models\Core\ConvocatoriaMentoria,
+    App\Models\Core\Fase;
 
 
 class MentoriaMasivaController extends Controller
@@ -35,6 +36,12 @@ class MentoriaMasivaController extends Controller
         if($request->ajax()){
             // return Entidad::entities( $request->all() );
             $program = Convocatoria::find(634);
+
+            //solo trae registros en las fases indicadas
+            if ($request['phase'] == Fase::getIdPhase('general')) {
+                $request['phase'] = '350,351,352,353,354';
+            }
+
             return RegistroFaseUsuario::getProgramEntity($program, $request->all());
 
         }
