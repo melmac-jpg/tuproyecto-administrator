@@ -28,8 +28,11 @@ class CargaUsuarios
         try {
 
             // Validate unique nickname
-            $username = TuProyecto::unwantedCharacters($data_user['nombre_usuario']);
-            $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
+            if ($data_user['id_institucion'] != 62) {
+                $username = TuProyecto::unwantedCharacters($data_user['nombre_usuario']);
+                $usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
+            }
+
 
             $user = new Usuario;
             $user->correo_electronico = $data_user['correo_electronico'];
@@ -58,7 +61,11 @@ class CargaUsuarios
 
             $password = str_random(8);
             $user->password = Hash::make($password);
-            $user->nickname_usuario = $usernickname;
+
+            if ($data_user['id_institucion'] != 62) {
+                $user->nickname_usuario = $usernickname;
+            }
+
             $user->save();
 
             $user->password = $password;
