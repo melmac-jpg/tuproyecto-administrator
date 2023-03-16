@@ -372,11 +372,6 @@ class RegistroFaseUsuario extends Model
 			$query->whereIn('registro_fase_usuario.codigo_fase', explode(',',$filters['phase']));
 		}
 
-		if( isset($filters['codigo_usuario']) && $filters['codigo_usuario'] ) {
-			$query->where('entity.codigo_usuario', $filters['codigo_usuario']);
-			return $query->first();
-		}
-
 		return Datatables::of($query)
 			->addColumn('codigo_registro_fase_usuario', function ($data) {
 				return TuProyecto::encryptSrcParams([$data->codigo_registro_fase_usuario]);
