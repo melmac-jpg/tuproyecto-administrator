@@ -330,28 +330,55 @@ class LoadDataDiagnosis extends Command
         $data_survey[6337] = $this->getIdOption($resul['actividad_economica'], 2);
         $data_survey[6338] = trim($resul['servicio_principal']);
         $data_survey[6339] = trim($resul['producto_principal']);
-        $data_survey[6340] = getIdOption($resul['produce_subproducto'], 2);
+        $data_survey[6340] = $this->getIdOption($resul['produce_subproducto'], 2);
         $data_survey[6341] = trim($resul['indique_subproducto']);
-        $data_survey[6342] = getIdOption($resul['centros_acopio'], 2);
-        $data_survey[6343] = getIdOption($resul['planta_transformacion'], 2);
-        $data_survey[6344] = getIdOption($resul['planea_produccion'], 2);
-        $data_survey[6345] = getIdOption($resul['linea_proceso'], 2);
-        $data_survey[6346] = getIdOption($resul['obstaculos_linea'], 2);
-        $data_survey[6347] = getIdOption($resul['acciones_mejora'], 2);
-        $data_survey[6348] = getIdOption($resul['conoce_calidad_minima'], 2);
-        $data_survey[6349] = getIdOption($resul['conoce_calidad_diferencial'], 2);
-        $data_survey[6350] = getIdOption($resul['implemento_mejoras'], 2);
-        $data_survey[6351] = getIdOption($resul['producto_cumple'], 2);
-        $data_survey[6352] = getIdOption($resul['materias_primas_cumplen'], 2);
-        $data_survey[6353] = getIdOption($resul['conoce_tramites_permisos'], 2);
+        $data_survey[6342] = $this->getIdOption($resul['centros_acopio'], 2);
+        $data_survey[6343] = $this->getIdOption($resul['planta_transformacion'], 2);
+        $data_survey[6344] = $this->getIdOption($resul['planea_produccion'], 2);
+        $data_survey[6345] = $this->getIdOption($resul['linea_proceso'], 2);
+        $data_survey[6346] = $this->getIdOption($resul['obstaculos_linea'], 2);
+        $data_survey[6347] = $this->getIdOption($resul['acciones_mejora'], 2);
+        $data_survey[6348] = $this->getIdOption($resul['conoce_calidad_minima'], 2);
+        $data_survey[6349] = $this->getIdOption($resul['conoce_calidad_diferencial'], 2);
+        $data_survey[6350] = $this->getIdOption($resul['implemento_mejoras'], 2);
+        $data_survey[6351] = $this->getIdOption($resul['producto_cumple'], 2);
+        $data_survey[6352] = $this->getIdOption($resul['materias_primas_cumplen'], 2);
+        $data_survey[6353] = $this->getIdOption($resul['conoce_tramites_permisos'], 2);
         $data_survey[6354] = trim($resul['comentario_tramites_permisos']);
         $data_survey[6355] = trim($resul['requisitos_no_cumple']);
-        $data_survey[6356] = trim($resul['identifca_proveedores']);
-        $data_survey[6357] = trim($resul['acuerdos_proveedores']);
-        $data_survey[6358] = trim($resul['nueva_organizacion_21_22']);
-        $data_survey[6359] = trim($resul['nuevo_bien_servicio_nacional']);
-        $data_survey[6360] = trim($resul['nuevo_bien_servicio_internacional']);
-        $data_survey[6361] = trim($resul['indetifica_recursos']);
+        $data_survey[6356] = $this->getIdOption($resul['identifca_proveedores'], 2);
+        $data_survey[6357] = $this->getIdOption($resul['acuerdos_proveedores'], 2);
+        $data_survey[6358] = $this->getIdOption($resul['nueva_organizacion_21_22'], 2);
+        $data_survey[6359] = $this->getIdOption($resul['nuevo_bien_servicio_nacional'], 2);
+        $data_survey[6360] = $this->getIdOption($resul['nuevo_bien_servicio_internacional'], 2);
+        $data_survey[6361] = $this->getIdOption($resul['indetifica_recursos'], 2);
+        $data_survey[6365] = $this->getIdOption($resul['realiza_control_calidad'], 2);
+        $data_survey[6362] = trim($resul['indique_control']);
+        $data_survey[6363] = $this->getIdOption($resul['implementa_adecuaciones'], 2);
+        $data_survey[6364] = trim($resul['adecuaciones_requeridas']);
+        $data_survey[6366] = $this->getIdOption($resul['controla_tiempos_produccion'], 2);
+        $data_survey[6367] = $this->getIdOption($resul['controles_en_proceso'], 2);
+        $data_survey[6368] = $this->getIdOption($resul['reduce_residuos'], 2);
+        $data_survey[6369] = $this->getIdOption($resul['tiene_estructura_organizativa'], 2);
+        $data_survey[6370] = $this->getIdOption($resul['empleados_afiliados_aportes'], 2);
+        $data_survey[6371] = $this->getIdOption($resul['evalua_caja_capital'], 2);
+        $data_survey[6372] = $this->getIdOption($resul['desarrollo_proyecto_innovacion'], 2);
+        $data_survey[6374] = trim($resul['describa_proyecto_innovacion']);
+        $data_survey[6373] = $this->getIdOption($resul['estado_proyecto'], 2);
+
+        $data_survey[6464] = $this->getOption($resul['areas_innovacion_producto_servicio']);
+        $data_survey[6465] = $this->getOption($resul['areas_innovacion_mercado']);
+        $data_survey[6466] = $this->getOption($resul['areas_innovacion_procesos']);
+        $data_survey[6467] = trim($resul['otros_impactos']);
+
+
+
+
+
+
+
+
+
 
 
 
