@@ -139,6 +139,8 @@ class Kernel extends ConsoleKernel
 
         //Siinova Bolivar
         Commands\SiinovaBolivar\LoadData::class,
+        Commands\SiinovaBolivar\LoadDataDiagnosis::class,
+
 
         Commands\Imports\LoadUsers::class,
 
