@@ -16,6 +16,7 @@ use App\Models\Core\ClaseEmprendimiento,
     App\Models\Core\OcupacionPersona,
     App\Models\Core\PrivacidadContenido,
     App\Models\Core\ProfesionPersona,
+    App\Models\Core\RegistroConvocatoria,
     App\Models\Core\UsuarioInstitucion,
     App\Models\Param\Institucion,
     App\Models\Seguridad\Rol,
@@ -69,16 +70,16 @@ class LoadDataDiagnosis extends Command
         define("ID_SURVEY", 292); // encuesta 292
         define("ID_ANNOUNCEMENT", 652); //convocatoria 652 diagnóstico bolivar
         define("ID_ANNOUNCEMENT_INIT", 648); //convocatoria inicial 648 bolivar
-        define("ID_PHASE", 366); // fase registro 366
+        define("ID_PHASE", 367); // fase registro 367 convocatoria diagnóstico
         define("EMAIL_EVALUATOR", 'monica.carrillo@ocaribe.email'); //email del evaluador
+        define("ID_EVALUATION", 30); // codigo evaluacion
+
 
         //$history keep record of actions then, send email
         $history = array();
 
         Excel::load('diagnosis_bolivar.xlsx', function($reader) use($history) {
             $results = $reader->get()->toArray();
-            //validate data
-            $this->validateData($results);
 
             //array log
             $log = [];
@@ -87,19 +88,22 @@ class LoadDataDiagnosis extends Command
             $log['evaluacion']  = '';
 
             foreach($results as $key => $resul){
-                Log::info("Registrando postulación: ");
+
+                Log::info("Registrando postulación: " . $resul['postulacion']);
+
+                $log['postulacion'] = $resul['postulacion'];
 
                 $query = RegistroConvocatoria::query();
-/*                 $query->select(
-                    ''
-                ); */
                 $query->join('core.registro_fase_usuario as rfu', 'rfu.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
-                $query->where('registro_convocatoria.numero_registro_convocatoria', $result['postulacion']);
+                $query->where('registro_convocatoria.numero_registro_convocatoria', $resul['postulacion']);
                 $query->where('registro_convocatoria.codigo_convocatoria', ID_ANNOUNCEMENT_INIT);
                 $registers = $query->get();
 
                 DB::beginTransaction();
                 try {
+                        $codigo_usuario_entidad = $registers[0]['codigo_usuario'];
+
+                        $user = $this->getUser($codigo_usuario_entidad);
 
                         //validate responses convocatory for register
                         $inscription = $this->validateResponsesOfConvocatory($resul);
@@ -117,7 +121,7 @@ class LoadDataDiagnosis extends Command
                             $data_for_inscription->has_evaluation = true;
                             $data_for_inscription->answers_form_convocatory = $inscription[1];
 
-                            if ($data_for_inscription->has_evaluation) {
+                            if($data_for_inscription->has_evaluation) {
                                 $data_for_evaluation_phase = CargaEncuesta::store($data_for_inscription);
                             }else {
                                 CargaEncuesta::store($data_for_inscription);
@@ -125,10 +129,10 @@ class LoadDataDiagnosis extends Command
 
                             Log::info("Ha realizado el diagnóstico");
 
-                            $log['convocatoria'] = 'Ha realizado el diagnóstico';
+                            $log['diagnostico'] = 'Ha realizado el diagnóstico';
                         }
                         else {
-                            $log['convocatoria'] = 'No ha realizado el diagnóstico, revisar respuestas';
+                            $log['diagnostico'] = 'No ha realizado el diagnóstico, revisar respuestas';
                         }
 
                         //validate responses of evaluation
@@ -144,7 +148,7 @@ class LoadDataDiagnosis extends Command
                             $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
                             $data_for_evaluation->answers_form_evaluation = $evaluation[1];
                             $data_for_evaluation->id_institution = ID_INSTITUTION;
-
+                            $data_for_evaluation->id_evaluation = ID_EVALUATION;
 
                             CargaEvaluacion::update($data_for_evaluation);
 
@@ -159,15 +163,14 @@ class LoadDataDiagnosis extends Command
 
 
                         // Send notification to new user
-                        /* $data = [];
+                        $data = [];
                         $data['_inst'] = ID_INSTITUTION;
-                        $data['_to'] = $data_user['correo_electronico'];
-                        $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
-                        $data['_subject'] = 'Confirmación de registro plataforma';
+                        $data['_to'] = $user->correo_electronico;
+                        $data['_to_name'] = ucwords(strtolower('nombre usuario'));
+                        $data['_subject'] = 'CONFIRMACIÓN DIAGNÓSTICO DILIGENCIADO';
                         $data['_template'] = 'emails.user.restorepassword';
-                        $data['_current_password'] = $password;
                         $data['_change_password']  = '/password/email';
-                        SendEmail::notification($data); */
+                        SendEmail::notification($data);
 
                         DB::commit();
 
@@ -180,10 +183,9 @@ class LoadDataDiagnosis extends Command
                     }
 
                 $history[] = [
-                    'correo'        => $data_user['correo_electronico'],
-                    'usuario'       => $log['usuario'],
-                    'entidad'       => $log['entidad'],
-                    'convocatoria'  => $log['convocatoria'],
+                    'correo'        => $user->correo_electronico,
+                    'postulacion'   => $log['postulacion'],
+                    'diagnostico'   => $log['diagnostico'],
                     'evaluacion'    => $log['evaluacion']
                 ];
             }
@@ -193,14 +195,13 @@ class LoadDataDiagnosis extends Command
 
 
             $file = Excel::create($filename, function($excel) use ($history) {
-                $excel->sheet('Reporte_Cargue_Bolivar', function($sheet)  use($history) {
+                $excel->sheet('data', function($sheet)  use($history) {
                     $sheet->setAllBorders('thin');
                     $array = array(
                         'Correo',
-                        'Usuario',
-                        'Entidad',
-                        'Convocatoria',
-                        'Evaluación'
+                        'Postulacion Inicial',
+                        'Diagnostico',
+                        'Evaluacion'
                     );
 
                     $sheet->rows(array(
@@ -210,9 +211,8 @@ class LoadDataDiagnosis extends Command
                     foreach ($history as $value) {
                         $sheet->appendRow([
                             $value['correo'],
-                            $value['usuario'],
-                            $value['entidad'],
-                            $value['convocatoria'],
+                            $value['postulacion'],
+                            $value['diagnostico'],
                             $value['evaluacion']
                         ]);
                     }
@@ -245,81 +245,6 @@ class LoadDataDiagnosis extends Command
         \Log::info("Finalizo");
     }
 
-    private static function validateData($results): void
-    {
-        Log::info('Validando datos...');
-
-        $history = array();
-
-        foreach($results as $key => $resul)
-        {
-            //user data
-            $data_user = [];
-            $data_user['correo_electronico']    = strtolower(trim($resul['correo_electronico'])); //OBLIGAROTIO
-            $data_user['nombre_usuario']        = ucwords(trim($resul['nombre_usuario'])); //OBLIGAROTIO
-            $data_user['primer_apellido']       = ucwords(trim($resul['primer_apellido'])); //OBLIGAROTIO
-            $data_user['segundo_apellido']      = ucwords(trim($resul['segundo_apellido']));
-            $data_user['numero_identificacion'] = trim($resul['nit']); ////OBLIGAROTIO
-            $data_user['celular']               = trim($resul['celular']); //OBLIGAROTIO
-
-            if (!filter_var($data_user['correo_electronico'], FILTER_VALIDATE_EMAIL)) {
-                array_push($history, "- La fila " . ($key + 2). " tiene correo incorecto" . "\n");
-            }
-
-            if (empty($data_user['nombre_usuario'])) {
-                array_push($history, "- La fila " . ($key + 2). " no tiene nombre_usuario" . "\n");
-            }
-
-            if (empty($data_user['primer_apellido'])) {
-                array_push($history, "- La fila " . ($key + 2). "  no tiene primer_apellido" . "\n");
-            }
-
-            if (empty($data_user['numero_identificacion'])) {
-                array_push($history, "- La fila " . ($key + 2). " no tiene numero_identificacion" . "\n");
-            }
-
-            if (empty($data_user['celular'])) {
-                array_push($history, "- La fila " . ($key + 2). " no tiene celular" . "\n");
-            }
-
-            //data entity
-            $data_entity = [];
-            $data_entity['identificacion_usuario']     = trim($resul['nit']);
-            $data_entity['nombre_usuario']             = trim($resul['razon_social']);
-            $data_entity['codigo_tipo_sociedad']       =  self::getIdOption(trim($resul['tipo_sociedad']), 2);
-            $data_entity['cubrimiento_entidad']        =  self::getIdOption(trim($resul['tamanio_empresa']), 2);
-
-            if (empty($data_entity['identificacion_usuario'])) {
-                array_push($history, "- La fila " . ($key + 2). " no tiene nit" . "\n");
-            }
-
-            if (empty($data_entity['nombre_usuario'])) {
-                array_push($history, "- La fila " . ($key + 2). " no tiene razon_social" . "\n");
-            }
-
-            if (is_null($data_entity['codigo_tipo_sociedad'])) {
-                array_push($history, "- La fila " . ($key + 2). " no tiene tipo_sociedad o el dato es incorrecto" . "\n");
-            }
-
-            if (is_null($data_entity['cubrimiento_entidad'])) {
-                array_push($history, "- La fila " . ($key + 2). " no tiene tamanio_empresa o el dato es incorrecto" . "\n");
-            }
-
-        }
-
-        $content = implode($history);
-
-            Storage::disk('local')->put('LogSiinova/LoadData.txt', $content);
-            \Log::info("Finalizó la validación de datos...");
-
-            if (count($history) > 0) {
-                \Log::info("Hay datos incorrectos en el excel, valida el archivo Log en Storage/app/LogSiinova/LoadData.txt");
-                die;
-            }
-            \Log::info("No hay errrores en la validacion...");
-            return;
-    }
-
     private function validateResponsesOfConvocatory($resul): array
     {
         Log::info('Validando datos de la convocatoria...');
@@ -328,7 +253,7 @@ class LoadDataDiagnosis extends Command
         $homologate = array();
 
         $data_survey = [];
-        $data_survey[6336] = trim($result['descripcion_actividad_economica']);
+        $data_survey[6336] = trim($resul['descripcion_actividad_economica']);
         $data_survey[6337] = $this->getIdOption($resul['actividad_economica'], 2);
         $data_survey[6338] = trim($resul['servicio_principal']);
         $data_survey[6339] = trim($resul['producto_principal']);
@@ -429,7 +354,9 @@ class LoadDataDiagnosis extends Command
         $data_survey[6377] = $this->getOption($resul['gestiono_inovaciones']);
         $data_survey[6378] = $this->getOption($resul['relacion_actores_2021_2022']);
         $data_survey[6379] = trim($resul['relacion_actores_otros']);
-        $data_survey[6380] = $this->getOption($resul['']);
+
+        $data_survey[6380] = $this->getOption($resul['cooperacion_2021_2022']);
+        $data_survey[6381] = trim($resul['otra_cooperacion_2021_2022']);
 
         $data_survey[6382][13889][13886] = trim($resul['inversion_capacitacion_doctorado_2021']);
         $data_survey[6382][13890][13886] = trim($resul['inversion_capacitacion_doctorado_2022']);
@@ -438,7 +365,7 @@ class LoadDataDiagnosis extends Command
         $data_survey[6382][13889][13888] = trim($resul['inversion_capacitacion_especializada_2021']);
         $data_survey[6382][13890][13888] = trim($resul['inversion_capacitacion_especializada_2022']);
 
-       /*  if (empty($data_survey[6320])) {
+        /*  if (empty($data_survey[6320])) {
             Log::info("6320");
             array_push($history, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con dirección" . "\n");
         }
@@ -640,7 +567,7 @@ class LoadDataDiagnosis extends Command
 
         //Storage::disk('local')->put("LogSiinova/LoadUserResponses.txt", $this->LogValidateResponses);
 
-        \Log::info("Finaliza la validacion de datos diganóstico...");
+        \Log::info("Finaliza la validacion de datos (convocatoria)...");
 
         if (count($history) > 0) {
             \Log::info("Hay datos erroneos (convocatoria)...");
@@ -651,7 +578,6 @@ class LoadDataDiagnosis extends Command
         if (count($homologate) > 0) {
             \Log::info("No hay datos erroneos (convocatoria)...");
             \Log::warning("Hay datos homologados por \"Sin Registro\" (convocatoria)...");
-            die;
             return [ true, $data_survey ];
         }
 
@@ -990,21 +916,20 @@ class LoadDataDiagnosis extends Command
         return Usuario::where('correo_electronico', '=',  trim($email))->first();
     }
 
-    private static function getIdentificationUser($identification)
+    private function getUser($id_entity)
     {
+        $data = [];
+
+        $query_entity = Entidad::query();
+        $query_entity->select('seg_codigo_usuario');
+        $query_entity->where('codigo_usuario', $id_entity);
+        $id_user = $query_entity->first();
+
         $query = Usuario::query();
-        $query->select();
-        $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
-        $query->where('usuario_institucion.codigo_institucion', '=', ID_INSTITUTION);
-        $query->where('usuario.identificacion_usuario', '=', $identification);
-        $data = $query->first();
-        return $data;
+        $query->where('usuario.codigo_usuario', '=', $id_user['seg_codigo_usuario']);
+        $user = $query->first();
+
+        return $user;
     }
 
-    public static function getusuarioInstitucion($id_user, $id_institution)
-    {
-        return UsuarioInstitucion::where('codigo_usuario', '=', $id_user)
-                                    ->where('codigo_institucion', '=', $id_institution)
-                                    ->first();
-    }
 }
