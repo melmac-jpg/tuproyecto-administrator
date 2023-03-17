@@ -90,10 +90,10 @@ class LoadDataDiagnosis extends Command
                 Log::info("Registrando postulación: ");
 
                 $query = RegistroConvocatoria::query();
-                $query->select(
+/*                 $query->select(
                     ''
-                );
-                $query->join('ore.registro_fase_usuario as rfu', 'rfu.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+                ); */
+                $query->join('core.registro_fase_usuario as rfu', 'rfu.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
                 $query->where('registro_convocatoria.numero_registro_convocatoria', $result['postulacion']);
                 $query->where('registro_convocatoria.codigo_convocatoria', ID_ANNOUNCEMENT_INIT);
                 $registers = $query->get();
@@ -128,10 +128,10 @@ class LoadDataDiagnosis extends Command
                             $log['convocatoria'] = 'Ha realizado el diagnóstico';
                         }
                         else {
-                            $log['convocatoria'] = 'No se inscribió a la convocatoria, revisar respuestas';
+                            $log['convocatoria'] = 'No ha realizado el diagnóstico, revisar respuestas';
                         }
 
-                        //validate responses convocatory for register
+                        //validate responses of evaluation
                         $evaluation = $this->validateResponsesEvaluation($resul);
 
                         if ($evaluation[0]) {
@@ -235,7 +235,7 @@ class LoadDataDiagnosis extends Command
             $data['_to'] = 'monica.carrillo@ocaribe.email';
             $data['to_copy'] = ['administracion@tuproyecto.com', "testertuproyecto@gmail.com"];
             $data['_to_name'] = 'BOLIVAR SIINOVA';
-            $data['_subject'] = 'Carga de datos';
+            $data['_subject'] = 'CARGA DE DATOS DIAGNOSTICO';
             $data['_template'] = 'emails.user.reportnotification';
             $data['_fileurl'] = $fileurl;
 
@@ -322,6 +322,8 @@ class LoadDataDiagnosis extends Command
 
     private function validateResponsesOfConvocatory($resul): array
     {
+        Log::info('Validando datos de la convocatoria...');
+
         $history = array();
         $homologate = array();
 
@@ -435,8 +437,6 @@ class LoadDataDiagnosis extends Command
         $data_survey[6382][13890][13887] = trim($resul['inversion_capacitacion_maestria_2022']);
         $data_survey[6382][13889][13888] = trim($resul['inversion_capacitacion_especializada_2021']);
         $data_survey[6382][13890][13888] = trim($resul['inversion_capacitacion_especializada_2022']);
-
-        
 
        /*  if (empty($data_survey[6320])) {
             Log::info("6320");
@@ -643,19 +643,19 @@ class LoadDataDiagnosis extends Command
         \Log::info("Finaliza la validacion de datos diganóstico...");
 
         if (count($history) > 0) {
-            \Log::info("Hay datos erroneas en plantilla excel...");
+            \Log::info("Hay datos erroneos (convocatoria)...");
             die;
             return [ false, $data_survey ];
         }
 
         if (count($homologate) > 0) {
-            \Log::info("No hay errrores en la validacion de datos formulario de convocatoria...");
-            \Log::warning("Hay datos homologados por \"Sin Registro\" de la plantilla excel, procesando datos...");
+            \Log::info("No hay datos erroneos (convocatoria)...");
+            \Log::warning("Hay datos homologados por \"Sin Registro\" (convocatoria)...");
             die;
             return [ true, $data_survey ];
         }
 
-        \Log::info("No hay errrores en la validacion de datos formulario de convocatoria...");
+        \Log::info("No hay datos erroneos (convocatoria)...");
         return [ true, $data_survey ];
         // }
     }
@@ -663,61 +663,44 @@ class LoadDataDiagnosis extends Command
     private function validateResponsesEvaluation($resul): array
     {
         Log::info('Validando datos de la evaluación...');
+
         // the keys would should the codigo_item_evaluacion
         $history_evaluation = array();
         $data_evaluation= [];
-        $data_evaluation[262] = $this->getIdOption($resul['estado_rues'], 2);
-        $data_evaluation[263] = $this->getIdOption($resul['habilitacion_mipyme'], 2);
-        $data_evaluation[264] = $this->getIdOption($resul['etapa_proyecto'], 2);
-        $data_evaluation[265] = $this->getIdOption($resul['continuidad'], 2);
-        $data_evaluation[266] = $this->getIdOption($resul['foco_paed'], 2);
-        $data_evaluation[267] = $this->getIdOption($resul['inscripcion'], 2);
-        $data_evaluation[268] = $this->getIdOption($resul['cohorte_postulante_1'], 2);
-        $data_evaluation[269] = $this->getIdOption($resul['aprobacion_etrenamiento_1'], 2);
-        $data_evaluation[270] = $this->getIdOption($resul['aprobacion_talleres_1'], 2);
-        $data_evaluation[271] = $this->getIdOption($resul['cohorte_postulante_2'], 2);
-        $data_evaluation[272] = $this->getIdOption($resul['aprobacion_etrenamiento_2'], 2);
-        $data_evaluation[273] = $this->getIdOption($resul['aprobacion_talleres_2'], 2);
-        $data_evaluation[274] = $this->getIdOption($resul['cohorte_postulante_3'], 2);
-        $data_evaluation[275] = $this->getIdOption($resul['aprobacion_etrenamiento_3'], 2);
-        $data_evaluation[276] = $this->getIdOption($resul['aprobacion_talleres_3'], 2);
-        $data_evaluation[277] = $this->getIdOption($resul['cohorte_postulante_4'], 2);
-        $data_evaluation[278] = $this->getIdOption($resul['aprobacion_etrenamiento_4'], 2);
-        $data_evaluation[279] = $this->getIdOption($resul['aprobacion_talleres_4'], 2);
-        $data_evaluation[280] = $this->getIdOption($resul['cohorte_postulante_5'], 2);
-        $data_evaluation[281] = $this->getIdOption($resul['aprobacion_etrenamiento_5'], 2);
-        $data_evaluation[282] = $this->getIdOption($resul['aprobacion_talleres_5'], 2);
-        $data_evaluation[283] = $this->getIdOption($resul['cohorte_postulante_6'], 2);
-        $data_evaluation[284] = $this->getIdOption($resul['aprobacion_etrenamiento_6'], 2);
-        $data_evaluation[285] = $this->getIdOption($resul['aprobacion_talleres_6'], 2);
-        $data_evaluation[286] = $this->getIdOption($resul['cohorte_postulante_7'], 2);
-        $data_evaluation[287] = $this->getIdOption($resul['aprobacion_etrenamiento_7'], 2);
-        $data_evaluation[288] = $this->getIdOption($resul['aprobacion_talleres_7'], 2);
-        $data_evaluation[289] = $this->getIdOption($resul['cohorte_postulante_8'], 2);
-        $data_evaluation[290] = $this->getIdOption($resul['aprobacion_etrenamiento_8'], 2);
-        $data_evaluation[291] = $this->getIdOption($resul['aprobacion_talleres_8'], 2);
-        $data_evaluation[292] = $this->getIdOption($resul['cohorte_postulante_9'], 2);
-        $data_evaluation[293] = $this->getIdOption($resul['aprobacion_etrenamiento_9'], 2);
-        $data_evaluation[294] = $this->getIdOption($resul['aprobacion_talleres_9'], 2);
-        $data_evaluation[295] = $this->getIdOption($resul['cohorte_postulante_10'], 2);
-        $data_evaluation[296] = $this->getIdOption($resul['aprobacion_etrenamiento_10'], 2);
-        $data_evaluation[297] = $this->getIdOption($resul['aprobacion_talleres_10'], 2);
-        $data_evaluation[298] = $this->getIdOption($resul['entrenamiento_especializado_empresa'], 2);
-        $data_evaluation[299] = $this->getIdOption($resul['aprobacion_talleres_empresa'], 2);
-        $data_evaluation[300] = $this->getIdOption($resul['aprobacion_proyecto_empresa'], 2);
-        $data_evaluation[301] = $this->getIdOption($resul['diagnostico_innovacion'], 2);
-        $data_evaluation[302] = $this->getIdOption($resul['puntaje'], 2);
-        $data_evaluation[303] = $this->getIdOption($resul['concepto_evaluador'], 2);
-        $data_evaluation[304] = $this->getIdOption($resul['ejecucion_vaucher'], 2);
-        $data_evaluation[305] = $this->getIdOption($resul['cohorte_postulante_11'], 2);
-        $data_evaluation[306] = $this->getIdOption($resul['aprobacion_etrenamiento_11'], 2);
-        $data_evaluation[307] = $this->getIdOption($resul['aprobacion_talleres_11'], 2);
-        $data_evaluation[308] = $this->getIdOption($resul['cohorte_postulante_12'], 2);
-        $data_evaluation[309] = $this->getIdOption($resul['aprobacion_etrenamiento_12'], 2);
-        $data_evaluation[310] = $this->getIdOption($resul['aprobacion_talleres_12'], 2);
+        $data_evaluation[311] = $this->getIdOption($resul['concepto_innovacion'], 2);
+        $data_evaluation[312] = $this->getIdOption($resul['estrategia_innovacion'], 2);
+        $data_evaluation[313] = $this->getIdOption($resul['vision_inovacion'], 2);
+        $data_evaluation[314] = $this->getIdOption($resul['objetivos_innovacion'], 2);
+        $data_evaluation[315] = $this->getIdOption($resul['prioridades_innovacion'], 2);
+        $data_evaluation[316] = $this->getIdOption($resul['comunicaciones_innovacion'], 2);
+        $data_evaluation[317] = $this->getIdOption($resul['tiempo_innovacion'], 2);
+        $data_evaluation[318] = $this->getIdOption($resul['fomento_creatividad'], 2);
+        $data_evaluation[319] = $this->getIdOption($resul['formacion_innovar'], 2);
+        $data_evaluation[320] = $this->getIdOption($resul['herramientas_informacion'], 2);
+        $data_evaluation[321] = $this->getIdOption($resul['recepcion_ideas'], 2);
+        $data_evaluation[322] = $this->getIdOption($resul['proceso_evaluacion_seleccion_ideas'], 2);
+        $data_evaluation[323] = $this->getIdOption($resul['bitacora_ideas'], 2);
+        $data_evaluation[324] = $this->getIdOption($resul['validacion_conceptos_negocio'], 2);
+        $data_evaluation[325] = $this->getIdOption($resul['sistema_reconocimiento'], 2);
+        $data_evaluation[326] = $this->getIdOption($resul['inversion_financiera_innovacion'], 2);
+        $data_evaluation[327] = $this->getIdOption($resul['gestion_proyetos_innovacion'], 2);
+        $data_evaluation[328] = $this->getIdOption($resul['innovacion_producto_servicio'], 2);
+        $data_evaluation[329] = $this->getIdOption($resul['innovacion_procesos'], 2);
+        $data_evaluation[330] = $this->getIdOption($resul['innovacion_marketing'], 2);
+        $data_evaluation[331] = $this->getIdOption($resul['capacidad_innovacion'], 2);
+        $data_evaluation[332] = $this->getIdOption($resul['medicion_estrategia_innovacion'], 2);
+        $data_evaluation[333] = $this->getIdOption($resul['compromiso_innovacion'], 2);
+        $data_evaluation[334] = $this->getIdOption($resul['responsabilidad_gestion_innovacion'], 2);
+        $data_evaluation[335] = $this->getIdOption($resul['propiedad_intelectual_innovacion'], 2);
+        $data_evaluation[336] = $this->getIdOption($resul['vigilancia_entorno'], 2);
+        $data_evaluation[337] = $this->getIdOption($resul['proceso_innovacion_clientes'], 2);
+        $data_evaluation[338] = $this->getIdOption($resul['proceso_innovacion_proveedores'], 2);
+        $data_evaluation[339] = $this->getIdOption($resul['proceso_innovacion_univ_inst'], 2);
+        $data_evaluation[340] = $this->getIdOption($resul['proceso_innovacion_aliados'], 2);
+        $data_evaluation[341] = $this->getIdOption($resul['categoria_innovacion'], 2);
         $data_evaluation['comentario'] = trim($resul['observacion']) ? trim($resul['observacion']) : 'Sin Registro';
 
-        if (is_null($data_evaluation[262])) {
+        /* if (is_null($data_evaluation[262])) {
             $data_evaluation[262] = 746; //Sin Registro
             array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con estado_rues" . "\n");
         }
@@ -960,7 +943,7 @@ class LoadDataDiagnosis extends Command
         if (is_null($data_evaluation[310])) {
             $data_evaluation[310] = 813; //Sin Registro
             array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con aprobacion_talleres_12" . "\n");
-        }
+        } */
 
         $this->LogValidateResponsesEval .= implode($history_evaluation);
 
@@ -969,10 +952,10 @@ class LoadDataDiagnosis extends Command
         \Log::info("Finaliza la validacion de datos de la evaluación...");
 
         if (count($history_evaluation) > 0) {
-            \Log::warning("Hay datos homologados por \"Sin Registro\" de la plantilla excel, procesando datos...");
+            \Log::warning("Hay datos homologados por \"Sin Registro\" (evaluación)...");
             return [ true, $data_evaluation ];
         }
-        \Log::info("No se han homologado datos de la plantilla excel, procesando datos......");
+        \Log::info("No se han homologado datos (evaluación)...");
         return [ true, $data_evaluation ];
     }
 
@@ -1025,4 +1008,3 @@ class LoadDataDiagnosis extends Command
                                     ->first();
     }
 }
-//este es el correcto
