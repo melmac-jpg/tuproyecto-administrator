@@ -777,24 +777,36 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                                 $record[] = $status_judge;
 
                                 $answers = $this->getAnswersEvaluation($register->codigo_resultado_evaluacion);
+                                //dd($answers);
 
                                 foreach ($answers as $item_answers) {
+                                    Log::info('Postulacion: ' . $register->numero_registro_convocatoria);
+                                    Log::info($item_answers->codigo_resultado_evaluacion);
+                                    Log::info($register->codigo_resultado_evaluacion);
                                     if ($register->codigo_resultado_evaluacion == $item_answers->codigo_resultado_evaluacion) {
                                         foreach ($questions as $item_questions) {
-                                            if ($item_questions->codigo_item_evaluacion == $item_answers->codigo_item_evaluacion) {
-                                                if ($item_questions->codigo_grupo_item_eval == $item_answers->codigo_grupo_item_eval) {
-                                                    if ($item_answers->codigo_item_evaluacion == 255 || $item_answers->codigo_item_evaluacion == 256
-                                                        || $item_answers->codigo_item_evaluacion == 258 || $item_answers->codigo_item_evaluacion == 259
-                                                        || $item_answers->codigo_item_evaluacion == 257 || $item_answers->codigo_item_evaluacion == 261
-                                                        || $item_answers->codigo_item_evaluacion == 260){
+                                            //dd($questions);
+                                            if ($item_questions->codigo_item_evaluacion == $item_answers->codigo_item_evaluacion) {                                                if ($item_questions->codigo_grupo_item_eval == $item_answers->codigo_grupo_item_eval) {
+
+                                                Log::info($item_questions->codigo_item_evaluacion);
+                                                Log::info($item_answers->codigo_item_evaluacion);
+
+                                                $record[] = $item_answers->respuesta;
+
+/*                                                     if ($item_answers->codigo_item_evaluacion == 255 || $item_answers->codigo_item_evaluacion == 256
+                                                        || $item_answers->codigo_item_evaluacion == 257 || $item_answers->codigo_item_evaluacion == 258
+                                                        || $item_answers->codigo_item_evaluacion == 259 || $item_answers->codigo_item_evaluacion == 260
+                                                        || $item_answers->codigo_item_evaluacion == 261){
                                                             $record[] = $item_answers->respuesta;
-                                                    }
+                                                    } */
+
+
                                                 }
                                             }
                                         }
                                     }
                                 }
-
+                                //dd($answers);
                                 $data[] = $record;
                             }
 
@@ -975,6 +987,7 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
         $query->join('core.item_evaluacion_emprendimiento', 'item_evaluacion_emprendimiento.codigo_item_evaluacion', '=', 'evaluacion_item_emprendimiento.codigo_item_evaluacion');
         $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
         $query->where('resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion', $id_result_evaluation);
+        $query->orderBy('item_evaluacion_emprendimiento.codigo_item_evaluacion','ASC');
         $data = $query->get();
         return $data;
     }
