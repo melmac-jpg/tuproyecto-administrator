@@ -227,7 +227,7 @@
 		@endif
 
 		@if(isset($title) && trim($title) != '')
-			<h2 class="center">{{ strtoupper($title) }}</h2>
+			<h2 class="center">{{ mb_strtoupper($title) }}</h2>
 		@endif
 
 		@yield('content')
