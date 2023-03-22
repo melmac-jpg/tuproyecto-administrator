@@ -304,7 +304,8 @@
 				'courses_propace': 579,
 				'courses_propace_two': 595,
 				'program_apps_co': 631,
-				'ruta_emprendimiento': 634
+				'ruta_emprendimiento': 634,
+				'diagnostico_siinova': 652
 		    },
 
 		    getStateAgreement: {
