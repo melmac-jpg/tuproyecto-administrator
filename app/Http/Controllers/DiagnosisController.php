@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-use App\Models\Core\UsuarioEncuesta;
+use App\Models\Core\UsuarioEncuesta,
+    App\Models\Core\Encuesta;
 
-use DB, App, TuProyecto;
+use App\Custom\Siinova;
+
+use App, DB, TuProyecto;
 
 class DiagnosisController extends Controller
 {
@@ -105,6 +108,33 @@ class DiagnosisController extends Controller
 		if(!$user_survey instanceof UsuarioEncuesta){
             abort(404);
 		}
+
+        $survey = Encuesta::find($user_survey->codigo_encuesta);
+        if(!$survey instanceof Encuesta){
+            abort(404);
+        }
+
+        $answers = Siinova::getUserPhaseRecord($user_survey->codigo_usuario);
+
+        $data = [];
+        $data ['title'] = "Diagnóstico De Radar";
+        $data ['answers'] = $answers;
+
+        $slug = session('institution')->slug_institucion;
+
+        // Prepare PDF
+		$pdf = App::make('dompdf.wrapper');
+
+		switch ($slug) {
+			case 'siinova':
+                $pdf->loadHTML(view('reports.diagnosis.siinova', $data)->render());
+                break;
+            default:
+                $pdf->loadHTML(view('reports.diagnosis.default')->render());
+                break;
+		}
+
+        return $pdf->stream(sprintf('%s_%s.pdf', 'diagnosis', date('YmdHms')));
 
     }
 }
