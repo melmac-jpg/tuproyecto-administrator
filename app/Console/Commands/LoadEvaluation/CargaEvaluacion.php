@@ -47,12 +47,19 @@ class CargaEvaluacion
 		switch ($institution) {
 			case 61: $id_evaluation_enterprenurship = 28;
 			break;
-			case 62: $id_evaluation_enterprenurship = 29;
+			case 62:
+				switch ($data_for_evaluation->id_evaluation) {
+					case 30:
+						$id_evaluation_enterprenurship = 30;
+						break;
+					default:
+						$id_evaluation_enterprenurship = 29;
+						break;
+				}
 			break;
 		}
 
         $entrepreneurship_evaluation = EvaluacionEmprendimiento::find($id_evaluation_enterprenurship);
-
 		if(!$entrepreneurship_evaluation instanceof EvaluacionEmprendimiento){
             Log::critical("FATAL ERROR => No existe la evaluación con código: $id_evaluation_enterprenurship");
             die;
@@ -83,9 +90,12 @@ class CargaEvaluacion
 
                 foreach ($items as $item)
                 {
+
                     if(array_key_exists($item->codigo_item_evaluacion, $data))
                     {
-						$choice = OpcionEvaluacionPregunta::where('codigo_opc_eval_pregunta', '=', $data[$item->codigo_item_evaluacion])->first();
+						//$choice = OpcionEvaluacionPregunta::where('codigo_opc_eval_pregunta', '=', $data[$item->codigo_item_evaluacion])->first();
+
+						$choice = OpcionEvaluacionPregunta::find($data[$item->codigo_item_evaluacion]);
 
                         if(!$choice instanceof OpcionEvaluacionPregunta)
                         {

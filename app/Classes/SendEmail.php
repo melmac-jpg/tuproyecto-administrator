@@ -14,7 +14,6 @@ class SendEmail {
 	 */
     public static function notification($data)
     {
-		Log::info('Log_7 Validando parametros del correo');
 
 		// Validate params mail
 		if(!isset($data['_template']) || trim($data['_template']) == '') {
@@ -37,7 +36,6 @@ class SendEmail {
 		if(!$institution instanceof Institucion) {
 			throw new \Exception('SendEmail Can not be defined institution');
 		}
-		Log::info('Log_8 fin validación parametros del correo');
 
 		$data['_inst_color'] = $institution->color();
 		$data['_inst_name'] = $institution->nombre_institucion;
@@ -67,7 +65,6 @@ class SendEmail {
         		}
         	}
 		});
-		Log::info('Log_9 envia correo');
 	}
 
 }
