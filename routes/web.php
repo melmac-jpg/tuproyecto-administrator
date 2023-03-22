@@ -395,6 +395,10 @@ Route::group(['middleware' => 'auth'], function()
       Route::resource('exportar', 'Reportes\FormularioController', ['only' => ['index']]);
     });
 
+	Route::group(['prefix' => 'diagnostico', 'as' => 'diagnostico.'], function(){
+		Route::get('radar/{usersurvey}', ['as' => 'radar', 'uses' => 'DiagnosisController@exportRadarDiagram']);
+	});
+
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy', 'show']]);

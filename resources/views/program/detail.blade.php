@@ -1819,8 +1819,7 @@
 				</li>
 				<li>
 					<a
-						href=""
-						id="diagnostico-siinova"
+						href="<%- window.Misc.urlFull(Route.route('formulario.diagnostico.radar', {'usersurvey': full.codigo_usuario_encuesta})) %>"
 						title="Ver Diagnóstico"
 						target="_blank">
 						<i class="fa fa-area-chart"></i> Diagnóstico
