@@ -1775,6 +1775,15 @@
 				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
 					</li>
+					<li>
+						<a
+							href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>"
+							title="Voucher"
+							>
+							<i class="fa fa-pencil-square-o"></i>
+							Voucher
+						</a>
+					</li>
 				<% } %>
 				<li><a href="!#" class="cancel" title="Anular" data-program="<%- full.nombre_entidad %>" data-register="<%- full.codigo_registro_fase_usuario %>" target="_blank"><i class="fa fa-ban"></i> Anular </a>
 				</li>
