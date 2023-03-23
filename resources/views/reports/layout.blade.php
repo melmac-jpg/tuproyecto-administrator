@@ -195,6 +195,25 @@
 				padding: 20px 0 15px 27px;
 			}
 
+			.table-bgc {
+				background-color: #27a7dd;
+				border: 1px solid black;
+				padding: 5px 0 2px 3px;
+				width: 100%;
+				margin-left: 28px;
+			}
+
+			.table-bgc th {
+				border: 1px solid #27a7dd;
+				padding-left: 2px;
+			}
+
+			.table-bgc td, th {
+				height: 19px;
+				border: 1px solid #27a7dd;
+
+			}
+
 			.page_break {
 				page-break-before: always;
 			}
