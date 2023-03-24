@@ -94,7 +94,11 @@ class Institucion extends Model
 
     public static function getInstitution()
     {
+<<<<<<< HEAD
    		$institution = self::institution('propace');
+=======
+   		$institution = self::institution('siinova');
+>>>>>>> comando gulp e institucion siinova
 		// if (strpos(Request::getHost(), 'terpel') !== falses) {
 		// 	$institution = self::institution('terpel');
   		// }elseif (strpos(Request::getHost(), 'bolivar') !== false) {
