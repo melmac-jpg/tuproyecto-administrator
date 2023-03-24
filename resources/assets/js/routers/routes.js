@@ -25,6 +25,7 @@ app || (app = {});
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
             'convocatoria/respuestas/evaluacion/:evaluacion': 'getResponseEvaluation',
             'convocatoria/:convocatoria/asignacionmentor/:nickname_usuario': 'getAssignmentMentor',
+            'convocatoria/fase/voucher/:codigo_registro_fase_usuario': 'assignmentVoucher',
             'institucion': 'getInstitutionMain',
             'institucion/create': 'getInstitutionCreate',
             'institucion/:institucion/edit': 'getInstitutionEdit',
@@ -1927,6 +1928,14 @@ app || (app = {});
                     nickname_usuario: nickname_usuario
             };
             this.$asigmentMentorView.render();
+        },
+
+        assignmentVoucher: function (codigo_registro_fase_usuario) {
+            this.$asigmentVoucherView = new app.AsigmentVoucherView();
+            this.$asigmentVoucherView.parameters = {
+                    codigo_registro_fase_usuario: codigo_registro_fase_usuario,
+            };
+            this.$asigmentVoucherView.render();
         },
     }) );
 

@@ -128,6 +128,7 @@ Route::group(['middleware' => 'auth'], function()
 			Route::post('orderAdjuntoFase', ['as' => 'orderAdjuntoFase', 'uses' => 'FaseController@orderAdjuntoFase']);
 			Route::get('notificacion/{usuario}', ['as' => 'notificacion', 'uses' => 'FaseUsuarioController@notification']);
 			Route::resource('recurso', 'FaseRecursoController', ['only' => ['index', 'store', 'update']]);
+			Route::resource('voucher', 'FaseVoucherController', ['only' => ['index', 'show', 'store', 'update']]);
 		});
 		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function() {
 			Route::resource('evaluacion', 'RespuestaEvaluacionController', ['only' => ['index', 'show', 'update']]);

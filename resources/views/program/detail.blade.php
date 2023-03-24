@@ -1777,7 +1777,8 @@
 					</li>
 					<li>
 						<a
-							href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>"
+							href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.voucher.show', {'codigo_registro_fase_usuario': full.codigo_registro_fase_usuario})) %>"
+							target="_blank"
 							title="Voucher"
 							>
 							<i class="fa fa-pencil-square-o"></i>
