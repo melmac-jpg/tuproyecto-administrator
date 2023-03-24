@@ -18,6 +18,15 @@
         </thead>
     </table>
 
+    <script type="text/template" id="diagnosis-tpl">
+            <div id="program-preview-diagnosis">
+                <div class="inner-panel-diagnosis">
+                    <h5 class="inst-color-secondary bold-text">Resultado por criterio</h5>
+                    <canvas id="chart-area-diagnosis" width="940" height="450"></canvas>
+                </div>
+            </div>
+    </script>
+
     <table class="rtable table-info">
         <tr>
         <th>Criterios</th>
