@@ -149,7 +149,7 @@ class DiagnosisController extends Controller
 	{
         $response = new \stdClass();
         $response->answers = $answers;
-        $response->$id_institution = session('institution')->codigo_institucion;
+        $response->id_institution = session('institution')->codigo_institucion;
         return response()->json($answers);
 	}
 }
