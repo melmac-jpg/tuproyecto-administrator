@@ -105,11 +105,9 @@ class FaseVoucherController extends Controller
 
 	    list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
 
-        if (is_numeric($request->codigo_categoria_producto)) {
-            \Log::info('is numeric');
+        if (is_numeric($request->codigo_categoria_producto) || is_null($request->codigo_categoria_producto)) {
             $codigo_categoria_producto = array($request->codigo_categoria_producto);
         } elseif (is_array($request->codigo_categoria_producto)) {
-            \Log::info('is array');
             $codigo_categoria_producto = $request->codigo_categoria_producto;
         } else {
             return response()->json(['success' => false, 'errors' => 'Intentalo nuevamente o contacta al admin.']);

@@ -90,6 +90,10 @@ app || (app = {});
 
             console.log(data);
 
+            if (!data.hasOwnProperty('codigo_categoria_producto')) {
+                data.codigo_categoria_producto = null;
+            }
+            console.log(data);
             //deshabilitamos boton para no recibir mas solicitudes hasta que se complete
             // $('#add_mentor').prop( "disabled",  true );
 
