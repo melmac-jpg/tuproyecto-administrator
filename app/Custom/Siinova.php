@@ -11,16 +11,14 @@ use App\Models\Core\Estado,
 	App\Models\Core\ResultadoEvaluacionEmprendimiento,
 	App\Models\Seguridad\Usuario;
 
-use GuzzleHttp\Client, JpGraph\JpGraph, RadarGraph, RadarPlot;
-
 use App, Auth, Datatables, DB, Input, Lang, Log, SendEmail, Storage, TuProyecto;
 
 class Siinova
 {
-	public static $id_convocatory = 652;
+	public static $id_convocatory = 652; //Convocatoria Diagnóstico
     public static $id_evaluation = 30; //Evaluación Diagnóstico
-	public static $id_institution = 62;
-	public static $id_phase = 367;
+	public static $id_institution = 62;//Institucion siinova
+	public static $id_phase = 367; //Fase registro convocatoria diagnóstico
 
     //Fomento a la innovacion
 
@@ -29,10 +27,11 @@ class Siinova
      * Fomento a la innovacion => 59
      * Condición de la innovacion => 60
      * Innovación colaborativa => 61
+     * Categoria de innovacion de la empresa / organizacion => 62
      * @param $id_group
      */
 
-	public static $id_group = [58, 59, 60, 61];
+	public static $id_group = [58, 59, 60, 61, 62];
 
     public static function getUserPhaseRecord($id_entity)
     {
