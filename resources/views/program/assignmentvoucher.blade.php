@@ -12,7 +12,7 @@
 			<div class="x_content ">
 				{{-- <h5>Selecciona mentor</h5> --}}
 				<div id="users-search-toggle" class="well">
-					{!! Form::open(array('route' => null, 'id' => 'form-user', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
+					{!! Form::open(array('route' => null, 'id' => 'form-assignment-voucher', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
 					<div class="row">
 						<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
 							<div class="table-responsive">
@@ -80,6 +80,7 @@
 			type="checkbox"
 			id="<%- row.row %>"
 			value="<%- full.codigo_categoria_producto %>"
+			name="codigo_categoria_producto"
 		/>
 	</div>
 </script>

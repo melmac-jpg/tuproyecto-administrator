@@ -11,11 +11,14 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 // use TuProyecto;
-use DB, Lang, App, Log, View, Auth, Datatables;
+use DB, Lang, App, Log, View, Auth, Datatables, TuProyecto, stdClass;
 
-// use App\Models\Core\DetalleVoucher, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\ResultadoEvaluation, App\Models\Core\Compra;
+// use App\Models\Core\DetalleVoucher, , , App\Models\Core\ResultadoEvaluation, App\Models\Core\Compra;
 // use App\Models\Seguridad\Usuario;
-use App\Models\Core\CategoriaProducto;
+use App\Models\Core\CategoriaProducto,
+    App\Models\Core\RegistroFaseUsuario,
+    App\Models\Core\RecomProductoEval,
+    App\Models\Core\Estado;
 
 class FaseVoucherController extends Controller
 {
@@ -98,70 +101,72 @@ class FaseVoucherController extends Controller
     public function update(Request $request, $id)
     {
 
-        DB::beginTransaction();
-        try {
+	    list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
 
-            // Codigo_voucher => codigo_detalle_voucher ( ONLY IN THIS CASE )
-
-            $code_voucher = $request->codigo_voucher;
-            $code_purchase = $request->purchase;
-
-            $purchase = Compra::find($code_purchase);
-            $agreement = AcuerdoCompra::where('codigo_compra', $code_purchase)->first();
-            $detailVoucher = DetalleVoucher::find($code_voucher);
-
-            if (!$purchase instanceof Compra) {
-            abort(404);
-            return response()->json(['success' => false, 'message' => "Compra no encontrada - ( Codigo Compra ) {$code_purchase}"]);
-            }
-
-            if (!$detailVoucher instanceof DetalleVoucher) {
-            abort(404);
-            return response()->json(['success' => false, 'message' => "Detalle voucher no encontrado - ( Codigo detalle voucher ) {$code_voucher}"]);
-            }
-
-            if ($agreement instanceof AcuerdoCompra) {
-            $agreement->codigo_estado = Estado::getState('inactive');
-            $agreement->save();
-            }
-
-            $detailVoucher->saldo_detalle_voucher += $purchase->valor_total_compra;
-            $detailVoucher->save();
-
-            $purchase->codigo_estado = Estado::getState('removed');
-            $purchase->save();
-
-            Voucher::sendEmailCancelTransaction($purchase->codigo_producto, $code_purchase, $purchase->seg_codigo_usuario, number_format($purchase->valor_total_compra));
-
-            activity()
-            ->performedOn(Auth::user())
-            ->withProperties([
-                'attributes' => [
-                'user' => Auth::user()->nombre_usuario,
-                'user_id' => Auth::user()->codigo_usuario,
-                'purchase' => $code_purchase,
-                ]
-            ])
-            ->log('activitylog.voucher');
-
-            DB::commit();
-            return response()->json(['success' => true, 'message' => 'Transaccion cancelada correctamente']);
-        } catch (\Exception $e) {
-            DB::rollback();
-            Log::error(sprintf('%s:%s', 'VoucherController:update', $e->getMessage()));
-            return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+        if (is_numeric($request->codigo_categoria_producto)) {
+            \Log::info('is numeric');
+            $codigo_categoria_producto = array($request->codigo_categoria_producto);
+        } elseif (is_array($request->codigo_categoria_producto)) {
+            \Log::info('is array');
+            $codigo_categoria_producto = $request->codigo_categoria_producto;
+        } else {
+            return response()->json(['success' => false, 'errors' => 'Intentalo nuevamente o contacta al admin.']);
         }
 
+        DB::beginTransaction();
+        try {
+                $registerPhase = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
+                if(!$registerPhase instanceof RegistroFaseUsuario) {
+                    abort(404);
+                }
+
+                $categories = $this->getCategories();
+
+				RecomProductoEval::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->delete();
+
+				foreach ($categories as $item) {
+
+                    foreach ($codigo_categoria_producto as $cat_item) {
+
+                        if($cat_item == $item->codigo_categoria_producto){
+							$recom = new RecomProductoEval;
+							$recom->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+							$recom->codigo_estado = Estado::getState('active');
+							$recom->codigo_categoria_producto = (int) $cat_item;
+							$recom->save();
+						}
+					}
+				}
+
+                $response = new stdClass;
+				$response->success = true;
+                $response->message = 'Vouchers actualizados con éxito.';
+
+				// Commit Transaction
+				DB::commit();
+				return response()->json($response);
+            } catch (\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'Actualizacion vouchers', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => 'Ocurrió un error al momento de al actualizar vouchers']);
+			}
     }
 
     /**
-     * Remove the specified resource from storage.
+     * obtener caterogiras de Rutan
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return CategoriaProducto
      */
-    public function destroy($id)
+    private function getCategories()
     {
-        //
+        $query = CategoriaProducto::select(
+            'categoria_producto_insti.codigo_categoria_producto',
+            'nombre_categoria_producto'
+        );
+        $query->join('core.categoria_producto_insti', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
+        $query->where('codigo_institucion', 61);
+        $query->where('codigo_estado',  8);
+        return $query->get();
     }
 }

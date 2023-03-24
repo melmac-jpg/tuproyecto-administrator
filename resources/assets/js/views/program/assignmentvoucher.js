@@ -17,7 +17,7 @@ app || (app = {});
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateConfirmAction: _.template($("#confirm-mentoring-tpl").html( ) || ""),
         events: {
-            'submit #form-user': 'selectedMentor',
+            'submit #form-assignment-voucher': 'assignmentvoucher',
             'click .delete_mentor': 'onDeleteMentor'
         },
         parameters: {
@@ -81,41 +81,45 @@ app || (app = {});
          * @param {event target} e
          * @returns void
          */
-        selectedMentor: function (e) {
+        assignmentvoucher: function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
             var data =  window.Misc.formToJson(e.currentTarget);
+            
             $.extend( data, this.parameters);
 
-            //si no hay correo seleccionado no continua
-            if (data.correo_electronico.length == 0) return;
+            console.log(data);
 
             //deshabilitamos boton para no recibir mas solicitudes hasta que se complete
-            $('#add_mentor').prop( "disabled",  true );
+            // $('#add_mentor').prop( "disabled",  true );
 
-            this.$listEvaluators.slideUp();
+            // this.$listEvaluators.slideUp();
 
-            this.$listEvaluators.html('');
+            // this.$listEvaluators.html('');
 
             _this = this;
-            $.post(document.url + Route.route('convocatoria.storementoria') , data, function (resp) {
 
+            $.ajax({
+                url: window.Misc.urlFull(Route.route('convocatoria.fase.voucher.update')),
+                type: 'PUT',
+                data: data
             }).success (function (response, textStatus, jqXHR ) {
                 const text = response.success ? response.message : response.errors;
                 const type = response.success ? 'success' : 'alert';
 
-                _this.$listEvaluators.slideDown("slow").append( _this.templateMentorList(response) );
+                // _this.$listEvaluators.slideDown("slow").append( _this.templateMentorList(response) );
 
-                var dat = {
-                    codigo_usuario_mentor: response.codigo_usuario,
-                    correo_electronico: response.correo_electronico,
-                    codigo_tipo_asesoria: data.codigo_tipo_asesoria
-                }
-                _this.mentor = [];
-                _this.mentor.push(dat);
+                // var dat = {
+                //     codigo_usuario_mentor: response.codigo_usuario,
+                //     correo_electronico: response.correo_electronico,
+                //     codigo_tipo_asesoria: data.codigo_tipo_asesoria
+                // }
+                // _this.mentor = [];
+                // _this.mentor.push(dat);
 
-                $('#add_mentor').prop( "disabled",  false );
-                e.currentTarget.reset();
+                // $('#add_mentor').prop( "disabled",  false );
+                // e.currentTarget.reset();
+
                 var config = {
                     'text': text,
                     'type': type
@@ -127,7 +131,7 @@ app || (app = {});
 
                 _this.assignmentVoucherListTable.ajax.reload();
             }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-                $('#add_mentor').prop( "disabled",  false );
+                // $('#add_mentor').prop( "disabled",  false );
 
                 const text = 'Contacte con el administrador';
                 const type = 'alert';
