@@ -116,6 +116,8 @@ class DiagnosisController extends Controller
 
         $answers = Siinova::getUserPhaseRecord($user_survey->codigo_usuario);
 
+        $this->getResponse($answers);
+
         $data = [];
         $data ['title'] = "Diagnóstico De Radar";
         $data ['answers'] = $answers;
@@ -137,5 +139,18 @@ class DiagnosisController extends Controller
         return $pdf->stream(sprintf('%s_%s.pdf', 'diagnosis', date('YmdHms')));
 
     }
+
+    /**
+	 * Display the report from survey.
+	 *
+	 * @return \Illuminate\Http\Response
+	 */
+	public function getResponse($answers)
+	{
+        $response = new \stdClass();
+        $response->answers = $answers;
+        $response->$id_institution = session('institution')->codigo_institucion;
+        return response()->json($answers);
+	}
 }
 
