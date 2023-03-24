@@ -195,7 +195,7 @@
 				padding: 20px 0 15px 27px;
 			}
 
-			.table-bgc {
+			.table-bgc-blue {
 				background-color: #27a7dd;
 				border: 1px solid black;
 				padding: 5px 0 2px 3px;
@@ -203,15 +203,36 @@
 				margin-left: 28px;
 			}
 
-			.table-bgc th {
-				border: 1px solid #27a7dd;
-				padding-left: 2px;
+			.table-bgc-red {
+				background-color: #ce2d2d;
+				border: 1px solid black;
+				padding: 5px 0 2px 3px;
+				width: 100%;
+				margin-left: 28px;
 			}
 
-			.table-bgc td, th {
-				height: 19px;
-				border: 1px solid #27a7dd;
+			.table-bgc-green {
+				background-color: #92B845;
+				border: 1px solid black;
+				padding: 5px 0 2px 3px;
+				width: 100%;
+				margin-left: 28px;
+			}
 
+			.table-bgc-yellow {
+				background-color: #FFCD3F;
+				border: 1px solid black;
+				padding: 5px 0 2px 3px;
+				width: 100%;
+				margin-left: 28px;
+			}
+
+			.table-bgc-gray {
+				background-color: #6D7791;
+				border: 1px solid black;
+				padding: 5px 0 2px 3px;
+				width: 100%;
+				margin-left: 28px;
 			}
 
 			.page_break {
