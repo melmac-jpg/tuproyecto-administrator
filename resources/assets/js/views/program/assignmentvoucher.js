@@ -161,6 +161,9 @@ app || (app = {});
                 dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                scrollY: '400px',
+                scrollCollapse: true,
+                paging: false,
                 processing: true,
                 serverSide: false,
                 language: window.Misc.dataTableES(),

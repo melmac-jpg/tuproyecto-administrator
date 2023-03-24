@@ -82,7 +82,7 @@
 			value="<%- full.codigo_categoria_producto %>"
 			name="codigo_categoria_producto"
 			<%- !_.isNull(full.categoria_producto) ? 'checked="true"' : '' %>
-		/><%- !_.isNull(full.categoria_producto) %>
+		/>
 	</div>
 </script>
 @stop
