@@ -30,12 +30,14 @@ class FaseVoucherController extends Controller
     public function index(Request $request)
     {
         $query = CategoriaProducto::select(
-            'categoria_producto_insti.codigo_categoria_producto',
-            'nombre_categoria_producto'
+            'cpi.codigo_categoria_producto',
+            'nombre_categoria_producto',
+            'rpe.codigo_categoria_producto as categoria_producto'
         );
-        $query->join('core.categoria_producto_insti', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
-        $query->where('codigo_institucion', 61);
-        $query->where('codigo_estado',  8);
+        $query->join('core.categoria_producto_insti as cpi', 'cpi.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
+        $query->leftJoin('core.recom_producto_eval as rpe', 'rpe.codigo_categoria_producto', '=', 'cpi.codigo_categoria_producto');
+        $query->where('cpi.codigo_institucion', 61);
+        $query->where('cpi.codigo_estado',  8);
         $query = $query->get();
         return Datatables::of($query)
         // ->addColumn('nombre_mentor', function ($data) {

@@ -76,12 +76,13 @@
 <script type="text/template" id="buttons-action-tpl">
 	<div class="btn-group tp_btn-group">
 		<input
-			class="form-control checkbox_select_entity"
+			{{-- class="form-control checkbox_select_entity" --}}
 			type="checkbox"
 			id="<%- row.row %>"
 			value="<%- full.codigo_categoria_producto %>"
 			name="codigo_categoria_producto"
-		/>
+			<%- !_.isNull(full.categoria_producto) ? 'checked="true"' : '' %>
+		/><%- !_.isNull(full.categoria_producto) %>
 	</div>
 </script>
 @stop
