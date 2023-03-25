@@ -1,5 +1,5 @@
 @if($errors->any())
-	<div class="alert alert-warning alert-dismissible">
+	<div class="alert alert-warning alert-dismissible" style="width:20%; float:right; margin: 10px 1em 0 auto;">
 		<a href="#" class="close" data-dismiss="alert" aria-label="close">&times;</a>
 		<strong>{{$errors->first()}}</strong>
 	</div>
