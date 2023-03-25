@@ -171,7 +171,7 @@ class Siinova
 
         }
         else {
-            abort(404);
+            return false;
         }
 	}
 }
