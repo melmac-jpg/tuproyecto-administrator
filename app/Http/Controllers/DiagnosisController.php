@@ -9,7 +9,7 @@ use App\Models\Core\UsuarioEncuesta,
 
 use App\Custom\Siinova;
 
-use App, DB, TuProyecto;
+use App, DB, TuProyecto,Redirect;
 
 class DiagnosisController extends Controller
 {
@@ -125,13 +125,18 @@ class DiagnosisController extends Controller
         // Prepare PDF
 		$pdf = App::make('dompdf.wrapper');
 
-		switch ($slug) {
-			case 'siinova':
-                $pdf->loadHTML(view('reports.diagnosis.siinova', $data)->render());
-                break;
-		}
+        if ( !is_bool($answers) ) {
+            switch ($slug) {
+                case 'siinova':
+                    $pdf->loadHTML(view('reports.diagnosis.siinova', $data)->render());
+                    break;
+            }
 
-        return $pdf->stream(sprintf('%s_%s.pdf', 'diagnosis', date('YmdHms')));
+            return $pdf->stream(sprintf('%s_%s.pdf', 'diagnosis', date('YmdHms')));
+        }else {
+            return Redirect::back()->withErrors(['msg' => '¡Lo sentimos! Usuario pendiente de diagnóstico.']);
+        }
+
     }
 }
 
