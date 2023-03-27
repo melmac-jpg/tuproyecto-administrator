@@ -12,21 +12,21 @@ use App\Models\Aprende\Curso,
 use DB, SendEmail, Lang, Log, App, AWS;
 
 
-class EmailCertificatePfcAbierto extends Command
+class EmailCertificatePfc30 extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'propace:emailCerfiticatePfcAbiertaParticulares';
+    protected $signature = 'propace:emailCerfiticatePfc30';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Envios de certificados de cursos para convocatoria PFC abierta particulares';
+    protected $description = 'Envios de certificados de cursos para convocatoria PFC 3.0';
 
     /**
      * Create a new command instance.
@@ -46,8 +46,8 @@ class EmailCertificatePfcAbierto extends Command
     public function handle()
     {
 
-        $codigosCursos = [263, 264, 265, 266]; 
-        $codigoConvocatoria = 628;
+        $codigosCursos = [263, 264, 265, 266];
+        $codigoConvocatoria = 636; //pfc 3.0
         $curseCompleted = InscripcionCurso::getCursesCompleted($codigosCursos, $codigoConvocatoria);
 
         foreach ($curseCompleted as $key => $value) {
@@ -59,7 +59,7 @@ class EmailCertificatePfcAbierto extends Command
                 if ( $testCompleto and $curseCompleted[$key]->envio_certificado == 0 ) {
                     $urlCertificado = $this->certificateTotal( $value );
                     InscripcionCurso::where( 'codigo_inscripcion_curso', $value->codigo_inscripcion_curso)
-                        ->update(['fecha_envio_certificado' => date('Y-m-d')]);
+                                        ->update(['fecha_envio_certificado' => date('Y-m-d')]);
                     // Sending Email
                     $data = [];
                     $data['_template'] = 'emails.program.propace.notificacion_certificado';
@@ -74,16 +74,16 @@ class EmailCertificatePfcAbierto extends Command
                     SendEmail::notification($data);
 
                     $message = "Se envió certificado  al Usuario $value->codigo_usuario $value->correo_electronico "  ;
-                    Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificatePfcAbierto', $message));
+                    Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificatePfc3.0', $message));
                     $this->info($message);
                 }else {
-                    $message = "Usuario $value->codigo_usuario  $value->correo_electronico  no ha completado test zarit 2 o ya se envió certificado";
-                    Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificatePfcAbierto', $message));
+                    $message = "Usuario $value->codigo_usuario  $value->correo_electronico  no ha completado test zarit 3.0 o ya se envió certificado";
+                    Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificatePfc3.0', $message));
                     $this->info($message);
                 }
             }else {
                 $message = "Usuario $value->codigo_usuario $value->correo_electronico no ha completado los cursos";
-                Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificatePfcAbierto', $message));
+                Log::info(sprintf('%s: %s', 'Commands/Propace/EmailCertificatePfc3.0', $message));
                 $this->info($message);
             }
         }
@@ -98,7 +98,7 @@ class EmailCertificatePfcAbierto extends Command
     public static function getCompleteTest( $userId ){
         $test1 = UsuarioEncuesta::select()
                 ->where([
-                    ['usuario_encuesta.codigo_encuesta', '=', 240],
+                    ['usuario_encuesta.codigo_encuesta', '=', 262],
                     ['usuario_encuesta.codigo_usuario', '=', $userId],
                     ['usuario_encuesta.codigo_estado', '=', Estado::getState('complete')],
                 ]);
@@ -106,7 +106,7 @@ class EmailCertificatePfcAbierto extends Command
         $encuesta1 = $test1->get();
         $test2 = UsuarioEncuesta::select()
                 ->where([
-                    ['usuario_encuesta.codigo_encuesta', '=', 241],
+                    ['usuario_encuesta.codigo_encuesta', '=', 263],
                     ['usuario_encuesta.codigo_usuario', '=', $userId],
                     ['usuario_encuesta.codigo_estado', '=', Estado::getState('complete')],
                 ]);
