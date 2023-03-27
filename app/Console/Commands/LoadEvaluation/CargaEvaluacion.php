@@ -125,7 +125,10 @@ class CargaEvaluacion
 				// Commit Transaction
 				DB::commit();
                 Log::info("Se ha cargado los datos de evaluación con éxito...");
-            }catch(\Exception $e){
+
+				return $evaluation_result->codigo_resultado_evaluacion;
+
+			}catch(\Exception $e){
                     DB::rollback();
                     Log::error($e->getMessage());
             }
