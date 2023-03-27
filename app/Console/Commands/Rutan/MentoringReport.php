@@ -92,7 +92,8 @@ class MentoringReport extends Command
                 DB::raw("initcap(nombre_estado) as nombre_estado"),
                 DB::raw("initcap( (CASE mentor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN mentor.nombre_usuario || ' ' || COALESCE(pmentor.primer_apellido_persona, '') || ' ' || COALESCE(pmentor.segundo_apellido_persona, '') ELSE mentor.nombre_usuario END) ) as nombre_mentor"),
                 DB::raw("initcap( (CASE emprendedor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN emprendedor.nombre_usuario || ' ' || COALESCE(pemprendedor.primer_apellido_persona, '') || ' ' || COALESCE(pemprendedor.segundo_apellido_persona, '') ELSE emprendedor.nombre_usuario END) ) as nombre_emprendedor"),
-                DB::raw("(CURRENT_DATE - fecha_asesoria ) as dias")
+                DB::raw("(CURRENT_DATE - fecha_asesoria ) as dias"),
+                'emprendedor.identificacion_usuario'
             );
             $query->join('aprende.asesoria_institucion', function($join) use($institution){
                 $join->on('asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
@@ -119,8 +120,6 @@ class MentoringReport extends Command
 
             $registers = $query->get();
 
-            //dd($registers);
-
             $questions = ItemMentoria::itemsEvaluation((int) $institution->codigo_institucion, (int) EvaluacionAsesoria::typeEvaluation('adviser'));
 
             Log::info('Log_4.1 finaliza consulta acompaniamientos,creando encabezados');
@@ -129,10 +128,13 @@ class MentoringReport extends Command
             $header = [];
             $header[] = 'Nº acompañamiento';
             $header[] = 'Fecha de evaluación';
-            $header[] = 'Nombre empresario';
+            $header[] = 'Nª postulación';
+            $header[] = 'Etapa del proceso';
+            $header[] = 'Número documento emprendedor';
+            $header[] = 'Nombre emprendedor';
             $header[] = 'Nombre entidad';
             $header[] = 'Acompañante evaluado';
-            $header[] = 'Etapa del proceso';
+
 
 
            // Build headers
@@ -153,8 +155,6 @@ class MentoringReport extends Command
             foreach ($registers as $register)
             {
                 $answers = $this->accompanyingEvaluation((int) $register->codigo_asesoria);
-
-                //dd($program->codigo_convocatoria . "-" . $institution->codigo_institucion . "-". $register->codigo_asesoria);
                 $phase = $this->getPhase($program->codigo_convocatoria, $institution->codigo_institucion, $register->codigo_asesoria, $register->id_entity);
 
 
@@ -172,10 +172,12 @@ class MentoringReport extends Command
                     $record   = [];
                     $record[] = $register->codigo_asesoria;
                     $record[] = $date_evaluation == '' ? 'Pendiente por evaluar': $date_evaluation;
+                    $record[] = $phase['postulacion'];
+                    $record[] = $phase['fase'];
+                    $record[] = $register->identificacion_usuario;
                     $record[] = mb_convert_case($register->nombre_emprendedor, MB_CASE_TITLE, "UTF-8");
                     $record[] = $register->nombre_emprendimiento;
                     $record[] = mb_convert_case($register->nombre_mentor, MB_CASE_TITLE, "UTF-8");
-                    $record[] = $phase['fase'];
 
                     if (count($answers)>0) {
     
@@ -252,14 +254,18 @@ class MentoringReport extends Command
 
     private function accompanyingEvaluation(int $id_advisory, int $id_type = 2, int $id_institution = 61)
 	{
+        $query = EvaluacionAsesoria::select('codigo_evaluacion_asesoria');
+        $query->where('codigo_asesoria', $id_advisory);
+        $query->orderBy('codigo_evaluacion_asesoria', 'desc');
+        $id = $query->first();
 
-        //dd($id_advisory . '-' . $id_type . "-" . $id_institution);
         $query = EvaluacionAsesoria::query();
- 	    $query->join('aprende.cumpli_items_asesoria as item', 'evaluacion_asesoria.codigo_evaluacion_asesoria', '=', 'item.codigo_evaluacion_asesoria');
+        $query->join('aprende.cumpli_items_asesoria as item', 'evaluacion_asesoria.codigo_evaluacion_asesoria', '=', 'item.codigo_evaluacion_asesoria');
 		$query->join('aprende.item_general_mentoria as itemg', 'itemg.codigo_item_general_mentoria', '=', 'item.codigo_item_general_mentoria');
-        $query->where('evaluacion_asesoria.codigo_asesoria', $id_advisory);
+        //$query->where('evaluacion_asesoria.codigo_asesoria', $id_advisory);
         $query->where('evaluacion_asesoria.tipo_evaluacion_asesoria', $id_type);
         $query->where('itemg.codigo_institucion', $id_institution);
+        $query->where('evaluacion_asesoria.codigo_evaluacion_asesoria', $id['codigo_evaluacion_asesoria']);
         $query->orderBy('itemg.codigo_item_general_mentoria', 'asc');
         $data = $query->get();
 
@@ -268,10 +274,10 @@ class MentoringReport extends Command
 
     private function getPhase(int $id_announcement = 634, int $id_institution = 61, int $id_mentoring, int $id_entity)
 	{
-        //dd($id_announcement."-".$id_institution."-".$id_mentoring.'-'.$id_entity);
         $query = ConvocatoriaMentoria::query();
-        $query->select('f.nombre_fase as fase');
- 	    $query->leftJoin('core.fase as f', 'f.codigo_fase', '=', 'convocatoria_mentoria.codigo_fase');
+        $query->select('f.nombre_fase as fase', 'rc.numero_registro_convocatoria as postulacion');
+        $query->leftJoin('core.fase as f', 'f.codigo_fase', '=', 'convocatoria_mentoria.codigo_fase');
+        $query->leftJoin('core.registro_convocatoria as rc', 'rc.codigo_usuario', '=', 'convocatoria_mentoria.codigo_usuario');
         $query->where('convocatoria_mentoria.codigo_asesoria', $id_mentoring);
         $query->where('convocatoria_mentoria.codigo_convocatoria', $id_announcement);
         $query->where('convocatoria_mentoria.codigo_institucion', $id_institution);
@@ -280,10 +286,15 @@ class MentoringReport extends Command
         $query = $query->get();
         $count = $query->count();
 
+        $data = [];
+
         if ($count > 0){
+
             $data['fase'] = is_null($query[0]->fase) ? 'No aplica mentoria para esta fase' : $query[0]->fase;
+            $data['postulacion'] = is_null($query[0]->postulacion) ? 'No aplica mentoria para esta fase' : $query[0]->postulacion;
         } else {
             $data['fase'] = 'No aplica fase para mentoria';
+            $data['postulacion'] = 'No aplica fase para mentoria';
         }
 
         return $data;
