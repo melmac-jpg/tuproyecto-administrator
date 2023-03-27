@@ -1775,6 +1775,13 @@
 				<% if( typeof full.nickname_usuario != 'undefined'  && full.nickname_usuario ) { %>
 					<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
 					</li>
+				<% } %>
+				<li><a href="!#" class="cancel" title="Anular" data-program="<%- full.nombre_entidad %>" data-register="<%- full.codigo_registro_fase_usuario %>" target="_blank"><i class="fa fa-ban"></i> Anular </a>
+				</li>
+				<% if(
+						typeof full.nickname_usuario != 'undefined'
+						&& (full.codigo_fase == 352 || full.codigo_fase == 353 || full.codigo_fase == 354  || full.codigo_fase == 350 || full.codigo_fase == 351)
+					) { %>
 					<li>
 						<a
 							href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.voucher.show', {'codigo_registro_fase_usuario': full.codigo_registro_fase_usuario})) %>"
@@ -1785,13 +1792,6 @@
 							Voucher
 						</a>
 					</li>
-				<% } %>
-				<li><a href="!#" class="cancel" title="Anular" data-program="<%- full.nombre_entidad %>" data-register="<%- full.codigo_registro_fase_usuario %>" target="_blank"><i class="fa fa-ban"></i> Anular </a>
-				</li>
-				<% if(
-						typeof full.nickname_usuario != 'undefined'
-						&& (full.codigo_fase == 352 || full.codigo_fase == 353 || full.codigo_fase == 354  || full.codigo_fase == 350 || full.codigo_fase == 351)
-					) { %>
 					<li>
 						<a
 							href="<%- window.Misc.urlFull('convocatoria/'+full.codigo_convocatoria+'/asignacionmentor/'+full.nickname_usuario) %>"
