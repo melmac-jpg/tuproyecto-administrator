@@ -111,6 +111,7 @@ class Convocatoria extends Model
 			case 'propace_pfc_abierto': return  623;
 			case 'propace_pfc_abierta_particulares': return  628;
 			case 'fase_modelo_negocios_programa_apps_co': return 631;
+			case 'pfc_3_0': return 636;
 			default: return 'Not program identified';
 		endswitch;
 	}

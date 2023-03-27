@@ -85,6 +85,9 @@ class FaseUsuarioController extends Controller
 							case Convocatoria::getProgram('propace_pfc_abierta_particulares'):
 								$respuesta =  Propace::getProgramPFC($program, $request->all());
 							break;
+							case Convocatoria::getProgram('pfc_3_0'):
+								$respuesta =  Propace::getProgramPFC($program, $request->all());
+							break;
 							case Convocatoria::getProgram('fase_modelo_negocios_programa_apps_co'):
 								$respuesta =  Innpulsa::getParticipantsProgramAppsCo($program, $request->all());
 							break;
