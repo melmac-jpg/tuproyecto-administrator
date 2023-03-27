@@ -5,7 +5,7 @@ namespace App\Console\Commands\SiinovaBolivar;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
-use Config, DB, DateTime, Excel, Hash, Log, Storage, SendEmail, TuProyecto;
+use App, AWS, Config, DB, DateTime, Excel, Hash, Log, Storage, SendEmail, TuProyecto;
 
 use App\Models\Core\ClaseEmprendimiento,
     App\Models\Core\ClaseEmprendimientoInstitucion,
@@ -17,6 +17,7 @@ use App\Models\Core\ClaseEmprendimiento,
     App\Models\Core\PrivacidadContenido,
     App\Models\Core\ProfesionPersona,
     App\Models\Core\RegistroConvocatoria,
+	App\Models\Core\ResultadoEvaluacionEmprendimiento,
     App\Models\Core\UsuarioInstitucion,
     App\Models\Param\Institucion,
     App\Models\Seguridad\Rol,
@@ -27,6 +28,8 @@ use App\Console\Commands\LoadSurvey\CargaEncuesta,
     App\Console\Commands\LoadEntities\CargaEntidad,
     App\Console\Commands\LoadEvaluation\CargaEvaluacion,
     App\Console\Commands\LoadUsers\CargaUsuarios;
+
+use App\Custom\Siinova;
 
 class LoadDataDiagnosis extends Command
 {
@@ -46,6 +49,9 @@ class LoadDataDiagnosis extends Command
 
     protected $LogValidateResponses = '';
     protected $LogValidateResponsesEval = '';
+
+    public static $id_group = [58, 59, 60, 61, 62];
+
 
     /**
      * Create a new command instance.
@@ -150,7 +156,7 @@ class LoadDataDiagnosis extends Command
                             $data_for_evaluation->id_institution = ID_INSTITUTION;
                             $data_for_evaluation->id_evaluation = ID_EVALUATION;
 
-                            CargaEvaluacion::update($data_for_evaluation);
+                            $id_answer_evaluation = CargaEvaluacion::update($data_for_evaluation);
 
                             Log::info('Se efectua la evaluación por: ' . EMAIL_EVALUATOR);
 
@@ -161,32 +167,71 @@ class LoadDataDiagnosis extends Command
                             $log['evaluacion'] = 'No se efectua la evaluación';
                         }
 
-
                         // Send notification to new user
                         $data = [];
                         $data['_inst'] = ID_INSTITUTION;
                         $data['_to'] = $user->correo_electronico;
-                        $data['_to_name'] = ucwords(strtolower('nombre usuario'));
-                        $data['_subject'] = 'CONFIRMACIÓN DIAGNÓSTICO DILIGENCIADO';
+                        $data['_to_name'] = $this->getNameUser($user->codigo_usuario);
+                        $data['_subject'] = 'REGISTRO USUARIO';
                         $data['_template'] = 'emails.user.restorepassword';
                         $data['_change_password']  = '/password/email';
                         SendEmail::notification($data);
 
                         DB::commit();
 
+                        $answers =$this->getScoring($id_answer_evaluation);
+
+                        $data_pdf = [];
+                        $data_pdf ['title'] = "Diagnóstico De Radar";
+                        $data_pdf ['answers'] = $answers;
+                        $data_pdf ['institution_logo'] = $this->getInstituionLogo(ID_INSTITUTION);
+
+
+                        // Prepare PDF
+                        $pdf = App::make('dompdf.wrapper');
+
+                        if ( !is_bool($answers) ) {
+                            Log::info('entro');
+                            $pdf->loadHTML(view('emails.diagnosis.siinova', $data_pdf)->render());
+                            Log::info('01');
+                            $log['notificacion'] = 'Se envío correo del diagnositco en pdf al emprendedor';
+                            Log::info('02');
+                            //$file_name = sprintf('%s_%s.pdf', 'diagnostico', date('YmdHms'));
+                            //$file_path = sprintf('/opt/lampp/temp/%s/%s', ID_INSTITUTION, $file_name);
+
+                            Log::info('03');
+                            //$url_pdf = $this->uploadFile($file_path, $file_name);
+                            //dd($url_pdf);
+                        }
+                        else {
+                            $log['notificacion'] = 'No envío correo del diagnositco en pdf al emprendedor';
+                            Log::info('no entro');
+                        }
+
+                        // Send notification pdf
+                        $data = [];
+                        $data['_inst'] = ID_INSTITUTION;
+                        $data['_to'] = $user->correo_electronico;
+                        $data['_to_name'] = $this->getNameUser($user->codigo_usuario);
+                        $data['_subject'] = 'REPORTE DIAGNÓSTICO';
+                        $data['_template'] = 'emails.user.diagnosis';
+                        $data['_fileurl'] = $pdf->stream(sprintf('%s_%s.pdf', 'diagnosis', date('YmdHms')));
+                        SendEmail::notification($data);
+
                     }
                     catch (\Exception $e) {
                         DB::rollback();
-                        Log::info('Error catch LoadData Siinova');
+                        Log::info('Error catch LoadDataDiagnosis Siinova');
                         Log::error($e->getMessage());
                         die;
                     }
 
                 $history[] = [
-                    'correo'        => $user->correo_electronico,
-                    'postulacion'   => $log['postulacion'],
-                    'diagnostico'   => $log['diagnostico'],
-                    'evaluacion'    => $log['evaluacion']
+                    'correo'          => $user->correo_electronico,
+                    'postulacion'     => $log['postulacion'],
+                    'diagnostico'     => $log['diagnostico'],
+                    'evaluacion'      => $log['evaluacion'],
+                    'notificacion'    => $log['notificacion']
                 ];
             }
 
@@ -201,7 +246,8 @@ class LoadDataDiagnosis extends Command
                         'Correo',
                         'Postulacion Inicial',
                         'Diagnostico',
-                        'Evaluacion'
+                        'Evaluacion',
+                        'Notificación Diagnóstico'
                     );
 
                     $sheet->rows(array(
@@ -213,7 +259,8 @@ class LoadDataDiagnosis extends Command
                             $value['correo'],
                             $value['postulacion'],
                             $value['diagnostico'],
-                            $value['evaluacion']
+                            $value['evaluacion'],
+                            $value['notificacion']
                         ]);
                     }
 
@@ -930,6 +977,76 @@ class LoadDataDiagnosis extends Command
         $user = $query->first();
 
         return $user;
+    }
+
+    private static function getScoring($id_answer_evaluation)
+    {
+        if ( !is_null($id_answer_evaluation) ) {
+
+            $query = ResultadoEvaluacionEmprendimiento::query();
+            $query->select('resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion','opc_eval_pregunta.nombre_opc_eval_pregunta as respuesta', 'grup_opc_eval_pregunta.nombre_grup_opc_eval_pregunta',
+                'opc_eval_pregunta.valor_opc_eval_pregunta as puntaje', 'item_evaluacion_emprendimiento.codigo_item_evaluacion', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval');
+            $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+            $query->join('core.item_evaluacion_emprendimiento', 'item_evaluacion_emprendimiento.codigo_item_evaluacion', '=', 'evaluacion_item_emprendimiento.codigo_item_evaluacion');
+            $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+            $query->join('core.grup_opc_eval_pregunta', 'grup_opc_eval_pregunta.codigo_grup_opc_eval_pregunta', '=', 'item_evaluacion_emprendimiento.codigo_grup_opc_eval_pregunta');
+            $query->where('resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion', $id_answer_evaluation);
+            $query->whereIn('item_evaluacion_emprendimiento.codigo_grupo_item_eval', self::$id_group);
+            $query->orderBy('item_evaluacion_emprendimiento.codigo_item_evaluacion','ASC');
+            $answers = $query->get();
+
+            return $answers;
+
+        }
+        else {
+            return false;
+        }
+	}
+
+    private function getInstituionLogo($id_institution)
+    {
+        $query = Institucion::query();
+        $query->where('codigo_institucion', $id_institution);
+        $data = $query->first();
+
+        return $data->logo_institucion;
+	}
+
+	private static function uploadFile($file_path, $file_name, $type = 'documents')
+	{
+        try {
+            $s3 = AWS::createClient('s3');
+
+            // Dynamic bucket
+			$bucket = 'static.tuproyecto.com';
+
+            $key = sprintf('%s/%d/%d/%s', $type, date('Y'), date('m'), $file_name);
+            // Upload file to S3
+                $result = $s3->putObject([
+                    'Bucket' =>  $bucket,
+                    'Key'    =>  $key,
+                    'Body'   =>  fopen($file_path, 'rb'),
+                    'ACL'    => 'public-read'
+                ]);
+
+                $response = new \stdClass();
+                $response->success = true;
+                $response->file_path = $result['ObjectURL'];
+                return $response;
+        }
+        catch (\Exception $e) {
+            throw new \Exception($e->getMessage());
+        }
+	}
+
+    private function getNameUser($id_user)
+    {
+        $query = Usuario::select(DB::raw("CONCAT(usuario.nombre_usuario, ' ', persona.primer_apellido_persona, ' ', persona.segundo_apellido_persona) AS full_name"));
+        $query->join('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+        $query->where('usuario.codigo_usuario', '=', $id_user);
+        $user_name = $query->first();
+
+        return $user_name['full_name'];
     }
 
 }
