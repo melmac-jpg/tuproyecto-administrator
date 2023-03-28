@@ -15,10 +15,14 @@ app || (app = {});
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         templateMentorList : _.template( ($('#mentor-assignment-massive-list-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateButtonsSelectSession: _.template( ($('#buttons-select-session-tpl').html() || '') ),
         templateConfirmAction: _.template($("#confirm-mentoring-tpl").html( ) || ""),
+        templateQuestionVoucher: _.template($("#section-question-voucher-tpl").html( ) || ""),
         events: {
             'submit #form-assignment-voucher': 'assignmentvoucher',
-            'click .delete_mentor': 'onDeleteMentor'
+            // 'click .delete_mentor': 'onDeleteMentor',
+            'click .select_session': 'onSelectSession',
+
         },
         parameters: {
             //
@@ -42,6 +46,10 @@ app || (app = {});
             this.mentor = [];
 
             this.$assignmentVoucherListTable = this.$('#assignmentvoucher-list-table');
+            this.$mentoringsVouchersTable = this.$('#mentorings-vouchers-table');
+
+            //numero de sesion de mentoria
+            this.$sessionmentoria = 0;
 
         },
 
@@ -85,7 +93,7 @@ app || (app = {});
             e.preventDefault();
             e.stopImmediatePropagation();
             var data =  window.Misc.formToJson(e.currentTarget);
-            
+
             $.extend( data, this.parameters);
 
             console.log(data);
@@ -215,6 +223,90 @@ app || (app = {});
                     },
                 ]
             });
+
+            this.mentoringsVouchersTable = this.$mentoringsVouchersTable.DataTable({
+                dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>", 
+                // scrollY: '400px',
+                // scrollCollapse: true,
+                // paging: false,
+                processing: true,
+                serverSide: false,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.fase.voucher.getMentorignsPhase') ),
+                    data: function( data ) {
+                        data.codigo_registro_fase_usuario = _this.parameters.codigo_registro_fase_usuario
+                    }
+                },
+                columns: [
+                    { data: 'codigo_asesoria', name: 'codigo_asesoria' },
+                    // { data: 'nombre_fase', name: 'nombre_fase' },
+                    // { data: 'nombre_mentor', name: 'nombre_mentor' },
+                    // { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 1,
+                        orderable: true,
+                        render: function ( data, type, full, row ) {
+                            return window._tp.getStateName[full.codigo_estado];
+                        }
+                    },
+                    {
+                        targets: 2,
+                        orderable: true,
+                        render: function ( data, type, full, row ) {
+                            return full.nombre_fase;
+                        }
+                    },
+                    {
+                        targets: 3,
+                        orderable: true,
+                        render: function ( data, type, full, row ) {
+                            return full.nombre_mentor + ' <br>' + full.correo_mentor;
+                        }
+                    },
+                    {
+                        targets: 4,
+                        orderable: true,
+                        render: function ( data, type, full, row ) {
+                            return full.codigo_mentoria;
+                        }
+                    },
+                    {
+                        targets: 5,
+                        orderable: true,
+                        render: function ( data, type, full, row ) {
+                            if (full.estado_sesion != null) {
+                                return window._tp.getStateName[full.estado_sesion];
+                            }
+
+                            return '';
+                        }
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            if (!_.isNull(full.codigo_mentoria) ){
+                                return _this.templateButtonsSelectSession( {full: full, row: row} );
+                            }
+                            return '';
+                        }
+                    },
+                ]
+            });
         },
 
         /**
@@ -224,7 +316,7 @@ app || (app = {});
             window.Misc.setSpinner( this.$gridSearchTable );
         },
 
-        onDeleteMentor: function (e) {
+        /*onDeleteMentor: function (e) {
             e.preventDefault();
             e.stopPropagation();
 
@@ -289,7 +381,23 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
-        }
+        }*/
+
+        onSelectSession: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            //reset background color to all bottons
+            $('.select_session').css('background-color', '');
+            //set background color to botton
+            e.target.style.backgroundColor = '#427B6F';
+
+            console.log(e.target.value)
+
+            this.$sessionmentoria = e.target.value;
+            // $('#section_question_voucher').removeClass('hidden');
+            $('#section_question_voucher').html(this.templateQuestionVoucher({ session: this.$sessionmentoria }));
+        },
 
     });
 

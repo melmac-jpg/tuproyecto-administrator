@@ -14,11 +14,13 @@ use App\Http\Controllers\Controller;
 use DB, Lang, App, Log, View, Auth, Datatables, TuProyecto, stdClass;
 
 // use App\Models\Core\DetalleVoucher, , , App\Models\Core\ResultadoEvaluation, App\Models\Core\Compra;
-// use App\Models\Seguridad\Usuario;
 use App\Models\Core\CategoriaProducto,
     App\Models\Core\RegistroFaseUsuario,
     App\Models\Core\RecomProductoEval,
-    App\Models\Core\Estado;
+    App\Models\Core\Estado,
+    App\Models\Core\Entidad,
+    App\Models\Core\ConvocatoriaMentoria,
+    App\Models\Seguridad\Usuario;
 
 class FaseVoucherController extends Controller
 {
@@ -169,4 +171,64 @@ class FaseVoucherController extends Controller
         $query->where('codigo_estado',  8);
         return $query->get();
     }
+
+	/**
+	 * obtener procesos de mentorias
+	 * @param  \Illuminate\Http\Request  $request
+	 * @return \Illuminate\Http\Response
+	 */
+	public static function getMentorignsPhase(Request $request)
+    {
+
+		if ($request->ajax()) {
+
+            list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
+            $registerPhase = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
+            if(!$registerPhase instanceof RegistroFaseUsuario) {
+                abort(404);
+            }
+
+            $user = Usuario::find($registerPhase->codigo_usuario);
+			if(!$user instanceof Usuario) {
+				abort(404);
+			}
+
+			$entity = Entidad::getEntityUrl($user->nickname_usuario);
+			if(!$entity instanceof Entidad) {
+				abort(404);
+			}
+
+			// $user = Usuario::find($entity->seg_codigo_usuario);
+			// if(!$user instanceof Usuario) {
+			// 	abort(404);
+			// }
+
+			$query = ConvocatoriaMentoria::select(
+													'convocatoria_mentoria.codigo_usuario',
+													'convocatoria_mentoria.seg_codigo_usuario',
+													'convocatoria_mentoria.codigo_asesoria',
+													'fase.nombre_fase',
+													'asesoria_institucion.codigo_estado',
+                                                    'mentoria.codigo_mentoria',
+                                                    'mentoria.codigo_estado as estado_sesion'
+												)
+											->where('convocatoria_mentoria.codigo_convocatoria', 634)
+											->join('core.fase', 'fase.codigo_fase', '=', 'convocatoria_mentoria.codigo_fase')
+											->join('aprende.asesoria_institucion', 'asesoria_institucion.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
+                                            ->leftJoin('aprende.mentoria', 'mentoria.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
+											->where('convocatoria_mentoria.codigo_usuario', $entity->codigo_usuario)
+											->orderBy('codigo_convocatoria_mentoria', 'desc')
+											->get();
+
+			return Datatables::of($query)
+				->addColumn('nombre_mentor', function ($data) {
+					return $data->mentor->nombre_usuario . ' ' . $data->mentor->persona->primer_apellido_persona;
+				})
+				->addColumn('correo_mentor', function ($data) {
+					return $data->mentor->correo_electronico;
+				})
+				->make(true);
+		}
+	}
+
 }
