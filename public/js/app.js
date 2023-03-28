@@ -39188,9 +39188,11 @@ app || (app = {});
         templateButtonsSelectSession: _.template( ($('#buttons-select-session-tpl').html() || '') ),
         templateConfirmNoVoucher: _.template($("#confirm-no-voucher-tpl").html( ) || ""),
         templateQuestionVoucher: _.template($("#section-question-voucher-tpl").html( ) || ""),
+        templateFormVouchers: _.template($("#form-voucher-toggle-tpl").html( ) || ""),
         events: {
             'submit #form-assignment-voucher': 'assignmentvoucher',
             'click #no_voucher': 'onNoAsignmentVoucher',
+            'click #si_voucher': 'onAsignmentVoucher',
             'click .select_session': 'onSelectSession',
 
         },
@@ -39202,7 +39204,6 @@ app || (app = {});
          * Constructor Method
          */
         initialize : function(opts) {
-            console.log('inicializad');
             //Init Attribute
             this.configAlert = {
                 'wrapper': '#main-wrap',
@@ -39215,7 +39216,7 @@ app || (app = {});
 
             this.mentor = [];
 
-            this.$assignmentVoucherListTable = this.$('#assignmentvoucher-list-table');
+            this.$assignmentVoucherListTable;
             this.$mentoringsVouchersTable = this.$('#mentorings-vouchers-table');
 
             //numero de sesion de mentoria
@@ -39227,7 +39228,6 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-            console.log('renderiza');
             this.renderAssignments();
         },
 
@@ -39266,12 +39266,10 @@ app || (app = {});
 
             $.extend( data, this.parameters);
 
-            console.log(data);
 
             if (!data.hasOwnProperty('codigo_categoria_producto')) {
                 data.codigo_categoria_producto = null;
             }
-            console.log(data);
             //deshabilitamos boton para no recibir mas solicitudes hasta que se complete
             // $('#add_mentor').prop( "disabled",  true );
 
@@ -39334,66 +39332,10 @@ app || (app = {});
 
 
         /**
-         * render program entity
+         *
          */
         renderAssignments: function (data) {
-            console.log('render data');
             var _this = this;
-            this.assignmentVoucherListTable = this.$assignmentVoucherListTable.DataTable({
-                dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
-                scrollY: '400px',
-                scrollCollapse: true,
-                paging: false,
-                processing: true,
-                serverSide: false,
-                language: window.Misc.dataTableES(),
-                searching: false,
-                ajax: {
-                    url: window.Misc.urlFull( Route.route('convocatoria.fase.voucher.index') ),
-                    // data: function( data ) {
-                    //     data.codigo_convocatoria = _this.parameters.codigo_convocatoria;
-                    //     data.nickname_usuario = _this.parameters.nickname_usuario;
-                    // }
-                },
-                columns: [
-                    { data: 'codigo_categoria_producto', name: 'codigo_categoria_producto' },
-                    { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
-                ],
-                order: [
-                    [ 0, 'desc' ]
-                ],
-                columnDefs: [
-                    // {
-                    //     targets: 0,
-                    //     width: '10%'
-                    // },
-                    // {
-                    //     targets: 2,
-                    //     orderable: true,
-                    //     render: function ( data, type, full, row ) {
-                    //         return full.nombre_mentor + ' <br>' + full.correo_mentor;
-                    //     }
-                    // },
-                    // {
-                    //     targets: 3,
-                    //     orderable: true,
-                    //     render: function ( data, type, full, row ) {
-                    //         return window._tp.getStateName[full.codigo_estado];
-                    //     }
-                    // },
-                    {
-                        targets: 0,
-                        // orderable: false,
-                        className: 'text-center',
-                        render: function ( data, type, full, row ) {
-                            return _this.templateButtonsAction( {full: full, row: row} );
-                        }
-                    },
-                ]
-            });
-
             this.mentoringsVouchersTable = this.$mentoringsVouchersTable.DataTable({
                 dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
@@ -39480,6 +39422,67 @@ app || (app = {});
         },
 
         /**
+         * cardar datos en tabla assignmentVoucherListTable
+         */
+        renderTableVouchers: function () {
+            var _this = this;
+            this.assignmentVoucherListTable = this.$assignmentVoucherListTable.DataTable({
+                dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                scrollY: '400px',
+                scrollCollapse: true,
+                paging: false,
+                processing: true,
+                serverSide: false,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.fase.voucher.index') ),
+                    // data: function( data ) {
+                    //     data.codigo_convocatoria = _this.parameters.codigo_convocatoria;
+                    //     data.nickname_usuario = _this.parameters.nickname_usuario;
+                    // }
+                },
+                columns: [
+                    { data: 'codigo_categoria_producto', name: 'codigo_categoria_producto' },
+                    { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    // {
+                    //     targets: 0,
+                    //     width: '10%'
+                    // },
+                    // {
+                    //     targets: 2,
+                    //     orderable: true,
+                    //     render: function ( data, type, full, row ) {
+                    //         return full.nombre_mentor + ' <br>' + full.correo_mentor;
+                    //     }
+                    // },
+                    // {
+                    //     targets: 3,
+                    //     orderable: true,
+                    //     render: function ( data, type, full, row ) {
+                    //         return window._tp.getStateName[full.codigo_estado];
+                    //     }
+                    // },
+                    {
+                        targets: 0,
+                        // orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full, row: row} );
+                        }
+                    },
+                ]
+            });
+        },
+
+        /**
          * Load spinner on the request
          */
         loadSpinner: function () {
@@ -39489,6 +39492,9 @@ app || (app = {});
         onNoAsignmentVoucher: function (e) {
             e.preventDefault();
             e.stopPropagation();
+
+            // quitar formulario vouchers
+            $('#form-voucher-toggle').html('');
 
             var _this = this,
                 data = {
@@ -39509,7 +39515,6 @@ app || (app = {});
                             comentario_19: $('#comentario_19').val()
                         }
 
-                        console.log(comment);
                         $.extend( data, comment);
 
                         $.post(document.url + Route.route('convocatoria.fase.voucher.storeComment') , data, function (resp) {
@@ -39547,6 +39552,24 @@ app || (app = {});
             this.acceptConfirm.render();
         },
 
+        /**
+         * renderiza tabla formulario de vouchers
+         * al hacer click en Si.
+         * @param {event} e 
+         * @returns void
+         */
+        onAsignmentVoucher: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // mostrar formulario de vouchers
+            $('#form-voucher-toggle').html(this.templateFormVouchers());
+            this.$assignmentVoucherListTable = this.$('#assignmentvoucher-list-table');
+
+            this.renderTableVouchers();
+
+        },
+
         onSelectSession: function (e) {
             e.preventDefault();
             e.stopPropagation();
@@ -39556,10 +39579,7 @@ app || (app = {});
             //set background color to botton
             e.target.style.backgroundColor = '#427B6F';
 
-            console.log(e.target.value)
-
             this.$sessionmentoria = e.target.value;
-            // $('#section_question_voucher').removeClass('hidden');
             $('#section_question_voucher').html(this.templateQuestionVoucher({ session: this.$sessionmentoria }));
         },
 

@@ -43,46 +43,49 @@
 			</div>
 			<div class="x_content ">
 				<div id="form-voucher-toggle" class="well">
-					{!! Form::open(array('route' => null, 'id' => 'form-assignment-voucher', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
-						<div class="row">
-							<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-								<label>Observaciones</label>
-								<textarea class="form-control" name="observaciones" id="observaciones" rows="2"></textarea>
-							</div>
-						</div>
-						<div class="row">
-							<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-								<div class="table-responsive">
-									<table class="table table-striped jambo_table bulk_action" id="assignmentvoucher-list-table">
-										<thead>
-											<tr>
-												<th colspan="2" class="text-center">Asignación de Vouchers</th>
-											</tr>
-											<tr>
-												<th class="text-center">Seleccionar</th>
-												<th class="text-center">Categoria</th>
-											</tr>
-										</thead>
-										{{-- @include('public.noresults', ['message' => 'No hay Categorias']) --}}
-										<tbody >
-											<!-- Render view  -->
-										</tbody>
-									</table>
-									<!-- end Categories Product -->
-								</div>
-							</div>
-						</div>
-
-						<div class="form-group">
-							<div class="col-md-2 col-md-offset-5">
-								<button type="submit" class="btn btn-block btn-success data-filter">Guardar</button>
-							</div>
-						</div>
-					{!! Form::close() !!}
+					{{-- form-voucher-toggle-tpl --}}
 				</div>
 			</div>
 		</div>
 	</div>
+
+<script type="text/template" id="form-voucher-toggle-tpl">
+	{!! Form::open(array('route' => null, 'id' => 'form-assignment-voucher', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
+		<div class="row">
+			<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+				<label>Observaciones</label>
+				<textarea class="form-control" name="observaciones" id="observaciones" rows="2"></textarea>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+				<div class="table-responsive">
+					<table class="table table-striped jambo_table bulk_action" id="assignmentvoucher-list-table">
+						<thead>
+							<tr>
+								<th colspan="2" class="text-center">Asignación de Vouchers</th>
+							</tr>
+							<tr>
+								<th class="text-center">Seleccionar</th>
+								<th class="text-center">Categoria</th>
+							</tr>
+						</thead>
+						<tbody >
+							<!-- Render view  -->
+						</tbody>
+					</table>
+					<!-- end Categories Product -->
+				</div>
+			</div>
+		</div>
+
+		<div class="form-group">
+			<div class="col-md-2 col-md-offset-5">
+				<button type="submit" class="btn btn-block btn-success data-filter">Guardar</button>
+			</div>
+		</div>
+	{!! Form::close() !!}
+</script>
 
 {{-- buttons acction --}}
 <script type="text/template" id="buttons-action-tpl">
@@ -116,6 +119,7 @@
 		<button
 			class="btn btn-success"
 			type="button"
+			id="si_voucher"
 			>Si
 		</button>
 		<button
