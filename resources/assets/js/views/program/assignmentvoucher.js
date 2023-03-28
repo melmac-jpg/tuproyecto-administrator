@@ -94,11 +94,12 @@ app || (app = {});
             e.stopImmediatePropagation();
             var data =  window.Misc.formToJson(e.currentTarget);
 
+            data.sessionmentoria = this.$sessionmentoria;
             $.extend( data, this.parameters);
 
 
             if (!data.hasOwnProperty('codigo_categoria_producto')) {
-                data.codigo_categoria_producto = null;
+                data.codigo_categoria_producto = '';
             }
             //deshabilitamos boton para no recibir mas solicitudes hasta que se complete
             // $('#add_mentor').prop( "disabled",  true );

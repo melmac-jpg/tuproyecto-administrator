@@ -54,7 +54,7 @@
 		<div class="row">
 			<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
 				<label>Observaciones</label>
-				<textarea class="form-control" name="observaciones" id="observaciones" rows="2"></textarea>
+				<textarea class="form-control" id="comentario" name="comentario" rows="2"></textarea>
 			</div>
 		</div>
 		<div class="row">

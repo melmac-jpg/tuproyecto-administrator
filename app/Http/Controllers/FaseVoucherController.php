@@ -15,8 +15,7 @@ use App\Models\Core\CategoriaProducto,
     App\Models\Core\Entidad,
     App\Models\Core\ConvocatoriaMentoria,
     App\Models\Seguridad\Usuario,
-    App\Models\Core\GrupoItemEval,
-    App\Models\Core\ComenDocumentador,
+    App\Models\Core\ComenVoucher,
     App\Models\Aprende\Mentoria;
 
 class FaseVoucherController extends Controller
@@ -97,7 +96,7 @@ class FaseVoucherController extends Controller
 
 	    list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
 
-        if (is_numeric($request->codigo_categoria_producto) || is_null($request->codigo_categoria_producto)) {
+        if (is_numeric($request->codigo_categoria_producto) || isset($request->codigo_categoria_producto)) {
             $codigo_categoria_producto = array($request->codigo_categoria_producto);
         } elseif (is_array($request->codigo_categoria_producto)) {
             $codigo_categoria_producto = $request->codigo_categoria_producto;
@@ -110,6 +109,31 @@ class FaseVoucherController extends Controller
                 $registerPhase = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
                 if(!$registerPhase instanceof RegistroFaseUsuario) {
                     abort(404);
+                }
+                //guardar Observación y comentarios de vouchers
+                if($request->has("comentario")) {
+
+                    $comentDoc = ComenVoucher::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+                                                    ->where('codigo_mentoria', $request->sessionmentoria)
+                                                    ->first();
+
+                    if($comentDoc instanceof ComenVoucher) {
+                        // Update Coment Document
+                        ComenVoucher::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+                                            ->where('codigo_mentoria', $request->input('sessionmentoria'))
+                                            ->update([
+                                                    'comentario' => $request->input('comentario'),
+                                                ]);
+                    }else{
+                        // Coment Documenter
+                        $comentDoc = new ComenVoucher();
+                        $comentDoc->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+                        // $comentDoc->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
+                        $comentDoc->comentario = $request->input('comentario');
+                        $comentDoc->codigo_mentoria = $request->input('sessionmentoria');
+                        $comentDoc->save();
+                    }
+                
                 }
 
                 $categories = $this->getCategories();
@@ -235,43 +259,33 @@ class FaseVoucherController extends Controller
             abort(404);
         }
 
-        $group = GrupoItemEval::select('nombre_grupo_item_eval', 'codigo_grupo_item_eval')
-                                ->where('codigo_grupo_item_eval', 19) //nombre_grupo_item_eval = otros
-                                ->first();
-
         DB::beginTransaction();
         try {
-            // foreach ($groups as $group) {
             if($request->has("comentario_19")) {
 
-                $comentDoc = ComenDocumentador::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
-                                                ->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval)
-                                                ->where('codigo_mentoria', $request->sessionmentoria)
-                                                ->first();
+                $comentDoc = ComenVoucher::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+                                                    ->where('codigo_mentoria', $request->sessionmentoria)
+                                                    ->first();
 
-                if($comentDoc instanceof ComenDocumentador) {
+                if($comentDoc instanceof ComenVoucher) {
                     // Update Coment Document
-                    ComenDocumentador::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
-                                        ->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval)
-                                        ->where('codigo_mentoria', $request->input('sessionmentoria'))
-                                        ->update([
-                                                'texto_comentario_documentador' => $request->input('comentario_19'),
-                                                'fecha_comentario_documentador' => date('Y-m-d')
-                                            ]);
+                    ComenVoucher::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+                                            ->where('codigo_mentoria', $request->input('sessionmentoria'))
+                                            ->update([
+                                                    'comentario' => $request->input('comentario_19'),
+                                                ]);
                 }else{
                     // Coment Documenter
-                    $comentDoc = new ComenDocumentador();
-                    $comentDoc->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
-                    $comentDoc->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
-                    $comentDoc->codigo_estado = Estado::getState('active');
-                    $comentDoc->fecha_comentario_documentador = date('Y-m-d');
-                    $comentDoc->texto_comentario_documentador = $request->input('comentario_19');
-                    $comentDoc->codigo_mentoria = $request->input('sessionmentoria');
-                    $comentDoc->save();
+                    $comentDoc = new ComenVoucher();
+                        $comentDoc->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+                        // $comentDoc->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
+                        $comentDoc->comentario = $request->input('comentario_19');
+                        $comentDoc->codigo_mentoria = $request->input('sessionmentoria');
+                        $comentDoc->save();
                 }
 
                 $mentoria = Mentoria::query();
-                $mentoria->join('core.comen_documentador', 'comen_documentador.codigo_mentoria', '=', 'mentoria.codigo_mentoria');
+                $mentoria->join('core.comen_voucher', 'comen_voucher.codigo_mentoria', '=', 'mentoria.codigo_mentoria');
                 $mentoria->where('codigo_registro_fase_usuario',  $registerPhase->codigo_registro_fase_usuario);
                 $mentoria->where('mentoria.codigo_mentoria', $request->input('sessionmentoria'));
                 $mentoria = $mentoria->first();
