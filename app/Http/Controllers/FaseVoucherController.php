@@ -2,25 +2,22 @@
 
 namespace App\Http\Controllers;
 
-// use App\Models\Core\AcuerdoCompra;
-// use App\Models\Core\Persona;
-// use App\Models\Core\Producto;
-// use App\Models\Core\Voucher;
 use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-// use TuProyecto;
-use DB, Lang, App, Log, View, Auth, Datatables, TuProyecto, stdClass;
+use DB, Lang, App, Log, View, Auth, Datatables, TuProyecto, stdClass, SendEmail;
 
-// use App\Models\Core\DetalleVoucher, , , App\Models\Core\ResultadoEvaluation, App\Models\Core\Compra;
 use App\Models\Core\CategoriaProducto,
     App\Models\Core\RegistroFaseUsuario,
     App\Models\Core\RecomProductoEval,
     App\Models\Core\Estado,
     App\Models\Core\Entidad,
     App\Models\Core\ConvocatoriaMentoria,
-    App\Models\Seguridad\Usuario;
+    App\Models\Seguridad\Usuario,
+    App\Models\Core\GrupoItemEval,
+    App\Models\Core\ComenDocumentador,
+    App\Models\Aprende\Mentoria;
 
 class FaseVoucherController extends Controller
 {
@@ -41,14 +38,7 @@ class FaseVoucherController extends Controller
         $query->where('cpi.codigo_institucion', 61);
         $query->where('cpi.codigo_estado',  8);
         $query = $query->get();
-        return Datatables::of($query)
-        // ->addColumn('nombre_mentor', function ($data) {
-        //     return $data->mentor->nombre_usuario . ' ' . $data->mentor->persona->primer_apellido_persona;
-        // })
-        // ->addColumn('correo_mentor', function ($data) {
-        //     return $data->mentor->correo_electronico;
-        // })
-        ->make(true);
+        return Datatables::of($query)->make(true);
     }
 
     /**
@@ -230,5 +220,82 @@ class FaseVoucherController extends Controller
 				->make(true);
 		}
 	}
+
+    /**
+     * guarda comentario cuando no se seigna voucher
+	 * @param  \Illuminate\Http\Request  $request
+     *
+     */
+    public function storeComment(Request $request)
+    {
+
+        list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
+        $registerPhase = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
+        if(!$registerPhase instanceof RegistroFaseUsuario) {
+            abort(404);
+        }
+
+        $group = GrupoItemEval::select('nombre_grupo_item_eval', 'codigo_grupo_item_eval')
+                                ->where('codigo_grupo_item_eval', 19) //nombre_grupo_item_eval = otros
+                                ->first();
+
+        DB::beginTransaction();
+        try {
+            // foreach ($groups as $group) {
+            if($request->has("comentario_19")) {
+
+                $comentDoc = ComenDocumentador::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+                                                ->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval)
+                                                ->where('codigo_mentoria', $request->sessionmentoria)
+                                                ->first();
+
+                if($comentDoc instanceof ComenDocumentador) {
+                    // Update Coment Document
+                    ComenDocumentador::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+                                        ->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval)
+                                        ->where('codigo_mentoria', $request->input('sessionmentoria'))
+                                        ->update([
+                                                'texto_comentario_documentador' => $request->input('comentario_19'),
+                                                'fecha_comentario_documentador' => date('Y-m-d')
+                                            ]);
+                }else{
+                    // Coment Documenter
+                    $comentDoc = new ComenDocumentador();
+                    $comentDoc->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+                    $comentDoc->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
+                    $comentDoc->codigo_estado = Estado::getState('active');
+                    $comentDoc->fecha_comentario_documentador = date('Y-m-d');
+                    $comentDoc->texto_comentario_documentador = $request->input('comentario_19');
+                    $comentDoc->codigo_mentoria = $request->input('sessionmentoria');
+                    $comentDoc->save();
+                }
+
+                $mentoria = Mentoria::query();
+                $mentoria->join('core.comen_documentador', 'comen_documentador.codigo_mentoria', '=', 'mentoria.codigo_mentoria');
+                $mentoria->where('codigo_registro_fase_usuario',  $registerPhase->codigo_registro_fase_usuario);
+                $mentoria->where('mentoria.codigo_mentoria', $request->input('sessionmentoria'));
+                $mentoria = $mentoria->first();
+                \Log::info('repite');
+                //send email to mentor
+                $data = [];
+                $data['_template'] = 'emails.program.rutan.notificationnovoucher';
+                $data['_subject'] = 'Asignación de voucher';
+                $data['_to'] = $mentoria->mentor->correo_electronico;
+                $data['_to_name'] = ucwords(strtolower($mentoria->mentor->nombre_usuario));
+                $data['_inst'] = session('institution')->codigo_institucion;
+                $data['comment'] = $request->input('comentario_19');
+                SendEmail::notification($data);
+
+            }
+
+            // Commit Transaction
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Se envió correo con el comentario al mentor']);
+        } catch (\Exception $e){
+            DB::rollback();
+            Log::error(sprintf('%s:%s', 'storeComment error', $e->getMessage()));
+            return response()->json(['success' => false, 'errors' => 'Ocurrió un error al momento de guardar el comentario']);
+        }
+    }
 
 }

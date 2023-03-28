@@ -16,11 +16,11 @@ app || (app = {});
         templateMentorList : _.template( ($('#mentor-assignment-massive-list-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateButtonsSelectSession: _.template( ($('#buttons-select-session-tpl').html() || '') ),
-        templateConfirmAction: _.template($("#confirm-mentoring-tpl").html( ) || ""),
+        templateConfirmNoVoucher: _.template($("#confirm-no-voucher-tpl").html( ) || ""),
         templateQuestionVoucher: _.template($("#section-question-voucher-tpl").html( ) || ""),
         events: {
             'submit #form-assignment-voucher': 'assignmentvoucher',
-            // 'click .delete_mentor': 'onDeleteMentor',
+            'click #no_voucher': 'onNoAsignmentVoucher',
             'click .select_session': 'onSelectSession',
 
         },
@@ -316,26 +316,33 @@ app || (app = {});
             window.Misc.setSpinner( this.$gridSearchTable );
         },
 
-        /*onDeleteMentor: function (e) {
+        onNoAsignmentVoucher: function (e) {
             e.preventDefault();
             e.stopPropagation();
 
             var _this = this,
-                id = $(e.currentTarget).data('id');
-            var data = {
-                id: id,
-            }
+                data = {
+                    sessionmentoria: this.$sessionmentoria,
+                    codigo_registro_fase_usuario: this.parameters.codigo_registro_fase_usuario,
+                }
 
             _this = this;
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
-                    template: this.templateConfirmAction({
-                        action: 'eliminar',
-                        nombre_mentor: $(e.currentTarget).attr('data-name')
+                    template: this.templateConfirmNoVoucher({
+                        // action: 'eliminar',
+                        // nombre_mentor: $(e.currentTarget).attr('data-name')
                     }),
-                    titleConfirm: "Eliminar mentor",
+                    titleConfirm: "¿Está seguro de no asignar vouchers?",
                     onConfirm: function () {
-                        $.post(document.url + Route.route('convocatoria.deleteMentor') , data, function (resp) {
+                        var comment = {
+                            comentario_19: $('#comentario_19').val()
+                        }
+
+                        console.log(comment);
+                        $.extend( data, comment);
+
+                        $.post(document.url + Route.route('convocatoria.fase.voucher.storeComment') , data, function (resp) {
                         }).success (function (response, textStatus, jqXHR ) {
                             const text = response.success ? response.message : response.errors;
                             const type = response.success ? 'success' : 'alert';
@@ -351,8 +358,6 @@ app || (app = {});
 
                             _this.assignmentVoucherListTable.ajax.reload();
                         }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-                            // $('#add_mentor').prop( "disabled",  false );
-
                             const text = 'Contacte con el administrador';
                             const type = 'alert';
 
@@ -365,23 +370,12 @@ app || (app = {});
 
                             window.Misc.showAlertBox( _this.configAlert );
                         });
-
-                        // window.Misc.showAlertBox({
-                        //     text: resp.message !== undefined ? resp.message : '...',
-                        //     type: 'success'
-                        // });
-
-                        // window.Misc.removeSpinner({
-                        //     'wrap': _this.$el.parents(),
-                        //     'direct': false
-                        // });
-
                     }
                 }
             });
 
             this.acceptConfirm.render();
-        }*/
+        },
 
         onSelectSession: function (e) {
             e.preventDefault();

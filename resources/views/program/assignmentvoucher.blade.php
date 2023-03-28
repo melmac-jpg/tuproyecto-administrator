@@ -121,7 +121,16 @@
 		<button
 			class="btn btn-warning"
 			type="button"
+			id="no_voucher"
 			>No
 		</button></div>
+</script>
+
+<script type="text/template" id="confirm-no-voucher-tpl">
+	<label for="comentario_19">Agrega un comentario <span class="required">*</span></label>
+	<textarea
+		id="comentario_19"
+		class="form-control"
+		required></textarea>
 </script>
 @stop

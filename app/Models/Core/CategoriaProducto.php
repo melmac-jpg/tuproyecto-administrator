@@ -57,7 +57,7 @@ class CategoriaProducto extends Model
 
         // Get posts
 		    $data = $query->distinct()->get();
-dd($data);
+
         if(count($data) > 0) {
           $cat_select = self::getCategoriesService($register)->pluck('cat_padre')->toArray();
           foreach ($data as $recom) {
