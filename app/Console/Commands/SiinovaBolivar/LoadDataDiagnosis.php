@@ -186,38 +186,46 @@ class LoadDataDiagnosis extends Command
                         $data_pdf ['answers'] = $answers;
                         $data_pdf ['institution_logo'] = $this->getInstituionLogo(ID_INSTITUTION);
 
-
                         // Prepare PDF
                         $pdf = App::make('dompdf.wrapper');
 
                         if ( !is_bool($answers) ) {
-                            Log::info('entro');
-                            $pdf->loadHTML(view('emails.diagnosis.siinova', $data_pdf)->render());
-                            Log::info('01');
-                            $log['notificacion'] = 'Se envío correo del diagnositco en pdf al emprendedor';
-                            Log::info('02');
-                            //$file_name = sprintf('%s_%s.pdf', 'diagnostico', date('YmdHms'));
-                            //$file_path = sprintf('/opt/lampp/temp/%s/%s', ID_INSTITUTION, $file_name);
+                            $pdf->loadHTML(view('emails.diagnosis.siinova', $data_pdf));
 
-                            Log::info('03');
-                            //$url_pdf = $this->uploadFile($file_path, $file_name);
-                            //dd($url_pdf);
+                            $s3 = AWS::createClient('s3');
+                            $bucket = 'static.tuproyecto.com';
+                            if(!$s3->doesBucketExist($bucket)) {
+                                $s3->createBucket(['Bucket' => $bucket]);
+                            }
+
+                            $file_name = sprintf('%s_%s_%s.pdf', 'diagnostico', $user->codigo_usuario.'_', ID_INSTITUTION);
+                            $key = sprintf('%s/%s/%s/%s', 'documents', 'certificados', 'cursos', $file_name);
+
+                            $result = $s3->putObject([
+                                'Bucket' => $bucket,
+                                'Key'    => $key,
+                                'Body'   => $pdf->output(),
+                                'ACL'    => 'public-read'
+                            ]);
+
+                            $url_pdf = $result['ObjectURL'];
+
+                            // Send notification and attach pdf
+                            $data = [];
+                            $data['_inst']     = ID_INSTITUTION;
+                            $data['_to']       = $user->correo_electronico;
+                            $data['_to_name']  = $this->getNameUser($user->codigo_usuario);
+                            $data['_subject']  = 'REPORTE DIAGNÓSTICO';
+                            $data['_template'] = 'emails.user.diagnosis';
+                            $data['_fileurl'] = $url_pdf;
+                            SendEmail::notification($data);
+
+                            $log['notificacion'] = 'Se envío correo del diagnositco en pdf al emprendedor';
                         }
                         else {
                             $log['notificacion'] = 'No envío correo del diagnositco en pdf al emprendedor';
                             Log::info('no entro');
                         }
-
-                        // Send notification pdf
-                        $data = [];
-                        $data['_inst'] = ID_INSTITUTION;
-                        $data['_to'] = $user->correo_electronico;
-                        $data['_to_name'] = $this->getNameUser($user->codigo_usuario);
-                        $data['_subject'] = 'REPORTE DIAGNÓSTICO';
-                        $data['_template'] = 'emails.user.diagnosis';
-                        $data['_fileurl'] = $pdf->stream(sprintf('%s_%s.pdf', 'diagnosis', date('YmdHms')));
-                        SendEmail::notification($data);
-
                     }
                     catch (\Exception $e) {
                         DB::rollback();
@@ -1012,32 +1020,10 @@ class LoadDataDiagnosis extends Command
         return $data->logo_institucion;
 	}
 
-	private static function uploadFile($file_path, $file_name, $type = 'documents')
-	{
-        try {
-            $s3 = AWS::createClient('s3');
+    public static function uploadFile() {
 
-            // Dynamic bucket
-			$bucket = 'static.tuproyecto.com';
-
-            $key = sprintf('%s/%d/%d/%s', $type, date('Y'), date('m'), $file_name);
-            // Upload file to S3
-                $result = $s3->putObject([
-                    'Bucket' =>  $bucket,
-                    'Key'    =>  $key,
-                    'Body'   =>  fopen($file_path, 'rb'),
-                    'ACL'    => 'public-read'
-                ]);
-
-                $response = new \stdClass();
-                $response->success = true;
-                $response->file_path = $result['ObjectURL'];
-                return $response;
-        }
-        catch (\Exception $e) {
-            throw new \Exception($e->getMessage());
-        }
-	}
+       
+    }
 
     private function getNameUser($id_user)
     {
