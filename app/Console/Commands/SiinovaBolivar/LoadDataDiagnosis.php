@@ -77,7 +77,7 @@ class LoadDataDiagnosis extends Command
         define("ID_ANNOUNCEMENT", 652); //convocatoria 652 diagnóstico bolivar
         define("ID_ANNOUNCEMENT_INIT", 648); //convocatoria inicial 648 bolivar
         define("ID_PHASE", 367); // fase registro 367 convocatoria diagnóstico
-        define("EMAIL_EVALUATOR", 'monica.carrillo@ocaribe.email'); //email del evaluador
+        define("EMAIL_EVALUATOR", 'luz.saumeth@ocaribe.email '); //email del evaluador
         define("ID_EVALUATION", 30); // codigo evaluacion
 
 
