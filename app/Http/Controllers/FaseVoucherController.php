@@ -163,11 +163,14 @@ class FaseVoucherController extends Controller
                                         //     'codigo_registro_fase_usuario' => $registerPhase->codigo_registro_fase_usuario,
                                         //     'codigo_mentoria' => $request->input('sessionmentoria')
                                         // ]);
-
+                $vouchers = [];
 				foreach ($categories as $item) {
 
                     foreach ($codigo_categoria_producto as $cat_item) {
                         if($cat_item == $item->codigo_categoria_producto){
+
+                            $vouchers[] = $item->nombre_categoria_producto;
+
 							$recom = new RecomProductoEval;
 							$recom->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
 							$recom->codigo_estado = Estado::getState('active');
@@ -186,6 +189,34 @@ class FaseVoucherController extends Controller
 						}
 					}
 				}
+
+                $mentoria = Mentoria::query();
+                $mentoria->join('core.comen_voucher', 'comen_voucher.codigo_mentoria', '=', 'mentoria.codigo_mentoria');
+                $mentoria->where('codigo_registro_fase_usuario',  $registerPhase->codigo_registro_fase_usuario);
+                $mentoria->where('mentoria.codigo_mentoria', $request->input('sessionmentoria'));
+                $mentoria = $mentoria->first();
+
+                if (!empty($vouchers)) {
+                    //send email to emprendedor
+                    $data = [];
+                    $data['_template'] = 'emails.program.rutan.notificationvoucher';
+                    $data['_subject'] = 'Asignación de voucher';
+                    $data['_to'] = $mentoria->usuario->correo_electronico;
+                    $data['_to_name'] = ucwords(strtolower($mentoria->usuario->nombre_usuario));
+                    $data['_inst'] = session('institution')->codigo_institucion;
+                    $data['vouchers'] = $vouchers;
+                    SendEmail::notification($data);
+
+                    //send email to mentor
+                    $data = [];
+                    $data['_template'] = 'emails.program.rutan.notificationvoucher';
+                    $data['_subject'] = 'Asignación de voucher';
+                    $data['_to'] = $mentoria->mentor->correo_electronico;
+                    $data['_to_name'] = ucwords(strtolower($mentoria->mentor->nombre_usuario));
+                    $data['_inst'] = session('institution')->codigo_institucion;
+                    $data['vouchers'] = $vouchers;
+                    SendEmail::notification($data);
+                }
 
                 $response = new stdClass;
 				$response->success = true;
