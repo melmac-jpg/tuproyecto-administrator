@@ -137,4 +137,7 @@
 		class="form-control"
 		required></textarea>
 </script>
+<script type="text/template" id="confirm-voucher-tpl">
+	<p>¿Está seguro de asignar vouchers?</p>
+</script>
 @stop

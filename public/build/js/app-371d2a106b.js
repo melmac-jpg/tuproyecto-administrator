@@ -39128,6 +39128,7 @@ app || (app = {});
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateButtonsSelectSession: _.template( ($('#buttons-select-session-tpl').html() || '') ),
         templateConfirmNoVoucher: _.template($("#confirm-no-voucher-tpl").html( ) || ""),
+        templateConfirmVoucher: _.template($("#confirm-voucher-tpl").html( ) || ""),
         templateQuestionVoucher: _.template($("#section-question-voucher-tpl").html( ) || ""),
         templateFormVouchers: _.template($("#form-voucher-toggle-tpl").html( ) || ""),
         events: {
@@ -39221,55 +39222,50 @@ app || (app = {});
 
             _this = this;
 
-            $.ajax({
-                url: window.Misc.urlFull(Route.route('convocatoria.fase.voucher.update')),
-                type: 'PUT',
-                data: data
-            }).success (function (response, textStatus, jqXHR ) {
-                const text = response.success ? response.message : response.errors;
-                const type = response.success ? 'success' : 'alert';
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirmVoucher(),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        $.ajax({
+                            url: window.Misc.urlFull(Route.route('convocatoria.fase.voucher.update')),
+                            type: 'PUT',
+                            data: data
+                        }).success (function (response, textStatus, jqXHR ) {
+                            const text = response.success ? response.message : response.errors;
+                            const type = response.success ? 'success' : 'alert';
 
-                // _this.$listEvaluators.slideDown("slow").append( _this.templateMentorList(response) );
-
-                // var dat = {
-                //     codigo_usuario_mentor: response.codigo_usuario,
-                //     correo_electronico: response.correo_electronico,
-                //     codigo_tipo_asesoria: data.codigo_tipo_asesoria
-                // }
-                // _this.mentor = [];
-                // _this.mentor.push(dat);
-
-                // $('#add_mentor').prop( "disabled",  false );
-                // e.currentTarget.reset();
-
-                var config = {
-                    'text': text,
-                    'type': type
-                };
-
-                _.extend( _this.configAlert, config );
-
-                window.Misc.showAlertBox( _this.configAlert );
-
-                _this.assignmentVoucherListTable.ajax.reload();
-            }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-                // $('#add_mentor').prop( "disabled",  false );
-
-                const text = 'Contacte con el administrador';
-                const type = 'alert';
-
-                var config = {
-                    'text': text,
-                    'type': type
-                };
-
-                _.extend( _this.configAlert, config );
-
-                window.Misc.showAlertBox( _this.configAlert );
+                            var config = {
+                                'text': text,
+                                'type': type
+                            };
+            
+                            _.extend( _this.configAlert, config );
+            
+                            window.Misc.showAlertBox( _this.configAlert );
+            
+                            _this.assignmentVoucherListTable.ajax.reload();
+                        }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+                            // $('#add_mentor').prop( "disabled",  false );
+            
+                            const text = 'Contacte con el administrador';
+                            const type = 'alert';
+            
+                            var config = {
+                                'text': text,
+                                'type': type
+                            };
+            
+                            _.extend( _this.configAlert, config );
+            
+                            window.Misc.showAlertBox( _this.configAlert );
+                        });
+                    }
+                }
             });
 
+            this.acceptConfirm.render();
 
-            return;
         },
 
 
