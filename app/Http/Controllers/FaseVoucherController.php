@@ -142,7 +142,7 @@ class FaseVoucherController extends Controller
                         $comentDoc->codigo_mentoria = $request->input('sessionmentoria');
                         $comentDoc->save();
                     }
-                
+
                 }
 
                 $categories = $this->getCategories();
@@ -167,7 +167,7 @@ class FaseVoucherController extends Controller
 							$recom->codigo_mentoria = $request->input('sessionmentoria');
 							$recom->save();
 
-                            //guardo en CategoriaProductoSesion para llevar registro de voucher asignados en las 
+                            //guardo en CategoriaProductoSesion para llevar registro de voucher asignados en las
                             //distintas sesiones
                             // $categoriaProductoSesion = new CategoriaProductoSesion;
                             // $categoriaProductoSesion->codigo_categoria_producto     = (int) $cat_item;
@@ -242,6 +242,8 @@ class FaseVoucherController extends Controller
 			// 	abort(404);
 			// }
 
+            //esta consulta solo muestra procesos de mentorias finalizados y
+            //donde se recomendó voucher
 			$query = ConvocatoriaMentoria::select(
 													'convocatoria_mentoria.codigo_usuario',
 													'convocatoria_mentoria.seg_codigo_usuario',
@@ -251,14 +253,19 @@ class FaseVoucherController extends Controller
                                                     'mentoria.codigo_mentoria',
                                                     'mentoria.codigo_estado as estado_sesion'
 												)
-											->where('convocatoria_mentoria.codigo_convocatoria', 634)
-											->join('core.fase', 'fase.codigo_fase', '=', 'convocatoria_mentoria.codigo_fase')
-											->join('aprende.asesoria_institucion', 'asesoria_institucion.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
+                                            ->join('core.fase', 'fase.codigo_fase', '=', 'convocatoria_mentoria.codigo_fase')
+                                            ->join('aprende.asesoria_institucion', 'asesoria_institucion.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
                                             ->leftJoin('aprende.mentoria', 'mentoria.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
+                                            ->where('convocatoria_mentoria.codigo_convocatoria', 634)
 											->where('convocatoria_mentoria.codigo_usuario', $entity->codigo_usuario)
+											->where('mentoria.codigo_estado', Estado::getState('closed'))
+											->whereNotNull('mentoria.asignacion_voucher')
+                                            ->whereRaw(" mentoria.asignacion_voucher != '' ")
 											->orderBy('codigo_convocatoria_mentoria', 'desc')
+											->orderBy('mentoria.codigo_mentoria', 'desc')
+                                            ->limit(1)
 											->get();
-
+                                            // dd($query);
 			return Datatables::of($query)
 				->addColumn('nombre_mentor', function ($data) {
 					return $data->mentor->nombre_usuario . ' ' . $data->mentor->persona->primer_apellido_persona;
