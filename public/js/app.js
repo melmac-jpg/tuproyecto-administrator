@@ -39440,10 +39440,10 @@ app || (app = {});
                 searching: false,
                 ajax: {
                     url: window.Misc.urlFull( Route.route('convocatoria.fase.voucher.index') ),
-                    // data: function( data ) {
-                    //     data.codigo_convocatoria = _this.parameters.codigo_convocatoria;
-                    //     data.nickname_usuario = _this.parameters.nickname_usuario;
-                    // }
+                    data: function( data ) {
+                        data.codigo_registro_fase_usuario = _this.parameters.codigo_registro_fase_usuario,
+                        data.codigo_mentoria = _this.$sessionmentoria
+                    }
                 },
                 columns: [
                     { data: 'codigo_categoria_producto', name: 'codigo_categoria_producto' },
@@ -39532,7 +39532,7 @@ app || (app = {});
 
                             window.Misc.showAlertBox( _this.configAlert );
 
-                            _this.assignmentVoucherListTable.ajax.reload();
+                            // _this.assignmentVoucherListTable.ajax.reload();
                         }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
                             const text = 'Contacte con el administrador';
                             const type = 'alert';
@@ -39582,6 +39582,10 @@ app || (app = {});
 
             this.$sessionmentoria = e.target.value;
             $('#section_question_voucher').html(this.templateQuestionVoucher({ session: this.$sessionmentoria }));
+
+            if (this.assignmentVoucherListTable !== undefined) {
+                this.assignmentVoucherListTable.ajax.reload();
+            }
         },
 
     });

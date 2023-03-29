@@ -16,7 +16,8 @@ use App\Models\Core\CategoriaProducto,
     App\Models\Core\ConvocatoriaMentoria,
     App\Models\Seguridad\Usuario,
     App\Models\Core\ComenVoucher,
-    App\Models\Aprende\Mentoria;
+    App\Models\Aprende\Mentoria,
+    App\Models\Core\CategoriaProductoSesion;
 
 class FaseVoucherController extends Controller
 {
@@ -27,13 +28,20 @@ class FaseVoucherController extends Controller
      */
     public function index(Request $request)
     {
+
+	    list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
+        $codigo_mentoria = $request->codigo_mentoria;
         $query = CategoriaProducto::select(
             'cpi.codigo_categoria_producto',
             'nombre_categoria_producto',
             'rpe.codigo_categoria_producto as categoria_producto'
         );
         $query->join('core.categoria_producto_insti as cpi', 'cpi.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
-        $query->leftJoin('core.recom_producto_eval as rpe', 'rpe.codigo_categoria_producto', '=', 'cpi.codigo_categoria_producto');
+        $query->leftJoin('core.recom_producto_eval as rpe', function ($join ) use ($codigo_registro_fase_usuario, $codigo_mentoria) {
+            $join->on('rpe.codigo_categoria_producto', '=', 'cpi.codigo_categoria_producto')
+                ->where('rpe.codigo_registro_fase_usuario', '=', $codigo_registro_fase_usuario)
+                ->where('rpe.codigo_mentoria', '=', $codigo_mentoria);
+        });
         $query->where('cpi.codigo_institucion', 61);
         $query->where('cpi.codigo_estado',  8);
         $query = $query->get();
@@ -86,21 +94,22 @@ class FaseVoucherController extends Controller
 
     /**
      * Update the specified resource in storage.
-     *
+     * guarda/actualiza vouchers asignados
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
     {
-
 	    list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
 
-        if (is_numeric($request->codigo_categoria_producto) || isset($request->codigo_categoria_producto)) {
+        if (is_numeric($request->codigo_categoria_producto)) {
             $codigo_categoria_producto = array($request->codigo_categoria_producto);
         } elseif (is_array($request->codigo_categoria_producto)) {
             $codigo_categoria_producto = $request->codigo_categoria_producto;
-        } else {
+        } elseif (empty($request->codigo_categoria_producto)) {
+            $codigo_categoria_producto = array();
+        }else {
             return response()->json(['success' => false, 'errors' => 'Intentalo nuevamente o contacta al admin.']);
         }
 
@@ -139,17 +148,33 @@ class FaseVoucherController extends Controller
                 $categories = $this->getCategories();
 
 				RecomProductoEval::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->delete();
+                //actualizo CategoriaProductoSesion y asi poder mostrar los voucher asignados
+                //en las distintas sesiones
+                // CategoriaProductoSesion::where('codigo_estado', 13)
+                                        // ->update([
+                                        //     'codigo_registro_fase_usuario' => $registerPhase->codigo_registro_fase_usuario,
+                                        //     'codigo_mentoria' => $request->input('sessionmentoria')
+                                        // ]);
 
 				foreach ($categories as $item) {
 
                     foreach ($codigo_categoria_producto as $cat_item) {
-
                         if($cat_item == $item->codigo_categoria_producto){
 							$recom = new RecomProductoEval;
 							$recom->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
 							$recom->codigo_estado = Estado::getState('active');
 							$recom->codigo_categoria_producto = (int) $cat_item;
+							$recom->codigo_mentoria = $request->input('sessionmentoria');
 							$recom->save();
+
+                            //guardo en CategoriaProductoSesion para llevar registro de voucher asignados en las 
+                            //distintas sesiones
+                            // $categoriaProductoSesion = new CategoriaProductoSesion;
+                            // $categoriaProductoSesion->codigo_categoria_producto     = (int) $cat_item;
+                            // $categoriaProductoSesion->codigo_registro_fase_usuario  = $registerPhase->codigo_registro_fase_usuario;
+                            // $categoriaProductoSesion->codigo_estado                 = 8;
+                            // $categoriaProductoSesion->codigo_mentoria               = $request->input('sessionmentoria');
+                            // $categoriaProductoSesion->save();
 						}
 					}
 				}
@@ -272,7 +297,7 @@ class FaseVoucherController extends Controller
                     ComenVoucher::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
                                             ->where('codigo_mentoria', $request->input('sessionmentoria'))
                                             ->update([
-                                                    'comentario' => $request->input('comentario_19'),
+                                                    'comentario' => $request->input('comentario_19')
                                                 ]);
                 }else{
                     // Coment Documenter

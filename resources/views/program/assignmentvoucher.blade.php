@@ -35,7 +35,7 @@
 
 					<br/>
 					<div id="section_question_voucher" class="text-center">
-
+						{{-- section-question-voucher-tpl --}}
 					</div>
 				</div>
 				<br/>
