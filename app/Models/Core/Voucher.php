@@ -24,6 +24,7 @@ class Voucher extends Model
     	switch ($voucher) :
         case 'innpulsa': return 'V20180213-1';
         case 'aldea': return 'V20200707-1';
+        case 'rutan': return 'V20230330';
 			default: return 'Not voucher identified';
 		  endswitch;
     }

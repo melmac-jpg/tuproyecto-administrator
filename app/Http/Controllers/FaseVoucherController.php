@@ -17,7 +17,9 @@ use App\Models\Core\CategoriaProducto,
     App\Models\Seguridad\Usuario,
     App\Models\Core\ComenVoucher,
     App\Models\Aprende\Mentoria,
-    App\Models\Core\CategoriaProductoSesion;
+    App\Models\Core\CategoriaProductoSesion,
+    App\Models\Core\DetalleVoucher,
+    App\Models\Core\Voucher;
 
 class FaseVoucherController extends Controller
 {
@@ -178,14 +180,6 @@ class FaseVoucherController extends Controller
 							$recom->codigo_mentoria = $request->input('sessionmentoria');
 							$recom->save();
 
-                            //guardo en CategoriaProductoSesion para llevar registro de voucher asignados en las
-                            //distintas sesiones
-                            // $categoriaProductoSesion = new CategoriaProductoSesion;
-                            // $categoriaProductoSesion->codigo_categoria_producto     = (int) $cat_item;
-                            // $categoriaProductoSesion->codigo_registro_fase_usuario  = $registerPhase->codigo_registro_fase_usuario;
-                            // $categoriaProductoSesion->codigo_estado                 = 8;
-                            // $categoriaProductoSesion->codigo_mentoria               = $request->input('sessionmentoria');
-                            // $categoriaProductoSesion->save();
 						}
 					}
 				}
@@ -197,6 +191,25 @@ class FaseVoucherController extends Controller
                 $mentoria = $mentoria->first();
 
                 if (!empty($vouchers)) {
+
+                    $usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+
+                    DetalleVoucher::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+                                                        ->where('codigo_usuario', $usuario_entidad->owner_id)
+                                                        ->update([
+                                                            'codigo_estado' => Estado::getState('inactive')
+                                                        ]);
+
+                    $detalleVoucher = new DetalleVoucher;
+                    $detalleVoucher->codigo_estado = Estado::getState('active');
+                    $detalleVoucher->codigo_usuario = $usuario_entidad->owner_id;
+                    $detalleVoucher->codigo_voucher = Voucher::getVoucher('rutan');
+                    $detalleVoucher->fecha_detalle_voucher = date('Y-m-d');
+                    $detalleVoucher->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+                    $detalleVoucher->valor_detalle_voucher = count($vouchers);
+                    $detalleVoucher->saldo_detalle_voucher = count($vouchers);
+                    $detalleVoucher->save();
+
                     //send email to emprendedor
                     $data = [];
                     $data['_template'] = 'emails.program.rutan.notificationvoucher';
