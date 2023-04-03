@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * Rutina cargue de datos (diagnóstico) para Bolivar.
+ * @author Harold Rodríguez <hartuproyecto@gamil.com>
+ */
+
 namespace App\Console\Commands\SiinovaBolivar;
 
 use Illuminate\Console\Command;
@@ -35,14 +40,12 @@ class LoadDataDiagnosis extends Command
 {
     /**
      * The name and signature of the console command.
-     *
      * @var string
      */
     protected $signature = 'siinova:loadDiagnosis';
 
     /**
      * The console command description.
-     *
      * @var string
      */
     protected $description = 'Cargue De Diagnóstico Y Evaluación';
@@ -77,11 +80,11 @@ class LoadDataDiagnosis extends Command
         define("ID_ANNOUNCEMENT", 652); //convocatoria 652 diagnóstico bolivar
         define("ID_ANNOUNCEMENT_INIT", 648); //convocatoria inicial 648 bolivar
         define("ID_PHASE", 367); // fase registro 367 convocatoria diagnóstico
-        define("EMAIL_EVALUATOR", 'luz.saumeth@ocaribe.email'); //email del evaluador
+        define("EMAIL_EVALUATOR", 'angelicasaumeth2@gmail.com'); //email del evaluador
         define("ID_EVALUATION", 30); // codigo evaluacion
 
 
-        //$history keep record of actions then, send email
+        //Variable $history guarda las acciones ejecutadas en la rutina.
         $history = array();
 
         Excel::load('diagnosis_bolivar.xlsx', function($reader) use($history) {
@@ -182,15 +185,16 @@ class LoadDataDiagnosis extends Command
                         $answers =$this->getScoring($id_answer_evaluation);
 
                         $data_pdf = [];
-                        $data_pdf ['title'] = "Diagnóstico De Radar";
-                        $data_pdf ['answers'] = $answers;
-                        $data_pdf ['institution_logo'] = $this->getInstituionLogo(ID_INSTITUTION);
+                        $data_pdf['title'] = "Diagnóstico De Radar";
+                        $data_pdf['answers'] = $answers;
+                        $data_pdf['institution_logo'] = $this->getInstituionLogo(ID_INSTITUTION);
+                        $data_pdf['name_entity'] = $this->getNameEntity($codigo_usuario_entidad);
 
-                        // Prepare PDF
+                        // Prepara pdf
                         $pdf = App::make('dompdf.wrapper');
 
                         if ( !is_bool($answers) ) {
-                            $pdf->loadHTML(view('emails.diagnosis.siinova', $data_pdf));
+                            $pdf->loadHTML(view('emails.diagnosis.siinovapdf.layout', $data_pdf));
 
                             $s3 = AWS::createClient('s3');
                             $bucket = 'static.tuproyecto.com';
@@ -219,7 +223,7 @@ class LoadDataDiagnosis extends Command
                             $data['_template'] = 'emails.user.diagnosis';
                             $data['_fileurl'] = $url_pdf;
                             SendEmail::notification($data);
-
+                            die;
                             $log['notificacion'] = 'Se envío correo del diagnositco en pdf al emprendedor';
                         }
                         else {
@@ -299,7 +303,12 @@ class LoadDataDiagnosis extends Command
         });
         \Log::info("Finalizo");
     }
-
+    /**
+     * Valida las respuestas adjuntas en .xslx de la convocatoria.
+     * @access private
+     * @param array $resul
+     * @return array
+     */
     private function validateResponsesOfConvocatory($resul): array
     {
         Log::info('Validando datos de la convocatoria...');
@@ -640,7 +649,12 @@ class LoadDataDiagnosis extends Command
         return [ true, $data_survey ];
         // }
     }
-
+    /**
+     * Valida las respuestas adjuntas en .xslx de la evaluación.
+     * @access private
+     * @param array $resul
+     * @return array
+     */
     private function validateResponsesEvaluation($resul): array
     {
         Log::info('Validando datos de la evaluación...');
@@ -930,17 +944,21 @@ class LoadDataDiagnosis extends Command
 
         Storage::disk('local')->put("LogSiinova/LoadUserEvaluation.txt", $this->LogValidateResponsesEval);
 
-        \Log::info("Finaliza la validacion de datos de la evaluación...");
+        Log::info("Finaliza la validacion de datos de la evaluación...");
 
         if (count($history_evaluation) > 0) {
-            \Log::warning("Hay datos homologados por \"Sin Registro\" (evaluación)...");
+            Log::warning("Hay datos homologados por \"Sin Registro\" (evaluación)...");
             return [ true, $data_evaluation ];
         }
-        \Log::info("No se han homologado datos (evaluación)...");
+        Log::info("No se han homologado datos (evaluación)...");
         return [ true, $data_evaluation ];
     }
-
-    //get id from option
+    /**
+     * Obtiene la id concatenada a la opción de respuesta según la cantidad de "-" en la opción.
+     * @access private
+     * @param string&int $str_id, $count
+     * @return int|null $str_id[0], null
+     */
     private function getIdOption($str_id, int $count)
     {
         if (strlen($str_id) < 1) return null;
@@ -951,13 +969,13 @@ class LoadDataDiagnosis extends Command
         }
         return null;
     }
-
     /**
-     * get ID's from option
-     * @param $str_id is a string
-     * @return array or null
+     * Obtiene la id concatenada a las opciones de respuesta ajuntas en .xlsx
+     * @access private
+     * @param string $str_id
+     * @return array|null $str_id|null
      */
-    private function getOption($str_id)
+    private function getOption(string $str_id)
     {
         if (strlen($str_id) < 1) return null;
 
@@ -966,15 +984,23 @@ class LoadDataDiagnosis extends Command
         // return $str_id;
         return array_combine($str_id, $str_id);
     }
-
+    /**
+     * Obtiene datos del usuario (persona) con rol evaluador.
+     * @access private
+     * @param string $email
+     * @return object $user
+     */
     private static function getEmailUsuario($email) {
         return Usuario::where('correo_electronico', '=',  trim($email))->first();
     }
-
-    private function getUser($id_entity)
+    /**
+     * Obtiene datos del usuario (persona)
+     * @access private
+     * @param int $id_entity
+     * @return object $user
+     */
+    private function getUser(int $id_entity)
     {
-        $data = [];
-
         $query_entity = Entidad::query();
         $query_entity->select('seg_codigo_usuario');
         $query_entity->where('codigo_usuario', $id_entity);
@@ -986,7 +1012,12 @@ class LoadDataDiagnosis extends Command
 
         return $user;
     }
-
+    /**
+     * Obtiene puntaje para el diagnóstico.
+     * @access private
+     * @param int $id_answer_evaluation
+     * @return object|boolean $answers|false
+     */
     private static function getScoring($id_answer_evaluation)
     {
         if ( !is_null($id_answer_evaluation) ) {
@@ -1004,13 +1035,16 @@ class LoadDataDiagnosis extends Command
             $answers = $query->get();
 
             return $answers;
-
-        }
-        else {
+        } else {
             return false;
         }
 	}
-
+    /**
+     * Obtiene encabezado del pdf.
+     * @access private
+     * @param int  $id_institution
+     * @return string $data->logo_institucion
+     */
     private function getInstituionLogo($id_institution)
     {
         $query = Institucion::query();
@@ -1019,14 +1053,26 @@ class LoadDataDiagnosis extends Command
 
         return $data->logo_institucion;
 	}
+    /**
+     * Obtiene datos del usuario (entidad).
+     * @access private
+     * @param int $id_entity
+     * @return object Usuario
+     */
+    private static function getNameEntity(int $id_entity) {
+        $query = Usuario::query();
+        $query->where('usuario.codigo_usuario', $id_entity);
+        $entity = $query->first();
 
-    public static function uploadFile() {
-
-       
+        return $entity->nombre_usuario;
     }
-
-    private function getNameUser($id_user)
-    {
+    /**
+     * Obtiene nombre del usuario (persona).
+     * @access private
+     * @param int $id_user
+     * @return array $user_name
+     */
+    private function getNameUser(int $id_user) {
         $query = Usuario::select(DB::raw("CONCAT(usuario.nombre_usuario, ' ', persona.primer_apellido_persona, ' ', persona.segundo_apellido_persona) AS full_name"));
         $query->join('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
         $query->where('usuario.codigo_usuario', '=', $id_user);
