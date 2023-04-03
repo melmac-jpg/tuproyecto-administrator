@@ -12,5 +12,9 @@ return [
             'tiposociedad'=> 'Naturaleza Jurídica',
             'cubrimiento' => 'Tamaño de la empresa'
         ]
-	]
+    ],
+    //Correos
+    'emails' => [
+	    'voucher' => 'Asignación de beneficios :entity',
+    ]
 ];

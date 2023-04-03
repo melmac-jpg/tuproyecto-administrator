@@ -113,5 +113,9 @@ return [
 
   'marketplace' => [
     'exception_assign' => 'Falta asignar un asesor a la transacción'
+  ],
+  //Correos
+  'emails' => [
+	'voucher' => 'Asignación de voucher',
   ]
 ];
