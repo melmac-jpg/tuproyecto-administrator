@@ -21,6 +21,8 @@ use App\Models\Core\CategoriaProducto,
     App\Models\Core\DetalleVoucher,
     App\Models\Core\Voucher;
 
+use App\Custom\Rutan;
+
 class FaseVoucherController extends Controller
 {
     /**
@@ -166,14 +168,16 @@ class FaseVoucherController extends Controller
                                         //     'codigo_mentoria' => $request->input('sessionmentoria')
                                         // ]);
                 $vouchers = [];
+                $id_category_product = [];
 				foreach ($categories as $item) {
 
                     foreach ($codigo_categoria_producto as $cat_item) {
                         if($cat_item == $item->codigo_categoria_producto){
 
                             $vouchers[] = $item->nombre_categoria_producto;
+                            $id_category_product[] = $item->codigo_categoria_producto;
 
-							$recom = new RecomProductoEval;
+                            $recom = new RecomProductoEval;
 							$recom->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
 							$recom->codigo_estado = Estado::getState('active');
 							$recom->codigo_categoria_producto = (int) $cat_item;
@@ -193,7 +197,6 @@ class FaseVoucherController extends Controller
                 if (!empty($vouchers)) {
 
                     $usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
-
                     DetalleVoucher::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
                                                         ->where('codigo_usuario', $usuario_entidad->owner_id)
                                                         ->update([
@@ -210,19 +213,32 @@ class FaseVoucherController extends Controller
                     $detalleVoucher->saldo_detalle_voucher = count($vouchers);
                     $detalleVoucher->save();
 
+                    $manager_voucher = Rutan::getManagerVoucher(Auth::user()->codigo_usuario);
+                    $name_manager_vocuher = $manager_voucher->nombre_usuario;
+                    $fir_last_name_manager_vocuher = " " . $manager_voucher->primer_apellido_persona;
+                    $sec_last_name_manager_vocuher = $manager_voucher->segundo_apellido_persona ? " " . $manager_voucher->segundo_apellido_persona :  "";
+                    $full_name_manager_voucher = $name_manager_vocuher . $fir_last_name_manager_vocuher . $sec_last_name_manager_vocuher;
+
+                    $providers = Rutan::getProviders($id_category_product);
+
                     //send email to emprendedor
                     $data = [];
-                    $data['_template'] = 'emails.program.rutan.notificationvoucher';
-                    $data['_subject'] = 'Asignación de voucher';
+                    $data['_template'] = 'emails.program.rutan.notificationvoucherentrepreneur';
+                    $data['_subject'] = Lang::get('rutan.emails.voucher', ['entity' => $usuario_entidad->entity_name]);
                     $data['_to'] = $mentoria->usuario->correo_electronico;
                     $data['_to_name'] = ucwords(strtolower($mentoria->usuario->nombre_usuario));
                     $data['_inst'] = session('institution')->codigo_institucion;
-                    $data['vouchers'] = $vouchers;
+                    $data['_entity_name'] = $usuario_entidad->entity_name;
+                    $data['_manager_voucher_name'] = $full_name_manager_voucher;
+                    $data['_manager_voucher_email'] = $manager_voucher->correo_electronico;
+                    $data['_manager_voucher_celphone'] = $manager_voucher->movil_usuario;
+                    //$data['vouchers'] = $vouchers;
+                    $data['_providers'] = $providers;
                     SendEmail::notification($data);
 
                     //send email to mentor
                     $data = [];
-                    $data['_template'] = 'emails.program.rutan.notificationvoucher';
+                    $data['_template'] = 'emails.program.rutan.notificationvouchermentor';
                     $data['_subject'] = 'Asignación de voucher';
                     $data['_to'] = $mentoria->mentor->correo_electronico;
                     $data['_to_name'] = ucwords(strtolower($mentoria->mentor->nombre_usuario));
