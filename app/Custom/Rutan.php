@@ -4,17 +4,15 @@ namespace App\Custom;
 
 use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto, AWS, Datatables;
 
-use App\Models\Core\Fase, 
-    App\Models\Seguridad\Usuario, 
-    App\Models\Seguridad\Rol, 
-    App\Models\Core\RegistroFaseUsuario, 
-    App\Models\Core\Estado,
-    App\Models\Core\Convocatoria,
-    App\Models\Core\RespuestaEncuesta,
-    App\Models\Core\UsuarioInstitucion,
-    App\Models\Core\Pago,
-    App\Models\Core\TipoRecursoFase,
-    App\Models\Aprende\InscripcionCurso;
+use App\Models\Core\{Convocatoria, CategoriaProducto,
+    Estado, Fase,
+    RegistroFaseUsuario, RespuestaEncuesta,
+    Pago, TipoRecursoFase,
+    UsuarioInstitucion};
+    
+use App\Models\Seguridad\{Rol, Usuario};
+
+use App\Models\Aprende\InscripcionCurso;
 
 class Rutan
 {
@@ -192,5 +190,38 @@ class Rutan
 		    case 'consolidacion_salida_ruta_emprendimiento': return 362;
 			default: return 'Not phase identified';
 		endswitch;
+    }
+    /**
+     * Obtiene datos del gestor del voucher.
+     * @access public
+     * @param int $id_user
+     * @return object Usuario&Persona
+     */
+    public static function getManagerVoucher(int $id_user)
+    {
+        $query = Usuario::query();
+        $query->join('core.persona as p', 'usuario.codigo_usuario', '=', 'p.codigo_usuario');
+        $query->where('usuario.codigo_usuario', $id_user);
+        $manager_voucher = $query->first();
+        return $manager_voucher;
+
+    }
+        /**
+     * Obtiene proveedores.
+     * @access public
+     * @param array $id_category_product
+     * @return object Usuario&CategoriaProducto
+     */
+    public static function getProviders(array $id_category_product)
+    {
+        $query = CategoriaProducto::query();
+        $query->select('u.nombre_usuario', 'categoria_producto.nombre_categoria_producto');
+        $query->join('core.categoria_producto_insti as ctpi', 'categoria_producto.codigo_categoria_producto', '=', 'ctpi.codigo_categoria_producto');
+        $query->leftJoin('core.producto as p', 'ctpi.codigo_categoria_prod_insti', '=', 'p.codigo_categoria_prod_insti');
+        $query->leftJoin('seguridad.usuario as u', 'p.seg_codigo_usuario', 'u.codigo_usuario' );
+        $query->whereIn('categoria_producto.codigo_categoria_producto', $id_category_product);
+        $data = $query->get();
+
+        return $data;
     }
 }
