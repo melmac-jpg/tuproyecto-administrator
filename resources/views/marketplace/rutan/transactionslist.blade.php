@@ -46,17 +46,17 @@
                                     <label>Postulación</label>
                                     <input type="number" name="number_postulation" id="number_postulation" class="form-control">
                                 </div>
-                                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12 form-group">
+                                {{-- <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12 form-group">
                                     <label for="challenge_people">Personas reto 3</label>
                                     <select name="challenge_people" id="challenge_people" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('marketplace.asignaciones.index'))%>" data-param="true" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
                                     </select>
-                                </div>
+                                </div> --}}
                                 <div class="col-md-4 col-sm-4 col-xs-12">
                                     <label for="seg_codigo_usuario">Proveedor</label>
                                     <select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.search'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
                                     </select>
                                 </div>
-                                <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
+                                {{-- <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
                                     <label>Estado Compra</label>
                                     <select name="state_purchase" id="state_purchase" class="form-control">
                                         <option value="">Selecciona una opción</option>
@@ -64,19 +64,10 @@
                                         <option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
                                         @endforeach
                                     </select>
-                                </div>
-                                @if( session('institution')->codigo_institucion == 51 )
-                                    <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
-                                        <label>Estado Acuerdo</label>
-                                        <select name="state" id="state" class="form-control">
-                                            <option value="">Selecciona una opción</option>
-                                            @foreach( App\Models\Core\Estado::getStatelist('state_agreement') as $value)
-                                                <option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                @endif
-                                <div class="col-md-6 col-sm-4 col-xs-12">
+                                </div> --}}
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 col-sm-4 col-xs-12">
                                     <div class="x_panel">
                                         <div class="row">
                                             <div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
@@ -100,19 +91,18 @@
                             </div>
                             <div class="row">
                                 <div class="col-md-12 col-sm-12 col-xs-12 text-center">
-                                      <button type="button" class="btn btn-primary btn-search"> Buscar</button>
+                                    <button type="button" class="btn btn-primary btn-search"> Buscar</button>
                                     <button type="button" class="btn btn-default btn-clear"> Limpiar</button>
                                     @if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/marketplace/transacciones']) )
                                         <button type="button" class="btn btn-info data-export"> Exportar</button>
-                                       @endif
+                                    @endif
                                 </div>
                             </div>
-
                         {!! Form::close() !!}
                     </div>
-                        <br/>
+                    <br/>
                     <!-- start transactions -->
-                      <div class="table-responsive">
+                    <div class="table-responsive">
                         <table id="transactions-search-table" class="table table-striped table-bordered" data-page-length="15">
                             <thead>
                                 <tr>
@@ -122,18 +112,18 @@
                                     <th>Vendedor</th>
                                     <th>Producto</th>
                                     <th>Estado compra</th>
-                            <th>Estado acuerdo</th>
+                                    <th>Estado acuerdo</th>
                                     <th>Acción</th>
                                 </tr>
                             </thead>
-                          <tbody >
-                                                <!-- Render view  -->
-                                            </tbody>
+                            <tbody >
+                                <!-- Render view  -->
+                            </tbody>
                         </table>
                     </div>
                     <!-- end user transactions -->
-                  </div>
+                    </div>
             </div>
-       </div>
+        </div>
     </div>
 </div>

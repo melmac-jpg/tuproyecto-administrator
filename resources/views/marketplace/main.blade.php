@@ -106,10 +106,10 @@
 	<script type="text/template" id="transactions-list-tpl">
 		@switch(session('institution')->codigo_institucion)
 			@case(61)
-				@include('marketplace.transactionslistrutan')
+				@include('marketplace.rutan.transactionslist')
 				@break
 			@default
-				@include('marketplace.transactionslistrutan')
+				@include('marketplace.transactionslist')
 		@endswitch
 	</script>
 
@@ -1058,19 +1058,13 @@
 
 	{{-- buttons acction --}}
 	<script type="text/template" id="buttons-action-transactions-tpl">
-		<div class="btn-group tp_btn-group">
-			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
-				<i class="fa fa-ellipsis-v"></i>
-			</button>
-			<ul class="dropdown-menu dropdown-menu-right" role="menu">
-				<% if(full.acuerdo_producto){ %>
-					<li><a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) %>" class="btn-agreement"><i class="fa fa-file-text-o"></i> Acuerdo</a>
-					</li>
-				<% } %>
-				<li><a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.show', {'evaluacion': full.codigo_compra})) %>" class="btn-evaluation"><i class="fa fa-file-text"></i> Evaluación</a>
-				</li>
-			</ul>
-		</div>
+		@switch(session('institution')->codigo_institucion)
+			@case(61)
+				@include('marketplace.rutan.buttonsactiontransactions')
+				@break
+			@default
+				@include('marketplace.buttonsactiontransactions')
+		@endswitch
 	</script>
 
 	{{-- Template section option channel users --}}
