@@ -410,6 +410,8 @@ class CargaEncuesta
                 $data_for_evaluation_phase = new \stdClass();
                 $data_for_evaluation_phase->id_record_convocatory = $record_phase->codigo_registro_convocatoria;
                 $data_for_evaluation_phase->id_assignment_jury = $assignment_jury->codigo_asignacion_jurado;
+                $data_for_evaluation_phase->id_user_survey = $user_survey->codigo_usuario_encuesta;
+
 
                 return $data_for_evaluation_phase;
             }

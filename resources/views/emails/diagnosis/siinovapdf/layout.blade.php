@@ -3,7 +3,7 @@
 		<style>
 			/** Define the margins of your page **/
 			@page {
-			margin: 100px 25px;
+				margin: 100px 50px 100px 50px;
 			}
 			header {
 				position: fixed;
@@ -36,33 +36,36 @@
 				border: 1px solid rgb(184, 178, 178);
 				border-collapse: collapse;
 				font-family: Arial, Helvetica, sans-serif;
-				font-size: 15px;
+				font-size: 12px;
 				width: 100%;
 			}
 			th {
 				text-align: left;
-				border: 1px solid #ddd;
-				padding: 8px;
+				padding: 2.5px;
 			}
 			td {
 				background-color: #d9d9d9;
 				color: black;
-				border: 1px solid #ddd;
-				padding: 8px;
+				padding: 2.5px;
 			}
 			h5 {
 				font-family: Arial, Helvetica, sans-serif;
-				font-size: 15px;
+				font-size: 12px;
+			}
+			.title h5 {
+				margin-top: 25px;
+				text-align: center;
 			}
 		</style>
 	</head>
 
 	<body>
 		<header>
-			<img src="{{ $institution_logo }}" alt="Encabezado"  width="50" height="50">
+			<img src="https://lh6.googleusercontent.com/-sS39Uwo7dkk7ZquDKH_GMnwhEWVu1BFj9cN435oPTMAJr4j72SlvkznNr2k61FMe2fLJtPrL5nhkwwZDbKA-KUvaUSMWXuwP3cWNHNYEgXK2EDnnplR58kgIbZLl7X9FrnEQDmhZuw1XUsYD-KcX3c"
+				alt="Encabezado"  width="600px" height="50px">
 		</header>
 		<main>
-			<h5 style="text-align: center">
+			<h5 class="title">
 				DIAGNÓSTICO DE INNOVACIÓN PROYECTO - “FORTALECIMIENTO DEL SISTEMA REGIONAL DE
 				CIENCIA, TECNOLOGÍA E INNOVACIÓN MEDIANTE EL FOMENTO A LA INNOVACIÓN Y EL DESARROLLO
 				TECNOLÓGICO DE LAS MIPYME DEL DEPARTAMENTO DE BOLÍVAR.
@@ -79,7 +82,9 @@
 				</tr>
 			</table>
 
-			@include('emails.diagnosis.siinovapdf.datosbasicossiinova')
+			@include('emails.diagnosis.siinovapdf.datosbasicos')
+			@include('emails.diagnosis.siinovapdf.componenteproductivo')
+
 		</main>
 	</body>
 </html>
