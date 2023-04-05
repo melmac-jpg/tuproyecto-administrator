@@ -1,4 +1,4 @@
-@extends('reports.layout', ['title' => $title, 'type' => 'PDF'])
+@extends('emails.diagnosis.siinovapdf.layout')
 @section('content')
 
     <div style="text-align: justify">

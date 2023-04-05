@@ -1,4 +1,4 @@
-<h5>I. Datos Básicos</h5>
+<h5>I. DATOS BÀSICOS</h5>
 <table>
     <tr>
         <th>Nombre de la empresa</th>

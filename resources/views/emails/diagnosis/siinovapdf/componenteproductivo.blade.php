@@ -1,5 +1,5 @@
-<h5>II. COMPONENTE PRODUCTIVO</h5>
-@include('reports.forms.form')
+<h6>II. COMPONENTE PRODUCTIVO</h6>
+@include('emails.diagnosis.siinovapdf.form')
 
 
 

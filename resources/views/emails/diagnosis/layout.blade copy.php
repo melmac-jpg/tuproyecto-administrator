@@ -1,275 +1,337 @@
-<html>
-	<head>
-		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-		{{-- Format title --}}
-		@if(isset($title)) <title>{{ $title }}</title> @endif
-		<style type="text/css">
-			body {
-				font-size: 9;
-				font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
-				font-weight: normal;
-			}
+<table class="table-bgc-blue" >
+    <thead>
+        <tr><th class="left" style="color:white">INNOVACIÓN CONCEPTUAL Y FOCALIZADA</th></tr>
+    </thead>
+</table>
+<br>
+<div style="text-align: center;" class="inner-panel-program-review">
+    <img height="300" src='https://quickchart.io/chart?c={
+        type: "radar",
+        data: {
+            labels: ["C1", "C2", "C3", "C4", "C5", "C6"],
+            datasets: [{
+                label: "Puntaje (Sigla)",
+                data: [
+                    {{ $answers[0]['puntaje'] }},
+                    {{ $answers[1]['puntaje'] }},
+                    {{ $answers[2]['puntaje'] }},
+                    {{ $answers[3]['puntaje'] }},
+                    {{ $answers[4]['puntaje'] }},
+                    {{ $answers[5]['puntaje'] }},
+                ],
+                backgroundColor: "rgba(62,182,255,0.38)",
+                borderColor: "rgb(39, 167, 221)",
+                pointBackgroundColor: "rgb(39, 167, 221)",
+                pointBorderColor: "rgb(39, 167, 221)",
+                pointHoverBackgroundColor: "black",
+                pointHoverBorderColor: "black",
+                borderWidth: 2,
+                pointRadius: 5
+            },]
+        },
+        options: {
+            legend: {
+                position: "top",
+                labels: {
+                    usePointStyle: true,
+                    fontSize: 12,
+                    padding: 30,
+                    boxWidth: 15
+                }
+            },
+            scale: {
+                ticks: {
+                    beginAtZero: true
+                },
+                pointLabels: {
+                    fontSize: 12
+                },
+                grid: {
+                    color: "black"
+                },
+                angleLines: {
+                    color: "black"
+                },
+            }
+        }
+    }'>
+</div>
+<br><br>
+@php $i = 1 @endphp
+<table class="rtable table-info">
+    <tr>
+    <th>Sigla</th>
+    <th>Criterios</th>
+    <th>Puntaje Obtenido</th>
+    </tr>
+    @foreach ($answers as $answer => $value)
+        @if ($value['codigo_grupo_item_eval'] == 58)
+            <tr>
+                <td class = "center"> @php echo "C" . $i++ @endphp </td>
+                <td> @php echo $value['nombre_grup_opc_eval_pregunta'] @endphp </td>
+                <td class = "center"> @php echo $value['respuesta'] @endphp </td>
+            </tr>
+        @endif
+    @endforeach
+</table>
 
-			@page {
-				margin-top: 50px;
-				margin-right: 40px;
-				margin-left: 40px;
-				margin-bottom: 50px;
-			}
+<br><br><br><br><br><br><br><br><br><br>
 
-			.left {
-				text-align: left;
-			}
+<table class="table-bgc-red" >
+    <thead>
+        <tr><th class="left" style="color:white">FOMENTO A LA INNOVACIÓN</th></tr>
+    </thead>
+</table>
+<br>
+<div style="text-align: center;" class="inner-panel-program-review">
+    <img height="300" src='https://quickchart.io/chart?c={
+        type: "radar",
+        data: {
+            labels: ["C1", "C2", "C3", "C4", "C5", "C6", "C7","C8","C9", "C10"],
+            datasets: [{
+                label: "Puntaje (Sigla)",
+                data: [
+                    {{ $answers[6]['puntaje'] }},
+                    {{ $answers[7]['puntaje'] }},
+                    {{ $answers[8]['puntaje'] }},
+                    {{ $answers[9]['puntaje'] }},
+                    {{ $answers[10]['puntaje'] }},
+                    {{ $answers[11]['puntaje'] }},
+                    {{ $answers[12]['puntaje'] }},
+                    {{ $answers[13]['puntaje'] }},
+                    {{ $answers[14]['puntaje'] }},
+                    {{ $answers[15]['puntaje'] }},
 
-			.right {
-				text-align: right;
-			}
+                ],
+                backgroundColor: "rgba(189, 136, 136, 0.38)",
+                borderColor: "rgb(209, 48, 47)",
+                pointBackgroundColor: "rgb(209, 48, 47)",
+                pointBorderColor: "rgb(209, 48, 47)",
+                pointHoverBackgroundColor: "black",
+                pointHoverBorderColor: "black",
+                borderWidth: 2,
+                pointRadius: 5
+            },]
+        },
+        options: {
+            legend: {
+                position: "top",
+                labels: {
+                    usePointStyle: true,
+                    fontSize: 12,
+                    padding: 30,
+                    boxWidth: 15
+                }
+            },
+            scale: {
+                ticks: {
+                    beginAtZero: true
+                },
+                pointLabels: {
+                    fontSize: 12
+                },
+                grid: {
+                    color: "black"
+                },
+                angleLines: {
+                    color: "black"
+                },
+            }
+        }
+    }'>
+</div>
+<br><br>
+@php $i = 1 @endphp
+<table class="rtable table-info">
+    <tr>
+    <th>Sigla</th>
+    <th>Criterios</th>
+    <th>Puntaje Obtenido</th>
+    </tr>
+    @foreach ($answers as $answer => $value)
+        @if ($value['codigo_grupo_item_eval'] == 59)
+            <tr>
+                <td class = "center"> @php echo "C" . $i++ @endphp </td>
+                <td> @php echo $value['nombre_grup_opc_eval_pregunta'] @endphp </td>
+                <td class = "center"> @php echo $value['respuesta'] @endphp </td>
+            </tr>
+        @endif
+    @endforeach
+</table>
 
-			.center{
-				text-align: center;
-			}
+<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
 
-			.justify{
-				text-align: justify;
-			}
+<table class="table-bgc-green" >
+    <thead>
+        <tr><th class="left" style="color:white">CONDICIÓN DE LA INNOVACIÓN</th></tr>
+    </thead>
+</table>
+<br>
+<div style="text-align: center;" class="inner-panel-program-review">
+    <img height="300" src='https://quickchart.io/chart?c={
+        type: "radar",
+        data: {
+            labels: ["C1", "C2", "C3", "C4", "C5", "C6", "C7","C8","C9", "C10"],
+            datasets: [{
+                label: "Puntaje (Sigla)",
+                data: [
+                    {{ $answers[16]['puntaje'] }},
+                    {{ $answers[17]['puntaje'] }},
+                    {{ $answers[18]['puntaje'] }},
+                    {{ $answers[19]['puntaje'] }},
+                    {{ $answers[20]['puntaje'] }},
+                    {{ $answers[21]['puntaje'] }},
+                    {{ $answers[22]['puntaje'] }},
+                    {{ $answers[23]['puntaje'] }},
+                    {{ $answers[24]['puntaje'] }},
+                    {{ $answers[25]['puntaje'] }},
 
-			.global {
-				width: 100%;
-			}
+                ],
+                backgroundColor: "rgba(146, 184, 69, 0.38)",
+                borderColor: "rgb(146, 184, 69)",
+                pointBackgroundColor: "rgb(146, 184, 69)",
+                pointBorderColor: "rgb(146, 184, 69)",
+                pointHoverBackgroundColor: "black",
+                pointHoverBorderColor: "black",
+                borderWidth: 2,
+                pointRadius: 5
+            },]
+        },
+        options: {
+            legend: {
+                position: "top",
+                labels: {
+                    usePointStyle: true,
+                    fontSize: 12,
+                    padding: 30,
+                    boxWidth: 15
+                }
+            },
+            scale: {
+                ticks: {
+                    beginAtZero: true,
+                },
+                pointLabels: {
+                    fontSize: 12
+                },
+                grid: {
+                    color: "black"
+                },
+                angleLines: {
+                    color: "black"
+                },
+            }
+        }
+    }'>
+</div>
+<br><br>
+@php $i = 1 @endphp
+<table class="rtable table-info">
+    <tr>
+    <th>Sigla</th>
+    <th>Criterios</th>
+    <th>Puntaje Obtenido</th>
+    </tr>
+    @foreach ($answers as $answer => $value)
+        @if ($value['codigo_grupo_item_eval'] == 60)
+            <tr>
+                <td class = "center"> @php echo "C" . $i++ @endphp </td>
+                <td> @php echo $value['nombre_grup_opc_eval_pregunta'] @endphp </td>
+                <td class = "center"> @php echo $value['respuesta'] @endphp </td>
+            </tr>
+        @endif
+    @endforeach
+</table>
 
-			.global td {
-				padding: 3px 5px;
-			}
+<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
 
-			.global th {
-				padding-bottom: 5px;
-				text-align: left;
-			}
+<table class="table-bgc-yellow" >
+    <thead>
+        <tr><th class="left" style="color:white">INNOVACIÓN COLABORATIVA</th></tr>
+    </thead>
+</table>>
+</div>
+<br>
+<div style="text-align: center;" class="inner-panel-program-review">
+    <img height="300" src='https://quickchart.io/chart?c={
+        type: "radar",
+        data: {
+            labels: ["C1", "C2", "C3", "C4"],
+            datasets: [{
+                label: "Puntaje (Sigla)",
+                data: [
+                    {{ $answers[26]['puntaje'] }},
+                    {{ $answers[27]['puntaje'] }},
+                    {{ $answers[28]['puntaje'] }},
+                    {{ $answers[29]['puntaje'] }},
 
-			.title{
-				font-size: 12px;
-				font-weight: bold;
-				text-align: center;
-			}
 
-			.company {
-				font-size: 16px;
-				font-weight: bold;
-				text-align: center;
-			}
+                ],
+                backgroundColor: "rgba(255, 205, 63, 0.38)",
+                borderColor: "rgb(255, 205, 63)",
+                pointBackgroundColor: "rgb(255, 205, 63)",
+                pointBorderColor: "rgb(255, 205, 63)",
+                pointHoverBackgroundColor: "black",
+                pointHoverBorderColor: "black",
+                borderWidth: 2,
+                pointRadius: 5
+            },]
+        },
+        options: {
+            legend: {
+                position: "top",
+                labels: {
+                    usePointStyle: true,
+                    fontSize: 12,
+                    padding: 30,
+                    boxWidth: 15
+                }
+            },
+            scale: {
+                ticks: {
+                    beginAtZero: true,
+                },
+                pointLabels: {
+                    fontSize: 12
+                },
+                grid: {
+                    color: "black"
+                },
+                angleLines: {
+                    color: "black"
+                },
+            }
+        }
+    }'>
+</div>
+<br><br>
+@php $i = 1 @endphp
+<table class="rtable table-info">
+    <tr>
+    <th>Sigla</th>
+    <th>Criterios</th>
+    <th>Puntaje Obtenido</th>
+    </tr>
+    @foreach ($answers as $answer => $value)
+        @if ($value['codigo_grupo_item_eval'] == 61)
+            <tr>
+                <td class = "center"> @php echo "C" . $i++ @endphp </td>
+                <td> @php echo $value['nombre_grup_opc_eval_pregunta'] @endphp </td>
+                <td class = "center"> @php echo $value['respuesta'] @endphp </td>
+            </tr>
+        @endif
+    @endforeach
+</table>
+<br><br><br>
 
-			.subtitle {
-				font-size: 13px;
-				font-weight: bold;
-				text-align: left;
-				color: #2b4c7c;
-				text-decoration: underline;
-			}
-
-			.upper-roman-list {
-				list-style-type: upper-roman;
-			}
-
-			.disc-style-list {
-				list-style-type: disc;
-			}
-
-			.currency {
-				text-align: right;
-			}
-
-			.bold {
-				font-weight: bold;
-			}
-
-			.width-100 {
-				width: 100%;
-			}
-
-			.size-6 {
-				font-size: 6;
-			}
-
-			.size-7 {
-				font-size: 7;
-			}
-
-			.size-8 {
-				font-size: 8;
-			}
-
-      .size-12 {
-        font-size: 12;
-      }
-
-			.border-left {
-				border-left: 1px solid black;
-				padding-left: 2px;
-			}
-
-			.border-right {
-				border-right: 1px solid black;
-				padding-left: 2px;
-			}
-
-			.border-top {
-				border-top: 1px solid black;
-				padding-top: 2px;
-			}
-
-			.height-40 {
-				height: 40px;
-			}
-
-			.height-19 {
-				height: 19px;
-			}
-
-			.margin-top-60 {
-				margin-top: 60px;
-			}
-
-			.margin-bottom-60 {
-				margin-bottom: 60px;
-			}
-
-			.rtable {
-				width: 100%;
-			}
-
-			.rtable th {
-				border: 1px solid black;
-				padding-left: 2px;
-			}
-
-			.rtable td, th {
-				height: 19px;
-			}
-
-			.rtable tr:nth-child(even) {
-				background-color: #f2f2f2
-			}
-
-			.brtable {
-				width: 100%;
-			    border-collapse: collapse;
-			}
-
-			.brtable th {
-				border: 1px solid black;
-				padding-left: 2px;
-			}
-
-			.brtable td {
-				border: 1px solid black;
-				padding-left: 2px;
-			}
-
-			.htable {
-				width: 100%;
-			}
-
-			.htable th {
-				text-align: center;
-				border: 1px solid black;
-				padding-left: 2px;
-			}
-
-			.ntable {
-				width: 100%;
-			}
-
-			.ntable td, th {
-				text-align: left;
-			}
-
-			.img-user{
-				width: 100%
-			}
-
-			.content-info {
-				padding: 0 0 0 27px;
-			}
-
-			.table-info {
-				padding: 20px 0 15px 27px;
-			}
-
-			.table-bgc-blue {
-				background-color: #27a7dd;
-				border: 1px solid black;
-				padding: 5px 0 2px 3px;
-				width: 100%;
-				margin-left: 28px;
-			}
-
-			.table-bgc-red {
-				background-color: #ce2d2d;
-				border: 1px solid black;
-				padding: 5px 0 2px 3px;
-				width: 100%;
-				margin-left: 28px;
-			}
-
-			.table-bgc-green {
-				background-color: #92B845;
-				border: 1px solid black;
-				padding: 5px 0 2px 3px;
-				width: 100%;
-				margin-left: 28px;
-			}
-
-			.table-bgc-yellow {
-				background-color: #FFCD3F;
-				border: 1px solid black;
-				padding: 5px 0 2px 3px;
-				width: 100%;
-				margin-left: 28px;
-			}
-
-			.table-bgc-gray {
-				background-color: #6D7791;
-				border: 1px solid black;
-				padding: 5px 0 2px 3px;
-				width: 100%;
-				margin-left: 28px;
-			}
-
-			.page_break {
-				page-break-before: always;
-			}
-
-			.link {
-				text-decoration: underline;
-				color: #0000EE;
-			}
-
-			.underlined {
-				text-decoration: underline;
-			}
-		</style>
-	</head>
-	<body>
-		@if(isset($type) && $type == 'PDF')
-			<table class="global">
-				<thead>
-					<tr>
-						<td class="center">
-						@if(isset($header))
-							<img src="{{ $header }}">
-						@else
-							<img src="{{ $institution_logo }}">
-						@endif
-						</td>
-					</tr>
-				</thead>
-			</table>
-		@endif
-
-		@if(isset($title) && trim($title) != '')
-			<h2 class="center">{{ mb_strtoupper($title) }}</h2>
-		@endif
-
-		@yield('content')
-	</body>
-</html>
+<table class="table-bgc-gray" >
+    <thead>
+        <tr><th class="left" style="color:white">CATEGORÍA DE INNOVACIÓN DE LA EMPRESA / ORGANIZACIÓN</th></tr>
+    </thead>
+</table>
+<br>
+<div style="text-align: justify">
+    <p style="margin-left: 28px">
+        {{ $answers[30]['respuesta'] }}
+    </p>
+</div>
