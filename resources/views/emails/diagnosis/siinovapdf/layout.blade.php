@@ -56,6 +56,10 @@
 				margin-top: 25px;
 				text-align: center;
 			}
+			h6 {
+				font-family: Arial, Helvetica, sans-serif;
+				font-size: 12px;
+			}
 		</style>
 	</head>
 
