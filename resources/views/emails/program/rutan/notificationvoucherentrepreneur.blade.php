@@ -60,10 +60,9 @@
 	  </table>
 
 	<p style="text-align:justify">
-		Respecto al beneficio XXnombre del potencializadorXX, un profesional de Ruta N te contactará para hacer la asignación y entrega
-		correspondiente. En cuanto al/a los servicio(s) especializado(s) XXCódigo y Nombre de cada servicioXXX, cuentas con un plazo
-		de hasta 3 días hábiles contados desde la recepción de esta comunicación, para realizar la selección del proveedor de tu
-		preferencia a través de la plataforma marketplace en el siguiente enlace:
+		Ten en cuenta que tienes un plazo de hasta 3 días hábiles contados desde la recepción de esta comunicación,
+		para realizar la selección del proveedor de tu preferencia a través de a la plataforma Marketplace conforme
+		los productos/servicios habilitados en el siguiente enlace:
 		<a href="https://appcvs.rutan.co/marketplace" target="_blank">Marketplace</a>
 	</p>
 	<p style="text-align:justify">
