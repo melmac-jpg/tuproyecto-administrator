@@ -97,7 +97,7 @@ class RespuestaController extends Controller
 	 * @param  \GuzzleHttp\Client  $client
      */
 	public function exportar($id)
-	{dd($id);
+	{
 		// Decrypt src-params
 		list($usuario_encuesta) = TuProyecto::decryptSrcParams($id);
 		if(!$usuario_encuesta || !is_numeric($usuario_encuesta)) {
