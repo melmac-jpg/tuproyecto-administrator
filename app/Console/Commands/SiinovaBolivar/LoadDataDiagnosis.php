@@ -194,21 +194,21 @@ class LoadDataDiagnosis extends Command
                         $answers = $this->getScoring($id_answer_evaluation);
 
                         //Espera durante 1 segundos con el fin de no saturar las consultas.
-                        sleep(1);
+                        sleep(0.5);
                         //Consulta respuestas de la convocatoria inicial datos básicos 287.
                         $answers_survey_init = $this->getAnswerSurvey(ID_SURVEY_INIT, $codigo_usuario_entidad);
-                        sleep(1);
+                        sleep(0.5);
                         //C0nsulta respuestas de la evaluación 30 diagnóstico bolivar que se cargó en esta rutina.
                         $answers_evaluation_ini = $this->getAnswerEvaluation($registers[0]['codigo_registro_fase_usuario']);
-                        sleep(1);
+                        sleep(0.5);
                         //COnsulta respuestas de la convocatoria 652 diagnóstico bolivar que se cargó en esta rutina..
                         $data_answers_announcement = $this->getAnswerAnnouncement($data_for_evaluation_phase->id_user_survey);
-                        sleep(1);
+                        sleep(0.5);
 
                         //Preparando los datos que contendrá el pdf.
                         $data_pdf = [];
-                        $data_pdf['title'] = "Diagnóstico De Radar";
-                        $data_pdf['answers'] = $answers;
+                        // $data_pdf['title'] = "Diagnóstico De Radar";
+                        $data_pdf['_answers_eval'] = $answers;
                         $data_pdf['institution_logo'] = $this->getInstituionLogo(ID_INSTITUTION);
                         $data_pdf['name_entity'] = $user_entity->nombre_usuario;
                         $data_pdf['nit'] = $user_entity->identificacion_usuario;
