@@ -113,14 +113,16 @@ class LoadDataDiagnosis extends Command
                 DB::beginTransaction();
                 try {
                         $codigo_usuario_entidad = $registers[0]['codigo_usuario'];
-                        $user = $this->getUser($codigo_usuario_entidad);
+                        //Consulta datos del usuario (entidad).
+                        $user_entity = $this->getUserEntity($codigo_usuario_entidad);
 
-                        //validate responses convocatory for register
+                        //Valida respuestas de la convocatoria 652 diagnóstico bolivar.
                         $inscription = $this->validateResponsesOfConvocatory($resul);
 
+                        //Valida si cumple con la estructura de los datos.
                         if ($inscription[0]) {
 
-                            //upload of convocatory responses
+                            //Carga respuestas de la convocatoria 652 diagnóstico bolivar.
                             $data_for_inscription = new \stdClass();
                             $data_for_inscription->codigo_usuario = $codigo_usuario_entidad;
                             $data_for_inscription->email_evaluator = EMAIL_EVALUATOR;
@@ -131,6 +133,7 @@ class LoadDataDiagnosis extends Command
                             $data_for_inscription->has_evaluation = true;
                             $data_for_inscription->answers_form_convocatory = $inscription[1];
 
+                            //Valida si se realizará una evaluación relacionada a la fase de la convocatoria.
                             if($data_for_inscription->has_evaluation) {
                                 $data_for_evaluation_phase = CargaEncuesta::store($data_for_inscription);
                             }else {
@@ -145,14 +148,15 @@ class LoadDataDiagnosis extends Command
                             $log['diagnostico'] = 'No ha realizado el diagnóstico, revisar respuestas';
                         }
 
-                        //validate responses of evaluation
+                        //Valida respuestas de la evaluación 30 diagnóstico bolivar.
                         $evaluation = $this->validateResponsesEvaluation($resul);
 
+                        //Valida si cumple con la estructura de los datos.
                         if ($evaluation[0]) {
 
-                            $user_evaluator = $this->getEmailUsuario(EMAIL_EVALUATOR);
+                            $user_evaluator = $this->getUserEvaluator(EMAIL_EVALUATOR);
 
-                            //upload of convocatory responses
+                            //Carga respuestas de la evaluación 30 diagnóstico bolivar.
                             $data_for_evaluation = new \stdClass();
                             $data_for_evaluation->codigo_asignacion_jurado = $data_for_evaluation_phase->id_assignment_jury;
                             $data_for_evaluation->id_user_evaluator = $user_evaluator->codigo_usuario;
@@ -171,11 +175,14 @@ class LoadDataDiagnosis extends Command
                             $log['evaluacion'] = 'No se efectua la evaluación';
                         }
 
-                        // Send notification to new user
+                        //Consulta datos del usuario (persona).
+                        $user_person = $this->getUserPerson($user_entity->codigo_usuario);
+
+                        //Envía notificación cambio de contraseña al usuario (persona) registrado.
                         $data = [];
                         $data['_inst'] = ID_INSTITUTION;
-                        $data['_to'] = $user->correo_electronico;
-                        $data['_to_name'] = $this->getNameUser($user->codigo_usuario);
+                        $data['_to'] = $user_person->correo_electronico;
+                        $data['_to_name'] = $user_person->full_name;
                         $data['_subject'] = 'REGISTRO USUARIO';
                         $data['_template'] = 'emails.user.restorepassword';
                         $data['_change_password']  = '/password/email';
@@ -183,35 +190,36 @@ class LoadDataDiagnosis extends Command
 
                         DB::commit();
 
-                        $answers =$this->getScoring($id_answer_evaluation);
+                        //Consulta los puntajes de la evaluación 30 diagnóstico bolivar.
+                        $answers = $this->getScoring($id_answer_evaluation);
 
-                        //Espera durante 2 segundos con el fin de no saturar las consultas.
-                        sleep(2);
-
+                        //Espera durante 1 segundos con el fin de no saturar las consultas.
+                        sleep(1);
+                        //Consulta respuestas de la convocatoria inicial datos básicos 287.
                         $answers_survey_init = $this->getAnswerSurvey(ID_SURVEY_INIT, $codigo_usuario_entidad);
-
-                        sleep(2);
-
+                        sleep(1);
+                        //C0nsulta respuestas de la evaluación 30 diagnóstico bolivar que se cargó en esta rutina.
                         $answers_evaluation_ini = $this->getAnswerEvaluation($registers[0]['codigo_registro_fase_usuario']);
-
-                        sleep(2);
-
+                        sleep(1);
+                        //COnsulta respuestas de la convocatoria 652 diagnóstico bolivar que se cargó en esta rutina..
                         $data_answers_announcement = $this->getAnswerAnnouncement($data_for_evaluation_phase->id_user_survey);
+                        sleep(1);
 
+                        //Preparando los datos que contendrá el pdf.
                         $data_pdf = [];
                         $data_pdf['title'] = "Diagnóstico De Radar";
                         $data_pdf['answers'] = $answers;
                         $data_pdf['institution_logo'] = $this->getInstituionLogo(ID_INSTITUTION);
-                        $data_pdf['name_entity'] = $user->nombre_usuario;
-                        $data_pdf['nit'] = $user->identificacion_usuario;
+                        $data_pdf['name_entity'] = $user_entity->nombre_usuario;
+                        $data_pdf['nit'] = $user_entity->identificacion_usuario;
                         $data_pdf['name_contact'] = $answers_survey_init[6319];
                         $data_pdf['address'] = $answers_survey_init[6320];
                         $data_pdf['phone'] = $answers_survey_init[6321];
                         $data_pdf['municipality'] = $answers_survey_init[6324]['municipio'];
                         $data_pdf['province'] = $answers_survey_init[6324]['departamento'];
-                        $data_pdf['email_contact'] = $user->correo_electronico;
+                        $data_pdf['email_contact'] = $user_person->correo_electronico;
                         $data_pdf['economic_sector'] = $answers_evaluation_ini[266];
-                        $data_pdf['web_page'] = $user->pagina_web_usuario ? $user->pagina_web_usuario : 'No';
+                        $data_pdf['web_page'] = $user_entity->pagina_web_usuario ? $user_entity->pagina_web_usuario : 'No';
                         $data_pdf['title'] = $data_answers_announcement['title'];
                         $data_pdf['survey'] = $data_answers_announcement['survey'];
                         $data_pdf['levels'] = $data_answers_announcement['levels'];
@@ -224,9 +232,10 @@ class LoadDataDiagnosis extends Command
                         $data_pdf['subquestions'] = $data_answers_announcement['subquestions'];
                         $data_pdf['groupings'] = $data_answers_announcement['groupings'];
 
-                        // Prepara pdf
+                        //Prepara pdf
                         $pdf = App::make('dompdf.wrapper');
 
+                        //Valida si la consulta de la evalaución 30 diagnóstico bolivar tiene registros.
                         if ( !is_bool($answers) ) {
                             $pdf->loadHTML(view('emails.diagnosis.siinovapdf.layout', $data_pdf));
 
@@ -236,7 +245,7 @@ class LoadDataDiagnosis extends Command
                                 $s3->createBucket(['Bucket' => $bucket]);
                             }
 
-                            $file_name = sprintf('%s_%s_%s.pdf', 'diagnostico', $user->codigo_usuario.'_', ID_INSTITUTION);
+                            $file_name = sprintf('%s_%s_%s.pdf', 'diagnostico', $user_person->codigo_usuario.'_', ID_INSTITUTION);
                             $key = sprintf('%s/%s/%s/%s', 'documents', 'diagnosticos', 'siinova', $file_name);
 
                             $result = $s3->putObject([
@@ -248,11 +257,11 @@ class LoadDataDiagnosis extends Command
 
                             $url_pdf = $result['ObjectURL'];
 
-                            // Send notification and attach pdf
+                            //Envía correo con diagnóstico adjunto .pdf .
                             $data = [];
                             $data['_inst']     = ID_INSTITUTION;
-                            $data['_to']       = $user->correo_electronico;
-                            $data['_to_name']  = $this->getNameUser($user->codigo_usuario);
+                            $data['_to']       = $user_person->correo_electronico;
+                            $data['_to_name']  = $user_person->full_name;
                             $data['_subject']  = 'REPORTE DIAGNÓSTICO';
                             $data['_template'] = 'emails.user.diagnosis';
                             $data['_fileurl'] = $url_pdf;
@@ -274,7 +283,7 @@ class LoadDataDiagnosis extends Command
                     }
 
                 $history[] = [
-                    'correo'          => $user->correo_electronico,
+                    'correo'          => $user_person->correo_electronico,
                     'postulacion'     => $log['postulacion'],
                     'diagnostico'     => $log['diagnostico'],
                     'evaluacion'      => $log['evaluacion'],
@@ -323,7 +332,7 @@ class LoadDataDiagnosis extends Command
             // Get url
             $fileurl = AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
 
-            // Send notification
+            //Envía notificación a los administradores de bolivar con copia a tuproyecto.
             $data = [];
             $data['_inst'] = ID_INSTITUTION;
             $data['_to'] = 'monica.carrillo@ocaribe.email';
@@ -336,7 +345,7 @@ class LoadDataDiagnosis extends Command
             SendEmail::notification($data);
 
         });
-        \Log::info("Finalizo");
+        Log::info("Finalizo");
     }
     /**
      * Valida las respuestas adjuntas en .xslx de la convocatoria.
@@ -1005,7 +1014,7 @@ class LoadDataDiagnosis extends Command
         return null;
     }
     /**
-     * Obtiene la id concatenada a las opciones de respuesta ajuntas en .xlsx
+     * Obtiene la id concatenada a las opciones de respuesta ajuntas en .xlsx .
      * @access private
      * @param string $str_id
      * @return array|null $str_id|null
@@ -1025,24 +1034,19 @@ class LoadDataDiagnosis extends Command
      * @param string $email
      * @return object $user
      */
-    private static function getEmailUsuario($email) {
+    private static function getUserEvaluator($email) {
         return Usuario::where('correo_electronico', '=',  trim($email))->first();
     }
     /**
-     * Obtiene datos del usuario (entidad)
+     * Obtiene datos del usuario (entidad).
      * @access private
      * @param int $id_entity
      * @return object $user
      */
-    private function getUser(int $id_entity)
+    private function getUserEntity(int $id_entity)
     {
-        $query_entity = Entidad::query();
-        $query_entity->select('seg_codigo_usuario');
-        $query_entity->where('codigo_usuario', $id_entity);
-        $id_user = $query_entity->first();
-
         $query = Usuario::query();
-        $query->where('usuario.codigo_usuario', '=', $id_user['seg_codigo_usuario']);
+        $query->where('usuario.codigo_usuario', '=', $id_entity);
         $user = $query->first();
 
         return $user;
@@ -1089,21 +1093,31 @@ class LoadDataDiagnosis extends Command
         return $data->logo_institucion;
 	}
     /**
-     * Obtiene nombre del usuario (persona).
+     * Obtiene datos del usuario (persona).
      * @access private
-     * @param int $id_user
-     * @return array $user_name
+     * @param int $id_entity
+     * @return object $user_person
      */
-    private function getNameUser(int $id_user) {
-        $query = Usuario::select(DB::raw("CONCAT(usuario.nombre_usuario, ' ', persona.primer_apellido_persona, ' ', persona.segundo_apellido_persona) AS full_name"));
-        $query->join('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
-        $query->where('usuario.codigo_usuario', '=', $id_user);
-        $user_name = $query->first();
+    private function getUserPerson(int $id_entity) {
 
-        return $user_name['full_name'];
+        $query = Entidad::query();
+        $query->select('seg_codigo_usuario');
+        $query->where('codigo_usuario', $id_entity);
+        $id_user = $query->first();
+
+        $query = Usuario::select(
+            DB::raw("CONCAT(usuario.nombre_usuario, ' ', persona.primer_apellido_persona, ' ', persona.segundo_apellido_persona) AS full_name"),
+            'usuario.correo_electronico',
+            'usuario.codigo_usuario');
+        $query->join('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+        $query->where('usuario.codigo_usuario', '=', $id_user->seg_codigo_usuario);
+
+        $user_person = $query->first();
+
+        return $user_person;
     }
     /**
-     * Obtiene respuestas de la encuesta datos básicos 287
+     * Obtiene respuestas de la encuesta datos básicos 287.
      * @access private
      * @param int $id_survey (287)
      * @param int $id_user
@@ -1146,7 +1160,7 @@ class LoadDataDiagnosis extends Command
         return $basic_data;
     }
     /**
-     * Obtiene textos de respuesta encuesta datos básicos 287
+     * Obtiene textos de respuesta encuesta datos básicos 287.
      * @access private
      * @param int $id_code
      * @return array $text
@@ -1205,7 +1219,7 @@ class LoadDataDiagnosis extends Command
             abort(404);
         }
 
-        // Answers
+        //Respuestas de la encuesta.
         $query = RespuestaEncuesta::query();
         $query->select('respuesta_encuesta.*', 'opcion_encuesta.texto_opcion_encuesta','opcion_encuesta.puntaje_opcion_encuesta', 'opc_x.tipo_campo_opcion', 'opcion_encuesta.tipo_campo_opcion as tipo_campo_opcion_y', 'pregunta_encuesta.codigo_pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta');
         $query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
@@ -1214,7 +1228,6 @@ class LoadDataDiagnosis extends Command
         $query->where('respuesta_encuesta.codigo_usuario_encuesta', $user_survey->codigo_usuario_encuesta);
         $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
         $ar_answers = $query->get();
-        //$arAnswers = $query->get();
 
         //Preparar respuestas de la encuesta.
         $answers = [];
@@ -1236,12 +1249,10 @@ class LoadDataDiagnosis extends Command
                     $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
 
                     if($answer->tipo_campo_opcion == TipoCampoPregunta::getTypeQuestion('select') || $answer->tipo_campo_opcion_y == TipoCampoPregunta::getTypeQuestion('select')) {
-                    $item = ItemOpcionEncuesta::select('nombre_item_opcion_encuesta')->where('codigo_item_opcion_encuesta', (int)$answer->texto_respuesta_encuesta)->first();
-                    $answer->texto_respuesta_encuesta = $item instanceof ItemOpcionEncuesta ? $item->nombre_item_opcion_encuesta : null;
-
-                    $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+                        $item = ItemOpcionEncuesta::select('nombre_item_opcion_encuesta')->where('codigo_item_opcion_encuesta', (int)$answer->texto_respuesta_encuesta)->first();
+                        $answer->texto_respuesta_encuesta = $item instanceof ItemOpcionEncuesta ? $item->nombre_item_opcion_encuesta : null;
+                        $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
                     }
-
                 break;
             }
         }
