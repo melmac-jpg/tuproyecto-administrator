@@ -19,6 +19,7 @@ app || (app = {});
             'submit #form-bill': 'onStoreBill',
             'click .btn-approve': 'onApprove',
             'click .btn-refused': 'onRefused',
+            'submit #form-entregables': 'onDeliverables',
         },
 
         /**
@@ -376,6 +377,68 @@ app || (app = {});
                 }
                 this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado'), state_agreement: this.deliverablesModel.get('state_agreement'), codigo_compra_encrypt: this.deliverablesModel.get('codigo_compra_encrypt'), codigo_acuerdo_compra: this.deliverablesModel.get('codigo_acuerdo_compra')} ) );
             }
+        },
+
+        /**
+        * guarda aceptacion entregables
+        * por parte de admin
+        */
+        onDeliverables: function (e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target);
+
+            _this = this;
+            
+            console.log(data, Array.isArray(data.entregables));
+
+            if (!Array.isArray(data.entregables)) {
+                data.entregables = new Array(data.entregables);
+            }
+
+            console.log(data);
+
+            // this.loadSpinner();
+
+            $.ajax({
+                url: document.url + Route.route('marketplace.transacciones.entregable.updatedeliverables'),
+                type: 'POST',
+                data: data,
+            })
+            .success (function (response, textStatus, jqXHR ) {
+                const text = response.success ? response.message : response.errors;
+                const type = response.success ? 'success' : 'alert';
+
+                // e.target.reset();
+
+                // window.Misc.removeSpinner({
+                //     'wrap': _this.$el,
+                //     'direct': true
+                // });
+
+                var config = {
+                    'text': text,
+                    'type': type
+                };
+
+                _.extend( _this.configAlert, config );
+
+                window.Misc.showAlertBox( _this.configAlert );
+
+            })
+            .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+
+                const text = 'Contacte con el administrador';
+                const type = 'alert';
+
+                var config = {
+                    'text': text,
+                    'type': type
+                };
+
+                _.extend( _this.configAlert, config );
+
+                window.Misc.showAlertBox( _this.configAlert );
+            });
         }
    });
 

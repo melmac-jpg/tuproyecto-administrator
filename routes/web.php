@@ -288,6 +288,7 @@ Route::group(['middleware' => 'auth'], function()
 				Route::resource('usuario', 'UsuarioAcuerdoController', ['only' => ['index', 'store', 'destroy']]);
 				Route::resource('empresario', 'UsuarioEmpresarioController', ['only' => ['index', 'store', 'update', 'destroy']]);
 			});
+			Route::post('entregable/updatedeliverables', 'EntregableAcuerdoController@updateDeliverables');
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
 			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'update']]);
 			Route::resource('evaluacion', 'EvaluacionCompraController', ['only' => ['index', 'update', 'show', 'destroy']]);

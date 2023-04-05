@@ -208,4 +208,68 @@ class EntregableAcuerdoController extends Controller
 			return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 		}
     }
+
+    
+	/**
+	 * Update the specified resource in storage.
+	 * aprobar entregables, Rutan
+	 * @param  \Illuminate\Http\Request  $request
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function updateDeliverables(Request $request)
+    {
+        if ($request->ajax()) {
+            DB::beginTransaction();
+            try {
+                /**
+                 * cambiamos el estado del entregable para indiar que fue aprobado
+                 */
+                if (isset($request->entregables)) {
+
+                    foreach ($request->entregables as $entregable) {
+
+                        $acuerdo_entregable = EntregableAcuerdo::find($entregable);
+                        $acuerdo_entregable->codigo_estado =  Estado::getState('confirmed');
+                        $acuerdo_entregable->save();
+                    }
+                }
+
+
+                //permite llevar fecha creacion entregable, aceptación/aprobacion entregables
+			    $purchaseAgreement = AcuerdoCompra::find($request->codigo_acuerdo_compra);
+                if (!$purchaseAgreement instanceof AcuerdoCompra) {
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'El código del entregable no se encuentra']);
+
+                }
+
+                $purchaseAgreement->codigo_estado = Estado::getState('confirmed');
+                $purchaseAgreement->fecha_acuerdo_aprobacion_compra = date('Y-m-d');
+                $purchaseAgreement->seg_codigo_usuario = \Auth::user()->codigo_usuario;
+                $purchaseAgreement->save();
+                
+                $message = 'Entregables aprobados correctamente';
+
+                // Send mail to mentor
+                // $data['_subject'] = 'Aprobación de entregables';
+                // $data['_url_action'] = sprintf("/%s/%s", 'marketplace/compras/acuerdo', $id);
+                // $data['_to'] = $purchaseAgreement->correo_vendedor;
+                // $data['to_copy'] = $purchaseAgreement->correo_comprador;
+                // $data['comment'] = trans('program.mail.body.agreement.confirm', ['institution' => session('institution')->nombre_institucion]);
+                // $data['_attach'] = [$fileurl => $filename];
+                // SendEmail::notification($data);
+
+                // Commit Transaction
+                DB::commit();
+                return response()->json(['success' => true, 'message' => $message, 'codigo_estado' => $purchaseAgreement->codigo_estado]);
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+        }
+        abort(404);
+    }
+  
 }
