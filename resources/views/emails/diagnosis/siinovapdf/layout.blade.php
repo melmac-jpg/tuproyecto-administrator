@@ -137,7 +137,7 @@
 
 	<body>
 		<header>
-			<img src="https://lh6.googleusercontent.com/-sS39Uwo7dkk7ZquDKH_GMnwhEWVu1BFj9cN435oPTMAJr4j72SlvkznNr2k61FMe2fLJtPrL5nhkwwZDbKA-KUvaUSMWXuwP3cWNHNYEgXK2EDnnplR58kgIbZLl7X9FrnEQDmhZuw1XUsYD-KcX3c"
+			<img src="https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/Files/IMAGENESTP/bolivar.png"
 				alt="Encabezado"  width="600px" height="50px">
 		</header>
 		<footer>
