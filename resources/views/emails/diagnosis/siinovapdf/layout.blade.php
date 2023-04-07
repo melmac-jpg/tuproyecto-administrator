@@ -26,6 +26,8 @@
 				height: 50px;
 
 				/** Extra personal styles **/
+				font-family: Arial, Helvetica, sans-serif;
+				font-size: 9px;
 				background-color: #ffffff;
 				color: black;
 				text-align: right;
@@ -93,11 +95,42 @@
 			}
 			.sub-title {
 				text-align: center;
-				border: 1px solid rgb(184, 178, 178);
+				/*border: 1px solid rgb(184, 178, 178);*/
 			}
 			.scoring-1 {
-				height: 180;
-				margin: 0px 0px 0px 100px;
+				margin: 0;
+				padding: 0;
+				height: 230px;
+				width: 320px;
+				box-sizing: border-box;
+				text-align: center;
+			}
+			.id-table {
+				background: white;
+				text-align: center;
+			}
+			.description-table {
+				background: white;
+			}
+			.scoring-table {
+				text-align: center;
+			}
+			.container {
+				display: flex;
+				justify-content: center;
+				margin-top: 100px;
+				border: 1px solid rgb(184, 178, 178);
+			}
+			.item {
+				margin: 0;
+				padding: 0;
+				text-align: center;
+				/*align-self: center;*/
+				box-sizing: border-box;
+			}
+			.average-sc-1 {
+				background: white;
+				text-align: center;
 			}
 		</style>
 	</head>
@@ -128,14 +161,58 @@
 				</tr>
 			</table>
 
-			@include('emails.diagnosis.siinovapdf.datosbasicos')
-			@include('emails.diagnosis.siinovapdf.componenteproductivo')
-
-			@for ($i = 0; $i <= 35; $i++)
-				<br>
-			@endfor
-
-			@include('emails.diagnosis.siinovapdf.scoring', ['answers_eval' => $_answers_eval])
+			<div>
+				@include('emails.diagnosis.siinovapdf.datosbasicos')
+			</div>
+			<div>
+				@include('emails.diagnosis.siinovapdf.componenteproductivo')
+			</div>
+			<div class="container">
+				@include('emails.diagnosis.siinovapdf.scoring-1', ['answers_eval' => $_answers_eval])
+			</div>
+			<br>
+			<br>
+			<div>
+				@php $i = 1 @endphp
+				<table>
+					<thead>
+						<tr class="bg-blue">
+							<th>Sigla</th>
+							<th>Criterios</th>
+							<th>Puntaje Obtenido</th>
+						</tr>
+					</thead>
+					<tbody>
+						@php
+							$var = 0;
+						@endphp
+						@foreach ($_answers_eval as $answer => $value)
+							@if ($value['codigo_grupo_item_eval'] == 58)
+								<tr>
+									<td class="id-table"> @php echo "C" . $i++ @endphp </td>
+									<td class="description-table"> @php echo $value['nombre_grup_opc_eval_pregunta'] @endphp </td>
+									<td class="scoring-table"> @php echo $value['respuesta'] @endphp </td>
+								</tr>
+								@php
+									$var = $var + $value['respuesta'];
+								@endphp
+							@endif
+						@endforeach
+						@php
+							$average = $var / 6;
+						@endphp
+					</tbody>
+					<tfoot>
+						<tr>
+							<th colspan="2" class="average-sc-1">Promedio</th>
+							<td class="scoring-table"> @php echo round($average,1); @endphp </td>
+						</tr>
+					</tfoot>
+				</table>
+			</div>
+			<div>
+				@include('emails.diagnosis.siinovapdf.scoring-1', ['answers_eval' => $_answers_eval])
+			</div>
 		</main>
 	</body>
 </html>
