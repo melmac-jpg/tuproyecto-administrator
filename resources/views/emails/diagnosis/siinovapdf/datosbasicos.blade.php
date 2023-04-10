@@ -24,10 +24,10 @@
         <th>Nombre de contacto</th>
         <td> {{ $name_contact }} </td>
     </tr>
-    <tr>
+{{--      <tr>
         <th>Cargo del contacto</th>
         <td>  </td>
-    </tr>
+    </tr>  --}}
     <tr>
         <th>Teléfono</th>
         <td> {{ $phone }} </td>
@@ -36,14 +36,14 @@
         <th>Correo eléctronico</th>
         <td> {{ $email_contact }} </td>
     </tr>
-    <tr>
+{{--      <tr>
         <th>Tiempo de constitución</th>
         <td>  </td>
     </tr>
     <tr>
         <th>Número de empleados</th>
         <td>  </td>
-    </tr>
+    </tr>  --}}
     <tr>
         <th>Página web</th>
         <td> {{ $web_page }} </td>
