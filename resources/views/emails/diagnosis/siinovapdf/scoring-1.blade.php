@@ -51,6 +51,6 @@
                 }
             }
         }'
-        alt="scoring_innovacion">
+    alt="scoring_innovacion">
 </div>
 
