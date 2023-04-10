@@ -87,10 +87,22 @@
 			}
 			.content-info {
 				padding: 0 5px 0 27px;
-				position: relative;
+				/*position: relative;*/
 			}
 			.bg-blue {
 				background: rgb(39, 167, 221);
+				color: white;
+			}
+			.bg-red {
+				background: rgb(209, 48, 47);
+				color: white;
+			}
+			.bg-green {
+				background: rgb(146, 184, 69);
+				color: white;
+			}
+			.bg-yellow {
+				background: rgb(255, 205, 63);
 				color: white;
 			}
 			.sub-title {
@@ -105,6 +117,30 @@
 				box-sizing: border-box;
 				text-align: center;
 			}
+			.scoring-2 {
+				margin: 0;
+				padding: 0;
+				height: 230px;
+				width: 320px;
+				box-sizing: border-box;
+				text-align: center;
+			}
+			.scoring-3 {
+				margin: 0;
+				padding: 0;
+				height: 230px;
+				width: 320px;
+				box-sizing: border-box;
+				text-align: center;
+			}
+			.scoring-4 {
+				margin: 0;
+				padding: 0;
+				height: 220px;
+				width: 320px;
+				box-sizing: border-box;
+				text-align: center;
+			}
 			.id-table {
 				background: white;
 				text-align: center;
@@ -115,10 +151,16 @@
 			.scoring-table {
 				text-align: center;
 			}
-			.container {
+			.container-product {
 				display: flex;
 				justify-content: center;
-				margin-top: 100px;
+				margin-top: 200px;
+				border: 1px solid rgb(184, 178, 178);
+			}
+			.container-service {
+				display: flex;
+				justify-content: center;
+				margin-top: 600px;
 				border: 1px solid rgb(184, 178, 178);
 			}
 			.item {
@@ -128,9 +170,19 @@
 				/*align-self: center;*/
 				box-sizing: border-box;
 			}
-			.average-sc-1 {
+			.average {
 				background: white;
 				text-align: center;
+			}
+			.average-total {
+				background: rgb(99, 111, 161);
+				color: white;
+			}
+			.margin-top-product {
+				margin-top: 200px
+			}
+			.margin-top-service {
+				margin-top: 500px
 			}
 		</style>
 	</head>
@@ -149,8 +201,10 @@
 				CIENCIA, TECNOLOGÍA E INNOVACIÓN MEDIANTE EL FOMENTO A LA INNOVACIÓN Y EL DESARROLLO
 				TECNOLÓGICO DE LAS MIPYME DEL DEPARTAMENTO DE BOLÍVAR.
 			</h5>
+
 			<br>
-			<table>
+
+{{--  			<table>
 				<tr>
 					<th>Nombre del encuestador</th>
 					<td>Luz Angélica Saumeth</td>
@@ -159,7 +213,7 @@
 					<th>Fecha de diligenciamiento de la encuesta</th>
 					<td> @php echo (date("d-m-Y")) @endphp </td>
 				</tr>
-			</table>
+			</table>  --}}
 
 			<div>
 				@include('emails.diagnosis.siinovapdf.datosbasicos')
@@ -167,11 +221,11 @@
 			<div>
 				@include('emails.diagnosis.siinovapdf.componenteproductivo')
 			</div>
-			<div class="container">
+
+			{{--  Grafico de radar => INNOVACIÓN CONCEPTUAL Y FOCALIZADA  --}}
+			<div @if ($_type_scoring == true) class="container-product" @else class="container-service" @endif>
 				@include('emails.diagnosis.siinovapdf.scoring-1', ['answers_eval' => $_answers_eval])
 			</div>
-			<br>
-			<br>
 			<div>
 				@php $i = 1 @endphp
 				<table>
@@ -199,19 +253,179 @@
 							@endif
 						@endforeach
 						@php
-							$average = $var / 6;
+							$average_sco_1 = $var / 6;
 						@endphp
 					</tbody>
 					<tfoot>
 						<tr>
-							<th colspan="2" class="average-sc-1">Promedio</th>
-							<td class="scoring-table"> @php echo round($average,1); @endphp </td>
+							<th colspan="2" class="average">Promedio</th>
+							<td class="scoring-table"> @php echo round($average_sco_1,1); @endphp </td>
 						</tr>
 					</tfoot>
 				</table>
 			</div>
+
+			{{--  Grafico de radar => FOMENTO A LA INNOVACIÓN  --}}
 			<div>
-				@include('emails.diagnosis.siinovapdf.scoring-1', ['answers_eval' => $_answers_eval])
+				@include('emails.diagnosis.siinovapdf.scoring-2', ['answers_eval' => $_answers_eval])
+			</div>
+			<div>
+				@php $i = 1 @endphp
+				<table>
+					<thead>
+						<tr class="bg-red">
+							<th>Sigla</th>
+							<th>Criterios</th>
+							<th>Puntaje Obtenido</th>
+						</tr>
+					</thead>
+					<tbody>
+						@php
+							$var = 0;
+						@endphp
+						@foreach ($_answers_eval as $answer => $value)
+							@if ($value['codigo_grupo_item_eval'] == 59)
+								<tr>
+									<td class = "id-table"> @php echo "C" . $i++ @endphp </td>
+									<td class="description-table"> @php echo $value['nombre_grup_opc_eval_pregunta'] @endphp </td>
+									<td class = "scoring-table"> @php echo $value['respuesta'] @endphp </td>
+								</tr>
+								@php
+									$var = $var + $value['respuesta'];
+								@endphp
+							@endif
+						@endforeach
+						@php
+							$average_sco_2 = $var / 10;
+						@endphp
+					</tbody>
+					<tfoot>
+						<tr>
+							<th colspan="2" class="average">Promedio</th>
+							<td class="scoring-table"> @php echo round($average_sco_2,1); @endphp </td>
+						</tr>
+					</tfoot>
+				</table>
+			</div>
+
+			{{--  Grafico de radar => CONDICIÓN DE LA INNOVACIÓN  --}}
+			<div>
+				@include('emails.diagnosis.siinovapdf.scoring-3', ['answers_eval' => $_answers_eval])
+			</div>
+			<div>
+				@php $i = 1 @endphp
+				<table>
+					<thead>
+						<tr class="bg-green">
+							<th>Sigla</th>
+							<th>Criterios</th>
+							<th>Puntaje Obtenido</th>
+						</tr>
+					</thead>
+					<tbody>
+						@php
+							$var = 0;
+						@endphp
+						@foreach ($_answers_eval as $answer => $value)
+							@if ($value['codigo_grupo_item_eval'] == 60)
+								<tr>
+									<td class = "id-table"> @php echo "C" . $i++ @endphp </td>
+									<td class="description-table"> @php echo $value['nombre_grup_opc_eval_pregunta'] @endphp </td>
+									<td class ="scoring-table"> @php echo $value['respuesta'] @endphp </td>
+								</tr>
+								@php
+									$var = $var + $value['respuesta'];
+								@endphp
+							@endif
+						@endforeach
+						@php
+							$average_sco_3 = $var / 10;
+						@endphp
+					</tbody>
+					<tfoot>
+						<tr>
+							<th colspan="2" class="average">Promedio</th>
+							<td class="scoring-table"> @php echo round($average_sco_3,1); @endphp </td>
+						</tr>
+					</tfoot>
+				</table>
+			</div>
+
+			{{--  Grafico de radar => INNOVACIÓN COLABORATIVA  --}}
+			<div>
+				@include('emails.diagnosis.siinovapdf.scoring-4', ['answers_eval' => $_answers_eval])
+			</div>
+			<div>
+				@php $i = 1 @endphp
+				<table>
+					<thead>
+						<tr class="bg-yellow">
+							<th>Sigla</th>
+							<th>Criterios</th>
+							<th>Puntaje Obtenido</th>
+						</tr>
+					</thead>
+					<tbody>
+						@php
+							$var = 0;
+						@endphp
+						@foreach ($_answers_eval as $answer => $value)
+							@if ($value['codigo_grupo_item_eval'] == 61)
+								<tr>
+									<td class = "id-table"> @php echo "C" . $i++ @endphp </td>
+									<td class="description-table"> @php echo $value['nombre_grup_opc_eval_pregunta'] @endphp </td>
+									<td class ="scoring-table"> @php echo $value['respuesta'] @endphp </td>
+								</tr>
+								@php
+									$var = $var + $value['respuesta'];
+								@endphp
+							@endif
+						@endforeach
+						@php
+							$average_sco_4 = $var / 4;
+						@endphp
+					</tbody>
+					<tfoot>
+						<tr>
+							<th colspan="2" class="average">Promedio</th>
+							<td class="scoring-table"> @php echo round($average_sco_4,1); @endphp </td>
+						</tr>
+					</tfoot>
+				</table>
+			</div>
+
+			{{-- CATEGORÍA DE INNOVACIÓN DE LA EMPRESA / ORGANIZACIÓN  --}}
+			<div>
+				<h6 class="sub-title">CATEGORÍA DE INNOVACIÓN DE LA EMPRESA / ORGANIZACIÓN</h6>
+				<p style="text-align: justify;
+					color: black;
+					font-family: Arial, Helvetica, sans-serif;
+					font-size: 11px;">
+					{{ $_answers_eval[30]['respuesta'] }}
+				</p>
+				<table style="border: 1px solid rgb(184, 178, 178)">
+					@php
+						$average_total = ($average_sco_1+$average_sco_2+$average_sco_3+$average_sco_4) / 4;
+					@endphp
+					<tbody>
+						<tr>
+							<th colspan="2" class="average-total">Puntaje Promedio Nivel De Innovación</th>
+							<td class="scoring-table"> @php echo round($average_total,1); @endphp </td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div>
+				<h5 class="title">
+				OBSERVACIÒN GENERAL
+				</h5>
+				<p style="text-align: justify;
+					color: black;
+					font-family: Arial, Helvetica, sans-serif;
+					font-size: 11px;">
+					{{ $_answers_eval[0]['observacion'] }}
+				</p>
 			</div>
 		</main>
 	</body>
