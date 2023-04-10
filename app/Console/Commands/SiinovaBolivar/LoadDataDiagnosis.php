@@ -192,7 +192,6 @@ class LoadDataDiagnosis extends Command
 
                         //Consulta los puntajes de la evaluación 30 diagnóstico bolivar.
                         $answers = $this->getScoring($id_answer_evaluation);
-
                         //Espera durante 1 segundos con el fin de no saturar las consultas.
                         sleep(0.5);
                         //Consulta respuestas de la convocatoria inicial datos básicos 287.
@@ -201,13 +200,20 @@ class LoadDataDiagnosis extends Command
                         //C0nsulta respuestas de la evaluación 30 diagnóstico bolivar que se cargó en esta rutina.
                         $answers_evaluation_ini = $this->getAnswerEvaluation($registers[0]['codigo_registro_fase_usuario']);
                         sleep(0.5);
-                        //COnsulta respuestas de la convocatoria 652 diagnóstico bolivar que se cargó en esta rutina..
+                        //Consulta respuestas de la convocatoria 652 diagnóstico bolivar que se cargó en esta rutina..
                         $data_answers_announcement = $this->getAnswerAnnouncement($data_for_evaluation_phase->id_user_survey);
                         sleep(0.5);
+                        //Valida que tipo de scoring genera, sirve para adecuar espacio margin-top.
+                        if ($inscription[1][6337] == 13762) {
+                            $type_scoring = true; //Aplica cuando es producto.
+                        } else {
+                            $type_scoring = false; //Aplica cuando es servicio.
+                        }
 
                         //Preparando los datos que contendrá el pdf.
                         $data_pdf = [];
                         // $data_pdf['title'] = "Diagnóstico De Radar";
+                        $data_pdf['_type_scoring'] = $type_scoring;
                         $data_pdf['_answers_eval'] = $answers;
                         $data_pdf['institution_logo'] = $this->getInstituionLogo(ID_INSTITUTION);
                         $data_pdf['name_entity'] = $user_entity->nombre_usuario;
@@ -267,7 +273,6 @@ class LoadDataDiagnosis extends Command
                             $data['_fileurl'] = $url_pdf;
                             SendEmail::notification($data);
 
-                            dd('si');
                             $log['notificacion'] = 'Se envío correo del diagnositco en pdf al emprendedor';
                         }
                         else {
@@ -439,6 +444,16 @@ class LoadDataDiagnosis extends Command
         $data_survey[6375][13840][13836] = trim($resul['personas_primaria_2022']);
         $data_survey[6375][13839][13837] = trim($resul['personas_ninguno_2021']);
         $data_survey[6375][13840][13837] = trim($resul['personas_ninguno_2022']);
+
+        //Suma el total de personas 2021.
+        $data_survey[6375][13839][13838] =  $data_survey[6375][13839][13829] + $data_survey[6375][13839][13830] +
+        $data_survey[6375][13839][13832] + $data_survey[6375][13839][13833] + $data_survey[6375][13839][13834] +
+        $data_survey[6375][13839][13835] + $data_survey[6375][13839][13836] + $data_survey[6375][13839][13837];
+
+        //Suma el total de personas 2022.
+        $data_survey[6375][13840][13838] = $data_survey[6375][13840][13829] + $data_survey[6375][13840][13830] +
+        $data_survey[6375][13840][13832] + $data_survey[6375][13840][13833] + $data_survey[6375][13840][13834] +
+        $data_survey[6375][13840][13835] + $data_survey[6375][13840][13836] + $data_survey[6375][13840][13837];
 
         $data_survey[6376][13850][13841] = trim($resul['inversion_tecnica_consultoria_2021']);
         $data_survey[6376][13851][13841] = trim($resul['inversion_tecnica_consultoria_2022']);
@@ -1062,8 +1077,12 @@ class LoadDataDiagnosis extends Command
         if ( !is_null($id_answer_evaluation) ) {
 
             $query = ResultadoEvaluacionEmprendimiento::query();
-            $query->select('resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion','opc_eval_pregunta.nombre_opc_eval_pregunta as respuesta', 'grup_opc_eval_pregunta.nombre_grup_opc_eval_pregunta',
-                'opc_eval_pregunta.valor_opc_eval_pregunta as puntaje', 'item_evaluacion_emprendimiento.codigo_item_evaluacion', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval');
+            $query->select('resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion',
+                'opc_eval_pregunta.nombre_opc_eval_pregunta as respuesta', 'grup_opc_eval_pregunta.nombre_grup_opc_eval_pregunta',
+                'opc_eval_pregunta.valor_opc_eval_pregunta as puntaje', 'item_evaluacion_emprendimiento.codigo_item_evaluacion',
+                'item_evaluacion_emprendimiento.codigo_grupo_item_eval',
+                'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion as observacion'
+            );
             $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
             $query->join('core.item_evaluacion_emprendimiento', 'item_evaluacion_emprendimiento.codigo_item_evaluacion', '=', 'evaluacion_item_emprendimiento.codigo_item_evaluacion');
             $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
@@ -1206,7 +1225,7 @@ class LoadDataDiagnosis extends Command
      */
     private function getAnswerAnnouncement($id_user_survey)
 	{
-        //Consulta si el usuario contesttó la encuesta.
+        //Consulta si el usuario contestó la encuesta.
         $user_survey = UsuarioEncuesta::find($id_user_survey);
         if(!$user_survey instanceof UsuarioEncuesta){
             Log::critical('Error => No se encuentra codigo_usuario_encuesta');
