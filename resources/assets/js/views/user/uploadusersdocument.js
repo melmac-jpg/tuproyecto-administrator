@@ -237,7 +237,7 @@ app || (app = {});
                 autoUpload: false,
                 multiple: true,
                 validation: {
-                    allowedExtensions: ['xls', 'xlsx'],
+                    allowedExtensions: ['xlsx'],
                     itemLimit: 0,
                     sizeLimit: (100 * 1024) * 1024 // 50 kB = 50 * 1024 bytes
                 },
