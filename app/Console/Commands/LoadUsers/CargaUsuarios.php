@@ -79,6 +79,12 @@ class CargaUsuarios
             $n_user_institution->codigo_estado = Estado::getState('active');
             $n_user_institution->fecha_registro_usuario = date('Y-m-d');
             $n_user_institution->hora_registro_usuario = date('H:m:i');
+
+            //para que no envie al usuario a step/perfil
+            if ($data_user['usuario_institucion']) {
+                $n_user_institution->fecha_registro_info_basica = date('Y-m-d H:i:s');
+            }
+
             $n_user_institution->save();
 
             //$id_user_institution = $n_user_institution->codigo_usuario_institucion;

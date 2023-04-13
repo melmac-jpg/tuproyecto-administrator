@@ -101,6 +101,7 @@ class LoadUsers extends Command
                     "direccion_usuario" => true,
                     "sexo" => true,
                     "nivel_academico" => true,
+                    "usuario_institucion" => true,
                 ];
 
                 $codigo_usuario = "";
