@@ -111,7 +111,7 @@ class LoadUsers extends Command
 
                         $user = CargaUsuarios::store($data_user, $data_require);
                         $codigo_usuario = $user->codigo_usuario;
-                        // $password = $user->password;
+                        $password = $user->password;
 
                         // Send notification
                         $data = [];
@@ -121,6 +121,7 @@ class LoadUsers extends Command
                         $data['_subject'] = "Confirmación de registro plataforma";
                         $data['_template'] = 'emails.user.restorepassword';
                         $data['_change_password']  = "/password/email";
+                        $data['_current_password']  = $password;
 
                         SendEmail::notification($data);
 
