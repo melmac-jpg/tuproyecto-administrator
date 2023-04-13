@@ -49933,10 +49933,14 @@ app || (app = {});
                 multiple: true,
                 validation: {
 <<<<<<< HEAD
+<<<<<<< HEAD
                     allowedExtensions: ['xlsx'],
 =======
                     allowedExtensions: ['xls', 'xlsx'],
 >>>>>>> 0aff0734 (avances cargue usuarios por cliente, ajuste a rutina cargue usuarios de compensar)
+=======
+                    allowedExtensions: ['xlsx'],
+>>>>>>> 727f1675 (solo permitir xlsx)
                     itemLimit: 0,
                     sizeLimit: (100 * 1024) * 1024 // 50 kB = 50 * 1024 bytes
                 },
