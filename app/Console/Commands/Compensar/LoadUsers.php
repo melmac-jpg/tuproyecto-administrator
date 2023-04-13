@@ -107,7 +107,7 @@ class LoadUsers extends Command
                 $codigo_usuario = "";
                 $user = $this->getEmailUsuario($data_user['correo_electronico']);
                 $usuarioIdentificacion = $this->getIdentificationUser($data_user['numero_identificacion']);
-                if((!$user instanceof Usuario) || (!$usuarioIdentificacion instanceof Usuario)){
+                if((!$user instanceof Usuario) && (!$usuarioIdentificacion instanceof Usuario)){
                     // if (!$usuarioIdentificacion instanceof Usuario) {
 
                         $user = CargaUsuarios::store($data_user, $data_require);
@@ -150,8 +150,8 @@ class LoadUsers extends Command
                     $user->save();
 
                     $usuario_institucion = $this->getusuarioInstitucion($codigo_usuario, ID_INSTITUTION);
+                    $usuarioIdentificacion = $this->getIdentificationUser($data_user['numero_identificacion']);
                     if(!$usuario_institucion instanceof UsuarioInstitucion){
-                        $usuarioIdentificacion = $this->getIdentificationUser($data_user['numero_identificacion']);
                         if (!$usuarioIdentificacion instanceof Usuario) {
                             $nusuario_institucion = new UsuarioInstitucion;
                             $nusuario_institucion->codigo_usuario = $codigo_usuario;
@@ -196,16 +196,16 @@ class LoadUsers extends Command
                             $data['_change_password']  = "/password/email";
 
                             SendEmail::notification($data);
-                            array_push($history, "Creo el usuario: ".$data_user['correo_electronico']."\n");
-                            \Log::info("Creo el usuario: ".$data_user['correo_electronico']."\n");
+                            array_push($history, "Se crea el usuario en la institucion: ".$data_user['correo_electronico']."\n");
+                            \Log::info("Se crea el usuario en la institucion: ".$data_user['correo_electronico']."\n");
                         } else {
-                            array_push($history, "Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado \n");
-                            \Log::info("Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado \n");
+                            array_push($history, "Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado en la institucion, se actualiza. \n");
+                            \Log::info("Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado  en la institucion\n");
                         }
                     }
                     else{
-                        array_push($history, "Usuario ya existe: ".$data_user['correo_electronico']."\n");
-                        \Log::info("Usuario ya existe: ".$data_user['correo_electronico']."\n");
+                        array_push($history, "Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
+                        \Log::info("Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
                     }
                 }
 
