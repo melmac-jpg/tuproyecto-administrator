@@ -56,7 +56,6 @@ class LoadUsers extends Command
         define("ID_ROL_INSTITUTION", 53);
         define("ID_ROL_ASSOCIATED", 39);
         define("ID_ROL_USER", 3);
-        define("CODIGO_ENCUESTA", 249);
 
         // Excel::load('users_compensar.xlsx', function($reader) use($history) {
         Excel::load($path_archivo, function($reader) use($history) {
