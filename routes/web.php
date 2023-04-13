@@ -268,6 +268,8 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('cursos', 'AdjuntoCursosController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('uploadexcel', 'CargaExcelController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::get('viewFileErrors', 'CargaExcelController@viewFileErrors');
+		Route::resource('excelentidades', 'CargaExcelEntidadesController', ['only' => ['index', 'store', 'update', 'destroy']]);
+		Route::get('viewFileErrorsEntities', 'CargaExcelEntidadesController@viewFileErrorsEntities');
 	});
 	Route::resource('adjuntos', 'AdjuntoConvocatoriaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 

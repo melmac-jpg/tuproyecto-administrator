@@ -1874,6 +1874,42 @@ var i=e(t.target);i.parsley().validate()}).on("keypress","form input[required][p
                     "name":"adjunto.viewFileErrors",
                     "action":"App\Http\Controllers\CargaExcelController@viewFileErrors"
                 },
+                //rutas para carga excel de usuarios/entidades
+                {
+                    "host":null,
+                    "methods":["GET","HEAD"],
+                    "uri":"adjunto\/excelentidades",
+                    "name":"adjunto.excelentidades.index",
+                    "action":"App\Http\Controllers\CargaExcelEntidadesController@index"
+                },
+                {
+                    "host":null,
+                    "methods":["POST"],
+                    "uri":"adjunto\/excelentidades",
+                    "name":"adjunto.excelentidades.store",
+                    "action":"App\Http\Controllers\CargaExcelEntidadesController@store"
+                },
+                {
+                    "host":null,
+                    "methods":["PUT","PATCH"],
+                    "uri":"adjunto\/excelentidades\/{usuario}",
+                    "name":"adjunto.excelentidades.update",
+                    "action":"App\Http\Controllers\CargaExcelEntidadesController@update"
+                },
+                {
+                    "host":null,
+                    "methods":["DELETE"],
+                    "uri":"adjunto\/excelentidades\/{usuario}",
+                    "name":"adjunto.excelentidades.destroy",
+                    "action":"App\Http\Controllers\CargaExcelEntidadesController@destroy"
+                },
+                {
+                    "host":null,
+                    "methods":["GET", "HEAD"],
+                    "uri":"adjunto\/viewFileErrorsEntities",
+                    "name":"adjunto.viewFileErrorsEntities",
+                    "action":"App\Http\Controllers\CargaExcelEntidadesController@viewFileErrorsEntities"
+                },
                 {
                     "host":null,
                     "methods":["GET","HEAD"],
@@ -48083,7 +48119,7 @@ app || (app = {});
                 debug: false,
                 template: 'qq-attachments-uploadexcel-template',
                 session: {
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.uploadexcel.index')),
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.excelentidades.index')),
                     params: {
                         'codigo_usuario': $('#codigo_usuario').val(),
                         'codigo_tipo_adjunto': 10
@@ -48092,7 +48128,7 @@ app || (app = {});
                 },
                 request: {
                     inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.uploadexcel.index')),
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.excelentidades.index')),
                     customHeaders: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
@@ -48104,7 +48140,7 @@ app || (app = {});
                 },
                 deleteFile: {
                     enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.uploadexcel.index')),
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.excelentidades.index')),
                     customHeaders: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')

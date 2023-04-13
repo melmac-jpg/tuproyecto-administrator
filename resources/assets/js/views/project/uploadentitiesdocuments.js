@@ -191,7 +191,7 @@ app || (app = {});
                 debug: false,
                 template: 'qq-attachments-uploadexcel-template',
                 session: {
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.uploadexcel.index')),
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.excelentidades.index')),
                     params: {
                         'codigo_usuario': $('#codigo_usuario').val(),
                         'codigo_tipo_adjunto': 10
@@ -200,7 +200,7 @@ app || (app = {});
                 },
                 request: {
                     inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.uploadexcel.index')),
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.excelentidades.index')),
                     customHeaders: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
@@ -212,7 +212,7 @@ app || (app = {});
                 },
                 deleteFile: {
                     enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.uploadexcel.index')),
+                    endpoint: window.Misc.urlFull(Route.route('adjunto.excelentidades.index')),
                     customHeaders: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')

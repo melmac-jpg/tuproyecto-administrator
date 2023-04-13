@@ -248,6 +248,42 @@
                     "name":"adjunto.viewFileErrors",
                     "action":"App\Http\Controllers\CargaExcelController@viewFileErrors"
                 },
+                //rutas para carga excel de usuarios/entidades
+                {
+                    "host":null,
+                    "methods":["GET","HEAD"],
+                    "uri":"adjunto\/excelentidades",
+                    "name":"adjunto.excelentidades.index",
+                    "action":"App\Http\Controllers\CargaExcelEntidadesController@index"
+                },
+                {
+                    "host":null,
+                    "methods":["POST"],
+                    "uri":"adjunto\/excelentidades",
+                    "name":"adjunto.excelentidades.store",
+                    "action":"App\Http\Controllers\CargaExcelEntidadesController@store"
+                },
+                {
+                    "host":null,
+                    "methods":["PUT","PATCH"],
+                    "uri":"adjunto\/excelentidades\/{usuario}",
+                    "name":"adjunto.excelentidades.update",
+                    "action":"App\Http\Controllers\CargaExcelEntidadesController@update"
+                },
+                {
+                    "host":null,
+                    "methods":["DELETE"],
+                    "uri":"adjunto\/excelentidades\/{usuario}",
+                    "name":"adjunto.excelentidades.destroy",
+                    "action":"App\Http\Controllers\CargaExcelEntidadesController@destroy"
+                },
+                {
+                    "host":null,
+                    "methods":["GET", "HEAD"],
+                    "uri":"adjunto\/viewFileErrorsEntities",
+                    "name":"adjunto.viewFileErrorsEntities",
+                    "action":"App\Http\Controllers\CargaExcelEntidadesController@viewFileErrorsEntities"
+                },
                 {
                     "host":null,
                     "methods":["GET","HEAD"],
