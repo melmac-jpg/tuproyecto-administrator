@@ -38,25 +38,28 @@ class CargaUsuarios
             $user->correo_electronico = $data_user['correo_electronico'];
             $user->codigo_estado = Estado::getState('active');
 
-            if($data_require['nombre_usuario'])
+            if(isset($data_require['nombre_usuario']) && $data_require['nombre_usuario'])
                 $user->nombre_usuario = $data_user['nombre_usuario'];
 
-            if($data_require['fecha_nacimiento'])
+            if(isset($data_require['fecha_nacimiento']) && $data_require['fecha_nacimiento'])
                 $user->fecha_nacimiento_usuario = $data_user['fecha_nacimiento'];
 
-            if($data_require['movil'])
+            if(isset($data_require['movil']) && $data_require['movil'])
                 $user->movil_usuario = $data_user['movil'];
 
-            if($data_require['telefono'])
+            if(isset($data_require['telefono']) && $data_require['telefono'])
                 $user->telefono_usuario = $data_user['telefono'];
 
-            if($data_require['tipo_identificacion'])
+            if(isset($data_require['direccion_usuario']) && $data_require['direccion_usuario'])
+                $user->direccion_usuario = $data_user['direccion_usuario'];
+
+            if(isset($data_require['tipo_identificacion']) && $data_require['tipo_identificacion'])
                 $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
 
-            if($data_require['numero_identificacion'])
+            if(isset($data_require['numero_identificacion']) && $data_require['numero_identificacion'])
                 $user->identificacion_usuario = $data_user['numero_identificacion'];
 
-            if($data_require['ciudad_nacimiento'])
+            if(isset($data_require['ciudad_nacimiento']) && $data_require['ciudad_nacimiento'])
                 $user->codigo_ciudad = $data_user['ciudad_nacimiento'];
 
             $password = str_random(8);
@@ -83,16 +86,16 @@ class CargaUsuarios
             $n_person = new Persona;
             $n_person->codigo_usuario = $user->codigo_usuario;
 
-            if($data_require['sexo'])
+            if(isset($data_require['sexo']) && $data_require['sexo'])
                 $n_person->genero_persona = $data_user['sexo'];
 
-            if($data_require['primer_apellido'])
+            if(isset($data_require['primer_apellido']) && $data_require['primer_apellido'])
                 $n_person->primer_apellido_persona = $data_user['primer_apellido'];
 
-            if($data_require['segundo_apellido'])
+            if(isset($data_require['segundo_apellido']) && $data_require['segundo_apellido'])
                 $n_person->segundo_apellido_persona = $data_user['segundo_apellido'];
 
-            if($data_require['nivel_academico'])
+            if(isset($data_require['nivel_academico']) && $data_require['nivel_academico'])
                 $n_person->codigo_nivel_educacion = $data_user['nivel_academico'];
 
             $n_person->save();

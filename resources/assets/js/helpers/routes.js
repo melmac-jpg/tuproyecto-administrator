@@ -243,6 +243,13 @@
                 },
                 {
                     "host":null,
+                    "methods":["GET", "HEAD"],
+                    "uri":"adjunto\/viewFileErrors",
+                    "name":"adjunto.viewFileErrors",
+                    "action":"App\Http\Controllers\CargaExcelController@viewFileErrors"
+                },
+                {
+                    "host":null,
                     "methods":["GET","HEAD"],
                     "uri":"convocatoria\/fase\/voucher",
                     "name":"convocatoria.fase.voucher.index",

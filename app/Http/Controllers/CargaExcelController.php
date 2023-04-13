@@ -112,7 +112,7 @@ class CargaExcelController extends Controller {
 								$response = new stdClass();
 								DB::rollback();
 								$errmsg = "No se puede volver a cargar este documento";
-								Log::error(sprintf('%s:%s', 'CargaExcelController:store', $errmsg ));
+								Log::error(sprintf('%s:%s', 'CargaExcelController:store 115', $errmsg ));
 								return Response::json(['success' => false, 'msg' =>  $errmsg,'errors' => $errmsg]);
 					}
 
@@ -192,11 +192,11 @@ class CargaExcelController extends Controller {
 					}
 
 					DB::rollback();
-					return Response::json(['success' => false, 'errors' => trans('app.exception')]);
+					return Response::json(['success' => false, 'errors' => 'No se pudo cargar el archivo']);
 				}catch(\Exception $e){
 					DB::rollback();
 					Log::error(sprintf('%s:%s', 'CargaExcelController:store', $e->getMessage()));
-					return Response::json(['success' => false, 'errors' => trans('app.exception')]);
+					return Response::json(['success' => false, 'errors' => 'No se pudo cargar el archivo, revisa el txt']);
 				}
 			}
 			return Response::json(['success' => false, 'errors' => $attachedUser->errors]);
@@ -240,6 +240,8 @@ class CargaExcelController extends Controller {
 				]);
 				break;
 		}
+
+		return;
 
 	}
 
@@ -391,6 +393,19 @@ class CargaExcelController extends Controller {
 			}
 		}
     	abort(404);
+	}
+
+	/**
+	 * descarga txt con errores del excel
+	 */
+	public function viewFileErrors()
+	{
+
+		$path = storage_path().'/'.'app'.'/compensar/errores_archivo.txt';
+
+		if (file_exists($path)) {
+			return Response::download($path);
+		}
 	}
 
 }

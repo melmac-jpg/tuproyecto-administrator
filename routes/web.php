@@ -267,6 +267,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('evento', 'AdjuntoEventoController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('cursos', 'AdjuntoCursosController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('uploadexcel', 'CargaExcelController', ['only' => ['index', 'store', 'update', 'destroy']]);
+		Route::get('viewFileErrors', 'CargaExcelController@viewFileErrors');
 	});
 	Route::resource('adjuntos', 'AdjuntoConvocatoriaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 

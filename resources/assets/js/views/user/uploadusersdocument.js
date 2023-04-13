@@ -359,15 +359,19 @@ app || (app = {});
         * @param Object resp
         */
         onCompleteLoadFile: function (id, name, resp) {
+            console.log('onCompleteLoadFile');
             var $itemFile = this.$uploaderFile.fineUploader('getItemByFileId', id);
             this.$uploaderFile.fineUploader('setUuid', id, resp.uuid);
             this.itemWasLoaded($itemFile, resp);
 
 			// Evaluate message success documents
-            if( !_.isUndefined(resp.msg) && !_.isNull(resp.msg) ) {
+            if(
+                (!_.isUndefined(resp.msg) && !_.isNull(resp.msg)
+                || (!_.isUndefined(resp.errors) && !_.isNull(resp.errors)))
+            ) {
 
                 var success = !_.isUndefined(resp.success) ? resp.success : true;
-                var text = resp.msg,
+                var text = resp.msg ? resp.msg : resp.errors,
                 type = success ? 'success' : 'alert';
 
                 var config = {
@@ -378,6 +382,21 @@ app || (app = {});
 	            _.extend( this.configAlert, config );
 	            window.Misc.showAlertBox( this.configAlert );
 	        }
+            if((!_.isUndefined(resp.errors) && !_.isNull(resp.errors))) {
+
+                this.uploadFileErrors();
+	        }
+
+
+        },
+
+
+        /**
+         * redirige al metodo para la descarga del archivo txt
+         * que contiene los errores del excel
+         */
+        uploadFileErrors: function () {
+            window.Misc.redirect( window.Misc.urlFull( Route.route('adjunto.viewFileErrors') ) );
         },
 
         onDeleteCompleteFile: function (id, xhr, isError) {
@@ -406,6 +425,7 @@ app || (app = {});
         * @param Boolean succcess
         */
         onCompleteFetchFiles: function (resp, success) {
+            console.log('onCompleteFetchFiles');
             var _this = this,
                 count = 0;
 
