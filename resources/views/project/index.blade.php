@@ -63,6 +63,16 @@
 							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 							<a href="{{ route('entidad.create') }}" class="btn btn-success btn-create">Crear</a>
 							<button type="button" class="btn btn-info btn-export">Exportar</button>
+							{{-- @if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/usuario']) ) --}}
+								<a
+									href="#upload-documents-container"
+									type="button"
+									class="btn btn-warning data-import"
+									title="Importar archivo para cargue usuarios"
+									>
+									Importar
+								</a>
+							{{-- @endif --}}
 						</div>
 						{!! Form::close() !!}
 					</div>
@@ -85,6 +95,18 @@
                         </table>
                     </div>
                 </div>
+				<div class="x_content">
+					<div class="row">
+						<div class="small-12 col-md-12 columns">
+								<div id="upload-documents-container" class="editable-item">
+									<input type="hidden" id="codigo_usuario" value="{{ \Auth::user()->codigo_usuario }}">
+									<section id="wrap-documents" class="">
+										{{-- Render  Documents --}}
+									</section>
+								</div>
+						</div>
+					</div>
+				</div>
             </div>
         </div>
     </script>
@@ -175,4 +197,35 @@
 			</table>
 		</div>
 	</script>
+
+<script type="text/template" id="upload-entities-documents-form-tpl">
+	{!! Form::open(array('data-abide' => '', 'id' => 'form-upload-entities-documents')) !!}
+		<div class="row">
+		<div
+			class="col-xs-12 col-sm-4 col-md-12  text-center"
+			style=""
+		>
+			<h4>Archivos adjuntos</h4>
+			<p class="">
+				En esta sección debes adjuntar el excel para cargar usuarios.
+			</p>
+		</div>
+		</div>
+		{{-- <input type="hidden" id="name_project" name="name_project" value="{{ $entityBuild->nombre_usuario }}"> --}}
+		<div class="row">
+		<div class="col-xs-12 col-sm-4 col-md-12 columns">
+			<div id="fnuploader-attach-file" class="uploader-attachments"></div>
+		</div>
+		</div>
+		<div
+			class="row save-section"
+			style="justify-content: center;margin-top: 5px;"
+		>
+			<div class="">
+			{!! Form::submit('Cargar archivos', array('class' => 'btn btn-success btn-block sky-blue btn-shadow radius')) !!}
+			</div>
+		</div>
+	
+	{!! Form::close() !!}
+</script>
 @stop

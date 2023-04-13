@@ -120,6 +120,15 @@ app || (app = {});
                     }
                 ]
             });
+
+            //para carga de excel, usuario & entidades
+            this.uploadEntitiesDocuments = new app.UploadEntitiesDocuments({
+				el: this.$('#wrap-documents'),
+				//model: this.modelo,
+				parameters: {
+					//
+				}
+			});
         },
 
         /**
