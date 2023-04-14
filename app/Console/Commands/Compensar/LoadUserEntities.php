@@ -11,7 +11,7 @@ use App\Console\Commands\LoadUsers\CargaUsuarios;
 use App\Console\Commands\LoadEntities\CargaEntidad;
 
 use App\Models\Core\{Ciudad, Estado,
-    Persona, UsuarioInstitucion};
+    UsuarioInstitucion};
 
 use App\Models\Seguridad\{RolUsuario, Usuario};
 
@@ -62,6 +62,10 @@ class LoadUserEntities extends Command
 
         // Excel::load('users_compensar.xlsx', function($reader) use($history) {
         Excel::load($path_archivo, function($reader) use($history) {
+            
+            Log::info('inicia cargue');
+            die;
+            
             $results = $reader->get()->toArray();
 
             $this->validateData($results);
