@@ -91,6 +91,7 @@ class Kernel extends ConsoleKernel
         // Compensar
         Commands\Compensar\Users::class,
         Commands\Compensar\LoadUsers::class,
+        Commands\Compensar\LoadUserEntities::class,
         Commands\Compensar\LoadProducts::class,
         Commands\Hogares\LoadProducts::class,
         Commands\Compensar\SesionesMentor::class,
