@@ -87,7 +87,7 @@ class EvaluacionCompraController extends Controller
       $agreement = AcuerdoCompra::getAgreement($purchase->codigo_compra);
       $score_general_service = Usuario::find($purchase->seg_codigo_usuario)->promedio_evaluacion_compra_usuario;
       // dd($proveedor->evaluacioncompra->cometario_evaluacion_compra);
-    //  dd($proveedorRecomendacion);
+    // dd($agreement);
 
 			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal', 'entregableFactura', 'agreement', 'score_general_service', 'entregableCamara', 'proveedorRecomendacion', 'proveedorAprove'));
 		}
