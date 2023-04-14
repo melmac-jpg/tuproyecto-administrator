@@ -268,7 +268,7 @@ class LoadUsers extends Command
         ];
 
         if (array_key_exists($tipo_identificacion, $codigo_tipo_identificacion)) {
-            return is_int($codigo_tipo_identificacion[$tipo_identificacion]);
+            return $codigo_tipo_identificacion[$tipo_identificacion];
         }
 
         return null;
@@ -283,7 +283,7 @@ class LoadUsers extends Command
         ];
 
         if (array_key_exists($genero, $codigo_genero)) {
-            return is_int($codigo_genero[$genero]);
+            return $codigo_genero[$genero];
         }
 
         return null;
@@ -308,7 +308,7 @@ class LoadUsers extends Command
         ];
 
         if (array_key_exists($nivel_academico, $codigo_nivel_academico)) {
-            return is_int($codigo_nivel_academico[$nivel_academico]);
+            return $codigo_nivel_academico[$nivel_academico];
         }
 
         return null;
