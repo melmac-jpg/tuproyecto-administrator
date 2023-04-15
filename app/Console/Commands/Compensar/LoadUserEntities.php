@@ -250,7 +250,7 @@ class LoadUserEntities extends Command
 
                     Log::info($response[1]);
 
-                    array_push($history, $response ."\n");
+                    array_push($history, $response[1] ."\n");
 
                     if (!$response[0]) {
                         DB::rollback();
