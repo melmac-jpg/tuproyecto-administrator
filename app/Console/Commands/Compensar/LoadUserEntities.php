@@ -89,19 +89,19 @@ class LoadUserEntities extends Command
 
                 //Permite identificar los datos requeridos.
                 $data_require = [
-                    "tipo_identificacion" => true,
+                    "tipo_identificacion"   => true,
                     "numero_identificacion" => true,
-                    "nombre_usuario" => true,
-                    "primer_apellido" => true,
-                    "segundo_apellido" => true,
-                    "fecha_nacimiento" => true,
-                    "telefono" => true,
-                    "movil" => true,
-                    "correo_electronico" => true,
-                    "direccion_usuario" => true,
-                    "sexo" => true,
-                    "nivel_academico" => true,
-                    "usuario_institucion" => true,
+                    "nombre_usuario"        => true,
+                    "primer_apellido"       => true,
+                    "segundo_apellido"      => true,
+                    "fecha_nacimiento"      => true,
+                    "telefono"              => true,
+                    "movil"                 => true,
+                    "correo_electronico"    => true,
+                    "direccion_usuario"     => true,
+                    "sexo"                  => true,
+                    "nivel_academico"       => true,
+                    "usuario_institucion"   => true,
                 ];
 
                 $codigo_usuario = "";
@@ -113,22 +113,22 @@ class LoadUserEntities extends Command
                 if((!$user instanceof Usuario) && (!$usuarioIdentificacion instanceof Usuario))
                 {
 
-                        $user = CargaUsuarios::store($data_user, $data_require);
-                        $codigo_usuario = $user->codigo_usuario;
-                        $password = $user->password;
+                    $user = CargaUsuarios::store($data_user, $data_require);
+                    $codigo_usuario = $user->codigo_usuario;
+                    $password = $user->password;
 
-                        // Correo notificación.
-                        $data = [];
-                        $data['_inst'] = ID_INSTITUTION;
-                        $data['_to'] = $data_user['correo_electronico'];
-                        $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
-                        $data['_subject'] = "Confirmación de registro plataforma";
-                        $data['_template'] = 'emails.user.restorepassword';
-                        $data['_change_password']  = "/password/email";
-                        $data['_current_password']  = $password;
-                        SendEmail::notification($data);
+                    // Correo notificación.
+                    $data = [];
+                    $data['_inst'] = ID_INSTITUTION;
+                    $data['_to'] = $data_user['correo_electronico'];
+                    $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
+                    $data['_subject'] = "Confirmación de registro plataforma";
+                    $data['_template'] = 'emails.user.restorepassword';
+                    $data['_change_password']  = "/password/email";
+                    $data['_current_password']  = $password;
+                    SendEmail::notification($data);
 
-                        Log::info("Creo el usuario: ".$data_user['correo_electronico']."\n");
+                    Log::info("Creo el usuario: ".$data_user['correo_electronico']."\n");
                 }
                 else{
                     $codigo_usuario = $user->codigo_usuario;
