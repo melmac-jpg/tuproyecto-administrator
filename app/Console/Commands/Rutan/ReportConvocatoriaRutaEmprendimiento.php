@@ -133,6 +133,7 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                                 'etapa_proyecto.nombre_etapa_proyecto as tipo_empresa',
                                 'clase_emprendimiento.nombre_clase_emprendimiento',
                                 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion',
+                                'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion',
                                 'asignacion_jurado.codigo_estado as estado_jurado',
                                 DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"),
                                 DB::raw("initcap((CASE jurado.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN jurado.nombre_usuario ||
@@ -197,8 +198,6 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
 
                             $query->orderBy('numero_registro_convocatoria','desc');
                             $registers = $query->get();
-
-                            //dd($registers[0]);
 
                             // Prepare header
                             $header = [];
@@ -334,6 +333,8 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                                     $header[] = strip_tags($item_question->nombre_item_evaluacion);
                                 }
                             }
+
+                            $header[] = 'Observación';
 
                             //Prepare data
                             $data = collect([]);
@@ -777,19 +778,11 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                                 $record[] = $status_judge;
 
                                 $answers = $this->getAnswersEvaluation($register->codigo_resultado_evaluacion);
-                                //dd($answers);
 
                                 foreach ($answers as $item_answers) {
-                                    Log::info('Postulacion: ' . $register->numero_registro_convocatoria);
-                                    Log::info($item_answers->codigo_resultado_evaluacion);
-                                    Log::info($register->codigo_resultado_evaluacion);
                                     if ($register->codigo_resultado_evaluacion == $item_answers->codigo_resultado_evaluacion) {
                                         foreach ($questions as $item_questions) {
-                                            //dd($questions);
                                             if ($item_questions->codigo_item_evaluacion == $item_answers->codigo_item_evaluacion) {                                                if ($item_questions->codigo_grupo_item_eval == $item_answers->codigo_grupo_item_eval) {
-
-                                                Log::info($item_questions->codigo_item_evaluacion);
-                                                Log::info($item_answers->codigo_item_evaluacion);
 
                                                 $record[] = $item_answers->respuesta;
 
@@ -806,7 +799,9 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                                         }
                                     }
                                 }
-                                //dd($answers);
+
+                                $record[] = $register->comentario_resultado_evaluacion;
+
                                 $data[] = $record;
                             }
 
@@ -814,7 +809,8 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                     }
                 break;
             }
-            \Log::info("Fin Consulta \n");
+            Log::info("Fin Consulta \n");
+
             // Prepare file
             $filename = sprintf('%s_%s_%s.xlsx', 'profiling', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
@@ -827,7 +823,8 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
                     $sheet->rows($data);
                 });
             })->string('xlsx');
-            \Log::info("Creo excel \n");
+
+            Log::info("Creo excel \n");
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');
@@ -839,7 +836,8 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
 
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-            \Log::info("Cargo excel \n");
+            Log::info("Cargo excel \n");
+
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';
@@ -850,7 +848,7 @@ class ReportConvocatoriaRutaEmprendimiento extends Command
             $data['_url'] = $fileurl;
             SendEmail::notification($data);
 
-            \Log::info("Envio correo \n");
+            Log::info("Envio correo \n");
 
         }catch(\Exception $e) {
             Log::error(sprintf('%s:%s', 'ReportProfiling:command', $e->getMessage()));
