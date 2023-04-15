@@ -118,7 +118,11 @@
                                                                                             name="entregables"
                                                                                             id="{{ $entregable->codigo_entregable_acuerdo }}"
                                                                                             value="{{ $entregable->codigo_entregable_acuerdo }}"
-                                                                                            class="flat">
+                                                                                            class="flat"
+                                                                                            @if ($entregables[0]->codigo_estado == 7)
+                                                                                                checked="true"
+                                                                                            @endif
+                                                                                            >
                                                                                     </label>
                                                                                 </div>
                                                                             </td>

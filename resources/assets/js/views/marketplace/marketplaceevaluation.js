@@ -399,46 +399,62 @@ app || (app = {});
 
             // this.loadSpinner();
 
-            $.ajax({
-                url: document.url + Route.route('marketplace.transacciones.entregable.updatedeliverables'),
-                type: 'POST',
-                data: data,
-            })
-            .success (function (response, textStatus, jqXHR ) {
-                const text = response.success ? response.message : response.errors;
-                const type = response.success ? 'success' : 'alert';
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
 
-                // e.target.reset();
-
-                // window.Misc.removeSpinner({
-                //     'wrap': _this.$el,
-                //     'direct': true
-                // });
-
-                var config = {
-                    'text': text,
-                    'type': type
-                };
-
-                _.extend( _this.configAlert, config );
-
-                window.Misc.showAlertBox( _this.configAlert );
-
-            })
-            .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
-
-                const text = 'Contacte con el administrador';
-                const type = 'alert';
-
-                var config = {
-                    'text': text,
-                    'type': type
-                };
-
-                _.extend( _this.configAlert, config );
-
-                window.Misc.showAlertBox( _this.configAlert );
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: '<p>¿Desea enviar aprobación?</p>',
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        $.ajax({
+                            url: document.url + Route.route('marketplace.transacciones.entregable.updatedeliverables'),
+                            type: 'POST',
+                            data: data,
+                        })
+                        .success (function (response, textStatus, jqXHR ) {
+                            const text = response.success ? response.message : response.errors;
+                            const type = response.success ? 'success' : 'alert';
+            
+                            // e.target.reset();
+            
+                            // window.Misc.removeSpinner({
+                            //     'wrap': _this.$el,
+                            //     'direct': true
+                            // });
+            
+                            var config = {
+                                'text': text,
+                                'type': type
+                            };
+            
+                            _.extend( _this.configAlert, config );
+            
+                            window.Misc.showAlertBox( _this.configAlert );
+            
+                        })
+                        .error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+            
+                            const text = 'Contacte con el administrador';
+                            const type = 'alert';
+            
+                            var config = {
+                                'text': text,
+                                'type': type
+                            };
+            
+                            _.extend( _this.configAlert, config );
+            
+                            window.Misc.showAlertBox( _this.configAlert );
+                        });
+                    }
+                }
             });
+
+            this.acceptConfirm.render();
+
         }
    });
 
