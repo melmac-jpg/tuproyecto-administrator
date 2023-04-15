@@ -25,7 +25,8 @@ class CargaEntidad
     public static function store($id_user, $data_entity = [], $id_institution)
     {
         try {
-            //User
+
+            //Datos del usuario.
             $user = new Usuario;
             $user->codigo_estado              = Estado::getState('active');
             $user->nombre_usuario             = $data_entity['nombre_usuario'];
@@ -59,7 +60,7 @@ class CargaEntidad
 
                 if($validate_user instanceof Usuario) {
 
-                    Log::info(sprintf('%s:%s', 'LoadEntity siinova:store', 'Ya existe una empresa con esa identificacion'));
+                    Log::info(sprintf('%s:%s', 'LoadEntity:store', 'Ya existe una empresa con esa identificacion'));
                     $message = "Ya existe una entidad con esa identificación: {$data_entity['identificacion_usuario']}";
 
                     /*Retorna boolean para validar si se crea usuario, mensaje y  null para que no dé error al intentar recuperar 3er elemento del array */
@@ -90,7 +91,6 @@ class CargaEntidad
             $entity->codigo_clase_empre_insti = $data_entity['codigo_clase_empre_insti'];
             $entity->codigo_tipo_identificacion = $data_entity['codigo_tipo_identificacion'];
             $entity->correo_contacto_entidad = $data_entity['correo_contacto'];
-
             $entity->save();
 
             //Crea datos de la entidad.
@@ -103,6 +103,7 @@ class CargaEntidad
             $classEntrepreneurship = ClaseEmprendimientoInstitucion::find($entity->codigo_clase_empre_insti);
             if(!$classEntrepreneurship instanceof ClaseEmprendimientoInstitucion) {
                 Log::info('No se encuentra ClaseEmprendimientoInstitucion');
+                throw new \Exception("Error Processing Save Entity");
                 die;
             }
 

@@ -62,10 +62,7 @@ class LoadUserEntities extends Command
 
         // Excel::load('users_compensar.xlsx', function($reader) use($history) {
         Excel::load($path_archivo, function($reader) use($history) {
-            
-            Log::info('inicia cargue');
-            die;
-            
+
             $results = $reader->get()->toArray();
 
             $this->validateData($results);
@@ -119,6 +116,17 @@ class LoadUserEntities extends Command
                         $user = CargaUsuarios::store($data_user, $data_require);
                         $codigo_usuario = $user->codigo_usuario;
                         $password = $user->password;
+
+                        // Correo notificación.
+                        $data = [];
+                        $data['_inst'] = ID_INSTITUTION;
+                        $data['_to'] = $data_user['correo_electronico'];
+                        $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
+                        $data['_subject'] = "Confirmación de registro plataforma";
+                        $data['_template'] = 'emails.user.restorepassword';
+                        $data['_change_password']  = "/password/email";
+                        $data['_current_password']  = $password;
+                        SendEmail::notification($data);
 
                         Log::info("Creo el usuario: ".$data_user['correo_electronico']."\n");
                 }
@@ -182,6 +190,16 @@ class LoadUserEntities extends Command
                                 $userRolAsociado->save();
                             }
 
+                             // Correo notificación.
+                            $data = [];
+                            $data['_inst'] = ID_INSTITUTION;
+                            $data['_to'] = $data_user['correo_electronico'];
+                            $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
+                            $data['_subject'] = "Confirmación de registro plataforma";
+                            $data['_template'] = 'emails.user.restorepassword';
+                            $data['_change_password']  = "/password/email";
+                            SendEmail::notification($data);
+
                             array_push($history, "Se crea el usuario en la institucion: ".$data_user['correo_electronico']."\n");
                             Log::info("Se crea el usuario en la institucion: ".$data_user['correo_electronico']."\n");
 
@@ -239,17 +257,6 @@ class LoadUserEntities extends Command
                         continue;
                     }
                 }
-
-                // Correo notificación a usuario (persona).
-                $data = [];
-                $data['_inst'] = ID_INSTITUTION;
-                $data['_to'] = $data_user['correo_electronico'];
-                $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
-                $data['_subject'] = "Confirmación de registro plataforma";
-                $data['_template'] = 'emails.user.restorepassword';
-                $data['_change_password']  = "/password/email";
-                $data['_current_password']  = $password;
-                SendEmail::notification($data);
             }
 
             array_push($history, "Finalizo");
@@ -368,7 +375,7 @@ class LoadUserEntities extends Command
      * @param string $nivel_academico
      * @return null|int
      */
-    private function getLevelAcademic(string $nivel_academico)
+    private function getLevelAcademic($nivel_academico)
     {
         $nivel_academico = mb_strtolower(trim($nivel_academico));
 
@@ -400,7 +407,7 @@ class LoadUserEntities extends Command
      * @param string $tipo_entidad
      * @return null|int
      */
-    private function getEntityType(string $tipo_entidad)
+    private function getEntityType($tipo_entidad)
     {
         $tipo_entidad = mb_strtolower(trim($tipo_entidad));
 
@@ -422,7 +429,7 @@ class LoadUserEntities extends Command
      * @param string $tipo_identificacion_empresa
      * @return null|int
      */
-    private function getIdentificationType(string $tipo_identificacion_empresa)
+    private function getIdentificationType($tipo_identificacion_empresa)
     {
         $tipo_identificacion_empresa = mb_strtolower(trim($tipo_identificacion_empresa));
 
@@ -443,7 +450,7 @@ class LoadUserEntities extends Command
      * @param string $tipo_identificacion_empresa
      * @return null|int
      */
-    private function getSocietyType(string $tipo_sociedad_empresa)
+    private function getSocietyType($tipo_sociedad_empresa)
     {
         $tipo_sociedad_empresa = mb_strtolower(trim($tipo_sociedad_empresa));
 
@@ -480,7 +487,7 @@ class LoadUserEntities extends Command
      * @param string $cubrimiento_empresa
      * @return null|int
      */
-    private function getCoverageType(string $cubrimiento_empresa)
+    private function getCoverageType($cubrimiento_empresa)
     {
         $cubrimiento_empresa = mb_strtolower(trim($cubrimiento_empresa));
 
@@ -504,7 +511,7 @@ class LoadUserEntities extends Command
      * @param string $industria_entidad
      * @return null|int
      */
-    private function getCategoryProject(string $industria_entidad)
+    private function getCategoryProject($industria_entidad)
     {
         $industria_entidad = mb_strtolower(trim($industria_entidad));
 
@@ -567,7 +574,7 @@ class LoadUserEntities extends Command
      * @param string $etapa_entidad
      * @return null|int
      */
-    private function getStage(string $etapa_entidad)
+    private function getStage($etapa_entidad)
     {
         $etapa_entidad = mb_strtolower(trim($etapa_entidad));
 
@@ -589,13 +596,14 @@ class LoadUserEntities extends Command
      * @param string $cubrimiento_empresa
      * @return null|int
      */
-    private function getCity(string $ciudad_entidad)
+    private function getCity($ciudad_entidad)
     {
         $query = Ciudad::query();
         $query->select('codigo_ciudad');
 		$query->whereRaw("nombre_ciudad ilike '%$ciudad_entidad%'");
         $query->where('codigo_estado', Estado::getState('active'));
-		return $query->first();
+        $city = $query->first();
+		return (int) $city->codigo_ciudad;
     }
     /**
      * Obtiene id principal de opción de respuesta.
@@ -615,12 +623,12 @@ class LoadUserEntities extends Command
         }
         return null;
     }
-
     /**
      * Valida el formato de la fecha ingresada en .xslx .
      *
      * @access private
      * @param string $date
+     * @param string $format
      * @return bool
      */
     private function validateDate($date, $format = 'Y-m-d')
@@ -668,7 +676,7 @@ class LoadUserEntities extends Command
 
                 if (empty($data_user['numero_identificacion'])) {
                     array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion vacío" . "\n");
-                } elseif ( !is_int($data_user['numero_identificacion'])) {
+                } elseif ( !is_numeric($data_user['numero_identificacion'])) {
                     array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion con dato incorrecto, debe ser numerico" . "\n");
                 }
 
@@ -726,19 +734,19 @@ class LoadUserEntities extends Command
 
                         if (empty($data_entity['numero_identificacion_empresa'])) {
                             array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion_empresa vacío" . "\n");
-                        } elseif ( !is_int(($data_entity['numero_identificacion_empresa']))) {
+                        } elseif ( !is_numeric(($data_entity['numero_identificacion_empresa']))) {
                             array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion_empresa con tipo de dato incorrecto, debe ser numerico" . "\n");
                         }
 
-                        if (!empty($data_entity['telefono_empresa'] && !is_int($data_entity['telefono_empresa']))) {
+                        if (!empty($data_entity['telefono_empresa'] && !is_numeric($data_entity['telefono_empresa']))) {
                             array_push($history, "- La fila " . ($key + 2). " tiene telefono_entidad con tipo de dato incorrecto, debe ser numerico" . "\n");
                         }
 
-                        if (!empty($data_entity['numero_whatsapp_empresa'] && !is_int($data_entity['numero_whatsapp_empresa']))) {
+                        if (!empty($data_entity['numero_whatsapp_empresa'] && !is_numeric($data_entity['numero_whatsapp_empresa']))) {
                             array_push($history, "- La fila " . ($key + 2). " tiene numero_whatsapp_empresa con tipo de dato incorrecto, debe ser numerico" . "\n");
                         }
 
-                        if (!$this->validateDate($data_user['fecha_inicio_operacion_empresa'])) {
+                        if (!$this->validateDate($data_entity['fecha_inicio_operacion_empresa'])) {
                             array_push($history, "- La fila " . ($key + 2). " tiene fecha_inicio_operacion_empresa con tipo de dato incorrecta" . "\n");
                         }
 
