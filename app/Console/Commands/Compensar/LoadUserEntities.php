@@ -1,5 +1,10 @@
 <?php
-
+/**
+ * Rutina de cargue de datos usuario y entidades compensar.
+ *
+ * @author Ayriel Noriega <ayrieltuproyecto@gmail.com>
+ * @author Harold Rodríguez <hartuproyecto@gmail.com>
+ */
 namespace App\Console\Commands\Compensar;
 
 use DB, Excel, Log, SendEmail, Storage;
