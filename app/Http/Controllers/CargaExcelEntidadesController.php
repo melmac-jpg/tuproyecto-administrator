@@ -1,31 +1,21 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Http\Controllers\Controller;
-use Request,
-    Response,
-    Auth,
-    Input,
-    App,
-    DB,
-    Log,
-    Lang,
-    TuProyecto,
-    SendEmail,
-    App\Models\Core\Adjunto,
-    App\Models\Core\AdjuntoUsuario,
-    App\Models\Core\TipoAdjunto,
-    App\Models\Seguridad\Usuario,
-    App\Models\Core\Estado,
-    App\RegistroSesion,
-    App\Models\Param\Documento,
-    App\Models\Param\Institucion,
-    App\RegistroFaseUsuario,
-    Custom\Innpulsa,
-    stdClass,
-	App\Models\Core\SesionMasiva;
 
-use App\Jobs\ProcessLoadUsers;
+use App\Http\Controllers\Controller;
+
+use Auth, Artisan,
+	DB, Input,
+	Request, Response,
+	stdClass, Log,
+	TuProyecto;
+
+use App\Models\Core\{Adjunto, AdjuntoUsuario,
+	Estado, TipoAdjunto};
+
+use App\Models\Seguridad\Usuario;
+
+use App\Models\Param\Documento;
 
 class CargaExcelEntidadesController extends Controller {
 
@@ -63,14 +53,18 @@ class CargaExcelEntidadesController extends Controller {
 
 
 	/**
-	 * Almacena archivo para cargue masivo
+	 * Guarda archivo del cargue masivo.
+	 *
+	 * @access public
+	 * @param Request
 	 * @return Response
 	 */
 	public function store()
 	{
 		if (Request::ajax()) {
 			$data = Input::all();
-			// Decrypt src-params
+
+			// Desencripta codigo_usuario.
 			$codigo_usuario = (int) Input::get('codigo_usuario');
 			if(!$codigo_usuario || !is_numeric($codigo_usuario)) {
 				abort(403);
@@ -82,13 +76,14 @@ class CargaExcelEntidadesController extends Controller {
 			}
 
 			$attachedUser = new AdjuntoUsuario;
+
 			if ($attachedUser->isValid($data)) {
 				DB::beginTransaction();
 	        	try {
 
 					$codigo_documento = (int) $data['codigo_documento'];
 
-					// Evaluate if unique file already exists
+					// Evalua si existe un archivo único.
 					$query = Documento::query();
 					$query->select(
 							'documento.codigo_documento',
@@ -112,13 +107,14 @@ class CargaExcelEntidadesController extends Controller {
 								$response = new stdClass();
 								DB::rollback();
 								$errmsg = "No se puede volver a cargar este documento";
-								Log::error(sprintf('%s:%s', 'CargaExcelController:store 115', $errmsg ));
+								Log::error(sprintf('%s:%s', 'CargaExcelEntidadesController:store 115', $errmsg ));
 								return Response::json(['success' => false, 'msg' =>  $errmsg,'errors' => $errmsg]);
 					}
 
 					$attached = null;
 
 					if(Request::has('codigo_tipo_adjunto') && Request::get('codigo_tipo_adjunto') == TipoAdjunto::getTypeAttached('gallery')) {
+
 						//Adjunto
 						$attached = new Adjunto();
 						$attached->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('gallery');
@@ -128,23 +124,23 @@ class CargaExcelEntidadesController extends Controller {
 						$attached->save();
 
 					} elseif (Request::hasFile('file')) {
+
 						$file = Input::file('file');
 
-						//establecemos el nombre del archivo
+						//Establece el nombre del archivo.
 						switch (session('institution')->codigo_institucion) {
 							case 75 or 51 or 30:
-								$file_name = 'cargue_usuarios_' . session('institution')->slug_institucion. '.xlsx';
+								$file_name = 'cargue_usuarios_entidades_' . session('institution')->slug_institucion. '.xlsx';
 								break;
-							// case 51:
-							// 	$file_name = 'cargue_usuarios_' . session('institution')->slug_institucion. '.xlsx';
-							// 	break;
 							default:
 								$file_name = Input::get('qqfilename');
 								break;
 						}
 
 						$result = Adjunto::upload($file->getRealPath(), $file_name, 'document');
+
 						if(is_object($result) && $result->success === true) {
+
 							// Adjunto
 							$attached = new Adjunto();
 							$attached->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('excel');
@@ -155,8 +151,8 @@ class CargaExcelEntidadesController extends Controller {
 						}
 					}
 
-
 					if($attached instanceof Adjunto) {
+
 						// Adjunto Usuario
 						$attachedUser->fill($data);
 						$attachedUser->codigo_adjunto = $attached->codigo_adjunto;
@@ -167,24 +163,23 @@ class CargaExcelEntidadesController extends Controller {
 						$attachedUser->fecha_adjunto_usuario = date('Y-m-d');
 						$attachedUser->hora_adjunto_usuario = date('H:i:s');
 						$attachedUser->save();
-						
+
 						// Prepare response
 						$response = AdjuntoUsuario::buildAttached(AdjuntoUsuario::getDataAttached($attachedUser->codigo_adjunto, $attachedUser->codigo_usuario));
 						$response->success = true;
 
-						//seleccionamos rutina
+						//Selecciona rutina
 						$this->selectRountine();
 
-						$response->msg = 'Has cargado con éxito la información';
+						$response->msg = 'Has cargado con éxito la información.';
 
-						//Log
 						$user = Usuario::find($codigo_usuario);
 						activity()
 							->performedOn($user)
 							->withProperties([
 								'attributes' => []
 						    ])
-							->log('activitylog.cargaexcel.usuarios.add');
+							->log('activitylog.cargaexcel.usuarios_entidades.add');
 
 						// Commit Transaction
 						DB::commit();
@@ -199,6 +194,7 @@ class CargaExcelEntidadesController extends Controller {
 					return Response::json(['success' => false, 'errors' => 'No se pudo cargar el archivo, revisa el txt']);
 				}
 			}
+
 			return Response::json(['success' => false, 'errors' => $attachedUser->errors]);
 		}
     	abort(404);
@@ -209,36 +205,22 @@ class CargaExcelEntidadesController extends Controller {
 	 */
 	public function selectRountine() {
 
-		//descargamos excel en esta rutina, esta pensada para cargar datos desde alli,
-		//aun no esta completada
-		\Artisan::queue('general:loadusers', [
-						// 'user' => \Auth::user()->codigo_usuario,
+		//Descargamos excel en esta rutina, para cargar datos.
+		Artisan::queue('general:loadusers', [
 						'institution' => session('institution')->codigo_institucion
-					]);
+				]);
 
-
-		$nombre_archivo = 'cargue_usuarios_' . session('institution')->slug_institucion . '.xlsx';
+		$nombre_archivo = 'users_entities_compensar' . session('institution')->slug_institucion . '.xlsx';
 		$ruta_archivo = session('institution')->slug_institucion . '/' . $nombre_archivo;
 		$path_archivo = '/storage/app/' . $ruta_archivo;
-		Log::info($path_archivo);
 
-		//seleccionamos rutina por institucion, por ahora será asi
+		//Seleccionamos rutina por institucion.
 		switch (session('institution')->codigo_institucion) {
-			case 75:
-				\Artisan::queue('propace:loadusers', [
-					'path_archivo' => $path_archivo
-				]);
-				break;
-			case 51:
-				\Artisan::queue('innpulsa:load_users_entitys', [
-					'path_archivo' => $path_archivo
-				]);
-				break;
 			case 30:
-				\Artisan::queue('compensar:loadusers', [
+				Artisan::queue('compensar:loadusersentities', [
 					'path_archivo' => $path_archivo
 				]);
-				break;
+			break;
 		}
 
 		return;
@@ -324,8 +306,6 @@ class CargaExcelEntidadesController extends Controller {
 				Log::error($e->getMessage());
 				return Response::json(['success' => false, 'errors' => trans('app.exception')]);
 			}
-		// }
-    	// abort(404);
 	}
 
 
@@ -351,7 +331,7 @@ class CargaExcelEntidadesController extends Controller {
 				}
 
 				// Validate users update attach
-				//if(in_array(Auth::user()->codigo_usuario, $user->getAllowedUsers())) {
+
 					// Decrypt src-params
 					list($codigo_adjunto) = TuProyecto::decryptSrcParams($id);
 					if(!$codigo_adjunto || !is_numeric($codigo_adjunto)) {
@@ -368,7 +348,6 @@ class CargaExcelEntidadesController extends Controller {
 							->where('codigo_usuario', '=', $attachedUser->codigo_usuario)
 							->update(['codigo_estado' => Estado::getState('removed')]);
 
-						//Log
 					$user = Usuario::find($codigo_usuario);
 					activity()
 						->performedOn($user)
@@ -376,8 +355,8 @@ class CargaExcelEntidadesController extends Controller {
 								'attributes' => []
 						])
                         ->log('activitylog.cargaexcel.usuarios.delete');
-                        
-                        $response = new stdClass();
+
+						$response = new stdClass();
                         $response->success = true;
 						$response->msg = 'Archivo borrado.';
 
@@ -396,7 +375,7 @@ class CargaExcelEntidadesController extends Controller {
 	}
 
 	/**
-	 * descarga txt con errores del excel
+	 * Descarga txt con errores del excel.
 	 */
 	public function viewFileErrorsEntities()
 	{

@@ -207,7 +207,7 @@
 		>
 			<h4>Archivos adjuntos</h4>
 			<p class="">
-				En esta sección debes adjuntar el excel para cargar usuarios.
+				En esta sección debes adjuntar el excel para cargar usuarios. asda
 			</p>
 		</div>
 		</div>
