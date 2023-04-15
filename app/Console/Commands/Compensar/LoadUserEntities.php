@@ -125,7 +125,7 @@ class LoadUserEntities extends Command
                     $data['_subject'] = "Confirmación de registro plataforma";
                     $data['_template'] = 'emails.user.restorepassword';
                     $data['_change_password']  = "/password/email";
-                    $data['_current_password']  = $password;
+                    //$data['_current_password']  = $password;
                     SendEmail::notification($data);
 
                     array_push($history, "Creo el usuario: ".$data_user['correo_electronico']."\n");
