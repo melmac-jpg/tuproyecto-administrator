@@ -36,7 +36,7 @@ class CargaUsuarios
                 $user->nombre_usuario = $data_user['nombre_usuario'];
 
             if(isset($data_require['fecha_nacimiento']) && $data_require['fecha_nacimiento'])
-                $user->fecha_nacimiento_usuario = $data_user['fecha_nacimiento'];
+                $user->fecha_nacimiento_usuario = empty($data_user['fecha_nacimiento']) ? null : $data_user['fecha_nacimiento'];
 
             if(isset($data_require['movil']) && $data_require['movil'])
                 $user->movil_usuario = $data_user['movil'];
@@ -126,7 +126,6 @@ class CargaUsuarios
             $user_rol_associated->save();
             }
 
-            Log::info("Se crea el usuario...");
             return $user;
 
         } catch (\Exception $e) {
