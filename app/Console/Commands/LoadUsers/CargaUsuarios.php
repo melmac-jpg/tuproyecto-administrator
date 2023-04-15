@@ -2,18 +2,13 @@
 
 namespace App\Console\Commands\LoadUsers;
 
-use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto, DateTime, Config;
+use Hash, Log, TuProyecto;
 
-use App\Models\Core\Estado,
-    App\Models\Seguridad\Usuario,
-    App\Models\Core\UsuarioInstitucion,
-    App\Models\Core\Persona,
-    App\Models\Seguridad\RolUsuario,
-    App\Models\Param\TerminosCondiciones,
-    App\Models\Seguridad\AceptacionTerminos;
+use App\Models\Core\{Estado, Persona, UsuarioInstitucion};
 
-use App\Console\Commands\SiinovaBolivar\LoadData;
-
+use App\Models\Seguridad\{AceptacionTerminos, Usuario,
+    RolUsuario};
+use App\Models\Param\TerminosCondiciones;
 
 class CargaUsuarios
 {
