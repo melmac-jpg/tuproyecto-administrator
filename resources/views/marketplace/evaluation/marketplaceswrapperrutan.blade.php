@@ -147,7 +147,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="row">
-                                                    @if ($agreement->codigo_estado == 6)
+                                                    @if (isset($agreement->codigo_estado) && $agreement->codigo_estado == 6)
                                                         <div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
                                                             <button type="submit"
                                                                 class="btn btn-success btn-block">Guardar
