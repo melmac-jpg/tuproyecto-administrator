@@ -36,13 +36,13 @@ class CargaEntidad
             $user->imagen_usuario             = Config::get('tuproyecto.no_image');
             $user->telefono_usuario           = $data_entity['telefono_usuario'];
             $user->numero_whatsapp            = $data_entity['numero_whatsapp'];
-            $user->fecha_nacimiento_usuario   = $data_entity['fecha_nacimiento_usuario'];
+            $user->fecha_nacimiento_usuario   = empty($data_entity['fecha_nacimiento_usuario']) ? null : $data_entity['fecha_nacimiento_usuario'];
             $user->pagina_web_usuario         = $data_entity['pagina_web_usuario'];
             $user->facebook_usuario           = $data_entity['facebook_usuario'];
             $user->twitter_usuario            = $data_entity['twitter_usuario'];
             $user->linkedin_usuario           = $data_entity['linkedin_usuario'];
             $user->instagram_usuario          = $data_entity['instagram_usuario'];
-
+            
             $username = TuProyecto::unwantedCharacters($data_entity['nombre_usuario']);
 
             // Genera nickname.
@@ -60,7 +60,6 @@ class CargaEntidad
 
                 if($validate_user instanceof Usuario) {
 
-                    Log::info(sprintf('%s:%s', 'LoadEntity:store', 'Ya existe una empresa con esa identificacion'));
                     $message = "Ya existe una entidad con esa identificación: {$data_entity['identificacion_usuario']}";
 
                     /*Retorna boolean para validar si se crea usuario, mensaje y  null para que no dé error al intentar recuperar 3er elemento del array */
@@ -73,7 +72,7 @@ class CargaEntidad
 
             $user->save();
 
-            // Crea rlación entre modelo Usuario e Institución.
+            // Crea relación entre modelo Usuario e Institución.
             $userInstitution = new UsuarioInstitucion;
             $userInstitution->codigo_usuario = $user->codigo_usuario;
             $userInstitution->codigo_institucion = $id_institution;
@@ -85,7 +84,7 @@ class CargaEntidad
 
             // Crea entidad.
             $entity = new Entidad;
-            $entity->fill($data_entity);
+            //$entity->fill($data_entity);
             $entity->codigo_usuario = $user->codigo_usuario;
             $entity->seg_codigo_usuario = $id_user;
             $entity->codigo_clase_empre_insti = $data_entity['codigo_clase_empre_insti'];
