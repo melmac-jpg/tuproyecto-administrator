@@ -2,27 +2,20 @@
 
 namespace App\Console\Commands\Rutan;
 
-use App\Console\Commands\Reports\Evaluation,
-    App\Custom\Rutan,
-    App\Models\Core\Ciudad,
-    App\Models\Core\Convocatoria,
-    App\Models\Core\Encuesta,
-    App\Models\Core\Estado,
-    App\Models\Core\Entidad,
-    App\Models\Core\EvaluacionEmprendimiento,
-    App\Models\Core\Fase,
-    App\Models\Param\Institucion,
-    App\Models\Core\NivelEducacion,
-    App\Models\Core\OrientacionConvocatoria,
-    App\Models\Core\RegistroFaseUsuario,
-    App\Models\Core\RespuestaEncuesta,
-    App\Models\Core\ResultadoEvaluacionEmprendimiento,
-    App\Models\Core\SectorInteres,
-    App\Models\Core\TipoSociedad,
-    App\Models\Seguridad\Usuario;
+use App\Console\Commands\Reports\Evaluation;
 
-use Illuminate\Console\Command,
-    Illuminate\Database\Eloquent\Collection;
+use App\Custom\Rutan;
+
+use App\Models\Core\{Convocatoria, Estado,
+    EvaluacionEmprendimiento, OrientacionConvocatoria,
+    RegistroFaseUsuario, RespuestaEncuesta,
+    ResultadoEvaluacionEmprendimiento};
+
+use App\Models\Param\Institucion;
+
+use App\Models\Seguridad\Usuario;
+
+use Illuminate\Console\Command;
 
 use DateTime, DB, Excel, Log, SendEmail, Storage;
 
