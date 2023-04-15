@@ -128,6 +128,7 @@ class LoadUserEntities extends Command
                     $data['_current_password']  = $password;
                     SendEmail::notification($data);
 
+                    array_push($history, "Creo el usuario: ".$data_user['correo_electronico']."\n");
                     Log::info("Creo el usuario: ".$data_user['correo_electronico']."\n");
                 }
                 else{
