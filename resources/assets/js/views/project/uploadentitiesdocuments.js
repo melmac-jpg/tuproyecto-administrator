@@ -189,7 +189,7 @@ app || (app = {});
             var _this = this;
             this.$uploaderFile.fineUploader({
                 debug: false,
-                template: 'qq-attachments-uploadexcel-template',
+                template: 'qq-attachments-uploadexcel-entities-users-template',
                 session: {
                     endpoint: window.Misc.urlFull(Route.route('adjunto.excelentidades.index')),
                     params: {
