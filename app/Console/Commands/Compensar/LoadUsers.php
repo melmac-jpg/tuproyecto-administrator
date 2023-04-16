@@ -123,11 +123,9 @@ class LoadUsers extends Command
                         $data['_change_password']  = "/password/email";
                         $data['_current_password']  = $password;
                         SendEmail::notification($data);
-                        \Log::info("Creo el usuario: ".$data_user['correo_electronico']."\n");
-                    // } else {
-                    //     array_push($history, "Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado \n");
-                    //     \Log::info("Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado \n");
-                    // }
+       
+                        array_push($history, "Creo el usuario: ".$data_user['correo_electronico']."\n");
+                        Log::info("Creo el usuario: ".$data_user['correo_electronico']."\n");
                 }
                 else{
                     $codigo_usuario = $user->codigo_usuario;
