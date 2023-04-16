@@ -395,9 +395,7 @@ app || (app = {});
                 data.entregables = new Array(data.entregables);
             }
 
-            console.log(data);
-
-            // this.loadSpinner();
+            window.Misc.setSpinner( e.target );
 
             if( this.acceptConfirm instanceof Backbone.View ) {
                 this.acceptConfirm.stopListening();
@@ -419,11 +417,13 @@ app || (app = {});
                             const type = response.success ? 'success' : 'alert';
             
                             // e.target.reset();
+
+                            $('#form-entregables-submit').addClass('disabled');
             
-                            // window.Misc.removeSpinner({
-                            //     'wrap': _this.$el,
-                            //     'direct': true
-                            // });
+                            window.Misc.removeSpinner({
+                                'wrap': e.target,
+                                'direct': true
+                            });
             
                             var config = {
                                 'text': text,

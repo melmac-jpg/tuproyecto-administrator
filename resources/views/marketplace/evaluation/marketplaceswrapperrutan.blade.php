@@ -119,7 +119,7 @@
                                                                                             id="{{ $entregable->codigo_entregable_acuerdo }}"
                                                                                             value="{{ $entregable->codigo_entregable_acuerdo }}"
                                                                                             class="flat"
-                                                                                            @if ($entregables[0]->codigo_estado == 7)
+                                                                                            @if ($entregable->codigo_estado == 7)
                                                                                                 checked="true"
                                                                                             @endif
                                                                                             >
@@ -153,8 +153,11 @@
                                                 <div class="row">
                                                     @if (isset($agreement->codigo_estado) && $agreement->codigo_estado == 6)
                                                         <div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
-                                                            <button type="submit"
-                                                                class="btn btn-success btn-block">Guardar
+                                                            <button
+                                                                type="submit"
+                                                                class="btn btn-success btn-block"
+                                                                id="form-entregables-submit"
+                                                                >Guardar
                                                             </button>
                                                         </div>
                                                     @endif
