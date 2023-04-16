@@ -7,7 +7,12 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use DB, Log, TuProyecto;
 use App\Http\Controllers\Controller;
-use App\Models\Core\EntregableAcuerdo, App\Models\Core\AcuerdoCompra, App\Models\Core\Estado;
+use App\Models\Core\EntregableAcuerdo,
+    App\Models\Core\AcuerdoCompra,
+    App\Models\Core\Estado,
+    App\Models\Core\Compra,
+    App\Models\Core\RegistroFaseUsuario,
+    App\Models\Aprende\Mentoria;
 
 class EntregableAcuerdoController extends Controller
 {
@@ -251,25 +256,59 @@ class EntregableAcuerdoController extends Controller
                 
                 $message = 'Entregables aprobados correctamente';
 
+                $mentoria = $this->getMentorConvocatory($purchaseAgreement->codigo_compra);
+                $mentoria = Mentoria::find($mentoria->codigo_mentoria);
+                $nombre_mentor = $mentoria->mentor->nombre_usuario." ".$mentoria->mentor->persona->primer_apellido_persona;
+
                 // Send mail to mentor
-                // $data['_subject'] = 'Aprobación de entregables';
-                // $data['_url_action'] = sprintf("/%s/%s", 'marketplace/compras/acuerdo', $id);
-                // $data['_to'] = $purchaseAgreement->correo_vendedor;
-                // $data['to_copy'] = $purchaseAgreement->correo_comprador;
-                // $data['comment'] = trans('program.mail.body.agreement.confirm', ['institution' => session('institution')->nombre_institucion]);
-                // $data['_attach'] = [$fileurl => $filename];
-                // SendEmail::notification($data);
+                $data = [];
+                $data['_template'] = 'emails.marketplace.aprobacionentregables';
+                $data['_subject'] = 'Aprobación de entregables';
+                $data['_to'] = $mentoria->mentor->correo_electronico;
+                $data['_to_name'] = ucwords(strtolower($nombre_mentor));
+                $data['_inst'] = session('institution')->codigo_institucion;
+                $data['_admin'] = \Auth::user()->nombre_usuario." ". \Auth::user()->persona->primer_apellido_persona;
+                $data['_codigo_compra'] = $purchaseAgreement->codigo_compra;
+                \SendEmail::notification($data);
 
                 // Commit Transaction
                 DB::commit();
                 return response()->json(['success' => true, 'message' => $message, 'codigo_estado' => $purchaseAgreement->codigo_estado]);
             }catch(\Exception $e){
                 DB::rollback();
-                Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $e->getMessage()));
+                Log::error(sprintf('%s:%s', 'EntregableAcuerdoController:updateDeliverables', $e->getMessage()));
                 return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
         }
         abort(404);
     }
-  
+
+    private function getMentorConvocatory(int $codigo_compra)
+    {
+        $mentor = RegistroFaseUsuario::query();
+        $mentor->select('mentoria.*');
+        $mentor->join('core.fase', 'fase.codigo_fase', 'registro_fase_usuario.codigo_fase');
+        $mentor->join('core.entidad', 'entidad.codigo_usuario', '=', 'registro_fase_usuario.codigo_usuario');
+        $mentor->join('core.recom_producto_eval as rpe', function($join) {
+            $join->on('rpe.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario')
+                ->where('rpe.codigo_estado', '=', 8);
+        });
+        $mentor->join('core.categoria_producto_insti as cpi', function ($join) {
+            $join->on('cpi.codigo_categoria_producto', '=', 'rpe.codigo_categoria_producto')
+                ->where('cpi.codigo_institucion', '=', 61)
+                ->where('cpi.codigo_estado', '=', 8);
+        });
+        $mentor->join('core.convocatoria_mentoria as cm', 'cm.codigo_fase', '=', 'fase.codigo_fase');
+
+        $mentor->join('aprende.mentoria', function ($join) {
+            $join->on('mentoria.codigo_mentoria', '=', 'rpe.codigo_mentoria')
+                ->where('mentoria.codigo_asesoria', '=', DB::raw('cm.codigo_asesoria::INTEGER'));
+        });
+        $mentor->join('core.compra', 'compra.codigo_usuario', '=', 'entidad.seg_codigo_usuario');
+
+        $mentor->where('compra.codigo_compra', '=', $codigo_compra);
+
+        return $mentor = $mentor->first();
+    }
+
 }
