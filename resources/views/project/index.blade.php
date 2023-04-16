@@ -224,7 +224,7 @@
 			</div>
 		</div>
 		<div class="row save-section" style="justify-content: center;margin-top: 5px;">
-			<div class="">
+			<div>
 			{!! Form::submit('Cargar archivos', array('class' => 'btn btn-success btn-block sky-blue btn-shadow radius')) !!}
 			</div>
 		</div>
