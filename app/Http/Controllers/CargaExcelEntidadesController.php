@@ -35,7 +35,7 @@ class CargaExcelEntidadesController extends Controller {
 	public function index()
 	{
 		if (Request::ajax()) {
-			return Response::json(AdjuntoUsuario::getAttachedUser(Request::get('codigo_tipo_adjunto', 'codigo_documento')));
+			return Response::json(AdjuntoUsuario::getAttachedUser(Request::get('codigo_tipo_adjunto'), Request::get('codigo_documento')));
 		}
 		abort(404);
 	}

@@ -40,7 +40,9 @@ class AdjuntoUsuario extends Model {
 
   public static function getAttachedUser( $tipo_adjunto = null, $codigo_documento = null)
   {
-    Log::info($tipo_adjunto);
+    Log::info('TIPO ADJUNTO: ' . $tipo_adjunto);
+    Log::info('CODIGO DOCUMENTO: ' . $tipo_adjunto);
+
     // Decrypt src-params
     if( is_numeric(Input::get('codigo_usuario'))){
       $codigo_usuario = Input::get('codigo_usuario');
@@ -73,7 +75,7 @@ class AdjuntoUsuario extends Model {
     if(!is_null($tipo_adjunto)) {
       Log::info('ADJUNTO USUARIO: ' . $codigo_documento);
       if (!is_null($codigo_documento)) {
-        $query->where('codigo_documento', '=', $codigo_documento);
+        $query->where('documento.codigo_documento', '=', $codigo_documento);
       } else {
         $query->where('codigo_tipo_adjunto', '=', $tipo_adjunto);
       }
