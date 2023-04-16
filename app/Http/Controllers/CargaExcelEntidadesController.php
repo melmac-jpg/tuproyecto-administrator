@@ -35,7 +35,7 @@ class CargaExcelEntidadesController extends Controller {
 	public function index()
 	{
 		if (Request::ajax()) {
-			return Response::json(AdjuntoUsuario::getAttachedUser(Request::get('codigo_tipo_adjunto')));
+			return Response::json(AdjuntoUsuario::getAttachedUser(Request::get('codigo_tipo_adjunto', 'codigo_documento')));
 		}
 		abort(404);
 	}
@@ -169,7 +169,7 @@ class CargaExcelEntidadesController extends Controller {
 						$response->success = true;
 
 						//Selecciona rutina
-						$this->selectRountine();
+						$this->selectRountine($codigo_documento);
 
 						$response->msg = 'Has cargado con éxito la información.';
 
@@ -203,14 +203,15 @@ class CargaExcelEntidadesController extends Controller {
 	/**
 	 * permite seleccionar rutina
 	 */
-	public function selectRountine() {
+	public function selectRountine($codigo_documento) {
 
 		//Descargamos excel en esta rutina, para cargar datos.
 		Artisan::queue('general:loadusers', [
-						'institution' => session('institution')->codigo_institucion
+						'institution' => session('institution')->codigo_institucion,
+						'codigo_documento' => $codigo_documento
 				]);
 
-		$nombre_archivo = 'users_entities_compensar' . session('institution')->slug_institucion . '.xlsx';
+		$nombre_archivo = 'cargue_usuarios_entidades_' . session('institution')->slug_institucion . '.xlsx';
 		$ruta_archivo = session('institution')->slug_institucion . '/' . $nombre_archivo;
 		$path_archivo = '/storage/app/' . $ruta_archivo;
 

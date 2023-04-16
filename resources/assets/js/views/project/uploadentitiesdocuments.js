@@ -194,7 +194,8 @@ app || (app = {});
                     endpoint: window.Misc.urlFull(Route.route('adjunto.excelentidades.index')),
                     params: {
                         'codigo_usuario': $('#codigo_usuario').val(),
-                        'codigo_tipo_adjunto': 10
+                        'codigo_tipo_adjunto': 10,
+                        'codigo_documento': 18
                     },
                     refreshOnRequest: false
                 },

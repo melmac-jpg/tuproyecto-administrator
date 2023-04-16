@@ -45,7 +45,7 @@ class CargaExcelController extends Controller {
 	public function index()
 	{
 		if (Request::ajax()) {
-			return Response::json(AdjuntoUsuario::getAttachedUser(Request::get('codigo_tipo_adjunto')));
+			return Response::json(AdjuntoUsuario::getAttachedUser(Request::get('codigo_tipo_adjunto', 'codigo_documento')));
 		}
 		abort(404);
 	}
@@ -173,7 +173,7 @@ class CargaExcelController extends Controller {
 						$response->success = true;
 
 						//seleccionamos rutina
-						$this->selectRountine();
+						$this->selectRountine($codigo_documento);
 
 						$response->msg = 'Has cargado con éxito la información';
 
@@ -207,13 +207,14 @@ class CargaExcelController extends Controller {
 	/**
 	 * permite seleccionar rutina
 	 */
-	public function selectRountine() {
+	public function selectRountine($codigo_documento) {
 
 		//descargamos excel en esta rutina, esta pensada para cargar datos desde alli,
 		//aun no esta completada
 		\Artisan::queue('general:loadusers', [
 						// 'user' => \Auth::user()->codigo_usuario,
-						'institution' => session('institution')->codigo_institucion
+						'institution' => session('institution')->codigo_institucion,
+						'codigo_documento' => $codigo_documento
 					]);
 
 

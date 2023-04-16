@@ -38,8 +38,9 @@ class AdjuntoUsuario extends Model {
     return false;
   }
 
-  public static function getAttachedUser( $tipo_adjunto = null)
+  public static function getAttachedUser( $tipo_adjunto = null, $codigo_documento = null)
   {
+    Log::info($tipo_adjunto);
     // Decrypt src-params
     if( is_numeric(Input::get('codigo_usuario'))){
       $codigo_usuario = Input::get('codigo_usuario');
@@ -70,7 +71,13 @@ class AdjuntoUsuario extends Model {
     $query->where('adjunto_usuario.codigo_institucion', '=', session('institution')->codigo_institucion);
 
     if(!is_null($tipo_adjunto)) {
-      $query->where('codigo_tipo_adjunto', '=', $tipo_adjunto);
+      Log::info('ADJUNTO USUARIO: ' . $codigo_documento);
+      if (!is_null($codigo_documento)) {
+        $query->where('codigo_documento', '=', $codigo_documento);
+      } else {
+        $query->where('codigo_tipo_adjunto', '=', $tipo_adjunto);
+      }
+
     }else{
       $query->where('codigo_tipo_adjunto', '!=', TipoAdjunto::getTypeAttached('gallery'));
     }

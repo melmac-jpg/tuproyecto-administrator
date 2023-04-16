@@ -35,7 +35,7 @@ class LoadUsers extends Command
      *
      * @var string
      */
-    protected $signature = 'general:loadusers {institution}';
+    protected $signature = 'general:loadusers {institution} {codigo_documento}';
 
     /**
      * The console command description.
@@ -69,7 +69,14 @@ class LoadUsers extends Command
             throw new \Exception("Error recuperando institucion {$this->argument('institution')}.");
         }
 
-        $nombre_archivo = 'cargue_usuarios_' . $institution->slug_institucion . '.xlsx';
+            $codigo_documento = $this->argument('codigo_documento');
+            Log::info('LOAD USERS' . $codigo_documento);
+        //Valida que documento va descargar.
+        if ($codigo_documento == 17) { //Aplica para cargar usuarios (17)
+            $nombre_archivo = 'cargue_usuarios_' . $institution->slug_institucion . '.xlsx';
+        } elseif ($codigo_documento == 18) { //Aplica para cargar usuarios y entidades (18)
+            $nombre_archivo = 'cargue_usuarios_entidades_' . $institution->slug_institucion . '.xlsx';
+        }
         // $var = Storage::disk('s3')->exists($url);
         // $contents = Storage::disk('s3')->get($url);
         $type ='documents';
