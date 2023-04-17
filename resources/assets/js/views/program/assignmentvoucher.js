@@ -12,14 +12,14 @@ app || (app = {});
 
     app.AsigmentVoucherView = Backbone.View.extend({
         el: '#convocatoria-asignacion-voucher',
-        templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
-        templateMentorList : _.template( ($('#mentor-assignment-massive-list-tpl').html() || '') ),
-        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
-        templateButtonsSelectSession: _.template( ($('#buttons-select-session-tpl').html() || '') ),
-        templateConfirmNoVoucher: _.template($("#confirm-no-voucher-tpl").html( ) || ""),
-        templateConfirmVoucher: _.template($("#confirm-voucher-tpl").html( ) || ""),
-        templateQuestionVoucher: _.template($("#section-question-voucher-tpl").html( ) || ""),
-        templateFormVouchers: _.template($("#form-voucher-toggle-tpl").html( ) || ""),
+        templateConfirm: _.template(($('#turn-confirm-tpl').html() || '')),
+        templateMentorList: _.template(($('#mentor-assignment-massive-list-tpl').html() || '')),
+        templateButtonsAction: _.template(($('#buttons-action-tpl').html() || '')),
+        templateButtonsSelectSession: _.template(($('#buttons-select-session-tpl').html() || '')),
+        templateConfirmNoVoucher: _.template($("#confirm-no-voucher-tpl").html() || ""),
+        templateConfirmVoucher: _.template($("#confirm-voucher-tpl").html() || ""),
+        templateQuestionVoucher: _.template($("#section-question-voucher-tpl").html() || ""),
+        templateFormVouchers: _.template($("#form-voucher-toggle-tpl").html() || ""),
         events: {
             'submit #form-assignment-voucher': 'assignmentvoucher',
             'click #no_voucher': 'onNoAsignmentVoucher',
@@ -34,7 +34,7 @@ app || (app = {});
         /**
          * Constructor Method
          */
-        initialize : function(opts) {
+        initialize: function (opts) {
             //Init Attribute
             this.configAlert = {
                 'wrapper': '#main-wrap',
@@ -52,13 +52,15 @@ app || (app = {});
 
             //numero de sesion de mentoria
             this.$sessionmentoria = 0;
+            this.$categoriasesion = 0;
+            this.$observacion = '';
 
         },
 
         /*
         * Render View Element
         */
-        render: function() {
+        render: function () {
             this.renderAssignments();
         },
 
@@ -93,10 +95,10 @@ app || (app = {});
         assignmentvoucher: function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
-            var data =  window.Misc.formToJson(e.currentTarget);
+            var data = window.Misc.formToJson(e.currentTarget);
 
             data.sessionmentoria = this.$sessionmentoria;
-            $.extend( data, this.parameters);
+            $.extend(data, this.parameters);
 
 
             if (!data.hasOwnProperty('codigo_categoria_producto')) {
@@ -120,7 +122,7 @@ app || (app = {});
                             url: window.Misc.urlFull(Route.route('convocatoria.fase.voucher.update')),
                             type: 'PUT',
                             data: data
-                        }).success (function (response, textStatus, jqXHR ) {
+                        }).success(function (response, textStatus, jqXHR) {
                             const text = response.success ? response.message : response.errors;
                             const type = response.success ? 'success' : 'alert';
 
@@ -128,26 +130,26 @@ app || (app = {});
                                 'text': text,
                                 'type': type
                             };
-            
-                            _.extend( _this.configAlert, config );
-            
-                            window.Misc.showAlertBox( _this.configAlert );
-            
+
+                            _.extend(_this.configAlert, config);
+
+                            window.Misc.showAlertBox(_this.configAlert);
+
                             _this.assignmentVoucherListTable.ajax.reload();
-                        }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+                        }).error(function (XMLHttpRequest, textStatus, errorThrown) {
                             // $('#add_mentor').prop( "disabled",  false );
-            
+
                             const text = 'Contacte con el administrador';
                             const type = 'alert';
-            
+
                             var config = {
                                 'text': text,
                                 'type': type
                             };
-            
-                            _.extend( _this.configAlert, config );
-            
-                            window.Misc.showAlertBox( _this.configAlert );
+
+                            _.extend(_this.configAlert, config);
+
+                            window.Misc.showAlertBox(_this.configAlert);
                         });
                     }
                 }
@@ -166,7 +168,7 @@ app || (app = {});
             this.mentoringsVouchersTable = this.$mentoringsVouchersTable.DataTable({
                 dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-5'i><'col-sm-7'p>>", 
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
                 // scrollY: '400px',
                 // scrollCollapse: true,
                 // paging: false,
@@ -175,8 +177,8 @@ app || (app = {});
                 language: window.Misc.dataTableES(),
                 searching: false,
                 ajax: {
-                    url: window.Misc.urlFull( Route.route('convocatoria.fase.voucher.getMentorignsPhase') ),
-                    data: function( data ) {
+                    url: window.Misc.urlFull(Route.route('convocatoria.fase.voucher.getMentorignsPhase')),
+                    data: function (data) {
                         data.codigo_registro_fase_usuario = _this.parameters.codigo_registro_fase_usuario
                     }
                 },
@@ -187,7 +189,7 @@ app || (app = {});
                     // { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
                 ],
                 order: [
-                    [ 0, 'desc' ]
+                    [0, 'desc']
                 ],
                 columnDefs: [
                     {
@@ -197,35 +199,35 @@ app || (app = {});
                     {
                         targets: 1,
                         orderable: true,
-                        render: function ( data, type, full, row ) {
+                        render: function (data, type, full, row) {
                             return window._tp.getStateName[full.codigo_estado];
                         }
                     },
                     {
                         targets: 2,
                         orderable: true,
-                        render: function ( data, type, full, row ) {
+                        render: function (data, type, full, row) {
                             return full.nombre_fase;
                         }
                     },
                     {
                         targets: 3,
                         orderable: true,
-                        render: function ( data, type, full, row ) {
+                        render: function (data, type, full, row) {
                             return full.nombre_mentor + ' <br>' + full.correo_mentor;
                         }
                     },
                     {
                         targets: 4,
                         orderable: true,
-                        render: function ( data, type, full, row ) {
+                        render: function (data, type, full, row) {
                             return full.codigo_mentoria;
                         }
                     },
                     {
                         targets: 5,
                         orderable: true,
-                        render: function ( data, type, full, row ) {
+                        render: function (data, type, full, row) {
                             if (full.estado_sesion != null) {
                                 return window._tp.getStateName[full.estado_sesion];
                             }
@@ -237,9 +239,9 @@ app || (app = {});
                         targets: 6,
                         orderable: false,
                         className: 'text-center',
-                        render: function ( data, type, full, row ) {
-                            if (!_.isNull(full.codigo_mentoria) ){
-                                return _this.templateButtonsSelectSession( {full: full, row: row} );
+                        render: function (data, type, full, row) {
+                            if (!_.isNull(full.codigo_mentoria)) {
+                                return _this.templateButtonsSelectSession({ full: full, row: row });
                             }
                             return '';
                         }
@@ -265,10 +267,10 @@ app || (app = {});
                 language: window.Misc.dataTableES(),
                 searching: false,
                 ajax: {
-                    url: window.Misc.urlFull( Route.route('convocatoria.fase.voucher.index') ),
-                    data: function( data ) {
+                    url: window.Misc.urlFull(Route.route('convocatoria.fase.voucher.index')),
+                    data: function (data) {
                         data.codigo_registro_fase_usuario = _this.parameters.codigo_registro_fase_usuario,
-                        data.codigo_mentoria = _this.$sessionmentoria
+                            data.codigo_mentoria = _this.$sessionmentoria
                     }
                 },
                 columns: [
@@ -276,7 +278,7 @@ app || (app = {});
                     { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
                 ],
                 order: [
-                    [ 0, 'desc' ]
+                    [0, 'desc']
                 ],
                 columnDefs: [
                     // {
@@ -301,8 +303,8 @@ app || (app = {});
                         targets: 0,
                         // orderable: false,
                         className: 'text-center',
-                        render: function ( data, type, full, row ) {
-                            return _this.templateButtonsAction( {full: full, row: row} );
+                        render: function (data, type, full, row) {
+                            return _this.templateButtonsAction({ full: full, row: row });
                         }
                     },
                 ]
@@ -313,7 +315,7 @@ app || (app = {});
          * Load spinner on the request
          */
         loadSpinner: function () {
-            window.Misc.setSpinner( this.$gridSearchTable );
+            window.Misc.setSpinner(this.$gridSearchTable);
         },
 
         onNoAsignmentVoucher: function (e) {
@@ -342,10 +344,10 @@ app || (app = {});
                             comentario_19: $('#comentario_19').val()
                         }
 
-                        $.extend( data, comment);
+                        $.extend(data, comment);
 
-                        $.post(document.url + Route.route('convocatoria.fase.voucher.storeComment') , data, function (resp) {
-                        }).success (function (response, textStatus, jqXHR ) {
+                        $.post(document.url + Route.route('convocatoria.fase.voucher.storeComment'), data, function (resp) {
+                        }).success(function (response, textStatus, jqXHR) {
                             const text = response.success ? response.message : response.errors;
                             const type = response.success ? 'success' : 'alert';
 
@@ -354,12 +356,12 @@ app || (app = {});
                                 'type': type
                             };
 
-                            _.extend( _this.configAlert, config );
+                            _.extend(_this.configAlert, config);
 
-                            window.Misc.showAlertBox( _this.configAlert );
+                            window.Misc.showAlertBox(_this.configAlert);
 
                             // _this.assignmentVoucherListTable.ajax.reload();
-                        }).error (function ( XMLHttpRequest, textStatus, errorThrown ) {
+                        }).error(function (XMLHttpRequest, textStatus, errorThrown) {
                             const text = 'Contacte con el administrador';
                             const type = 'alert';
 
@@ -368,9 +370,9 @@ app || (app = {});
                                 'type': type
                             };
 
-                            _.extend( _this.configAlert, config );
+                            _.extend(_this.configAlert, config);
 
-                            window.Misc.showAlertBox( _this.configAlert );
+                            window.Misc.showAlertBox(_this.configAlert);
                         });
                     }
                 }
@@ -390,8 +392,11 @@ app || (app = {});
             e.stopPropagation();
 
             // mostrar formulario de vouchers
-            $('#form-voucher-toggle').html(this.templateFormVouchers());
+            $('#form-voucher-toggle').html(this.templateFormVouchers({comentario: this.$observacion, categoriasesion: this.$categoriasesion}));
             this.$assignmentVoucherListTable = this.$('#assignmentvoucher-list-table');
+            if (this.$categoriasesion > 0) {
+                $('#submit-voucher').css('display', 'none')
+            }
 
             this.renderTableVouchers();
 
@@ -407,11 +412,22 @@ app || (app = {});
             e.target.style.backgroundColor = '#427B6F';
 
             this.$sessionmentoria = e.target.value;
-            $('#section_question_voucher').html(this.templateQuestionVoucher({ session: this.$sessionmentoria }));
+            this.$categoriasesion = e.target.dataset.categoriasesion;
+            this.$observacion = e.target.dataset.observacion;
 
-            if (this.assignmentVoucherListTable !== undefined) {
-                this.assignmentVoucherListTable.ajax.reload();
+            $('#form-voucher-toggle').html('');
+
+            if (this.$categoriasesion > 0) {
+                $('#section_question_voucher').html('');
+                this.onAsignmentVoucher(e);
+            } else {
+                $('#section_question_voucher').html(this.templateQuestionVoucher({ session: this.$sessionmentoria }));
+
+                if (this.assignmentVoucherListTable !== undefined) {
+                    this.assignmentVoucherListTable.ajax.reload();
+                }
             }
+
         },
 
     });

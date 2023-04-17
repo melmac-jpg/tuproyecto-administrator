@@ -167,6 +167,12 @@ class FaseVoucherController extends Controller
                                         //     'codigo_registro_fase_usuario' => $registerPhase->codigo_registro_fase_usuario,
                                         //     'codigo_mentoria' => $request->input('sessionmentoria')
                                         // ]);
+
+                $categoria_sesion = new CategoriaProductoSesion;
+                $categoria_sesion->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+                $categoria_sesion->codigo_estado = Estado::getState('active');
+                $categoria_sesion->codigo_mentoria = $request->input('sessionmentoria');
+                
                 $vouchers = [];
                 $id_category_product = [];
 				foreach ($categories as $item) {
@@ -184,9 +190,19 @@ class FaseVoucherController extends Controller
 							$recom->codigo_mentoria = $request->input('sessionmentoria');
 							$recom->save();
 
+                            // save CategoriaProductoSesion
+                            $categoria_sesion->codigo_categoria_producto = (int) $cat_item;
+                            $categoria_sesion->save();
+
 						}
 					}
 				}
+
+                //si no guarda categorias CategoriaProductoSesion
+                //con codigo_categoria_producto=null
+                if (empty($vouchers)) {
+                    $categoria_sesion->save();
+                }
 
                 $mentoria = Mentoria::query();
                 $mentoria->join('core.comen_voucher', 'comen_voucher.codigo_mentoria', '=', 'mentoria.codigo_mentoria');
@@ -319,11 +335,18 @@ class FaseVoucherController extends Controller
 													'fase.nombre_fase',
 													'asesoria_institucion.codigo_estado',
                                                     'mentoria.codigo_mentoria',
-                                                    'mentoria.codigo_estado as estado_sesion'
+                                                    'mentoria.codigo_estado as estado_sesion',
+                                                    'cps.codigo_categoria_producto_sesion',
+                                                    'observacion.comentario as observacion',
 												)
                                             ->join('core.fase', 'fase.codigo_fase', '=', 'convocatoria_mentoria.codigo_fase')
                                             ->join('aprende.asesoria_institucion', 'asesoria_institucion.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
                                             ->leftJoin('aprende.mentoria', 'mentoria.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
+                                            ->leftJoin('core.categoria_producto_sesion as cps', 'cps.codigo_mentoria', '=', 'mentoria.codigo_mentoria')
+                                            ->leftJoin('core.comen_voucher as observacion', function ($join) {
+                                                    $join->on('observacion.codigo_mentoria', '=', 'mentoria.codigo_mentoria')
+                                                        ->where('observacion.codigo_grupo_item_eval', 64);
+                                            })
                                             ->where('convocatoria_mentoria.codigo_convocatoria', 634)
 											->where('convocatoria_mentoria.codigo_usuario', $entity->codigo_usuario)
 											->where('mentoria.codigo_estado', Estado::getState('closed'))
@@ -331,9 +354,9 @@ class FaseVoucherController extends Controller
                                             ->whereRaw(" mentoria.asignacion_voucher != '' ")
 											->orderBy('codigo_convocatoria_mentoria', 'desc')
 											->orderBy('mentoria.codigo_mentoria', 'desc')
-                                            ->limit(1)
+                                            // ->limit(1)
 											->get();
-                                            // dd($query);
+                                            //dd($query);
 			return Datatables::of($query)
 				->addColumn('nombre_mentor', function ($data) {
 					return $data->mentor->nombre_usuario . ' ' . $data->mentor->persona->primer_apellido_persona;

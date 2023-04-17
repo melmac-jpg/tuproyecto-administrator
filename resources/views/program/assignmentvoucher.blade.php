@@ -54,7 +54,13 @@
 		<div class="row">
 			<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
 				<label>Observaciones</label>
-				<textarea class="form-control" id="comentario" name="comentario" rows="2"></textarea>
+				<textarea
+					class="form-control"
+					id="comentario"
+					name="comentario"
+					rows="2"
+					<%- categoriasesion > 0 ? 'readonly' : '' %>
+					><%- comentario %></textarea>
 			</div>
 		</div>
 		<div class="row">
@@ -81,7 +87,7 @@
 
 		<div class="form-group">
 			<div class="col-md-2 col-md-offset-5">
-				<button type="submit" class="btn btn-block btn-success data-filter">Guardar</button>
+				<button type="submit" class="btn btn-block btn-success data-filter" id="submit-voucher">Guardar</button>
 			</div>
 		</div>
 	{!! Form::close() !!}
@@ -108,6 +114,8 @@
 			type="button"
 			id="<%- row.row %>"
 			value="<%- full.codigo_mentoria %>"
+			data-categoriasesion="<%- full.codigo_categoria_producto_sesion %>"
+			data-observacion="<%- full.observacion %>"
 		>
 			Seleccionar
 		</button>
