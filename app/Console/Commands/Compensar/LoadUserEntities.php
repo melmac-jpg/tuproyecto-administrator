@@ -799,7 +799,7 @@ class LoadUserEntities extends Command
 
         $content = implode($history);
 
-        Storage::disk('local')->put('compensar/errores_archivo.txt', $content);
+        Storage::disk('local')->put('compensar/errores_archivo_entidades.txt', $content);
 
         Log::info("Fin validacion datos");
 
@@ -815,109 +815,112 @@ class LoadUserEntities extends Command
      * @param array $results, $history
      * @return array|void $history
      */
-    private function validateIndex($results, $history) {
-        foreach($results as $key => $resul){
+    private function validateIndex($results, $history) 
+    {
+        foreach ($results as $key => $resul) {
 
-            if (!isset($resul['tipo_identificacion']) )
+            if (!array_key_exists('tipo_identificacion', $resul) )
                 array_push($history, "- No está definido el encabezado tipo_identificacion" . "\n");
 
-            if (!isset($resul['numero_identificacion']) )
+            if (!array_key_exists('numero_identificacion', $resul) )
                 array_push($history, "- No está definido el encabezado numero_identificacion" . "\n");
 
-            if (!isset($resul['primer_nombre']) )
+            if (!array_key_exists('primer_nombre', $resul) )
                 array_push($history, "- No está definido el encabezado primer_nombre" . "\n");
 
-            if (!isset($resul['segundo_nombre']) )
+            if (!array_key_exists('segundo_nombre', $resul) )
                 array_push($history, "- No está definido el encabezado segundo_nombre" . "\n");
 
-            if (!isset($resul['primer_apellido']) )
+            if (!array_key_exists('primer_apellido', $resul) )
                 array_push($history, "- No está definido el encabezado primer_apellido" . "\n");
 
-            if (!isset($resul['segundo_apellido']) )
+            if (!array_key_exists('segundo_apellido', $resul) )
                 array_push($history, "- No está definido el encabezado segundo_apellido" . "\n");
 
-            if (!isset($resul['fecha_de_nacimiento']) )
+            if (!array_key_exists('fecha_de_nacimiento', $resul) )
                 array_push($history, "- No está definido el encabezado fecha_de_nacimiento" . "\n");
 
-            if (!isset($resul['telefono']) )
+            if (!array_key_exists('telefono', $resul) )
                 array_push($history, "- No está definido el encabezado telefono" . "\n");
 
-            if (!isset($resul['celular']) )
+            if (!array_key_exists('celular', $resul) )
                 array_push($history, "- No está definido el encabezado celular" . "\n");
 
-            if (!isset($resul['correo_electronico']) )
+            if (!array_key_exists('correo_electronico', $resul) )
                 array_push($history, "- No está definido el encabezado correo_electronico" . "\n");
 
-            if (!isset($resul['direccion']) )
+            if (!array_key_exists('direccion', $resul) )
                 array_push($history, "- No está definido el encabezado direccion" . "\n");
 
-            if (!isset($resul['genero']) )
+            if (!array_key_exists('genero', $resul) )
                 array_push($history, "- No está definido el encabezado genero" . "\n");
 
-            if (!isset($resul['nivel_academico']) )
+            if (!array_key_exists('nivel_academico', $resul) )
                 array_push($history, "- No está definido el encabezado nivel_academico" . "\n");
 
-            if (!isset($resul['tipo_entidad']) )
+            if (!array_key_exists('tipo_entidad', $resul) )
                 array_push($history, "- No está definido el encabezado tipo_entidad" . "\n");
 
-            if (!isset($resul['tipo_identificacion_empresa']) )
+            if (!array_key_exists('tipo_identificacion_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado tipo_identificacion_empresa" . "\n");
 
-            if (!isset($resul['numero_identificacion_empresa']) )
+            if (!array_key_exists('numero_identificacion_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado numero_identificacion_empresa" . "\n");
 
-            if (!isset($resul['nombre_entidad']) )
+            if (!array_key_exists('nombre_entidad', $resul) )
                 array_push($history, "- No está definido el encabezado nombre_entidad" . "\n");
 
-            if (!isset($resul['telefono_empresa']) )
+            if (!array_key_exists('telefono_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado telefono_empresa" . "\n");
 
-            if (!isset($resul['numero_whatsapp_empresa']) )
+            if (!array_key_exists('numero_whatsapp_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado numero_whatsapp_empresa" . "\n");
 
-            if (!isset($resul['fecha_inicio_operacion_empresa']) )
+            if (!array_key_exists('fecha_inicio_operacion_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado fecha_inicio_operacion_empresa" . "\n");
 
-            if (!isset($resul['actividad_economica_ciuu_empresa']) )
+            if (!array_key_exists('actividad_economica_ciuu_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado actividad_economica_ciuu_empresa" . "\n");
 
-            if (!isset($resul['tipo_sociedad_empresa']) )
+            if (!array_key_exists('tipo_sociedad_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado tipo_sociedad_empresa" . "\n");
 
-            if (!isset($resul['cubrimiento_empresa']) )
+            if (!array_key_exists('cubrimiento_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado cubrimiento_empresa" . "\n");
 
-            if (!isset($resul['correo_contacto_empresa']) )
+            if (!array_key_exists('correo_contacto_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado correo_contacto_empresa" . "\n");
 
-            if (!isset($resul['pagina_web_empresa']) )
+            if (!array_key_exists('pagina_web_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado pagina_web_empresa" . "\n");
 
-            if (!isset($resul['ciudad_entidad']) )
+            if (!array_key_exists('ciudad_entidad', $resul) )
                 array_push($history, "- No está definido el encabezado ciudad_entidad" . "\n");
 
-            if (!isset($resul['industria_entidad']) )
+            if (!array_key_exists('industria_entidad', $resul) )
                 array_push($history, "- No está definido el encabezado industria_entidad" . "\n");
 
-            if (!isset($resul['etapa_entidad']) )
+            if (!array_key_exists('etapa_entidad', $resul) )
                 array_push($history, "- No está definido el encabezado etapa_entidad" . "\n");
 
-            if (!isset($resul['descripcion_entidad']) )
+            if (!array_key_exists('descripcion_entidad', $resul) )
                 array_push($history, "- No está definido el encabezado descripcion_entidad" . "\n");
 
-            if (!isset($resul['facebook_entidad']) )
+            if (!array_key_exists('facebook_entidad', $resul) )
                 array_push($history, "- No está definido el encabezado facebook_entidad" . "\n");
 
-            if (!isset($resul['twitter_entidad']) )
+            if (!array_key_exists('twitter_entidad', $resul) )
                 array_push($history, "- No está definido el encabezado twitter_entidad" . "\n");
 
-            if (!isset($resul['instagram_entidad']) )
+            if (!array_key_exists('instagram_entidad', $resul) )
                 array_push($history, "- No está definido el encabezado instagram_entidad" . "\n");
 
-            if (!isset($resul['linkedin_entidad']) )
+            if (!array_key_exists('linkedin_entidad', $resul) )
                 array_push($history, "- No está definido el encabezado linkedin_entidad" . "\n");
-
-            return $history;
+            
+            break;
         }
+
+        return $history;
     }
 }

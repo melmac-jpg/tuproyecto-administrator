@@ -381,7 +381,7 @@ class CargaExcelEntidadesController extends Controller {
 	public function viewFileErrorsEntities()
 	{
 
-		$path = storage_path().'/'.'app'.'/compensar/errores_archivo.txt';
+		$path = storage_path().'/'.'app'.'/compensar/errores_archivo_entidades.txt';
 
 		if (file_exists($path)) {
 			return Response::download($path);

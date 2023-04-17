@@ -397,7 +397,7 @@ app || (app = {});
          * que contiene los errores del excel
          */
         uploadFileErrors: function () {
-            window.Misc.redirect( window.Misc.urlFull( Route.route('adjunto.viewFileErrors') ) );
+            window.Misc.redirect( window.Misc.urlFull( Route.route('adjunto.viewFileErrorsEntities') ) );
         },
 
         onDeleteCompleteFile: function (id, xhr, isError) {

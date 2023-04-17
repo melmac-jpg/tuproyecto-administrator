@@ -401,50 +401,50 @@ class LoadUsers extends Command
      */
     private function validateIndex($results, $history)
     {
-        foreach($results as $key => $resul){
-
+        foreach ($results as $key => $resul) {
             //validamos index/encabezados del excel
-            if (!isset($resul['tipo_identificacion']) )
+            if (!array_key_exists('tipo_identificacion', $resul) )
                 array_push($history, "- No está definido el encabezado tipo_identificacion" . "\n");
 
-            if (!isset($resul['numero_identificacion']) )
+            if (!array_key_exists('numero_identificacion', $resul) )
                 array_push($history, "- No está definido el encabezado numero_identificacion" . "\n");
 
-            if (!isset($resul['primer_nombre']) )
+            if (!array_key_exists('primer_nombre', $resul) )
                 array_push($history, "- No está definido el encabezado primer_nombre" . "\n");
 
-            if (!isset($resul['segundo_nombre']) )
+            if (!array_key_exists('segundo_nombre', $resul) )
                 array_push($history, "- No está definido el encabezado segundo_nombre" . "\n");
 
-            if (!isset($resul['primer_apellido']) )
+            if (!array_key_exists('primer_apellido', $resul) )
                 array_push($history, "- No está definido el encabezado primer_apellido" . "\n");
 
-            if (!isset($resul['segundo_apellido']) )
+            if (!array_key_exists('segundo_apellido', $resul) )
                 array_push($history, "- No está definido el encabezado segundo_apellido" . "\n");
 
-            if (!isset($resul['fecha_de_nacimiento']) )
+            if (!array_key_exists('fecha_de_nacimiento', $resul) )
                 array_push($history, "- No está definido el encabezado fecha_de_nacimiento" . "\n");
 
-            if (!isset($resul['telefono']) )
+            if (!array_key_exists('telefono', $resul) )
                 array_push($history, "- No está definido el encabezado telefono" . "\n");
 
-            if (!isset($resul['celular']) )
+            if (!array_key_exists('celular', $resul) )
                 array_push($history, "- No está definido el encabezado celular" . "\n");
 
-            if (!isset($resul['correo_electronico']) )
+            if (!array_key_exists('correo_electronico', $resul) )
                 array_push($history, "- No está definido el encabezado correo_electronico" . "\n");
 
-            if (!isset($resul['direccion']) )
+            if (!array_key_exists('direccion', $resul) )
                 array_push($history, "- No está definido el encabezado direccion" . "\n");
 
-            if (!isset($resul['genero']) )
+            if (!array_key_exists('genero', $resul) )
                 array_push($history, "- No está definido el encabezado genero" . "\n");
 
-            if (!isset($resul['nivel_academico']) )
+            if (!array_key_exists('nivel_academico', $resul) )
                 array_push($history, "- No está definido el encabezado nivel_academico" . "\n");
 
-
-            return $history;
+            break;
         }
+
+        return $history;
     }
 }
