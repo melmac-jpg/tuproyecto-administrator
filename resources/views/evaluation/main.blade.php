@@ -215,7 +215,7 @@
 						<table id="evaluation-search-table" class="table table-striped table-bordered" data-page-length="15">
 							<thead>
 								<tr>
-									<th>Aplicación</th>onAddJury
+									<th>Aplicación</th>
 									<th>Emprendimiento</th>
 									<th>Convocatoria</th>
 									<th>Fase</th>
