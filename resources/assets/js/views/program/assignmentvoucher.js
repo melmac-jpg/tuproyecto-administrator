@@ -104,8 +104,8 @@ app || (app = {});
             if (!data.hasOwnProperty('codigo_categoria_producto')) {
                 data.codigo_categoria_producto = '';
             }
-            //deshabilitamos boton para no recibir mas solicitudes hasta que se complete
-            // $('#add_mentor').prop( "disabled",  true );
+
+            window.Misc.setSpinner( e.currentTarget );
 
             // this.$listEvaluators.slideUp();
 
@@ -134,6 +134,15 @@ app || (app = {});
                             _.extend(_this.configAlert, config);
 
                             window.Misc.showAlertBox(_this.configAlert);
+
+                            if (_this.$categoriasesion > 0) {
+                                $('#submit-voucher').css('display', 'none')
+                            }
+
+                            window.Misc.removeSpinner({
+                                'wrap': e.currentTarget,
+                                'direct': false
+                            });
 
                             _this.assignmentVoucherListTable.ajax.reload();
                         }).error(function (XMLHttpRequest, textStatus, errorThrown) {
@@ -395,7 +404,7 @@ app || (app = {});
             $('#form-voucher-toggle').html(this.templateFormVouchers({comentario: this.$observacion, categoriasesion: this.$categoriasesion}));
             this.$assignmentVoucherListTable = this.$('#assignmentvoucher-list-table');
             if (this.$categoriasesion > 0) {
-                $('#submit-voucher').css('display', 'none')
+                $('#submit-voucher').css('display', 'none');
             }
 
             this.renderTableVouchers();
