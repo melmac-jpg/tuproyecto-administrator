@@ -2188,7 +2188,8 @@ class Innpulsa
 		$proyect = $query->first();
 
 		// call api report
-		$user_survey = TuProyecto::encryptSrcParams([$userSurvey->codigo_usuario_encuesta]);
+		// $user_survey = TuProyecto::encryptSrcParams([$userSurvey->codigo_usuario_encuesta]);
+		$user_survey = $userSurvey->codigo_usuario_encuesta;
 		$api_url = sprintf('%s/api/convocatoria/informe/%s', (App::environment('local') ? 'http://localhost/plataforma/public' : session('institution')->url_institucion), $user_survey);
 
 		$client = new Client;
