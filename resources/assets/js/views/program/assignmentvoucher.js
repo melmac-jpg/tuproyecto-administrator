@@ -135,16 +135,13 @@ app || (app = {});
 
                             window.Misc.showAlertBox(_this.configAlert);
 
-                            if (_this.$categoriasesion > 0) {
-                                $('#submit-voucher').css('display', 'none')
-                            }
-
                             window.Misc.removeSpinner({
                                 'wrap': e.currentTarget,
                                 'direct': false
                             });
 
-                            _this.assignmentVoucherListTable.ajax.reload();
+                            // _this.assignmentVoucherListTable.ajax.reload();
+                            window.location.reload()
                         }).error(function (XMLHttpRequest, textStatus, errorThrown) {
                             // $('#add_mentor').prop( "disabled",  false );
 

@@ -12,7 +12,8 @@ use App\Models\Core\EntregableAcuerdo,
     App\Models\Core\Estado,
     App\Models\Core\Compra,
     App\Models\Core\RegistroFaseUsuario,
-    App\Models\Aprende\Mentoria;
+    App\Models\Aprende\Mentoria,
+    App\Models\Core\CategoriaProductoSesion;
 
 class EntregableAcuerdoController extends Controller
 {
@@ -260,6 +261,8 @@ class EntregableAcuerdoController extends Controller
                 $mentoria = Mentoria::find($mentoria->codigo_mentoria);
                 $nombre_mentor = $mentoria->mentor->nombre_usuario." ".$mentoria->mentor->persona->primer_apellido_persona;
 
+                CategoriaProductoSesion::where('codigo_mentoria', $mentoria->codigo_mentoria)
+                                        ->update(['codigo_estado' => 9]);
                 // Send mail to mentor
                 $data = [];
                 $data['_template'] = 'emails.marketplace.aprobacionentregables';
@@ -289,19 +292,19 @@ class EntregableAcuerdoController extends Controller
         $mentor->select('mentoria.*');
         $mentor->join('core.fase', 'fase.codigo_fase', 'registro_fase_usuario.codigo_fase');
         $mentor->join('core.entidad', 'entidad.codigo_usuario', '=', 'registro_fase_usuario.codigo_usuario');
-        $mentor->join('core.recom_producto_eval as rpe', function($join) {
-            $join->on('rpe.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario')
-                ->where('rpe.codigo_estado', '=', 8);
+        $mentor->join('core.categoria_producto_sesion as cps', function($join) {
+            $join->on('cps.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario')
+                ->where('cps.codigo_estado', '=', 8);
         });
         $mentor->join('core.categoria_producto_insti as cpi', function ($join) {
-            $join->on('cpi.codigo_categoria_producto', '=', 'rpe.codigo_categoria_producto')
+            $join->on('cpi.codigo_categoria_producto', '=', 'cps.codigo_categoria_producto')
                 ->where('cpi.codigo_institucion', '=', 61)
                 ->where('cpi.codigo_estado', '=', 8);
         });
         $mentor->join('core.convocatoria_mentoria as cm', 'cm.codigo_fase', '=', 'fase.codigo_fase');
 
         $mentor->join('aprende.mentoria', function ($join) {
-            $join->on('mentoria.codigo_mentoria', '=', 'rpe.codigo_mentoria')
+            $join->on('mentoria.codigo_mentoria', '=', 'cps.codigo_mentoria')
                 ->where('mentoria.codigo_asesoria', '=', DB::raw('cm.codigo_asesoria::INTEGER'));
         });
         $mentor->join('core.compra', 'compra.codigo_usuario', '=', 'entidad.seg_codigo_usuario');
