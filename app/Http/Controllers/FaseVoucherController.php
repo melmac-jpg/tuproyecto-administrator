@@ -337,7 +337,7 @@ class FaseVoucherController extends Controller
                                                     'mentoria.codigo_mentoria',
                                                     'mentoria.codigo_estado as estado_sesion',
                                                     'cps.codigo_categoria_producto_sesion',
-                                                    'observacion.comentario as observacion',
+                                                    'observacion.comentario as observacion'
 												)
                                             ->join('core.fase', 'fase.codigo_fase', '=', 'convocatoria_mentoria.codigo_fase')
                                             ->join('aprende.asesoria_institucion', 'asesoria_institucion.codigo_asesoria', '=', 'convocatoria_mentoria.codigo_asesoria')
