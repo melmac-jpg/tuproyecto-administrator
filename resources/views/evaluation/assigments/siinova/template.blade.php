@@ -49,43 +49,12 @@
                                                 <label>Lugar evaluación (Campo opcional)</label>
                                                 <input type="text"  name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control" disabled>
                                             </div>
-                                            <% if (codigo_fase != window._tp.getPhases['aldea__20__challenge_1_3']) {  %>
-                                                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-                                                    <label>Fecha evaluación</label>
-                                                    <input type="text" id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'">
-                                                    <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
-                                                </div>
-                                                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-                                                    <label>Hora evaluación</label>
-                                                    <div class='input-group date datetimepicker'>
-                                                        <input type='text' class="form-control" name="hora_evaluacion" id="hora_evaluacion" required/>
-                                                        <span class="input-group-addon">
-                                                            <i class="glyphicon glyphicon-time"></i>
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            <% } %>
                                             <div class="col-md-4 col-sm-12 col-xs-12 item form-group">
                                                 <label>Identificación evaluador <span class="required">*</span></label>
                                                 <input type="number" id="identificacion_evaluador" name="identificacion_evaluador" class="form-control" placeholder="Identificación" required="required">
                                                 <span id='error-identification' class="alert alert-danger"></span>
                                             </div>
                                         </div>
-
-                                        <% if(asignacion_especialidad) { %>
-                                            <div class="row">
-                                                <div class="col-md-4 col-sm-12 col-xs-12 item form-group">
-                                                    <label>Tipo experto <span class="required">*</span></label>
-                                                    <select id="codigo_especialidad" name="codigo_especialidad" class="form-control" required="required">
-                                                        <option value="" selected>Elige especialidad</option>
-                                                        @foreach( App\Models\Core\Especialidad::getSpecialties(App\Models\Core\Especialidad::getType('theme')) as $value)
-                                                        <option value="{{$value->codigo_especialidad}}">{{ $value->nombre_especialidad }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        <% } %>
-
                                         <div class="row">
                                             <div class="col-md-7 col-md-offset-5">
                                                 <button type="submit" class="btn btn-dark add-jury">Agregar</button>
