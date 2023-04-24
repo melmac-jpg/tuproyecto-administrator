@@ -123,12 +123,24 @@ class FaseVoucherController extends Controller
             return response()->json(['success' => false, 'errors' => 'Intentalo nuevamente o contacta al admin.']);
         }
 
+        $registerPhase = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
+        if(!$registerPhase instanceof RegistroFaseUsuario) {
+            abort(404);
+        }
+
+        //validamos si hay un proceso abierto, el cual deb cerrarse al momento de 
+        //aprobar entregables por admin
+        $categoriaProductoSesion = CategoriaProductoSesion::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+                                        ->where('codigo_estado', Estado::getState('active'))
+                                        ->first();
+
+        if ($categoriaProductoSesion instanceof CategoriaProductoSesion) {
+            return response()->json(['success' => false, 'errors' => 'Hay un proceso activo.']);
+        }
+
         DB::beginTransaction();
         try {
-                $registerPhase = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
-                if(!$registerPhase instanceof RegistroFaseUsuario) {
-                    abort(404);
-                }
+
                 //guardar Observación y comentarios de vouchers
                 if($request->has("comentario")) {
 

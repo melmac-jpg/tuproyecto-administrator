@@ -140,8 +140,8 @@ app || (app = {});
                                 'direct': false
                             });
 
-                            // _this.assignmentVoucherListTable.ajax.reload();
-                            window.location.reload()
+                            if (response.success)
+                                window.location.reload()
                         }).error(function (XMLHttpRequest, textStatus, errorThrown) {
                             // $('#add_mentor').prop( "disabled",  false );
 
