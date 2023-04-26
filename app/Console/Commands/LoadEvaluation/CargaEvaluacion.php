@@ -29,7 +29,7 @@ class CargaEvaluacion
         Log::info("Cargando datos de evaluación...procesando....");
         $data = $data_for_evaluation->answers_form_evaluation;
 
-        // assignment
+		// assignment
 		$assignment = AsignacionJurado::select('asignacion_jurado.*', 'fase.codigo_evaluacion_emprendimiento')
             ->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario')
             ->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase')->find($data_for_evaluation->codigo_asignacion_jurado);
@@ -95,28 +95,44 @@ class CargaEvaluacion
                     {
 						//$choice = OpcionEvaluacionPregunta::where('codigo_opc_eval_pregunta', '=', $data[$item->codigo_item_evaluacion])->first();
 
-						$choice = OpcionEvaluacionPregunta::find($data[$item->codigo_item_evaluacion]);
-
-                        if(!$choice instanceof OpcionEvaluacionPregunta)
-                        {
-                            Log::critical("FATAL ERROR => No existen opciones de respuesta asociadas a la pregunta.");
-							die;
-                        }
-
                         $eval_item_entrepreneurship = EvaluacionItemEmprendimiento::where('evaluacion_item_emprendimiento.codigo_resultado_evaluacion', $evaluation_result->codigo_resultado_evaluacion)
                         ->where('evaluacion_item_emprendimiento.codigo_item_evaluacion', $item->codigo_item_evaluacion)->first();
 
-                        if(!$eval_item_entrepreneurship instanceof EvaluacionItemEmprendimiento) {
-                            // evaluation Item Entrepreneurship
-                            $eval_item_entrepreneurship = new EvaluacionItemEmprendimiento();
-                            $eval_item_entrepreneurship->codigo_resultado_evaluacion = $evaluation_result->codigo_resultado_evaluacion;
-                            $eval_item_entrepreneurship->codigo_estado = $choice->codigo_estado;
-                            $eval_item_entrepreneurship->codigo_item_evaluacion = $item->codigo_item_evaluacion;
-                        }
+						if ($item->codigo_tipo_evaluacion_item != 5)
+						{
+							$choice = OpcionEvaluacionPregunta::find($data[$item->codigo_item_evaluacion]);
+							if(!$choice instanceof OpcionEvaluacionPregunta)
+							{
+								Log::critical("FATAL ERROR => No existen opciones de respuesta asociadas a la pregunta.");
+								die;
+							}
 
-                        $eval_item_entrepreneurship->puntaje_resul_eval_empren = $choice->valor_opc_eval_pregunta;
-                        $eval_item_entrepreneurship->valor_evaluacion_item = $data[$item->codigo_item_evaluacion];
-                        $eval_item_entrepreneurship->save();
+							if(!$eval_item_entrepreneurship instanceof EvaluacionItemEmprendimiento) {
+								// evaluation Item Entrepreneurship
+								$eval_item_entrepreneurship = new EvaluacionItemEmprendimiento();
+								$eval_item_entrepreneurship->codigo_resultado_evaluacion = $evaluation_result->codigo_resultado_evaluacion;
+								$eval_item_entrepreneurship->codigo_estado = $choice->codigo_estado;
+								$eval_item_entrepreneurship->codigo_item_evaluacion = $item->codigo_item_evaluacion;
+							}
+
+							$eval_item_entrepreneurship->puntaje_resul_eval_empren = $choice->valor_opc_eval_pregunta;
+							$eval_item_entrepreneurship->valor_evaluacion_item = $data[$item->codigo_item_evaluacion];
+						} else {
+
+							if(!$eval_item_entrepreneurship instanceof EvaluacionItemEmprendimiento) {
+								// evaluation Item Entrepreneurship
+								$eval_item_entrepreneurship = new EvaluacionItemEmprendimiento();
+								$eval_item_entrepreneurship->codigo_resultado_evaluacion = $evaluation_result->codigo_resultado_evaluacion;
+								$eval_item_entrepreneurship->codigo_estado = Estado::getState('active');
+								$eval_item_entrepreneurship->codigo_item_evaluacion = $item->codigo_item_evaluacion;
+							}
+
+							$eval_item_entrepreneurship->puntaje_resul_eval_empren = 0;
+							$eval_item_entrepreneurship->valor_evaluacion_item = 0;
+							$eval_item_entrepreneurship->comentario_adicional = trim($data[$item->codigo_item_evaluacion]);
+						}
+
+						$eval_item_entrepreneurship->save();
                     }else {
                         continue;
                     }
