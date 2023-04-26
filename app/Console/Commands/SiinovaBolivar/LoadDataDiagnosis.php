@@ -754,6 +754,8 @@ class LoadDataDiagnosis extends Command
         $data_evaluation[341] = $this->getIdOption($resul['categoria_innovacion'], 2);
         $data_evaluation['comentario'] = trim($resul['observacion']) ? trim($resul['observacion']) : 'Sin Registro';
 
+        //Antes de limpiar codigo.
+
         /* if (is_null($data_evaluation[262])) {
             $data_evaluation[262] = 746; //Sin Registro
             array_push($history_evaluation, "- La fila con correo " . ($resul['correo_electronico']). " no cuenta con estado_rues" . "\n");
