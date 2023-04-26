@@ -103,7 +103,6 @@ class DiagnosisController extends Controller
 		if(!$id_user_survey || !is_numeric($id_user_survey)) {
 			abort(403);
         }
-
 		$user_survey = UsuarioEncuesta::find($id_user_survey);
 		if(!$user_survey instanceof UsuarioEncuesta){
             abort(404);
@@ -114,21 +113,22 @@ class DiagnosisController extends Controller
             abort(404);
         }
 
-        $answers = Siinova::getUserPhaseRecord($user_survey->codigo_usuario);
-
-        $data = [];
-        $data ['title'] = "Diagnóstico De Radar";
-        $data ['answers'] = $answers;
-
         $slug = session('institution')->slug_institucion;
+
+        switch ($slug) {
+            case 'siinova':
+                $data_pdf = Siinova::buildAnswersPdf($user_survey);
+                break;
+        }
 
         // Prepare PDF
 		$pdf = App::make('dompdf.wrapper');
 
-        if ( !is_bool($answers) ) {
+        if ( !is_bool($data_pdf) ) {
+
             switch ($slug) {
                 case 'siinova':
-                    $pdf->loadHTML(view('reports.diagnosis.siinova', $data)->render());
+                    $pdf->loadHTML(view('reports.diagnosis.siinovapdf.layout_1', $data_pdf)->render());
                     break;
             }
 
