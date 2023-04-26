@@ -1181,6 +1181,56 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
       ])
       ->log('activitylog.call.desync');*/
   }
+  	/**
+	 * Obtiene datos del usuario (persona) mediante codigo_usuario.
+	 *
+	 * @access public
+	 * @static function
+	 * @param int $id_user
+	 * @return object $data
+	 */
+	public static function getDataUserById(int $id_user)
+	{
+		$query = Usuario::select('usuario1.*', 'persona.*' , 'entidad.*')
+			->join('core.entidad', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario')
+			->join('core.persona as persona', 'persona.codigo_usuario', '=', 'entidad.seg_codigo_usuario')
+			->join('seguridad.usuario as usuario1', 'usuario1.codigo_usuario', '=', 'persona.codigo_usuario')
+			->where('usuario.codigo_usuario', $id_user);
+		return $data = $query->first();
+	}
+	/**
+	 * Obtiene datos del usuario (persona) mediante correo_electronico.
+	 *
+	 * @access public
+	 * @static function
+	 * @param string $email
+	 * @return object $data
+	 */
+	public static function getUserByEmail(string $email)
+	{
+		$query = Usuario::select('usuario1.*', 'persona.*' , 'entidad.*')
+			->join('core.entidad', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario')
+			->join('core.persona as persona', 'persona.codigo_usuario', '=', 'entidad.seg_codigo_usuario')
+			->join('seguridad.usuario as usuario1', 'usuario1.codigo_usuario', '=', 'persona.codigo_usuario')
+			->where('usuario1.correo_electronico', $email);
+		return $data = $query->first();
+
+	}
+	/**
+	 * Obtiene datos del usuario (entidad) mediante correo_electronico.
+	 *
+	 * @access public
+	 * @static function
+	 * @param int $id_user
+	 * @return object $data
+	 */
+	public static function getUserEntity(int $id_user)
+	{
+		$query = Usuario::query()
+			->where('usuario.codigo_usuario', $id_user);
+
+		return $data = $query->first();
+	}
 
     public function asignacionEvaluadores()
     {

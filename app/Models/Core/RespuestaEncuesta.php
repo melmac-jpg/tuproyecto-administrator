@@ -453,4 +453,22 @@ class RespuestaEncuesta extends Model
 		$scoring_5832 = $query->first();
 		return isset($scoring_5832) ? $scoring_5832->count_5832 : 0;
 	}
+	/**
+	 * Obtiene respuestas de evaluaciòn mediante el codigo_usuario_encuesta.
+	 *
+	 * @access public
+	 * @static function
+	 * @param int $id_user_survey
+	 * @return object $answers
+	 */
+	public static function getAnswers($id_user_survey)
+	{
+		$query = RespuestaEncuesta::query();
+        $query->where('codigo_usuario_encuesta', $id_user_survey);
+        $query->where('codigo_estado', Estado::getState('active'));
+        $query->orderBy('codigo_pregunta_encuesta', 'asc');
+        $answers = $query->get();
+
+		return $answers;
+	}
 }

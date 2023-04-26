@@ -318,4 +318,40 @@ class AsignacionJurado extends Model
 
         return $object;
     }
+    /**
+     * Obtiene respuestas evaluación.
+     *
+     * @access private
+     * @static function
+     * @param int $id_register_phase_usuariocode
+     * @return array|object $answers|$data
+     */
+    public static function getAnswerEvaluation(int $id_register_phase_usuario, $id_evaluation)
+	{
+        $query = AsignacionJurado::query();
+        $query->join('core.resultado_evaluacion_emprendimiento as re', 'asignacion_jurado.codigo_asignacion_jurado', '=', 're.codigo_asignacion_jurado');
+        $query->join('core.evaluacion_item_emprendimiento as evi', 're.codigo_resultado_evaluacion','=', 'evi.codigo_resultado_evaluacion');
+        $query->join('core.opc_eval_pregunta as opc', 'opc.codigo_opc_eval_pregunta', '=', 'evi.valor_evaluacion_item');
+        $query->where('asignacion_jurado.codigo_registro_fase_usuario', $id_register_phase_usuario);
+        $query->orderBy('evi.codigo_item_evaluacion', 'asc');
+        $data = $query->get();
+
+		switch (session('institution')->slug_institucion) {
+			case 'siinova':
+				if ($id_evaluation == 29) //Evaluación datos básicos.
+				{
+					$answers = [];
+					foreach ($data as $key => $value) {
+						if ($value['codigo_item_evaluacion'] == 266) {
+							$answers[266] = mb_convert_case($value['nombre_opc_eval_pregunta'], MB_CASE_TITLE, "UTF-8");
+						}
+					}
+					return $answers;
+				}
+			break;
+		}
+
+		return $data;
+
+    }
 }
