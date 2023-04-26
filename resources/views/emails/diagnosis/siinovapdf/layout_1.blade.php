@@ -193,7 +193,7 @@
 				alt="Encabezado"  width="600px" height="50px">
 		</header>
 		<footer>
-			Copyright © @php echo date("Y") @endphp
+			Copyright © Territorio MyPime @php echo " ". date("Y") @endphp
 		</footer>
 		<main>
 			<h5 class="title">
@@ -216,15 +216,15 @@
 			</table>  --}}
 
 			<div>
-				@include('emails.diagnosis.siinovapdf.datosbasicos')
+				@include('reports.diagnosis.siinovapdf.datosbasicos_1')
 			</div>
 			<div>
-				@include('emails.diagnosis.siinovapdf.componenteproductivo')
+				@include('reports.diagnosis.siinovapdf.componenteproductivo_1')
 			</div>
 
 			{{--  Grafico de radar => INNOVACIÓN CONCEPTUAL Y FOCALIZADA  --}}
 			<div @if ($_type_scoring == true) class="container-product" @else class="container-service" @endif>
-				@include('emails.diagnosis.siinovapdf.scoring-1', ['answers_eval' => $_answers_eval])
+				@include('reports.diagnosis.siinovapdf.scoring-1_1', ['answers_eval' => $_answers_eval])
 			</div>
 			<div>
 				@php $i = 1 @endphp
@@ -267,7 +267,7 @@
 
 			{{--  Grafico de radar => FOMENTO A LA INNOVACIÓN  --}}
 			<div>
-				@include('emails.diagnosis.siinovapdf.scoring-2', ['answers_eval' => $_answers_eval])
+				@include('reports.diagnosis.siinovapdf.scoring-2_1', ['answers_eval' => $_answers_eval])
 			</div>
 			<div>
 				@php $i = 1 @endphp
@@ -310,7 +310,7 @@
 
 			{{--  Grafico de radar => CONDICIÓN DE LA INNOVACIÓN  --}}
 			<div>
-				@include('emails.diagnosis.siinovapdf.scoring-3', ['answers_eval' => $_answers_eval])
+				@include('reports.diagnosis.siinovapdf.scoring-3_1', ['answers_eval' => $_answers_eval])
 			</div>
 			<div>
 				@php $i = 1 @endphp
@@ -353,7 +353,7 @@
 
 			{{--  Grafico de radar => INNOVACIÓN COLABORATIVA  --}}
 			<div>
-				@include('emails.diagnosis.siinovapdf.scoring-4', ['answers_eval' => $_answers_eval])
+				@include('reports.diagnosis.siinovapdf.scoring-4_1', ['answers_eval' => $_answers_eval])
 			</div>
 			<div>
 				@php $i = 1 @endphp
@@ -417,13 +417,91 @@
 			</div>
 
 			<div>
+				<h5 class="title">III. OBSERVACIONES</h5>
+
+				@foreach ($_answers_eval as $answer => $value)
+
+					@if ($value['codigo_grupo_item_eval'] == 69 && $value['codigo_item_evaluacion'] == 482)
+						<table>
+							<thead>
+								<tr>
+									<th colspan="2"style="text-align: left">• INNOVACIÓN CONCEPTUAL Y FOCALIZADA</th>
+								</tr>
+							</thead>
+						</table>
+						<table>
+							<tbody>
+								<tr>
+									<td>{{ $value['comentario_adicional'] }} </td>
+								</tr>
+							</tbody>
+						</table>
+						<br>
+					@endif
+
+					@if ($value['codigo_grupo_item_eval'] == 69 && $value['codigo_item_evaluacion'] == 483)
+						<table>
+							<thead>
+								<tr>
+									<th colspan="2"style="text-align: left">• FOMENTO A LA INNOVACIÓN</th>
+								</tr>
+							</thead>
+						</table>
+						<table>
+							<tbody>
+								<tr>
+									<td>{{ $value['comentario_adicional'] }} </td>
+								</tr>
+							</tbody>
+						</table>
+						<br>
+					@endif
+
+					@if ($value['codigo_grupo_item_eval'] == 69 && $value['codigo_item_evaluacion'] == 484)
+						<table>
+							<thead>
+								<tr>
+									<th colspan="2"style="text-align: left">• CONDICIÓN DE LA INNOVACIÓN</th>
+								</tr>
+							</thead>
+						</table>
+						<table>
+							<tbody>
+								<tr>
+									<td>{{ $value['comentario_adicional'] }} </td>
+								</tr>
+							</tbody>
+						</table>
+						<br>
+					@endif
+
+					@if ($value['codigo_grupo_item_eval'] == 69 && $value['codigo_item_evaluacion'] == 485)
+						<table>
+							<thead>
+								<tr>
+									<th colspan="2" style="text-align: left">• INNOVACIÓN COLABORATIVA</th>
+								</tr>
+							</thead>
+						</table>
+						<table>
+							<tbody>
+								<tr>
+									<td>{{ $value['comentario_adicional'] }} </td>
+								</tr>
+							</tbody>
+						</table>
+						<br>
+					@endif
+				@endforeach
+			</div>
+			<div>
 				<h5 class="title">
-				OBSERVACIÒN GENERAL
+					COMENTARIO GENERAL
 				</h5>
 				<p style="text-align: justify;
-					color: black;
-					font-family: Arial, Helvetica, sans-serif;
-					font-size: 11px;">
+						color: black;
+						font-family: Arial, Helvetica, sans-serif;
+						font-size: 11px;">
 					{{ $_answers_eval[0]['observacion'] }}
 				</p>
 			</div>

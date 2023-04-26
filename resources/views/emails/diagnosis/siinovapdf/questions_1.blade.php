@@ -86,7 +86,7 @@
 	    	@if( count($answerop) > 0 )
 		        @foreach ($answerop as $option)
 		        	@if(isset($subpreguntas["{$question->codigo_pregunta_encuesta}_{$option->codigo_opcion_encuesta}"]) && is_array($subpreguntas["{$question->codigo_pregunta_encuesta}_{$option->codigo_opcion_encuesta}"]))
-						@include('emails.diagnosis.siinovapdf.questions', [
+						@include('reports.diagnosis.siinovapdf.questions_1', [
 							'preguntas' => $subpreguntas["{$question->codigo_pregunta_encuesta}_{$option->codigo_opcion_encuesta}"],
 							'subpreguntas' => $subpreguntas
 						])
@@ -95,7 +95,7 @@
 			@endif
 		@elseif($answer instanceof App\Models\Core\RespuestaEncuesta)
 			@if(isset($subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"]) && is_array($subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"]))
-				@include('emails.diagnosis.siinovapdf.questions', [
+				@include('reports.diagnosis.siinovapdf.questions_1', [
 					'preguntas' => $subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"],
 					'subpreguntas' => $subpreguntas
 				])
