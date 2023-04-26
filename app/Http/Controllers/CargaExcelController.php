@@ -67,7 +67,7 @@ class CargaExcelController extends Controller {
 	 * @return Response
 	 */
 	public function store()
-	{
+	{	\Log::info('in store');
 		if (Request::ajax()) {
 			$data = Input::all();
 			// Decrypt src-params
@@ -192,6 +192,7 @@ class CargaExcelController extends Controller {
 					}
 
 					DB::rollback();
+					Log::error('No se pudo cargar el archivo');
 					return Response::json(['success' => false, 'errors' => 'No se pudo cargar el archivo']);
 				}catch(\Exception $e){
 					DB::rollback();
@@ -208,7 +209,7 @@ class CargaExcelController extends Controller {
 	 * permite seleccionar rutina
 	 */
 	public function selectRountine($codigo_documento) {
-
+		\Log::info('seleccionando rutina');
 		//descargamos excel en esta rutina, esta pensada para cargar datos desde alli,
 		//aun no esta completada
 		\Artisan::queue('general:loadusers', [
@@ -236,12 +237,13 @@ class CargaExcelController extends Controller {
 				]);
 				break;
 			case 30:
+				\Log::info('compensar seleccionada');
 				\Artisan::queue('compensar:loadusers', [
 					'path_archivo' => $path_archivo
 				]);
 				break;
 		}
-
+		\Log::info('despues de lswitch');
 		return;
 
 	}

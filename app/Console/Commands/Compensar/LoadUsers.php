@@ -48,7 +48,7 @@ class LoadUsers extends Command
      * @return mixed
      */
     public function handle()
-    {
+    {   \Log::info('en la rutina');
         $history = array();
         $path_archivo = $this->argument('path_archivo');
 
