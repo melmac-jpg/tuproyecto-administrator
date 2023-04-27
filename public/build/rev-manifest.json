@@ -1,13 +1,7 @@
 {
-<<<<<<< HEAD
-  "css/all.css": "css/all-dd280b26a4.css",
-  "css/app.css": "css/app-1aa408acd1.css",
-  "js/app.js": "js/app-e860de4373.js",
-=======
   "css/all.css": "css/all-b947c80de1.css",
   "css/app.css": "css/app-5a44e31104.css",
   "js/app.js": "js/app-7b11736361.js",
->>>>>>> b8d4008f (add validaciones al asignar vouchers)
   "js/component.js": "js/component-9547b59a26.js",
   "js/realtime.js": "js/realtime-a5edb5e582.js",
   "js/vendor.js": "js/vendor-a50d90b329.js"
