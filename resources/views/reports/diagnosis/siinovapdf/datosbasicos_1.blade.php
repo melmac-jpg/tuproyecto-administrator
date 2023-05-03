@@ -9,6 +9,18 @@
         <td> {{ $nit }} </td>
     </tr>
     <tr>
+        <th>Nombre del representante legal</th>
+        <td> {{ $legal_representative }} </td>
+    </tr>
+    <tr>
+        <th>Contacto del representante legal</th>
+        <td> {{ $legal_repre_phone_number }} </td>
+    </tr>
+    <tr>
+        <th>Correo del representante legal</th>
+        <td> {{ $legal_repre_email }} </td>
+    </tr>
+    <tr>
         <th>Dirección</th>
         <td> {{ $address }} </td>
     </tr>
