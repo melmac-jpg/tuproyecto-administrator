@@ -213,7 +213,9 @@ class LoadDataDiagnosis extends Command
 
                         //Preparando los datos que contendrá el pdf.
                         $data_pdf = [];
-                        // $data_pdf['title'] = "Diagnóstico De Radar";
+                        $data_pdf['legal_representative'] = mb_convert_case($inscription[1][6480], MB_CASE_UPPER, "UTF-8");
+                        $data_pdf['legal_repre_phone_number'] = $inscription[1][6481];
+                        $data_pdf['legal_repre_email'] = $inscription[1][6482];
                         $data_pdf['_type_scoring'] = $type_scoring;
                         $data_pdf['_answers_eval'] = $answers;
                         $data_pdf['institution_logo'] = $this->getInstituionLogo(ID_INSTITUTION);
@@ -490,6 +492,12 @@ class LoadDataDiagnosis extends Command
         $data_survey[6382][13890][13887] = trim($resul['inversion_capacitacion_maestria_2022']);
         $data_survey[6382][13889][13888] = trim($resul['inversion_capacitacion_especializada_2021']);
         $data_survey[6382][13890][13888] = trim($resul['inversion_capacitacion_especializada_2022']);
+
+        $data_survey[6480] = trim($resul['nombre_representante_legal']);
+        $data_survey[6481] = trim($resul['telefono_representante_legal']);
+        $data_survey[6482] = trim($resul['correo_representante_legal']);
+
+
 
         Log::info("Finaliza la validacion de datos (convocatoria)...");
 
