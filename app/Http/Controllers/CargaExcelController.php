@@ -178,7 +178,7 @@ class CargaExcelController extends Controller {
 						$response->msg = 'Has cargado con éxito la información';
 
 						//Log
-						$user = Usuario::find($codigo_usuario);
+						// $user = Usuario::find($codigo_usuario);
 						activity()
 							->performedOn($user)
 							->withProperties([
@@ -196,7 +196,7 @@ class CargaExcelController extends Controller {
 					return Response::json(['success' => false, 'errors' => 'No se pudo cargar el archivo']);
 				}catch(\Exception $e){
 					DB::rollback();
-					Log::error(sprintf('%s:%s', 'CargaExcelController:store', $e->getMessage()));
+					Log::error(sprintf('%s:%s', 'CargaExcelController:store linea 199', $e->getMessage()));
 					return Response::json(['success' => false, 'errors' => 'No se pudo cargar el archivo, revisa el txt']);
 				}
 			}
@@ -227,6 +227,7 @@ class CargaExcelController extends Controller {
 		//seleccionamos rutina por institucion, por ahora será asi
 		switch (session('institution')->codigo_institucion) {
 			case 75:
+				\Log::info('rutina Propace seleccionada');
 				\Artisan::queue('propace:loadusers', [
 					'path_archivo' => $path_archivo
 				]);
@@ -404,7 +405,7 @@ class CargaExcelController extends Controller {
 	public function viewFileErrors()
 	{
 
-		$path = storage_path().'/'.'app'.'/compensar/errores_archivo.txt';
+		$path = storage_path().'/'.'app'.'/'. session('institution')->slug_institucion .'/errores_archivo.txt';
 
 		if (file_exists($path)) {
 			return Response::download($path);
