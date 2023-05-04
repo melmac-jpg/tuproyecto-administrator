@@ -230,11 +230,13 @@ class LoadUsers extends Command
                         } else {
                             array_push($history, "Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado \n");
                             \Log::info("Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado \n");
+                            continue;
                         }
                     } else {
                         $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
                         array_push($history, "Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
                         \Log::info("Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
+                        continue;
                     }
                 }
 

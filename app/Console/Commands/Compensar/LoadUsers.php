@@ -23,7 +23,7 @@ class LoadUsers extends Command
      *
      * @var string
      */
-    protected $signature = 'compensar:loadusers {path_archivo}';
+    protected $signature = 'compensar:loadusers {path_archivo?}';
 
     /**
      * The console command description.
@@ -49,13 +49,15 @@ class LoadUsers extends Command
      */
     public function handle()
     {   \Log::info('en la rutina');
-        $history = array();
-        $path_archivo = $this->argument('path_archivo');
 
         define("ID_INSTITUTION", Institucion::institution('compensar'));
         define("ID_ROL_INSTITUTION", 53);
         define("ID_ROL_ASSOCIATED", 39);
         define("ID_ROL_USER", 3);
+
+        $history = array();
+        $path = $this->argument('path_archivo');
+        $path_archivo = isset($path) ? $path : '/storage/app/compensar/cargue_usuarios_compensar.xlsx';
 
         // Excel::load('users_compensar.xlsx', function($reader) use($history) {
         Excel::load($path_archivo, function($reader) use($history) {
@@ -64,6 +66,9 @@ class LoadUsers extends Command
             $this->validateData($results);
 
             foreach($results as $resul){
+                //si los campos obligatorias están vacios se entiende que es el final
+                //del archivo
+                if ($this->isFinal($resul)) break;
 
                 //user data
                 $data_user = [];
@@ -81,6 +86,7 @@ class LoadUsers extends Command
                 $data_user['direccion_usuario']             = strtolower(trim($resul['direccion'])); //OBLIGATORIO
                 $data_user['sexo']                  = $this->getGender($resul['genero']); //OBLIGATORIO
                 $data_user['nivel_academico']       = $this->getLevelAcademic($resul['nivel_academico']);//NO OBLIGATORIO
+                $data_user['ciudad_nacimiento']     = 2257; //Bogotá por fecto, necesario para que no redirija al step/perfil al iniciar sesión
                 $data_user['id_institucion']        = ID_INSTITUTION;
                 $data_user['id_rol_institucion']    = ID_ROL_INSTITUTION;
                 $data_user['id_rol_associated']     = ID_ROL_ASSOCIATED;
@@ -100,13 +106,14 @@ class LoadUsers extends Command
                     "direccion_usuario" => true,
                     "sexo" => true,
                     "nivel_academico" => true,
+                    "ciudad_nacimiento" => true,
                     "usuario_institucion" => true,
                 ];
 
                 $codigo_usuario = "";
-                $user = $this->getEmailUsuario($data_user['correo_electronico']);
-                $usuarioIdentificacion = $this->getIdentificationUser($data_user['numero_identificacion']);
-                if((!$user instanceof Usuario) && (!$usuarioIdentificacion instanceof Usuario)){
+                $user = $this->getUser($data_user['correo_electronico'], $data_user['numero_identificacion']);
+                // $usuarioIdentificacion = $this->getIdentificationUser($data_user['numero_identificacion']);
+                if ((!$user instanceof Usuario)) {
                     // if (!$usuarioIdentificacion instanceof Usuario) {
 
                         $user = CargaUsuarios::store($data_user, $data_require);
@@ -126,8 +133,7 @@ class LoadUsers extends Command
        
                         array_push($history, "Creo el usuario: ".$data_user['correo_electronico']."\n");
                         Log::info("Creo el usuario: ".$data_user['correo_electronico']."\n");
-                }
-                else{
+                } else {
                     $codigo_usuario = $user->codigo_usuario;
 
                     if($data_user['telefono'] != "")
@@ -195,11 +201,12 @@ class LoadUsers extends Command
                         } else {
                             array_push($history, "Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado en la institucion, se actualiza. \n");
                             \Log::info("Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado  en la institucion\n");
+                            continue;
                         }
-                    }
-                    else{
+                    } else {
                         array_push($history, "Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
                         \Log::info("Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
+                        continue;
                     }
                 }
 
@@ -223,9 +230,10 @@ class LoadUsers extends Command
         \Log::info("Finalizo");
     }
 
-    public static function getEmailUsuario($email) {
-		// return Usuario::where('correo_electronico', 'ilike',  "%".trim($email)."%") -> first();
-        return Usuario::where('correo_electronico', '=',  trim($email)) -> first();
+    public static function getUser($email, $numero_identificacion) {
+        return Usuario::where('correo_electronico', '=',  $email)
+                    ->orWhere('identificacion_usuario', $numero_identificacion)
+                    ->first();
     }
 
     public static function getIdentificationUser($identification) {
@@ -272,7 +280,8 @@ class LoadUsers extends Command
         return null;
     }
 
-    private function getGender($genero):int {
+    private function getGender($genero)
+    {
         $genero = trim($genero);
 
         $codigo_genero = [
@@ -287,7 +296,7 @@ class LoadUsers extends Command
         return null;
     }
 
-    private function getLevelAcademic(string $nivel_academico) {
+    private function getLevelAcademic($nivel_academico = "") {
 
         $nivel_academico = mb_strtolower(trim($nivel_academico));
 
@@ -331,6 +340,10 @@ class LoadUsers extends Command
 
         if (!count($history) > 0) {
             foreach($results as $key => $resul){
+
+                //si los campos obligatorias están vacios se entiende que es el final
+                //del archivo
+                if ($this->isFinal($resul)) break;
 
                 //user data
                 $data_user = [];
@@ -446,5 +459,26 @@ class LoadUsers extends Command
         }
 
         return $history;
+    }
+
+    private function isFinal($resul)
+    {
+        //si los campos obligatorias están vacios se entiende que es el final
+        //del archivo
+        if (
+            $resul['tipo_identificacion']   == null
+            && $resul['numero_identificacion'] == null
+            && $resul['primer_nombre']         == null
+            && $resul['primer_apellido']       == null
+            && $resul['fecha_de_nacimiento']      == null
+            && $resul['celular']               == null
+            && $resul['correo_electronico']    == null
+            && $resul['genero']                  == null
+        ) {
+            \Log::info('isFinal');
+            return true;
+        }
+
+        return false;
     }
 }

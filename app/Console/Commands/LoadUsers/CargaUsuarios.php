@@ -147,7 +147,7 @@ class CargaUsuarios
                                                 ->where('codigo_institucion', '=', $codigo_institucion)
                                                 ->first();
             if (!$userInstitution instanceof UsuarioInstitucion) {
-                throw new \Exception("Error No se encuentra UsuarioInstitucion en acceptTerms");
+                throw new \Exception("Error No se encuentra UsuarioInstitucion en acceptTerms: $usuario->codigo_usuario ");
             }
             // Terms
             $terms = TerminosCondiciones::termsAndConditionsInstitution(TerminosCondiciones::getTypeTerms('terms'), $codigo_institucion);
