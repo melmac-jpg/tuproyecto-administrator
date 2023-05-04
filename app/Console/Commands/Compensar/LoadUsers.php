@@ -405,8 +405,9 @@ class LoadUsers extends Command
         if (count($history) > 0) {
             // die;
             throw new \Exception("Hay errores en el excel");
-
         }
+        \Log::info("No hay errrores en la validacion");
+        return;
     }
 
     /**

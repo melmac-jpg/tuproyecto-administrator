@@ -234,7 +234,7 @@ class CargaExcelController extends Controller {
 				break;
 			case 51:
 				\Artisan::queue('innpulsa:load_users_entitys', [
-					//'path_archivo' => $path_archivo
+					'path_archivo' => $path_archivo
 				]);
 				break;
 			case 30:

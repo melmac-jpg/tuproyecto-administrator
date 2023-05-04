@@ -75,7 +75,7 @@ class CargaUsuarios
             $n_user_institution->hora_registro_usuario = date('H:m:i');
 
             // Para que no envie al usuario a step/perfil.
-            if ($data_require['usuario_institucion']) {
+            if (isset($data_require['usuario_institucion']) && $data_require['usuario_institucion']) {
                 $n_user_institution->fecha_registro_info_basica = date('Y-m-d H:i:s');
             }
 
@@ -97,6 +97,12 @@ class CargaUsuarios
 
             if(isset($data_require['nivel_academico']) && $data_require['nivel_academico'])
                 $n_person->codigo_nivel_educacion = $data_user['nivel_academico'];
+
+            if(isset($data_require['codigo_ocupacion']) && $data_require['codigo_ocupacion'])
+                $n_person->codigo_ocupacion_persona = $data_user['codigo_ocupacion'];
+
+            if(isset($data_require['codigo_profesion']) && $data_require['codigo_profesion'])
+                $n_person->codigo_profesion_persona = $data_user['codigo_profesion'];
 
             $n_person->save();
 
