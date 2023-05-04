@@ -394,28 +394,6 @@
 				</table>
 			</div>
 
-			{{-- CATEGORÍA DE INNOVACIÓN DE LA EMPRESA / ORGANIZACIÓN  --}}
-			<div>
-				<h6 class="sub-title">CATEGORÍA DE INNOVACIÓN DE LA EMPRESA / ORGANIZACIÓN</h6>
-				<p style="text-align: justify;
-					color: black;
-					font-family: Arial, Helvetica, sans-serif;
-					font-size: 11px;">
-					{{ $_answers_eval[30]['respuesta'] }}
-				</p>
-				<table style="border: 1px solid rgb(184, 178, 178)">
-					@php
-						$average_total = ($average_sco_1+$average_sco_2+$average_sco_3+$average_sco_4) / 4;
-					@endphp
-					<tbody>
-						<tr>
-							<th colspan="2" class="average-total">Puntaje Promedio Nivel De Innovación</th>
-							<td class="scoring-table"> @php echo round($average_total,1); @endphp </td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-
 			<div>
 				<h5 class="title">III. OBSERVACIONES</h5>
 
@@ -493,8 +471,7 @@
 						<br>
 					@endif
 				@endforeach
-			</div>
-			<div>
+
 				<h5 class="title">
 					COMENTARIO GENERAL
 				</h5>
@@ -503,6 +480,40 @@
 						font-family: Arial, Helvetica, sans-serif;
 						font-size: 11px;">
 					{{ $_answers_eval[0]['observacion'] }}
+				</p>
+			</div>
+
+			<table style="border: 1px solid rgb(184, 178, 178)">
+				@php
+					$average_total = ($average_sco_1+$average_sco_2+$average_sco_3+$average_sco_4) / 4;
+					$message_scoring = "";
+				@endphp
+
+				<tbody>
+					<tr>
+						<th colspan="2" class="average-total">Puntaje Promedio Nivel De Innovación</th>
+						<td class="scoring-table"> @php echo round($average_total,1); @endphp </td>
+						@if ( $average_total >0 && $average_total <=2.5 )
+							<td class="scoring-table"> @php echo $message_scoring = "Bajo"; @endphp </td>
+						@elseif ( $average_total >=2.6 && $average_total <=3.5 )
+							<td class="scoring-table"> @php echo $message_scoring = "Medio";; @endphp </td>
+						@elseif ( $average_total >=3.6 && $average_total <=4.5 )
+							<td class="scoring-table"> @php echo $message_scoring = "Alto"; @endphp </td>
+						@elseif ( $average_total >=4.6 && $average_total <=5 )
+							<td class="scoring-table"> @php echo $message_scoring = "Superior"; @endphp </td>
+						@endif
+					</tr>
+				</tbody>
+			</table>
+			<br>
+			{{-- CATEGORÍA DE INNOVACIÓN DE LA EMPRESA / ORGANIZACIÓN  --}}
+			<div>
+				<h6 class="sub-title">CATEGORÍA DE INNOVACIÓN DE LA EMPRESA / ORGANIZACIÓN</h6>
+				<p style="text-align: justify;
+					color: black;
+					font-family: Arial, Helvetica, sans-serif;
+					font-size: 11px;">
+					{{ $_answers_eval[30]['respuesta'] }}
 				</p>
 			</div>
 		</main>
