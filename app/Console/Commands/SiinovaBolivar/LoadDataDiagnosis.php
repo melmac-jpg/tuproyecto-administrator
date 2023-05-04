@@ -213,7 +213,7 @@ class LoadDataDiagnosis extends Command
 
                         //Preparando los datos que contendrá el pdf.
                         $data_pdf = [];
-                        $data_pdf['legal_representative'] = mb_convert_case($inscription[1][6480], MB_CASE_UPPER, "UTF-8");
+                        $data_pdf['legal_representative'] = mb_convert_case($inscription[1][6480], MB_CASE_TITLE, "UTF-8");
                         $data_pdf['legal_repre_phone_number'] = $inscription[1][6481];
                         $data_pdf['legal_repre_email'] = $inscription[1][6482];
                         $data_pdf['_type_scoring'] = $type_scoring;

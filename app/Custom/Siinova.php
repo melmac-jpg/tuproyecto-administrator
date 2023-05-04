@@ -94,7 +94,7 @@ class Siinova
 
                 //Preparando los datos que contendrá el pdf.
                 $data_pdf = [];
-                $data_pdf['legal_representative']       = mb_convert_case($legal_representative, MB_CASE_UPPER, "UTF-8");
+                $data_pdf['legal_representative']       = mb_convert_case($legal_representative, MB_CASE_TITLE, "UTF-8");
                 $data_pdf['legal_repre_phone_number']   = $legal_repre_phone_number;
                 $data_pdf['legal_repre_email']          = $legal_repre_email;
                 $data_pdf['title']                      = "Diagnóstico De Radar";
