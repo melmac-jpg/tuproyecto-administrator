@@ -171,7 +171,7 @@ class LoadUsersEntities extends Command
                         if($data_user['ciudad_nacimiento']  != "")
                             $user->codigo_ciudad = $data_user['ciudad_nacimiento'] ;
 
-                        $user->profesion_usuario = $this->getProfesion($data_user['profesion']);
+                        $user->profesion_usuario = $this->getProfesion($data_user['codigo_profesion']);
 
                         // $password = str_random(8);
                         $user->password = Hash::make($password);
