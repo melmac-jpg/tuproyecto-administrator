@@ -453,148 +453,149 @@ class LoadUsersEntities extends Command
         $history = array();
         $history = $this->validateIndex($results, $history);
 
-        foreach($results as $key => $resul){
-            //si los campos obligatorias están vacios se entiende que es el final
-            //del archivo
-            if ($this->isFinal($resul)) break;
+        if (!count($history) > 0) {
+            foreach($results as $key => $resul){
+                //si los campos obligatorias están vacios se entiende que es el final
+                //del archivo
+                if ($this->isFinal($resul)) break;
 
-            //user data
-            $data_user = [];
-            $data_user['correo_electronico']    = strtolower(trim($resul['correo_electronico'])); //OBLIGAROTIO
-            $data_user['nombre_usuario']        = trim($resul['nombre_usuario']); //OBLIGAROTIO
-            $data_user['primer_apellido']       = trim($resul['primer_apellido']); //OBLIGAROTIO
-            $data_user['sexo']                  = $this->getIdOption(trim($resul['sexo']), 2);//OBLIGAROTIO
-            $data_user['ciudad']                = $this->getIdOption(trim($resul['ciudad']), 4);//OBLIGAROTIO
-            $data_user['fecha_nacimiento']   =  substr(trim($resul['fecha_de_nacimiento']),0,10);
-            $data_user['tipo_identificacion']   =  $this->getIdOption(trim($resul['tipo_identificacion']), 2);//OBLIGAROTIO
-            $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //OBLIGAROTIO
-            $data_user['celular']               = trim($resul['celular']); //OBLIGAROTIO
-            $data_user['telefono']              = trim($resul['telefono']);
-            $data_user['nivel_educacion']       = $this->getIdOption(trim($resul['nivel_educacion']), 2);//OBLIGAROTIO
-            $data_user['ocupacion']             = $this->getIdOption(trim($resul['ocupacion']), 2); //ocupación (persona) obligatorio
-            $data_user['profesion']             = $this->getIdOption(trim($resul['profesion']), 2); //profesión (persona) obligatorio
+                //user data
+                $data_user = [];
+                $data_user['correo_electronico']    = strtolower(trim($resul['correo_electronico'])); //OBLIGAROTIO
+                $data_user['nombre_usuario']        = trim($resul['nombre_usuario']); //OBLIGAROTIO
+                $data_user['primer_apellido']       = trim($resul['primer_apellido']); //OBLIGAROTIO
+                $data_user['sexo']                  = $this->getIdOption(trim($resul['sexo']), 2);//OBLIGAROTIO
+                $data_user['ciudad']                = $this->getIdOption(trim($resul['ciudad']), 4);//OBLIGAROTIO
+                $data_user['fecha_nacimiento']   =  substr(trim($resul['fecha_de_nacimiento']),0,10);
+                $data_user['tipo_identificacion']   =  $this->getIdOption(trim($resul['tipo_identificacion']), 2);//OBLIGAROTIO
+                $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //OBLIGAROTIO
+                $data_user['celular']               = trim($resul['celular']); //OBLIGAROTIO
+                $data_user['telefono']              = trim($resul['telefono']);
+                $data_user['nivel_educacion']       = $this->getIdOption(trim($resul['nivel_educacion']), 2);//OBLIGAROTIO
+                $data_user['ocupacion']             = $this->getIdOption(trim($resul['ocupacion']), 2); //ocupación (persona) obligatorio
+                $data_user['profesion']             = $this->getIdOption(trim($resul['profesion']), 2); //profesión (persona) obligatorio
 
-            if (!filter_var($data_user['correo_electronico'], FILTER_VALIDATE_EMAIL)) {
-                array_push($history, "- La fila " . ($key + 2). " tiene correo incorecto" . "\n");
-            }
-
-            if (empty($data_user['nombre_usuario']) or empty($data_user['primer_apellido'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene nombre o pellidos incompletos" . "\n");
-            }
-
-            if (is_null($data_user['sexo'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene sexo incorrecto" . "\n");
-            }
-
-            if (is_null($data_user['ciudad'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene ciudad incorrecta" . "\n");
-            }
-
-            if (!$this->validateDate($data_user['fecha_nacimiento'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene fecha_de_nacimiento incorrecta" . "\n");
-            }
-
-            if (is_null($data_user['tipo_identificacion'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion incompleto" . "\n");
-            }
-
-            if (empty($data_user['numero_identificacion'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion incompleto" . "\n");
-            }
-
-            if (empty($data_user['celular'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene celular incompleto" . "\n");
-            }
-
-            if (is_null($data_user['nivel_educacion'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene nivel_educacion incorrecto" . "\n");
-            }
-
-            if (is_null($data_user['ocupacion'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene ocupacion incorrecto" . "\n");
-            }
-
-            if (is_null($data_user['profesion'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene profesion incorrecto" . "\n");
-            }
-
-            //datos entidad
-            $data_entity = [];
-            $data_entity['codigo_clase_empre_insti'] = $this->getIdOption(trim($resul['tipo_entidad']), 2); //obligatorio
-            $data_entity['codigo_tipo_identificacion'] = $this->getIdOption(trim($resul['tipo_identificacion_empresa']), 2); //obligatorio
-            $data_entity['identificacion_usuario'] = trim($resul['numero_identificacion_empresa']); //obligatorio
-            $data_entity['nombre_usuario'] = trim($resul['nombre_entidad']); //obligatorio
-            $data_entity['codigo_ciudad'] = $this->getIdOption(trim($resul['ciudad_entidad']), 4); //obligatorio
-            $data_entity['fecha_nacimiento_usuario'] = trim($resul['fecha_ini_operacion_empresa']); //obligatorio
-            $data_entity['codigo_categoria_proyecto'] = $this->getIdOption(trim($resul['industria_entidad']), 2); //obligatorio
-            $data_entity['codigo_etapa_proyecto'] =  $this->getIdOption(trim($resul['etapa_entidad']), 2); //obligatorio
-            $data_entity['codigo_sector_interes'] =  $this->getIdOption(trim($resul['acti_economica_ciuu_empresa']), 2); //obligatorio
-            $data_entity['codigo_tipo_sociedad'] =  $this->getIdOption(trim($resul['tipo_sociedad_empresa']), 2); //obligatorio
-            $data_entity['cubrimiento_entidad'] =  $this->getIdOption(trim($resul['cubrimiento_empresa']), 2);
-            //$data_entity['correo_contacto'] = trim($resul['correo_empresa']);
-            $data_entity['biografia_usuario'] = trim($resul['descripcion_entidad']); //biografia usuario
-
-            if (is_null($data_entity['codigo_clase_empre_insti'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene tipo_entidad incorrecto" . "\n");
-            } else {
-                if ($data_entity['codigo_clase_empre_insti'] == 2) {
-
-                    if (is_null($data_entity['codigo_tipo_identificacion'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion_empresa incorrecto" . "\n");
-                    }
-        
-                    if (empty($data_entity['identificacion_usuario'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion_empresa incompleto" . "\n");
-                    }
-                    
-                    if (empty($data_entity['fecha_nacimiento_usuario'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene fecha_ini_operacion_empresa incompleto" . "\n");
-                    }
-        
-                    if (is_null($data_entity['codigo_categoria_proyecto'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene industria_entidad incorrecto" . "\n");
-                    }
-        
-                    if (is_null($data_entity['codigo_sector_interes'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene acti_economica_ciuu_empresa incorrecto" . "\n");
-                    }
-        
-                    if (is_null($data_entity['codigo_tipo_sociedad'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene tipo_sociedad_empresa incorrecto" . "\n");
-                    }
-        
-                    if (is_null($data_entity['cubrimiento_entidad'])) {
-                        array_push($history, "- La fila " . ($key + 2). " tiene cubrimiento_empresa incorrecto" . "\n");
-                    }
-
-
-
+                if (!filter_var($data_user['correo_electronico'], FILTER_VALIDATE_EMAIL)) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene correo incorecto" . "\n");
                 }
+
+                if (empty($data_user['nombre_usuario']) or empty($data_user['primer_apellido'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene nombre o pellidos incompletos" . "\n");
+                }
+
+                if (is_null($data_user['sexo'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene sexo incorrecto" . "\n");
+                }
+
+                if (is_null($data_user['ciudad'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene ciudad incorrecta" . "\n");
+                }
+
+                if (!$this->validateDate($data_user['fecha_nacimiento'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene fecha_de_nacimiento incorrecta" . "\n");
+                }
+
+                if (is_null($data_user['tipo_identificacion'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion incompleto" . "\n");
+                }
+
+                if (empty($data_user['numero_identificacion'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion incompleto" . "\n");
+                }
+
+                if (empty($data_user['celular'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene celular incompleto" . "\n");
+                }
+
+                if (is_null($data_user['nivel_educacion'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene nivel_educacion incorrecto" . "\n");
+                }
+
+                if (is_null($data_user['ocupacion'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene ocupacion incorrecto" . "\n");
+                }
+
+                if (is_null($data_user['profesion'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene profesion incorrecto" . "\n");
+                }
+
+                //datos entidad
+                $data_entity = [];
+                $data_entity['codigo_clase_empre_insti'] = $this->getIdOption(trim($resul['tipo_entidad']), 2); //obligatorio
+                $data_entity['codigo_tipo_identificacion'] = $this->getIdOption(trim($resul['tipo_identificacion_empresa']), 2); //obligatorio
+                $data_entity['identificacion_usuario'] = trim($resul['numero_identificacion_empresa']); //obligatorio
+                $data_entity['nombre_usuario'] = trim($resul['nombre_entidad']); //obligatorio
+                $data_entity['codigo_ciudad'] = $this->getIdOption(trim($resul['ciudad_entidad']), 4); //obligatorio
+                $data_entity['fecha_nacimiento_usuario'] = trim($resul['fecha_ini_operacion_empresa']); //obligatorio
+                $data_entity['codigo_categoria_proyecto'] = $this->getIdOption(trim($resul['industria_entidad']), 2); //obligatorio
+                $data_entity['codigo_etapa_proyecto'] =  $this->getIdOption(trim($resul['etapa_entidad']), 2); //obligatorio
+                $data_entity['codigo_sector_interes'] =  $this->getIdOption(trim($resul['acti_economica_ciuu_empresa']), 2); //obligatorio
+                $data_entity['codigo_tipo_sociedad'] =  $this->getIdOption(trim($resul['tipo_sociedad_empresa']), 2); //obligatorio
+                $data_entity['cubrimiento_entidad'] =  $this->getIdOption(trim($resul['cubrimiento_empresa']), 2);
+                //$data_entity['correo_contacto'] = trim($resul['correo_empresa']);
+                $data_entity['biografia_usuario'] = trim($resul['descripcion_entidad']); //biografia usuario
+
+                if (is_null($data_entity['codigo_clase_empre_insti'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene tipo_entidad incorrecto" . "\n");
+                } else {
+                    if ($data_entity['codigo_clase_empre_insti'] == 2) {
+
+                        if (is_null($data_entity['codigo_tipo_identificacion'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene tipo_identificacion_empresa incorrecto" . "\n");
+                        }
+            
+                        if (empty($data_entity['identificacion_usuario'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene numero_identificacion_empresa incompleto" . "\n");
+                        }
+                        
+                        if (empty($data_entity['fecha_nacimiento_usuario'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene fecha_ini_operacion_empresa incompleto" . "\n");
+                        }
+            
+                        if (is_null($data_entity['codigo_categoria_proyecto'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene industria_entidad incorrecto" . "\n");
+                        }
+            
+                        if (is_null($data_entity['codigo_sector_interes'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene acti_economica_ciuu_empresa incorrecto" . "\n");
+                        }
+            
+                        if (is_null($data_entity['codigo_tipo_sociedad'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene tipo_sociedad_empresa incorrecto" . "\n");
+                        }
+            
+                        if (is_null($data_entity['cubrimiento_entidad'])) {
+                            array_push($history, "- La fila " . ($key + 2). " tiene cubrimiento_empresa incorrecto" . "\n");
+                        }
+
+
+
+                    }
+                }
+
+
+                if (empty($data_entity['nombre_usuario'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene nombre_entidad incompleto" . "\n");
+                }
+
+                if (is_null($data_entity['codigo_ciudad'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene ciudad_entidad incorrecto" . "\n");
+                }
+
+                if (is_null($data_entity['codigo_etapa_proyecto'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene etapa_entidad incorrecto" . "\n");
+                }
+
+                // if (!empty($data_entity['correo_contacto']) && !filter_var($data_entity['correo_contacto'], FILTER_VALIDATE_EMAIL)) {
+                //     array_push($history, "- La fila " . ($key + 2). " tiene correo_empresa incompleto" . "\n");
+                // }
+
+                if (empty($data_entity['biografia_usuario'])) {
+                    array_push($history, "- La fila " . ($key + 2). " tiene descripcion_entidad incompleto" . "\n");
+                }
+
             }
-
-
-            if (empty($data_entity['nombre_usuario'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene nombre_entidad incompleto" . "\n");
-            }
-
-            if (is_null($data_entity['codigo_ciudad'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene ciudad_entidad incorrecto" . "\n");
-            }
-
-            if (is_null($data_entity['codigo_etapa_proyecto'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene etapa_entidad incorrecto" . "\n");
-            }
-
-            // if (!empty($data_entity['correo_contacto']) && !filter_var($data_entity['correo_contacto'], FILTER_VALIDATE_EMAIL)) {
-            //     array_push($history, "- La fila " . ($key + 2). " tiene correo_empresa incompleto" . "\n");
-            // }
-
-            if (empty($data_entity['biografia_usuario'])) {
-                array_push($history, "- La fila " . ($key + 2). " tiene descripcion_entidad incompleto" . "\n");
-            }
-
         }
-
         $content = implode($history);
 
         Storage::disk('local')->put('innpulsa/errores_archivo.txt', $content);
