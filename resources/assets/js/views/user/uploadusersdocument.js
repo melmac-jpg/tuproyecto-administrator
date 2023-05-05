@@ -350,6 +350,8 @@ app || (app = {});
                 closeTime: 3000
             });
 
+            window.Misc.setSpinner('#form-edit-upload-documents');
+            
 			this.$uploaderFile.fineUploader('setParams', params, id);
 		},
 
@@ -387,7 +389,8 @@ app || (app = {});
 
                 this.uploadFileErrors();
 	        }
-
+    
+            window.Misc.removeSpinner('#form-edit-upload-documents');
 
         },
 
