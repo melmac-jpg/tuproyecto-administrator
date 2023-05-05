@@ -74,7 +74,7 @@ class LoadUsersEntities extends Command
             $results = $reader->get()->toArray();
             //Valicación de datos
             $this->validateData($results);
-
+            \Log::info('pasa validacion');
             foreach($results as $key => $resul){
                 //si los campos obligatorias están vacios se entiende que es el final
                 //del archivo
@@ -242,7 +242,7 @@ class LoadUsersEntities extends Command
                     $response = $this->createEntity($user->codigo_usuario, $data_entity, ID_INSTITUTION);
                     array_push($history, $response[1] . "\n");
                     if (!$response[0]) {
-                        Log::info("267");
+                        Log::info("245");
                         // DB::rollback();
                         continue;
                     }
@@ -614,7 +614,7 @@ class LoadUsersEntities extends Command
      * validacion de encabezados del excel
      */
     private function validateIndex($results, $history)
-    {
+    {   
         foreach ($results as $key => $resul) {
             //validamos index/encabezados del excel
             if (!array_key_exists('correo_electronico', $resul) )
@@ -735,7 +735,7 @@ class LoadUsersEntities extends Command
             && $resul['primer_apellido'] == null
             && $resul['sexo'] == null
             && $resul['ciudad'] == null
-            && $resul['fecha_nacimiento'] == null
+            && $resul['fecha_de_nacimiento'] == null
             && $resul['tipo_identificacion'] == null
             && $resul['numero_identificacion'] == null
             && $resul['celular'] == null
