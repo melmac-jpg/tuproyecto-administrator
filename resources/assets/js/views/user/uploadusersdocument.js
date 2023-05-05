@@ -387,7 +387,7 @@ app || (app = {});
 	        }
             if((!_.isUndefined(resp.errors) && !_.isNull(resp.errors))) {
 
-                this.uploadFileErrors();
+                this.uploadFileErrors(); 
 	        }
     
             window.Misc.removeSpinner('#form-edit-upload-documents');
