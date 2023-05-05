@@ -57,7 +57,7 @@ class LoadUsers extends Command
 
         $history = array();
         $path = $this->argument('path_archivo');
-        $path_archivo = isset($path) ? $path : '/storage/app/compensar/cargue_usuarios_compensar.xlsx';
+        $path_archivo = isset($path) ? $path : './cargue_usuarios_compensar.xlsx';
 
         // Excel::load('users_compensar.xlsx', function($reader) use($history) {
         Excel::load($path_archivo, function($reader) use($history) {

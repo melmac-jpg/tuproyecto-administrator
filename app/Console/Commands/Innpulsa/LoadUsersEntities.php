@@ -68,7 +68,7 @@ class LoadUsersEntities extends Command
         $history = array();
 
         $path = $this->argument('path_archivo');
-        $path_archivo = isset($path) ? $path : '/storage/app/innpulsa/cargue_usuarios_innpulsa.xlsx';
+        $path_archivo = isset($path) ? $path : './cargue_usuarios_innpulsa.xlsx';
 
         Excel::load($path_archivo, function($reader) use($history) {
             $results = $reader->get()->toArray();
@@ -93,8 +93,8 @@ class LoadUsersEntities extends Command
                 $data_user['movil']                 = trim($resul['celular']); //OBLIGAROTIO
                 $data_user['telefono']              = trim($resul['telefono']);
                 $data_user['nivel_academico']       = $this->getIdOption(trim($resul['nivel_educacion']), 2);//OBLIGAROTIO
-                $data_user['codigo_ocupacion']             = $this->getIdOption(trim($resul['codigo_ocupacion']), 2); //ocupación (persona) obligatorio
-                $data_user['codigo_profesion']             = $this->getIdOption(trim($resul['codigo_profesion']), 2); //profesión (persona) obligatorio
+                $data_user['codigo_ocupacion']      = $this->getIdOption(trim($resul['ocupacion']), 2); //ocupación (persona) obligatorio
+                $data_user['codigo_profesion']      = $this->getIdOption(trim($resul['profesion']), 2); //profesión (persona) obligatorio
                 $data_user['id_institucion']        = ID_INSTITUTION;
                 $data_user['id_rol_institucion']    = ID_ROL_INSTITUTION;
                 $data_user['id_rol_associated']     = ID_ROL_ASSOCIATED;

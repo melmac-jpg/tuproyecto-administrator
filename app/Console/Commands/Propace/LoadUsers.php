@@ -56,7 +56,7 @@ class LoadUsers extends Command
 
         $history = array();
         $path = $this->argument('path_archivo');
-        $path_archivo = isset($path) ? $path : '/storage/app/propace/cargue_usuarios_propace.xlsx';
+        $path_archivo = isset($path) ? $path : './cargue_usuarios_propace.xlsx';
 
         Excel::load($path_archivo, function($reader) use($history) {
             $results = $reader->get()->toArray();
