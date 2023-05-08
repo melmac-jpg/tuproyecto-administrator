@@ -2,17 +2,12 @@
 
 namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
-use Request,
-    Response,
-    Auth,
-    Input,
-    App,
-    DB,
-    Log,
-    Lang,
-    TuProyecto,
-    SendEmail,
-    App\Models\Core\Adjunto,
+
+use Aws\S3\S3Client;
+use Aws\S3\Exception\S3Exception;
+
+use Storage, Request, Response, Auth, Input, App, DB, Log, Lang, TuProyecto, SendEmail, stdClass;
+use App\Models\Core\Adjunto,
     App\Models\Core\AdjuntoUsuario,
     App\Models\Core\TipoAdjunto,
     App\Models\Seguridad\Usuario,
@@ -21,11 +16,9 @@ use Request,
     App\Models\Param\Documento,
     App\Models\Param\Institucion,
     App\RegistroFaseUsuario,
-    Custom\Innpulsa,
-    stdClass,
 	App\Models\Core\SesionMasiva;
 
-use App\Jobs\ProcessLoadUsers;
+use App\Imports\Innpulsa\LoadUsersEntities;
 
 class CargaExcelController extends Controller {
 
@@ -167,7 +160,7 @@ class CargaExcelController extends Controller {
 						$attachedUser->fecha_adjunto_usuario = date('Y-m-d');
 						$attachedUser->hora_adjunto_usuario = date('H:i:s');
 						$attachedUser->save();
-						
+
 						// Prepare response
 						$response = AdjuntoUsuario::buildAttached(AdjuntoUsuario::getDataAttached($attachedUser->codigo_adjunto, $attachedUser->codigo_usuario));
 						$response->success = true;
@@ -212,39 +205,37 @@ class CargaExcelController extends Controller {
 		\Log::info('seleccionando rutina');
 		//descargamos excel en esta rutina, esta pensada para cargar datos desde alli,
 		//aun no esta completada
-		\Artisan::queue('general:loadusers', [
-						// 'user' => \Auth::user()->codigo_usuario,
-						'institution' => session('institution')->codigo_institucion,
-						'codigo_documento' => $codigo_documento
-					]);
+		// \Artisan::queue('general:loadusers', [
+		// 				// 'user' => \Auth::user()->codigo_usuario,
+		// 				'institution' => session('institution')->codigo_institucion,
+		// 				'codigo_documento' => $codigo_documento
+		// 			]);
 
-
-		$nombre_archivo = 'cargue_usuarios_' . session('institution')->slug_institucion . '.xlsx';
-		$ruta_archivo = session('institution')->slug_institucion . '/' . $nombre_archivo;
-		$path_archivo = '/storage/app/' . $ruta_archivo;
-		Log::info($path_archivo);
+		$this->downloadExcell($codigo_documento);
 
 		//seleccionamos rutina por institucion, por ahora será asi
 		switch (session('institution')->codigo_institucion) {
 			case 75:
 				\Log::info('rutina Propace seleccionada');
 				\Artisan::queue('propace:loadusers', [
-					'path_archivo' => $path_archivo
+					'path_archivo' => '/storage/app/propace/cargue_usuarios_propace.xlsx'
 				]);
 				break;
 			case 51:
-				\Artisan::queue('innpulsa:load_users_entitys', [
-					'path_archivo' => $path_archivo
-				]);
+				\Log::info('Innpulsa seleccionada');
+				// \Artisan::queue('innpulsa:load_users_entitys', [
+				// 	'path_archivo' => '/storage/app/innpulsa/cargue_usuarios_innpulsa.xlsx'
+				// ]);
+				LoadUsersEntities::upload();
 				break;
 			case 30:
 				\Log::info('compensar seleccionada');
 				\Artisan::queue('compensar:loadusers', [
-					'path_archivo' => $path_archivo
+					'path_archivo' => '/storage/app/compensar/cargue_usuarios_compensar.xlsx'
 				]);
 				break;
 		}
-		\Log::info('despues de lswitch');
+		\Log::info('despues de switch');
 		return;
 
 	}
@@ -380,7 +371,7 @@ class CargaExcelController extends Controller {
 								'attributes' => []
 						])
                         ->log('activitylog.cargaexcel.usuarios.delete');
-                        
+
                         $response = new stdClass();
                         $response->success = true;
 						$response->msg = 'Archivo borrado.';
@@ -398,6 +389,56 @@ class CargaExcelController extends Controller {
 		}
     	abort(404);
 	}
+
+	/**
+     * Descarga del excel
+     *
+     */
+    public function downloadExcell(int $codigo_documento)
+    {
+        Log::info('inicia descarga archivo');
+
+        //Valida que documento va descargar.
+        if ($codigo_documento == 17) { //Aplica para cargar usuarios (17)
+            $nombre_archivo = 'cargue_usuarios_' . session('institution')->slug_institucion . '.xlsx';
+        } elseif ($codigo_documento == 18) { //Aplica para cargar usuarios y entidades (18)
+            $nombre_archivo = 'cargue_usuarios_entidades_' . session('institution')->slug_institucion . '.xlsx';
+        }
+        // $var = Storage::disk('s3')->exists($url);
+        // $contents = Storage::disk('s3')->get($url);
+        $type ='documents';
+        $key = sprintf('%s/%d/%d/%s', $type, date('Y'), date('m'), $nombre_archivo);
+        $bucket = 'static.tuproyecto.com';
+        $s3 = \AWS::createClient('s3');
+
+        $result = $s3->getObject([
+            'Bucket' =>  $bucket,
+            'Key'    =>  $key,
+        ]);
+
+        $ruta_archivo = session('institution')->slug_institucion . '/' . $nombre_archivo;
+        try {
+            Storage::disk('local')->put($ruta_archivo, $result['Body']);
+        } catch (S3Exception $e) {
+            $message = sprintf('%s/', $e->getMessage());
+            Log::error($message);
+            Log::error('Error al recuperar excel');
+        }
+
+        $path = '/storage/app/' . $ruta_archivo;
+
+        // lectura del excel descargado
+        // Excel::load($path, function($reader) {
+        //     $results = $reader->get()->toArray();
+        //     foreach($results as $key => $resul){
+        //         Log::info($resul['entidad']);
+                //user data
+
+        //     }
+        // });
+
+        \Log::info("Finalizo descarga archivo");
+    }
 
 	/**
 	 * descarga txt con errores del excel
