@@ -43,11 +43,11 @@
 		@foreach ($report->data_general->oportunidades as $value)
 			<tr>
 				<td>
-					<img src="{{ $value->imagen }}" style="width: 180px; height: 130px"></img>
+					<img src="{{ $value["imagen"] }}" style="width: 180px; height: 130px"></img>
 				</td>
 				<td>
-					<h3>{{ $value->titulo }}</h3>
-					<p class="justify">{{ $value->descripcion != '' ? $value->descripcion : '' }}</p>
+					<h3>{{ $value["titulo"] }}</h3>
+					<p class="justify">{{ $value["descripcion"] != '' ? $value["descripcion"] : '' }}</p>
 				</td>
 			</tr>
 		@endforeach
