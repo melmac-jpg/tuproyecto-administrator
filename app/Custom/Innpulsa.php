@@ -5,6 +5,8 @@ namespace Custom;
 use App\Models\Core\ItemOpcionEncuesta;
 use function foo\func;
 use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder;
+
 
 use App\Models\Core\Convocatoria,
 	App\Models\Core\GrupoItemEval,
@@ -42,15 +44,20 @@ use DB, App, Auth, Input, Lang, SendEmail, TuProyecto, Storage, Datatables;
 
 class Innpulsa
 {
+    public static $challenge = 49;
+    public static $challenge_empodera = 92;
 	public static $challenge_reto1 = 113;
 	public static $stage_challenge_1 = 134;
 	public static $stage_challenge_2 = 137;
 	public static $stage_challenge_3 = 138;
 	public static $stage_challenge_4 = 139;
+	public static $stage_challenge_1_2 = 150;
+
 	public static $survey_reto4 = 66;
 
 	public static $challenge_empodera_reto_1 = 198;
 	public static $stage_challenge_empodera_1 = 204;
+    public static $stage_challenge_empodera_1_2 = 212;
 
 	public static $challenge_empodera_reto_1_2020 = 471;
 	public static $stage_challenge_empodera_1_2020 = 249;
@@ -2187,14 +2194,42 @@ class Innpulsa
 		$query->where('codigo_usuario_encuesta', '=', $userSurvey->codigo_usuario_encuesta);
 		$proyect = $query->first();
 
+		$user = Usuario::find($userSurvey->codigo_usuario);
+        if(!$user instanceof Usuario) {
+        	abort(403);
+        }
+
+	 	//Obtiene las respuestas de la encuesta
+		$answers = RespuestaEncuesta::getUserResponseSurveyCustom($userSurvey);
+
+		$report = new \stdClass();
+		switch ($userSurvey->codigo_encuesta) {
+			case self::$challenge:
+				$report->identificacion_usuario = $user->identificacion_usuario;
+				$report->report = self::aldeaReport($answers, $userSurvey);
+            break;
+            case self::$challenge_empodera:
+				$report->identificacion_usuario = $user->identificacion_usuario;
+				$report->report = self::aldeaReport($answers, $userSurvey);
+            break;
+		}
+
+
 		// call api report
 		// $user_survey = TuProyecto::encryptSrcParams([$userSurvey->codigo_usuario_encuesta]);
-		$user_survey = $userSurvey->codigo_usuario_encuesta;
+		/* $user_survey = $userSurvey->codigo_usuario_encuesta;
 		$api_url = sprintf('%s/api/convocatoria/informe/%s', (App::environment('local') ? 'http://localhost/plataforma/public' : session('institution')->url_institucion), $user_survey);
 
 		$client = new Client;
 		$report = $client->request('GET', $api_url)->getBody()->getContents();
-		$report = json_decode($report);
+		$report = json_decode($report); */
+
+
+
+
+
+
+
 
 		$titles = [utf8_decode("Gestión administrativa"), utf8_decode("Gestión de la producción"), utf8_decode("Gestión comercial"), utf8_decode("Gestión financiera"), utf8_decode("Gestión humana y cultura de innovación")];
 
@@ -4754,6 +4789,610 @@ class Innpulsa
 		} else {
 			return null;
 		}
-		
+	}
+
+	/**
+	 * Custom data report.
+	 *
+	 */
+	public static function aldeaReport(Collection $answers, UsuarioEncuesta $userSurvey)
+	{
+        $report = new \stdClass();
+
+        switch ($userSurvey->codigo_encuesta) {
+			case self::$challenge:
+				// Empresa
+                $report->sector_interes = SectorInteres::getSectorByActivity($answers->where('question_id', 1234)->first()->answer)->nombre_sector_economico;
+
+                // Diagnostico
+                $report->data_admin_management = self::getResultScoreAdminManagementCustom($answers, $userSurvey);
+                $report->data_human_management = self::getResultScoreHumanManagementCustom($answers, $userSurvey);
+                $report->data_financial_management = self::getResultScoreFinancialManagementCustom($answers, $userSurvey);
+                $report->data_commercial_management = self::getResultScoreCommercialManagementCustom($answers, $userSurvey);
+                $report->data_production_management = self::getResultScoreProductionManagementCustom($answers, $userSurvey);
+                $report->data_general = self::getResultGeneralCustom($answers, $userSurvey, $report);
+                return $report;
+            break;
+            case self::$challenge_empodera:
+                $report->sector_interes = SectorInteres::getSectorByActivity($answers->where('question_id', 2805)->first()->answer)->nombre_sector_economico;
+
+                // Diagnostico
+                $report->data_admin_management = self::getResultScoreAdminManagementCustom($answers, $userSurvey);
+                $report->data_human_management = self::getResultScoreHumanManagementCustom($answers, $userSurvey);
+                $report->data_financial_management = self::getResultScoreFinancialManagementCustom($answers, $userSurvey);
+				$report->data_commercial_management = self::getResultScoreCommercialManagementCustom($answers, $userSurvey);
+                $report->data_production_management = self::getResultScoreProductionManagementCustom($answers, $userSurvey);
+                $report->data_general = self::getResultGeneralCustom($answers, $userSurvey, $report);
+                return $report;
+			break;
+		}
+
+	}
+
+	public static function getResultScoreAdminManagementCustom(Collection $answers, UsuarioEncuesta $userSurvey)
+	{
+        switch ($userSurvey->codigo_encuesta) {
+            case Innpulsa::$challenge:
+                $general_1 = 1261;
+                $general_2 = 1262;
+                $general_3 = 1263;
+                $general_4 = 1264;
+                $average_general = [$general_1, $general_2, $general_3, $general_4];
+                $answer_sector = 1234;
+            break;
+            case Innpulsa::$challenge_empodera:
+                $general_1 = 2865;
+                $general_2 = 2866;
+                $general_3 = 2867;
+                $general_4 = 2868;
+                $average_general = [$general_1, $general_2, $general_3, $general_4];
+                $answer_sector = 2805;
+            break;
+        }
+		$result = new \stdClass();
+		$score_admin_management = $answers->where('question_id', $general_1)->first()->score_option+$answers->where('question_id', $general_2)->first()->score_option+$answers->where('question_id', $general_3)->first()->score_option + $answers->where('question_id', $general_4)->first()->score_option;
+		$texto_respuesta = "";
+
+		// Average General
+		$averageGeneral = self::getAverages($average_general);
+
+		// Answer Sector
+		$sector = $answers->where('question_id', $answer_sector)->first();
+		// Sector Economic
+		$activityEconomic = SectorInteres::find($sector->answer)->first();
+
+		if($activityEconomic instanceof SectorInteres){
+			// Average Sector
+			$averageEconomy = self::getAverages($average_general, $activityEconomic->codigo_sector_economico);
+		}
+
+		if($score_admin_management<8){
+			$texto_respuesta = "<p>Para el crecimiento de una compañía es muy importante definir un norte claro y una meta de hacia dónde quiere llevar su empresa, el cual debe ser comunicado e interiorizado por cada uno de los colaboradores de la compañía.</p><p>Estar en contacto con sus clientes permanentemente es primordial, para identificar que les “duele” y como el producto o servicio desarrollado por su empresa ayuda a resolver ese dolor,  preparare un discurso de su propuesta de valor, claro y contundente, que le permita explicarle a sus clientes por qué deben comprarle su producto o servicio y no el de la competencia. Fortalecer esta área de la compañía le permitirá aprovechar de mejor manera las oportunidades y amenazas que constantemente influirán en el desempeño de su compañía.</p>";
+		}else if($score_admin_management<16){
+			$texto_respuesta = "<p>Es importante revisar las metas de crecimiento de mediano plazo de su empresa, teniendo en cuenta  el diferencial, el potencial de mercado, y la retroalimentación que realizan los clientes de su producto o servicio.</p><p>Fortalecer constantemente esta área de la compañía le permitirá aprovechar de mejor manera las oportunidades y amenazas que constantemente influirán en el desempeño de su compañía.</p>";
+		}else{
+			$texto_respuesta = "<p>Su empresa tiene claramente definido el norte y las metas a alcanzar en el mediano plazo, es importante asegurarse que este norte y las metas sean conocidas y acogidas por cada uno de los colaboradores de su empresa, que cada uno de ellos se sienta identificado con la razón de ser de la compañía, y  que este sentido de pertenencia se trasmita a sus clientes y aliados.</p><p>Es primordial seguir fortaleciendo las relaciones con sus clientes, pues ellos son la fuente de potenciales mejoras a sus productos y servicios actuales, y junto con información del entorno ofrecerán insumos para desarrollar nuevos productos o servicios.</p>";
+		}
+		$result->texto_respuesta = $texto_respuesta;
+		$result->total = $score_admin_management;
+		$result->score = round($score_admin_management/4);
+		$result->score_general = $averageGeneral;
+		$result->score_economy = $averageEconomy;
+		return $result;
+	}
+	public static function getResultScoreHumanManagementCustom(Collection $answers, UsuarioEncuesta $userSurvey)
+	{
+        switch ($userSurvey->codigo_encuesta) {
+            case Innpulsa::$challenge:
+                $general_1 = 1265;
+                $general_2 = 1266;
+                $general_3 = 1267;
+                $general_4 = 1268;
+                $average_general = [1265, 1266, 1267, 1268];
+                $answer_sector = 1234;
+            break;
+            case Innpulsa::$challenge_empodera:
+                $general_1 = 2861;
+                $general_2 = 2862;
+                $general_3 = 2863;
+                $general_4 = 2864;
+                $average_general = [$general_1, $general_2, $general_3, $general_4];
+                $answer_sector = 2805;
+            break;
+        }
+
+		$result = new \stdClass();
+		$score_human_management = $answers->where('question_id', $general_1)->first()->score_option+$answers->where('question_id', $general_2)->first()->score_option+$answers->where('question_id', $general_3)->first()->score_option+$answers->where('question_id', $general_4)->first()->score_option;
+
+		$averageGeneral = Innpulsa::getAverages($average_general);
+
+		// Answer Sector
+		$sector = $answers->where('question_id', $answer_sector)->first();
+		// Sector Economic
+		$activityEconomic = SectorInteres::find($sector->answer)->first();
+
+		if($activityEconomic instanceof SectorInteres){
+			// Average Sector
+			$averageEconomy = Innpulsa::getAverages($average_general, $activityEconomic->codigo_sector_economico);
+		}
+
+		$texto_respuesta = "";
+		if($score_human_management<8){
+			$texto_respuesta = "<p>La empresa cuenta con oportunidades de crecer y ser más competitiva en el mercado si empieza a innovar en su interior, estas innovaciones puede ser enfocadas en productos/servicios, procesos o modelo de negocio. Es importante que, en primera medida, la compañía establezca mecanismos para que los colaboradores planteen sus ideas; y procesos para evaluar, seleccionar y ejecutar las ideas con mayor potencial, y de esta manera comenzar a crear una cultura innovadora dentro la compañía.</p><p>Para esto es primordial ejecutar acciones encaminadas a fortalecer el desarrollo del capital humano de la empresa, en pro de un mayor sentido de pertenencia, una mayor motivación y un clima laboral óptimo para el libre desarrollo profesional.</p>";
+		}else if($score_human_management<16){
+			$texto_respuesta = "<p>La empresa cuenta con oportunidades de crecer y ser más competitiva en el mercado si fortalece la innovación en su interior, estas innovaciones puede ser enfocadas en productos, procesos o modelo de negocio. Es importante acelerar las acciones que están implementando para fortalecer el desarrollo del capital humano de la empresa, y hacer de las innovaciones una realidad en la compañía.</p>";
+		}else{
+			$texto_respuesta = "<p>La empresa ya implementa innovaciones al interior de la compañía, es recomendable que fortalezcan su articulación con el ecosistema de innovación y emprendimiento, y se apalanquen en instrumentos de fomento a la Ciencia, tecnología e innovación, lo cual les permitirá acelerar este proceso innovador y mantenerse a la vanguardia en su industria.</p>";
+		}
+		$result->texto_respuesta = $texto_respuesta;
+		$result->total = $score_human_management;
+		$result->score = round($score_human_management/4);
+		$result->score_general = $averageGeneral;
+		$result->score_economy = $averageEconomy;
+		return $result;
+	}
+	public static function getResultScoreFinancialManagementCustom(Collection $answers, UsuarioEncuesta $userSurvey)
+	{
+        switch ($userSurvey->codigo_encuesta) {
+            case Innpulsa::$challenge:
+                $general_1 = 1269;
+                $general_2 = 1270;
+                $general_3 = 1271;
+                $general_4 = 1272;
+                $average_general = [1269, 1270, 1271, 1272];
+                $answer_sector = 1234;
+            break;
+            case Innpulsa::$challenge_empodera:
+                $general_1 = 2840;
+                $general_2 = 2841;
+                $general_3 = 2842;
+                $general_4 = 2843;
+                $average_general = [$general_1, $general_2, $general_3, $general_4];
+                $answer_sector = 2805;
+            break;
+        }
+		$result = new \stdClass();
+		@$score_financial_management = $answers->where('question_id', $general_1)->first()->score_option + $answers->where('question_id', $general_2)->first()->score_option + $answers->where('question_id', $general_3)->first()->score_option+$answers->where('question_id', $general_4)->first()->score_option;
+
+		$averageGeneral = Innpulsa::getAverages($average_general);
+
+		// Answer Sector
+		$sector = $answers->where('question_id', $answer_sector)->first();
+		// Sector Economic
+		$activityEconomic = SectorInteres::find($sector->answer)->first();
+
+		if($activityEconomic instanceof SectorInteres){
+			// Average Sector
+			$averageEconomy = Innpulsa::getAverages($average_general, $activityEconomic->codigo_sector_economico);
+		}
+
+		$texto_respuesta = "";
+		if($score_financial_management<8){
+			$texto_respuesta = "<p>Es primordial que siempre la compañía maneje cuentas separadas de las cuentas personales de sus dueños, pues esto le permite conocer,  analizar y tomar los correctivos necesarios para tener una buena salud financiera de la empresa.</p><p>Es importante implementar un mecanismo financiero en su empresa que le permita identificar de manera clara cuáles son sus ingresos, costos  y gastos,  para establecer si su negocio es rentable o no, es decir, saber si está perdiendo o ganando dinero.</p><p>Es recomendable construir estados financieros como balance, estado de resultados y flujo de caja, los cuales le permitirán organizar la información financiera de su empresa de manera periódica para tomar decisiones estratégicas e inteligentes que lo lleven al crecimiento económico de su empresa.</p>";
+		}else if($score_financial_management<16){
+			$texto_respuesta = "<p>La organización de la información financiera en una empresa es un factor determinante para el funcionamiento de la misma, llevar un control diario de los costos, gastos, ingresos  es imprescindible para estar al tanto de todas las transacciones y poder solventar de forma rápida los problemas de liquidez que puedan darse durante la operación de la empresa.</p><p>Es recomendable implementar al interior de su empresa procedimientos, normas o políticas para el manejo de las diferentes transacciones como: compras, ventas, entradas y salidas de caja, pagos, etc.; esto le permitirá mantener unificada la información.</p>";
+		}else{
+			$texto_respuesta = "<p>Su empresa cuenta con una organización financiera que le permite estar al tanto de las transacciones realizadas por su empresa, se recomienda hacer una revisión y comparación periódica de estos y utilizar y analizar  indicadores  que le permitan determinar el estado de su empresa en términos de crecimiento,  liquidez, eficiencia, desempeño, productividad, entre otros. Se recomienda hacer una revisión periódica de los indicadores financieros para medir la efectividad de sus acciones en el mercado y de su negocio en el tiempo.</p>";
+		}
+		$result->texto_respuesta = $texto_respuesta;
+		$result->total = $score_financial_management;
+		$result->score = round($score_financial_management/4);
+		$result->score_general = $averageGeneral;
+		$result->score_economy = $averageEconomy;
+		return $result;
+	}
+	public static function getResultScoreCommercialManagementCustom(Collection $answers, UsuarioEncuesta $userSurvey)
+	{
+        switch ($userSurvey->codigo_encuesta) {
+            case Innpulsa::$challenge:
+                $general_1 = 1273;
+                $general_2 = 1274;
+                $general_3 = 1275;
+                $general_4 = 1276;
+                $average_general = [1273, 1274, 1275, 1276];
+                $answer_sector = 1234;
+            break;
+            case Innpulsa::$challenge_empodera:
+                $general_1 = 2853;
+                $general_2 = 2854;
+                $general_3 = 2855;
+                $general_4 = 2856;
+                $average_general = [$general_1, $general_2, $general_3, $general_4];
+                $answer_sector = 2805;
+            break;
+        }
+		$result = new \stdClass();
+		$score_comercial_management = $answers->where('question_id', $general_1)->first()->score_option + $answers->where('question_id', $general_2)->first()->score_option + $answers->where('question_id', $general_3)->first()->score_option + $answers->where('question_id', $general_4)->first()->score_option;
+
+		$averageGeneral = Innpulsa::getAverages($average_general);
+
+		// Answer Sector
+		$sector = $answers->where('question_id', $answer_sector)->first();
+		// Sector Economic
+		$activityEconomic = SectorInteres::find($sector->answer)->first();
+
+		if($activityEconomic instanceof SectorInteres){
+			// Average Sector
+			$averageEconomy = Innpulsa::getAverages($average_general, $activityEconomic->codigo_sector_economico);
+		}
+
+		$texto_respuesta = "";
+		if($score_comercial_management<8){
+			$texto_respuesta = "<p>Su empresa debe concentrar esfuerzos en definir e identificar con claridad a su cliente, sus necesidades, sus gustos y sus patrones de comportamiento, de manera que pueda garantizar que su oferta de productos y/o servicios es adecuada para su cliente objetivo. Una vez usted conoce a su cliente, es importante diseñar estrategias adecuadas para encontrar los canales para poder llegar a él y de ésta manera aumentar la probabilidad de incrementar  sus ventas.</p><p>Es importante  estar en constante contacto con su cliente validando que sus productos y/o servicios sean adecuados para él, pues es por éste que su compañía se mantiene en el mercado.</p>";
+		}else if($score_comercial_management<16){
+			$texto_respuesta = "<p>La empresa debe fortalecer su estrategia  para llegar a sus clientes, utilizando los canales óptimos y manteniendo un diferencial claro de sus productos y/o servicios frente a los de su competencia. Es importante  estar en constante contacto con su cliente validando que sus productos y/o servicios sean adecuados para él, pues es por éste que su compañía se mantiene en el mercado.</p>";
+		}else{
+			$texto_respuesta = "<p>Su empresa se encuentra en un nivel óptimo en el  área de mercadeo y ventas dado que tiene plenamente identificado a su cliente objetivo y su diferencial vs la competencia. No obstante, es importante que la empresa alimente el deseo de ser la número uno en el mercado que atiende, para lo cual se le recomienda que desarrolle plan de expansión de mercado, en dónde contemple nuevos nichos de mercado, posibilidades de internacionalización y su potencial de desarrollar nuevos productos y/o servicios.</p>";
+		}
+		$result->texto_respuesta = $texto_respuesta;
+		$result->total = $score_comercial_management;
+		$result->score = round($score_comercial_management/4);
+		$result->score_general = $averageGeneral;
+		$result->score_economy = $averageEconomy;
+		return $result;
+	}
+	public static function getResultScoreProductionManagementCustom(Collection $answers, UsuarioEncuesta $userSurvey)
+	{
+        switch ($userSurvey->codigo_encuesta) {
+            case Innpulsa::$challenge:
+                $general_1 = 1277;
+                $general_2 = 1278;
+                $general_3 = 1279;
+                $general_4 = 1280;
+                $average_general = [1277, 1278, 1279, 1280];
+                $answer_sector = 1234;
+            break;
+            case Innpulsa::$challenge_empodera:
+                $general_1 = 2857;
+                $general_2 = 2858;
+                $general_3 = 2859;
+                $general_4 = 2860;
+                $average_general = [$general_1, $general_2, $general_3, $general_4];
+                $answer_sector = 2805;
+            break;
+        }
+		$result = new \stdClass();
+		$score_production_management = $answers->where('question_id', $general_1)->first()->score_option+$answers->where('question_id', $general_2)->first()->score_option+$answers->where('question_id', $general_3)->first()->score_option+$answers->where('question_id', $general_4)->first()->score_option;
+
+		$averageGeneral = Innpulsa::getAverages($average_general);
+
+		// Answer Sector
+		$sector = $answers->where('question_id', $answer_sector)->first();
+		// Sector Economic
+		$activityEconomic = SectorInteres::find($sector->answer)->first();
+
+		if($activityEconomic instanceof SectorInteres){
+			// Average Sector
+			$averageEconomy = Innpulsa::getAverages($average_general, $activityEconomic->codigo_sector_economico);
+		}
+
+		$texto_respuesta = "";
+		if($score_production_management<8){
+			$texto_respuesta = "<p>La empresa debe conocer en detalle cómo calcular los precios de venta de sus productos y servicios, partiendo del cálculo de los costos y gastos de producción como pueden ser las materias primas, mano de obra, infraestructura, entre otros; y la rentabilidad que esperan obtener, sin dejar de lado que esta información debe ser contrastada con los precios de mercado y de la competencia.</p><p>El ciclo productivo y la capacidad instalada de la compañía debe ser estimada adecuadamente por la empresa, pues esta información es útil para gestionar mejoras que le permitan capturar eficiencias de producción que redunden en una mayor productividad.</p>";
+		}else if($score_production_management<16){
+			$texto_respuesta = "<p>La empresa debe identificar oportunidades de mejora dentro de su proceso productivo que le permitan  ser más eficiente y alcanzar las metas futuras de la compañía,  partiendo del conocimiento de los precios de venta de sus productos y servicios, así como del cumplimiento de la normatividad vigente.</p>";
+		}else{
+			$texto_respuesta = "<p>Su empresa se encuentra en un nivel óptimo en el área de producción, puesto que tiene plenamente definido un proceso de cálculo de precio de venta de sus productos y servicios, determinada su capacidad instalada, y cumple con la normatividad vigente.</p><p>Es importante, gestionar una comunicación eficiente entre las áreas de mercadeo y la de producción para incorporar mejora a sus procesos de cara a la satisfacción de los clientes.</p>";
+		}
+		$result->texto_respuesta = $texto_respuesta;
+		$result->total = $score_production_management;
+		$result->score = round($score_production_management/4);
+		$result->score_general = $averageGeneral;
+		$result->score_economy = $averageEconomy;
+		return $result;
+	}
+
+	public static function getResultGeneralCustom(Collection $answers, UsuarioEncuesta $userSurvey, $report)
+	{
+		$result = new \stdClass();
+		$texto_respuesta = '';
+        $texto_carta = '';
+        switch ($userSurvey->codigo_encuesta) {
+            case Innpulsa::$challenge:
+                $general_program_challenge = self::$challenge_reto1;
+                $general_stage_challenge = self::$stage_challenge_1;
+                $general_stage_challenge_1_2 = self::$stage_challenge_1_2;
+
+                $validacion_comercial_1 = 1256;
+                $validacion_comercial_2 = 1667;
+
+                $validacion_venta_1 = 1395;
+                $validacion_venta_2 = 1851;
+                $validacion_venta_3 = 1258;
+                $validacion_venta_4 = 1259;
+                $validacion_venta_5 = 1260;
+            break;
+            case Innpulsa::$challenge_empodera:
+                $general_program_challenge = self::$challenge_empodera_reto_1;
+                $general_stage_challenge = self::$stage_challenge_empodera_1;
+                $general_stage_challenge_1_2 = self::$stage_challenge_empodera_1_2;
+
+                $validacion_comercial_1 = 2817;
+                $validacion_comercial_2 = '';
+
+                $validacion_venta_1 = 2878;
+                $validacion_venta_2 = '';
+                $validacion_venta_3 = 2875;
+                $validacion_venta_4 = 2876;
+                $validacion_venta_5 = 2877;
+            break;
+        }
+
+		// Nombre usuario
+		$query = Usuario::query();
+		$query->select(DB::raw("initcap(owner.nombre_usuario) as nombre_usuario"), 'owner.correo_electronico as correo_electronico');
+		$query->join('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
+		$query->join('seguridad.usuario as owner', 'entidad.seg_codigo_usuario', '=', 'owner.codigo_usuario');
+		$query->where('usuario.codigo_usuario', $userSurvey->codigo_usuario);
+		$founder = $query->first();
+
+		// Proxima aplicacion
+		$query = RegistroFaseUsuario::query();
+		$query->select('tiempo_espera_nueva_aplicacion', 'fecha_registro_convocatoria', DB::raw('COALESCE(registro_fase_usuario.rango_inferior_eval_fase, fase.rango_inferior_evaluacion) as rango_inferior_eval_fase'));
+		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+		$query->join('core.convocatoria','registro_convocatoria.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+		$query->join('seguridad.usuario','registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.fase','registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+		$query->where('registro_convocatoria.codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta);
+		$query->where('registro_convocatoria.codigo_convocatoria', $general_program_challenge);
+		$query->where('registro_fase_usuario.codigo_fase', $general_stage_challenge);
+		$registered = $query->first();
+		$proximo_registro = date('Y-m-d', strtotime("+$registered->tiempo_espera_nueva_aplicacion day", strtotime($registered->fecha_registro_convocatoria)));
+
+		$carta = '
+			<div class="inner-section-program-review text-justify">
+				<div class="text-md lighter-text">
+					<label class="label title text-md lighter-text">Estimado(a), <strong>%s</strong></label>
+
+					<p class="lighter-text">Recibe un afectuoso saludo de <strong>iNNpulsa Colombia</strong>, la agencia del Gobierno Nacional que trabaja para forjar las empresas del futuro, empresas preparadas para asumir el reto de crecer colaborando y conectándose.</p>
+					%s
+				</div>
+				<br />
+				<ul class="list-detail-program-review no-bullet">
+					<li>
+						<div class="heavy-text dark-text text-md">ALDEA de iNNpulsa Colombia</div>
+					</li>
+				</ul>
+			</div>
+			%s';
+
+		$recomendacion_a = "
+			<p>Aunque nos dijiste que tu producto tiene validación comercial, no nos reportaste la información de ventas de tu negocio, por lo que no fue posible encontrar soporte a esa validación comercial.</p>
+			<p>Te invitamos a seguir avanzando con tu iniciativa, es importante materializar la idea y no esperar a tener la versión final del producto (bien o servicio) para probarlo con posibles clientes, ellos pueden ser una fuente de mejora y representan el punto de partida de tu negocio.</p>
+			<p>Cuando hayas validado comercialmente tu producto, puedes volver a presentarte.</p>";
+
+		$recomendacion_b = "
+			<p>Todavía estás en etapa de idea y no has validado comercialmente tu producto, por eso te invitamos a seguir avanzando con tu iniciativa, es importante materializar la idea y no esperar a tener la versión final del producto (bien o servicio) para probarlo con posibles clientes, ellos pueden ser una fuente de mejora y representan el punto de partida de tu negocio.</p>
+			<p>Cuando tengas un producto (bien o servicio) desarrollado, con un diferencial para el mercado y lo hayas validado comercialmente, puedes volver a presentarte.</p>";
+
+		$recomendacion_c = "
+			<p>Te recomendamos fortalecer  el valor agregado que tu producto o servicio aporta a los clientes, para que puedas identificar cómo tu  producto resuelve la necesidad de tu cliente, qué beneficios debe esperar el cliente de tu producto y por qué te debe elegir a ti y no a tu competencia.</p>
+			<p>Te invitamos a seguir adelante y a  incluir mejoras que le aporten un mayor valor a tu oferta y te diferencien de la competencia, y a su vez, te permitan tener una mejor percepción de tus clientes.</p>";
+
+		// Scoring reto 1
+		$scoring_1 = $userSurvey->puntaje_total_encuesta;
+
+		// Scoring reto 1.2
+		$query = RegistroFaseUsuario::query();
+		$query->select(DB::raw('COALESCE(registro_fase_usuario.rango_inferior_eval_fase, fase.rango_inferior_evaluacion) as rango_inferior_eval_fase'), DB::raw('COALESCE(registro_fase_usuario.rango_superior_eval_fase, fase.rango_superior_evaluacion) as rango_superior_eval_fase'), 'puntaje_total_eval_emprendi');
+		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+		$query->join('core.asignacion_jurado', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+		$query->join('core.resultado_evaluacion_emprendimiento', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+		$query->join('core.fase','registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+		$query->where('registro_convocatoria.codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta);
+		$query->where('registro_convocatoria.codigo_convocatoria', $general_program_challenge);
+		$query->where('registro_fase_usuario.codigo_fase', $general_stage_challenge_1_2);
+		$scoring_1_2 = $query->first();
+
+		// Registe reto 1.2
+		$query = RegistroFaseUsuario::query();
+		$query->select('registro_fase_usuario.*');
+		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+		$query->join('core.fase','registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+		$query->where('registro_convocatoria.codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta);
+		$query->where('registro_convocatoria.codigo_convocatoria', $general_program_challenge);
+		$query->where('registro_fase_usuario.codigo_fase', $general_stage_challenge_1_2);
+		$register_1_2 = $query->first();
+
+		// Validaciones
+		if( $scoring_1 <= $registered->rango_inferior_eval_fase || ($scoring_1_2 != null && ($scoring_1_2->puntaje_total_eval_emprendi < $scoring_1_2->rango_inferior_eval_fase || $scoring_1_2->puntaje_total_eval_emprendi > $scoring_1_2->rango_superior_eval_fase)) || ($register_1_2 instanceof RegistroFaseUsuario && $register_1_2->codigo_estado == Estado::getState('returned')) || (!$scoring_1_2 instanceof RegistroFaseUsuario))
+		{
+			// Carta no pasan
+			$texto_carta = sprintf($carta, $founder->nombre_usuario, '
+				<p class="lighter-text">En esta ocasión, el área emprendimiento de iNNpulsa Colombia te informa que <strong>no has sido seleccionado(a)</strong> para participar en el segundo reto "Conversa con expertos". Sin embargo, tienes en tus manos algunos consejos de acuerdo a las respuestas que nos diste en el primer reto "Conozcámonos", que esperamos sean de gran utilidad.</p>
+
+				<p class="lighter-text">Que puedes hacer ahora:</p>
+
+				<ul class="disc">
+					<li>Seguir los consejos que te entrega ALDEA <span class="text-sm">(Ver sección Diagnóstico)</span>.</li>
+					<li>Desarrollar los cursos virtuales de nuestros aliados y conocer la oferta pública de programas para el fomento empresarial <span class="text-sm">(Ver sección Oportunidades)</span>.</li>
+					<li>Profundizar en las finanzas de tu negocio.</li>
+				</ul>
+				<br/>
+				<p class="lighter-text">Gracias por mostrar interés en ser parte de ALDEA. ¡Recuerda que eres el motor de nuestra organización!</p>',
+
+				'<hr class="no-margin">
+				<div class="inner-section-program-review">
+					<ul class="no-bullet text-md lighter-text">
+						<li class="heavy-text dark-text">
+							Solo podrás volver a aplicar a esta convocatoria desde el <span class="text-md lighter-text">'.$proximo_registro.'</span>.
+						</li>
+						<li>
+							Para volver a aplicar a esta convocatoria <a href="'.route('convocatoria.convocatoria', ['convocatoria' => 'reto1-aldea-innpulsa']).'" target="_blank" title="Invitación para empresarios y emprendedores">haz clic aquí</a>.
+						</li>
+					</ul>
+				</div>'
+			);
+
+			// Validacion comercial
+			if($answers->where('question_id', $validacion_comercial_1)->first()->option_code_y == $validacion_comercial_2)
+			{
+				// Validacion con ventas
+				$vcomencial = $answers->where('question_id', $validacion_venta_1)->first();
+				if($vcomencial instanceof RespuestaEncuesta && $vcomencial->option_code_y == $validacion_venta_2)
+				{
+					$_1258 = $answers->where('question_id', $validacion_venta_3)->first();
+					$_1259 = $answers->where('question_id', $validacion_venta_4)->first();
+					$_1260 = $answers->where('question_id', $validacion_venta_5)->first();
+
+					$ventas = 0;
+					if($_1258 instanceof RespuestaEncuesta) $ventas += $_1258->answer;
+					if($_1259 instanceof RespuestaEncuesta) $ventas += $_1259->answer;
+					if($_1260 instanceof RespuestaEncuesta) $ventas += $_1260->answer;
+
+					if($ventas <= 300000) {
+						$texto_respuesta = $recomendacion_a;
+					}else{
+						$texto_respuesta = $recomendacion_c;
+					}
+				}else{
+					$texto_respuesta = $recomendacion_c;
+				}
+			}else{
+				$_1258 = $answers->where('question_id', $validacion_venta_1)->first();
+				$_1259 = $answers->where('question_id', $validacion_venta_2)->first();
+				$_1260 = $answers->where('question_id', $validacion_venta_3)->first();
+				$ventas = 0;
+				if($_1258 instanceof RespuestaEncuesta) $ventas += $_1258->answer;
+				if($_1259 instanceof RespuestaEncuesta) $ventas += $_1259->answer;
+				if($_1260 instanceof RespuestaEncuesta) $ventas += $_1260->answer;
+
+				if($ventas <= 300000) {
+					$texto_respuesta = $recomendacion_b;
+				}else{
+					$texto_respuesta = $recomendacion_c;
+				}
+			}
+		}else{
+			// Avanzan a segunda fase
+			$texto_respuesta = '';
+			$texto_carta = sprintf($carta, $founder->nombre_usuario, '
+				<p class="lighter-text">El área de emprendimiento de iNNpulsa Colombia te informa que <strong>has sido seleccionado(a)</strong> para participar en el segundo reto "Conversemos con expertos". Tienes en tus manos algunos consejos de acuerdo a las respuestas que nos diste en el primer reto "Conozcámonos", que esperamos sean de gran utilidad.</p>
+
+				<p class="lighter-text">Que puedes hacer ahora:</p>
+
+				<ul class="disc">
+					<li>Seguir los consejos que te entrega ALDEA <span class="text-sm">(Ver sección Diagnóstico)</span>.</li>
+					<li>Desarrollar los cursos virtuales de nuestros aliados y conocer la oferta pública de programas para el fomento empresarial <span class="text-sm">(Ver sección Oportunidades)</span>.</li>
+					<li>Profundizar en las finanzas de tu negocio.</li>
+				</ul>
+				<br/>
+				<p class="lighter-text">En un plazo máximo de 60 días estaremos en contacto contigo para indicarte lugar, fecha y hora de tu cita para conversar con expertos, el segundo reto de Aldea, en el que tendrás la oportunidad de competir para ganarte una llave de acceso a servicios especializados.</p>',
+				''
+			);
+		}
+
+		$result->texto_carta = $texto_carta;
+		$result->texto_respuesta = $texto_respuesta;
+		$result->oportunidades = self::getOportunidades($answers, $report);
+		return $result;
+	}
+	public static function getOportunidades(Collection $answers, $report)
+	{
+		$oportunidades = $cursos = [];
+
+		$cursos['derechos_de_autor_y_emprendimiento_digital'] = ['url' => 'https://apps.co/cursos/propiedad-intelectual-derecho-de-autor-y-emprendim/', 'titulo' => 'Derechos de autor y emprendimiento digital', 'descripcion' => '', 'imagen' => 'http://static.tuproyecto.com/images/courses/motivacion-emprendedores.jpg'];
+
+		$cursos['pacto_de_socios'] = ['url' => 'https://apps.co/cursos/el-pacto-de-socios/', 'titulo' => 'Pacto de socios', 'descripcion' => '', 'imagen' => 'http://static.tuproyecto.com/images/courses/plan-financiero-servicios.jpg'];
+
+		// $cursos['introduccion_a_la_inversion_angel'] = ['url' => 'http://aldeainnpulsa.com/aprende/cursos/emprendimiento/introduccion-a-la-inversion-angel', 'titulo' => 'Introducción a la inversión Ángel', 'descripcion' => '', 'imagen' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/2016/05/rnai-vehiculos-Inversion-angel.png'];
+
+		// $cursos['negociacion_con_inversionistas'] = ['url' => 'http://aldeainnpulsa.com/aprende/cursos/emprendimiento/negociacion-con-inversionistas', 'titulo' => 'Negociación con inversionistas', 'descripcion' => 'Fortalecer competencias en cuento a la negociación con inversionistas, mejora las habilidades para un proceso de negociación exitoso.', 'imagen' => 'http://static.tuproyecto.com/images/courses/negociacion-inversionistas.jpg'];
+
+		// $cursos['planeacion_financiera_para_emprendedores'] = ['url' => 'http://aldeainnpulsa.com/aprende/cursos/emprendimiento/planeacion-financiera-emprendedores', 'titulo' => 'Planeación financiera para emprendedores', 'descripcion' => 'Fortalecer competencias en cuanto a la planeación financiera.', 'imagen' => 'http://static.tuproyecto.com/images/courses/planeacion-financiera.jpg'];
+
+		// $cursos['persuasion_para_ser_mas_efectivo_en_tu_negocio'] = ['url' => 'http://aldeainnpulsa.com/aprende/cursos/emprendimiento/persuasion', 'titulo' => 'Persuasión para ser mas efectivo en tu negocio', 'descripcion' => 'Persuasión para ser mas efectivo en tu negocio al interactuar con clientes, inversionistas y colaboradores.', 'imagen' => 'http://static.tuproyecto.com/images/courses/persuasion.jpg'];
+
+		// $cursos['marca_personal'] = ['url' => 'http://aldeainnpulsa.com/aprende/cursos/emprendimiento/marca-personal', 'titulo' => 'Marca personal', 'descripcion' => 'Fortalecer competencia respecto al uso de la marca para fortalecer las acciones de la empresa.', 'imagen' => 'http://static.tuproyecto.com/images/courses/marca-personal.jpg'];
+
+		// $cursos['investigacion_de_mercados_para_emprendedores'] = ['url' => 'http://aldeainnpulsa.com/aprende/cursos/emprendimiento/investigacion-mercados-emprendedores', 'titulo' => 'Investigación de mercados para emprendedores', 'descripcion' => 'La investigación de mercados nos da la fuente principal de la información, para analizar la pertinencia y validez de los supuestos planteados en tu modelo de negocios.', 'imagen' => 'http://static.tuproyecto.com/images/courses/investigacion-mercado-emprende.jpg'];
+
+		// $cursos['accion_comercial_y_la_venta_moderna'] = ['url' => 'http://aldeainnpulsa.com/aprende/cursos/emprendimiento/accion-comercia-venta-moderna', 'titulo' => 'Acción comercial y la venta moderna', 'descripcion' => '', 'imagen' => 'http://static.tuproyecto.com/images/courses/e-comerce.jpg'];
+
+		$cursos['how_to_build_a_startup'] = ['url' => 'https://classroom.udacity.com/courses/ep245/lessons/48743167/concepts/487500570923', 'titulo' => 'How to build a startup',  'descripcion' => '', 'imagen' => 'http://static.tuproyecto.com/images/courses/canvas-model-1.jpg'];
+
+		$cursos['app_marketing'] = ['url' => 'https://classroom.udacity.com/courses/ud719', 'titulo' => 'App Marketing', 'descripcion' => '', 'imagen' => 'http://static.tuproyecto.com/images/courses/industry-1.jpg'];
+
+		$cursos['monetize_your_android_app_with_ads'] = ['url' => 'https://classroom.udacity.com/courses/ud876-3/lessons/3987338872/concepts/58279000180923', 'titulo' => 'Monetize your android App with ads', 'descripcion' => '', 'imagen' => 'http://static.tuproyecto.com/images/courses/e-comerce.jpg'];
+
+		$cursos['get_your_startup_started'] = ['url' => 'https://classroom.udacity.com/courses/ud806/lessons/7585925729/concepts/77601697060923', 'titulo' => 'Get your startup started', 'descripcion' => '', 'imagen' => 'http://static.tuproyecto.com/images/courses/comunicacion-escrita.jpg'];
+
+		$cursos['generacion_de_idea_de_negocio'] = ['url' => 'http://www.unimooc.com/course/generacion-de-ideas-de-negocio/', 'titulo' => 'Generación de idea de negocio', 'descripcion' => '', 'imagen' => 'http://static.tuproyecto.com/images/courses/investigacion-mercado-emprende.jpg'];
+
+		$cursos['coaching_para_emprendedores'] = ['url' => 'http://www.cursopedia.com/Ficha-Curso-de-coaching-para-emprendedores', 'titulo' => 'Coaching para emprendedores', 'descripcion' => '', 'imagen' => 'http://static.tuproyecto.com/images/courses/plan-financiero-comerciales.jpg'];
+
+		// Administrativo 0 - 8
+		if($report->data_admin_management->total < 8)
+		{
+			$oportunidades[] = $cursos['derechos_de_autor_y_emprendimiento_digital'];
+			$oportunidades[] = $cursos['pacto_de_socios'];
+		}
+
+		// Financiera 0 - 16
+
+		// if($report->data_financial_management->total < 16)
+		// {
+		// 	$oportunidades[] = $cursos['introduccion_a_la_inversion_angel'];
+		// 	$oportunidades[] = $cursos['negociacion_con_inversionistas'];
+		// 	$oportunidades[] = $cursos['planeacion_financiera_para_emprendedores'];
+		// }
+
+		// Comercial 0 - 16
+		// if($report->data_commercial_management->total < 16)
+		// {
+		// 	$oportunidades[] = $cursos['persuasion_para_ser_mas_efectivo_en_tu_negocio'];
+		// 	$oportunidades[] = $cursos['marca_personal'];
+		// 	$oportunidades[] = $cursos['investigacion_de_mercados_para_emprendedores'];
+		// 	$oportunidades[] = $cursos['accion_comercial_y_la_venta_moderna'];
+		// 	// $oportunidades[] = $cursos['app_marketing'];
+		// 	// $oportunidades[] = $cursos['monetize_your_android_app_with_ads'];
+		// }
+
+		// Humano 0 - 16
+		if($report->data_human_management->total < 16)
+		{
+			$oportunidades[] = $cursos['coaching_para_emprendedores'];
+		}
+
+		// $oportunidades[] = $cursos['get_your_startup_started'];
+		$oportunidades[] = $cursos['generacion_de_idea_de_negocio'];
+		$oportunidades[] = $cursos['how_to_build_a_startup'];
+		return $oportunidades;
+	}
+	public static function getAverages($questions, $sector = null)
+	{
+		$query = RegistroFaseUsuario::query();
+
+		$query->select(DB::raw('SUM(puntaje_opcion_encuesta) / 4 as promedio', 'registro_fase_usuario.codigo_usuario'));
+
+		$query->join('core.respuesta_encuesta','registro_fase_usuario.codigo_usuario','=','respuesta_encuesta.codigo_usuario');
+		$query->join('core.pregunta_encuesta','respuesta_encuesta.codigo_pregunta_encuesta','=','pregunta_encuesta.codigo_pregunta_encuesta');
+     	$query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
+
+        $query->where('pregunta_encuesta.codigo_encuesta', '=', self::$challenge);
+        $query->where('pregunta_encuesta.codigo_estado', '=', Estado::getState('active'));
+        $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+        $query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+        $query->where('registro_fase_usuario.codigo_fase', self::$stage_challenge_1);
+        $query->whereIn('pregunta_encuesta.codigo_pregunta_encuesta', $questions);
+
+        if($sector != ''){
+        	$query->whereIn('registro_fase_usuario.codigo_usuario', function($query) use ($sector)
+		    {
+		        $query->select(DB::raw(' codigo_usuario
+			 		from "core"."respuesta_encuesta"
+					left join "core"."sector_interes" on "respuesta_encuesta"."texto_respuesta_encuesta"::integer = "sector_interes"."codigo_sector_interes"
+					where respuesta_encuesta.codigo_pregunta_encuesta = 1234
+			 		and sector_interes.codigo_sector_economico = '.$sector.' '));
+		    });
+        }
+
+        $query->groupBy('registro_fase_usuario.codigo_usuario');
+
+        $average = DB::table( DB::raw("({$query->toSql()}) as query") )
+		    ->mergeBindings($query->getQuery())
+		    ->avg('promedio');
+
+	    return round($average,1);
 	}
 }
