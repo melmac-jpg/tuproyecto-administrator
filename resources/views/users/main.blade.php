@@ -165,7 +165,7 @@
               <h5 >Archivos adjuntos</h5>
               <p>
                 <a
-                  href=""
+                  href="https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/cargue_datos_innpulsa.xlsx"
                   type="button"
                   title="Descargar Plantilla"
                   >
