@@ -17,11 +17,11 @@ use App\Models\Seguridad\Usuario,
     App\Models\Core\PrivacidadContenido,
     App\Models\Core\ProfesionPersona,
     App\Models\Core\OcupacionPersona,
-    App\Models\Param\TerminosCondiciones,
-    App\Models\Seguridad\AceptacionTerminos,
     App\Console\Commands\LoadUsers\CargaUsuarios;
 
-class LoadUsersEntities
+use App\Imports\Utilities;
+
+class LoadUsersEntities extends Utilities
 {
     private const ID_INSTITUTION     =  51;
     private const ID_ROL_INSTITUTION = 22;
@@ -29,8 +29,6 @@ class LoadUsersEntities
     private const ID_ROL_USER        = 3;
 
     /**
-     *
-     *
      *
      */
     public static function upload()
@@ -53,16 +51,16 @@ class LoadUsersEntities
                 $data_user['nombre_usuario']        = trim($resul['nombre_usuario']); //OBLIGAROTIO
                 $data_user['primer_apellido']       = trim($resul['primer_apellido']); //OBLIGAROTIO
                 $data_user['segundo_apellido']      = trim($resul['segundo_apellido']);
-                $data_user['sexo']                  = self::getIdOption(trim($resul['sexo']), 2);//OBLIGAROTIO
+                $data_user['sexo']                  = self::getGender($resul['sexo']);//OBLIGAROTIO
                 $data_user['ciudad_nacimiento']     = self::getIdOption(trim($resul['ciudad']), 4);//OBLIGAROTIO
-                $data_user['fecha_nacimiento']      =  substr(trim($resul['fecha_de_nacimiento']),0,10);
-                $data_user['tipo_identificacion']   =  self::getIdOption(trim($resul['tipo_identificacion']), 2);//OBLIGAROTIO
+                $data_user['fecha_nacimiento']      = substr(trim($resul['fecha_de_nacimiento']),0,10);
+                $data_user['tipo_identificacion']   = self::getOptionIdentification($resul['tipo_identificacion']);//OBLIGAROTIO
                 $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //OBLIGAROTIO
                 $data_user['movil']                 = trim($resul['celular']); //OBLIGAROTIO
                 $data_user['telefono']              = trim($resul['telefono']);
-                $data_user['nivel_academico']       = self::getIdOption(trim($resul['nivel_educacion']), 2);//OBLIGAROTIO
-                $data_user['codigo_ocupacion']      = self::getIdOption(trim($resul['ocupacion']), 2); //ocupación (persona) obligatorio
-                $data_user['codigo_profesion']      = self::getIdOption(trim($resul['profesion']), 2); //profesión (persona) obligatorio
+                $data_user['nivel_academico']       = self::getLevelAcademic(trim($resul['nivel_educacion']), 2);//OBLIGAROTIO
+                $data_user['codigo_ocupacion']      = self::getOcupation($resul['ocupacion']); //ocupación (persona) obligatorio
+                $data_user['codigo_profesion']      = self::getProfession($resul['profesion']); //profesión (persona) obligatorio
                 $data_user['id_institucion']        = self::ID_INSTITUTION;
                 $data_user['id_rol_institucion']    = self::ID_ROL_INSTITUTION;
                 $data_user['id_rol_associated']     = self::ID_ROL_ASSOCIATED;
@@ -90,17 +88,17 @@ class LoadUsersEntities
 
                 //datos entidad
                 $data_entity = [];
-                $data_entity['codigo_clase_empre_insti']    = self::getIdOption(trim($resul['tipo_entidad']), 2); //obligatorio
-                $data_entity['codigo_tipo_identificacion']  = self::getIdOption(trim($resul['tipo_identificacion_empresa']), 2); //obligatorio
+                $data_entity['codigo_clase_empre_insti']    = self::getEntity($resul['tipo_entidad']); //obligatorio
+                $data_entity['codigo_tipo_identificacion']  = self::getIdentificationCompany($resul['tipo_identificacion_empresa']); //obligatorio
                 $data_entity['identificacion_usuario']      = trim($resul['numero_identificacion_empresa']); //obligatorio
                 $data_entity['nombre_usuario']              = trim($resul['nombre_entidad']); //obligatorio
                 $data_entity['codigo_ciudad']               = self::getIdOption(trim($resul['ciudad_entidad']), 4); //obligatorio
                 $data_entity['fecha_nacimiento_usuario']    = trim($resul['fecha_ini_operacion_empresa']); //obligatorio
-                $data_entity['codigo_categoria_proyecto']   = self::getIdOption(trim($resul['industria_entidad']), 2); //obligatorio
-                $data_entity['codigo_etapa_proyecto']       = self::getIdOption(trim($resul['etapa_entidad']), 2); //obligatorio
-                $data_entity['codigo_sector_interes']       = self::getIdOption(trim($resul['acti_economica_ciuu_empresa']), 2); //obligatorio
-                $data_entity['codigo_tipo_sociedad']        = self::getIdOption(trim($resul['tipo_sociedad_empresa']), 2); //obligatorio
-                $data_entity['cubrimiento_entidad']         = self::getIdOption(trim($resul['cubrimiento_empresa']), 2);
+                $data_entity['codigo_categoria_proyecto']   = self::getIndustry($resul['industria_entidad']); //obligatorio
+                $data_entity['codigo_etapa_proyecto']       = self::getPhase($resul['etapa_entidad']); //obligatorio
+                $data_entity['codigo_sector_interes']       = self::getSectorInteres($resul['acti_economica_ciuu_empresa']); //obligatorio
+                $data_entity['codigo_tipo_sociedad']        = self::getTypeSociety($resul['tipo_sociedad_empresa']); //obligatorio
+                $data_entity['cubrimiento_entidad']         = self::getEntityCoverage($resul['cubrimiento_empresa']);
                 $data_entity['correo_contacto']             = trim($resul['correo_empresa']);
                 $data_entity['biografia_usuario']           = trim($resul['descripcion_entidad']); //biografia usuario
                 $data_entity['pagina_web_usuario']          = trim($resul['pagina_web_entidad']);
@@ -252,6 +250,39 @@ class LoadUsersEntities
         \Log::info("Finalizo");
     }
 
+    private static function getEntity(string $entity = "")
+    {
+        $entity = mb_strtolower(trim($entity));
+
+        $entities = [
+            'empresa'=>2,
+            'proyecto (no está constituido ante ningún ente de control)'=>1,
+        ];
+
+        if (array_key_exists($entity, $entities)) {
+            return $entities[$entity];
+        }
+
+        return null;
+    }
+
+    private static function getIdentificationCompany(string $type = "")
+    {
+        $type = mb_strtolower(trim($type));
+
+        $array = [
+            'cédula de ciudadanía'=>1,
+            'cédula de extranjería'=>2,
+            'nit'=>3,
+        ];
+
+        if (array_key_exists($type, $array)) {
+            return $array[$type];
+        }
+
+        return null;
+    }
+
     //get id from option
     private static function getIdOption(string $str_id, int $count)
     {
@@ -260,6 +291,27 @@ class LoadUsersEntities
             return (int) $str_id[0];
         }
         return null;
+    }
+
+    public static function getLevelAcademic(string $nivel_academico = "")
+    {
+        $nivel_academico = mb_strtolower(trim($nivel_academico));
+
+        $codigo_nivel_academico = [
+            'bachillerato' => 20,
+            'técnico o tecnólogo' => 21,
+            'universitario' => 22,
+            'especialización o maestría' => 23,
+            'doctorado 0 postdoctorado' => 24,
+            'primaria' => 13,
+        ];
+
+        if (array_key_exists($nivel_academico, $codigo_nivel_academico)) {
+            return $codigo_nivel_academico[$nivel_academico];
+        }
+
+        return null;
+
     }
 
     public static function getUser($email, $numero_identificacion)
@@ -436,16 +488,16 @@ class LoadUsersEntities
                 $data_user['correo_electronico']    = strtolower(trim($resul['correo_electronico'])); //OBLIGAROTIO
                 $data_user['nombre_usuario']        = trim($resul['nombre_usuario']); //OBLIGAROTIO
                 $data_user['primer_apellido']       = trim($resul['primer_apellido']); //OBLIGAROTIO
-                $data_user['sexo']                  = self::getIdOption(trim($resul['sexo']), 2);//OBLIGAROTIO
+                $data_user['sexo']                  = self::getGender($resul['sexo']);//OBLIGAROTIO
                 $data_user['ciudad']                = self::getIdOption(trim($resul['ciudad']), 4);//OBLIGAROTIO
                 $data_user['fecha_nacimiento']   =  substr(trim($resul['fecha_de_nacimiento']),0,10);
-                $data_user['tipo_identificacion']   =  self::getIdOption(trim($resul['tipo_identificacion']), 2);//OBLIGAROTIO
+                $data_user['tipo_identificacion']   = self::getOptionIdentification($resul['tipo_identificacion']);//OBLIGAROTIO
                 $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //OBLIGAROTIO
                 $data_user['celular']               = trim($resul['celular']); //OBLIGAROTIO
                 $data_user['telefono']              = trim($resul['telefono']);
-                $data_user['nivel_educacion']       = self::getIdOption(trim($resul['nivel_educacion']), 2);//OBLIGAROTIO
-                $data_user['ocupacion']             = self::getIdOption(trim($resul['ocupacion']), 2); //ocupación (persona) obligatorio
-                $data_user['profesion']             = self::getIdOption(trim($resul['profesion']), 2); //profesión (persona) obligatorio
+                $data_user['nivel_educacion']       = self::getLevelAcademic($resul['nivel_educacion']);//OBLIGAROTIO
+                $data_user['ocupacion']             = self::getOcupation($resul['ocupacion']); //ocupación (persona) obligatorio
+                $data_user['profesion']             = self::getProfession($resul['profesion']); //profesión (persona) obligatorio
 
                 if (!filter_var($data_user['correo_electronico'], FILTER_VALIDATE_EMAIL)) {
                     array_push($history, "- La fila " . ($key + 2). " tiene correo incorecto" . "\n");
@@ -493,17 +545,17 @@ class LoadUsersEntities
 
                 //datos entidad
                 $data_entity = [];
-                $data_entity['codigo_clase_empre_insti']    = self::getIdOption(trim($resul['tipo_entidad']), 2); //obligatorio
-                $data_entity['codigo_tipo_identificacion']  = self::getIdOption(trim($resul['tipo_identificacion_empresa']), 2); //obligatorio
+                $data_entity['codigo_clase_empre_insti']    = self::getEntity($resul['tipo_entidad']); //obligatorio
+                $data_entity['codigo_tipo_identificacion']  = self::getIdentificationCompany($resul['tipo_identificacion_empresa']); //obligatorio
                 $data_entity['identificacion_usuario']      = trim($resul['numero_identificacion_empresa']); //obligatorio
                 $data_entity['nombre_usuario']              = trim($resul['nombre_entidad']); //obligatorio
                 $data_entity['codigo_ciudad']               = self::getIdOption(trim($resul['ciudad_entidad']), 4); //obligatorio
                 $data_entity['fecha_nacimiento_usuario']    = trim($resul['fecha_ini_operacion_empresa']); //obligatorio
-                $data_entity['codigo_categoria_proyecto']   = self::getIdOption(trim($resul['industria_entidad']), 2); //obligatorio
-                $data_entity['codigo_etapa_proyecto']       = self::getIdOption(trim($resul['etapa_entidad']), 2); //obligatorio
-                $data_entity['codigo_sector_interes']       = self::getIdOption(trim($resul['acti_economica_ciuu_empresa']), 2); //obligatorio
-                $data_entity['codigo_tipo_sociedad']        = self::getIdOption(trim($resul['tipo_sociedad_empresa']), 2); //obligatorio
-                $data_entity['cubrimiento_entidad']         = self::getIdOption(trim($resul['cubrimiento_empresa']), 2);
+                $data_entity['codigo_categoria_proyecto']   = self::getIndustry($resul['industria_entidad']); //obligatorio
+                $data_entity['codigo_etapa_proyecto']       = self::getPhase($resul['etapa_entidad']); //obligatorio
+                $data_entity['codigo_sector_interes']       = self::getSectorInteres($resul['acti_economica_ciuu_empresa']); //obligatorio
+                $data_entity['codigo_tipo_sociedad']        = self::getTypeSociety($resul['tipo_sociedad_empresa']); //obligatorio
+                $data_entity['cubrimiento_entidad']         = self::getEntityCoverage($resul['cubrimiento_empresa']);
                 //$data_entity['correo_contacto']           = trim($resul['correo_empresa']);
                 $data_entity['biografia_usuario']           = trim($resul['descripcion_entidad']); //biografia usuario
 

@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Imports;
+
+use App\Imports\Ocupations;
+use App\Imports\Professions;
+use App\Imports\Industry;
+use App\Imports\ActiEconomic;
+
+class Utilities
+{
+    /**
+     * return null or int
+     */
+    public static function  getOcupation(string $ocupation = "")
+    {
+        $ocupation = mb_strtolower(trim($ocupation));
+
+        $ocupations = Ocupations::$ocupations;
+        if (array_key_exists($ocupation, $ocupations ))
+            return $ocupations[$ocupation];
+
+        return null;
+    }
+
+    /**
+     * 
+     */
+    public static function  getProfession(string $profession = "")
+    {
+        $profession = mb_strtolower(trim($profession));
+
+        $professions = Professions::$professions;
+        if (array_key_exists($profession, $professions))
+            return $professions[$profession];
+
+        return null;
+    }
+
+
+    public static function  getIndustry(string $industry = "")
+    {
+        $industry = mb_strtolower(trim($industry));
+
+        $industries = Industry::$industries;
+        if (array_key_exists($industry, $industries))
+            return $industries[$industry];
+
+        return null;
+    }
+
+
+    public static function  getPhase(string $phase = "")
+    {
+        $phase = mb_strtolower(trim($phase));
+
+        $phases = [
+            'crecimiento'=>146,
+            'pre semilla'=>143,
+            'semilla'=>144,
+            'etapa temprana'=>145,
+            'consolidación'=>142,
+        ];
+        if (array_key_exists($phase, $phases))
+            return $phases[$phase];
+
+        return null;
+    }
+
+    public static function  getSectorInteres(string $sector = "")
+    {
+        $sector = mb_strtolower(trim($sector));
+
+        $sectors = ActiEconomic::$acti_economic;
+
+        if (array_key_exists($sector, $sectors))
+            return $sectors[$sector];
+
+        return null;
+    }
+
+    public static function  getEntityCoverage(string $coverage = "")
+    {
+        $coverage = mb_strtolower(trim($coverage));
+
+        $coverages = [
+            'local'=>1,
+            'regional'=>2,
+            'nacional'=>3,
+            'internacional'=>4,
+        ];
+
+        if (array_key_exists($coverage, $coverages))
+            return $coverages[$coverage];
+
+        return null;
+    }
+
+    public static function  getTypeSociety(string $society_company = "")
+    {
+        $society_company = mb_strtolower(trim($society_company));
+
+        $arr_society_companys = [
+            'sociedad por acciones simplificadas(s.a.s)'=>1,
+            'sociedad anónima(s.a)'=>2,
+            'ltda'=>3,
+            'persona natural'=>4,
+            'persona jurídica'=>5,
+            'cooperativa'=>6,
+            'cooperativa de trabajo asociado(c.t.a)'=>7,
+            'fundación'=>8,
+            'empresa unipersonal(e.u)'=>9,
+            'persona natural con establecimiento de comercio'=>10,
+            'sociedad anónima simplificada '=>11,
+            'régimen simplificado'=>12,
+            'otra'=>13,
+            'sin registro'=>14,
+            'sociedad comercial'=>15,
+            'entidad sin ánimo de lucro'=>16,
+            'persona natural con establecimiento comercial'=>17,
+            'economía solidaria'=>18,
+            'persona natural'=>19,
+        ];
+
+        if (array_key_exists($society_company, $arr_society_companys))
+            return $arr_society_companys[$society_company];
+
+        return null;
+    }
+
+
+    /**
+     * obtiene tipo de identificacion
+     * $tipo_identificacion string
+     */
+    public static function getOptionIdentification(string $tipo_identificacion): int
+    {
+
+        if (is_null($tipo_identificacion)) return null ;
+
+        $tipo_identificacion = mb_strtolower(trim($tipo_identificacion));
+        $codigo_tipo_identificacion = [
+            'cédula de ciudadanía' => 1,
+            'permiso especial de permanencia' => 9,
+            'cédula de extranjería' => 2,
+            'cédula de otro país' => 11,
+            'pasaporte' => 5,
+            'tarjeta de identidad' => 4,
+            'documento nacional de identificación' => 12,
+            'nit' => 3,
+            'registro civil' => 6,
+        ];
+
+
+        if (array_key_exists($tipo_identificacion, $codigo_tipo_identificacion))
+            return $codigo_tipo_identificacion[$tipo_identificacion];
+
+        return null;
+    }
+
+    public static function getGender(string $genero)
+    {
+        $genero = mb_strtolower(trim($genero));
+
+        $codigo_genero = [
+            'masculino' => 1,
+            'femenino' => 2,
+        ];
+
+        if (array_key_exists($genero, $codigo_genero))
+            return $codigo_genero[$genero];
+
+        return null;
+    }
+
+    public static function getLevelAcademic(string $nivel_academico = "")
+    {
+        $nivel_academico = mb_strtolower(trim($nivel_academico));
+
+        $codigo_nivel_academico = [
+            'bachiller' => 8,
+            'básica secundaria' => 14,
+            'doctorado' => 5,
+            'especialización' => 4,
+            'maestría' => 11,
+            'primaria' => 13,
+            'profesional' => 3,
+            'sin título' => 12,
+            'técnico laboral' => 1,
+            'técnico profesional' => 15,
+            'tecnológica' => 9,
+        ];
+
+        if (array_key_exists($nivel_academico, $codigo_nivel_academico))
+            return $codigo_nivel_academico[$nivel_academico];
+
+        return null;
+    }
+}
