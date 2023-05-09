@@ -64,6 +64,7 @@
 							<a href="{{ route('entidad.create') }}" class="btn btn-success btn-create">Crear</a>
 							<button type="button" class="btn btn-info btn-export">Exportar</button>
 							{{-- @if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/usuario']) ) --}}
+							@if ( session('institution')->codigo_institucion == 30)
 								<a
 									href="#upload-documents-container"
 									type="button"
@@ -72,6 +73,7 @@
 									>
 									Importar
 								</a>
+							@endif
 							{{-- @endif --}}
 						</div>
 						{!! Form::close() !!}
@@ -198,37 +200,40 @@
 		</div>
 	</script>
 
-	<script type="text/template" id="upload-entities-documents-form-tpl">
-		{!! Form::open(array('data-abide' => '', 'id' => 'form-upload-entities-documents')) !!}
-			<div class="row" style="background = #eeeeee">
-				<div class="col-xs-12 col-sm-4 col-md-12  text-center">
-					<h5 >Archivos adjuntos</h5>
-					<p>
-						<a
-							href="https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/compensar/users_entities_compensar.xlsx"
-							type="button"
-							title="Descargar Plantilla"
-							>
-							<strong>Paso: 1. Decarga la plantilla.</strong> <i class="fa fa-cloud-download" aria-hidden="true"></i> 
-						</a>
-					</p>
-					<p>
-						<strong>Paso: 2. En esta sección debes adjuntar el excel para cargar usuarios y entidades.</strong>
-					</p>
+	@switch(session('institution')->codigo_institucion)
+		@case(30)
+		<script type="text/template" id="upload-entities-documents-form-tpl">
+			{!! Form::open(array('data-abide' => '', 'id' => 'form-upload-entities-documents')) !!}
+				<div class="row" style="background = #eeeeee">
+					<div class="col-xs-12 col-sm-4 col-md-12  text-center">
+						<h5>Archivos adjuntos</h5>
+						<p>
+							<a
+								href="https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/compensar/users_entities_compensar.xlsx"
+								type="button"
+								title="Descargar Plantilla"
+								>
+								<strong>Paso: 1. Decarga la plantilla.</strong> <i class="fa fa-cloud-download" aria-hidden="true"></i>
+							</a>
+						</p>
+						<p>
+							<strong>Paso: 2. En esta sección debes adjuntar el excel para cargar usuarios y entidades.</strong>
+						</p>
+					</div>
 				</div>
-			</div>
-			{{-- <input type="hidden" id="name_project" name="name_project" value="{{ $entityBuild->nombre_usuario }}"> --}}
-			<div class="row">
-				<div class="col-xs-12 col-sm-4 col-md-12 columns">
-					<div id="fnuploader-attach-file" class="uploader-attachments"></div>
+				{{-- <input type="hidden" id="name_project" name="name_project" value="{{ $entityBuild->nombre_usuario }}"> --}}
+				<div class="row">
+					<div class="col-xs-12 col-sm-4 col-md-12 columns">
+						<div id="fnuploader-attach-file" class="uploader-attachments"></div>
+					</div>
 				</div>
-			</div>
-			<div class="row save-section" style="justify-content: center;margin-top: 5px;">
-				<div>
-				{!! Form::submit('Cargar archivos', array('class' => 'btn btn-success btn-block sky-blue btn-shadow radius')) !!}
+				<div class="row save-section" style="justify-content: center;margin-top: 5px;">
+					<div>
+					{!! Form::submit('Cargar archivos', array('class' => 'btn btn-success btn-block sky-blue btn-shadow radius')) !!}
+					</div>
 				</div>
-			</div>
-
-		{!! Form::close() !!}
-	</script>
+			{!! Form::close() !!}
+		</script>
+		@break
+	@endswitch
 @stop
