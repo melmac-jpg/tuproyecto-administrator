@@ -2,10 +2,10 @@
 
 namespace App\Imports;
 
-use App\Imports\Ocupations;
-use App\Imports\Professions;
-use App\Imports\Industry;
-use App\Imports\ActiEconomic;
+require("ocupations.php");
+require("professions.php");
+require("industries.php");
+require("actieconomic.php");
 
 class Utilities
 {
@@ -16,7 +16,7 @@ class Utilities
     {
         $ocupation = mb_strtolower(trim($ocupation));
 
-        $ocupations = Ocupations::$ocupations;
+        $ocupations = OCUPATIONS; //of ocupations.php
         if (array_key_exists($ocupation, $ocupations ))
             return $ocupations[$ocupation];
 
@@ -24,32 +24,36 @@ class Utilities
     }
 
     /**
-     * 
+     * return null or int
      */
     public static function  getProfession(string $profession = "")
     {
         $profession = mb_strtolower(trim($profession));
 
-        $professions = Professions::$professions;
+        $professions = PROFESSIONS; //of professions.php
         if (array_key_exists($profession, $professions))
             return $professions[$profession];
 
         return null;
     }
 
-
+    /**
+     * return null or int
+     */
     public static function  getIndustry(string $industry = "")
     {
         $industry = mb_strtolower(trim($industry));
 
-        $industries = Industry::$industries;
+        $industries = INDUSTRIES; //of industries.php
         if (array_key_exists($industry, $industries))
             return $industries[$industry];
 
         return null;
     }
 
-
+    /**
+     * return null or int
+     */
     public static function  getPhase(string $phase = "")
     {
         $phase = mb_strtolower(trim($phase));
@@ -67,11 +71,14 @@ class Utilities
         return null;
     }
 
+    /**
+     * return null or int
+     */
     public static function  getSectorInteres(string $sector = "")
     {
         $sector = mb_strtolower(trim($sector));
 
-        $sectors = ActiEconomic::$acti_economic;
+        $sectors = ACTI_ECONOMIC; //of actieconomic.php
 
         if (array_key_exists($sector, $sectors))
             return $sectors[$sector];
@@ -79,6 +86,9 @@ class Utilities
         return null;
     }
 
+    /**
+     * return null or int
+     */
     public static function  getEntityCoverage(string $coverage = "")
     {
         $coverage = mb_strtolower(trim($coverage));
@@ -96,6 +106,9 @@ class Utilities
         return null;
     }
 
+    /**
+     * return null or int
+     */
     public static function  getTypeSociety(string $society_company = "")
     {
         $society_company = mb_strtolower(trim($society_company));
@@ -158,6 +171,9 @@ class Utilities
         return null;
     }
 
+    /**
+     * return null or int
+     */
     public static function getGender(string $genero)
     {
         $genero = mb_strtolower(trim($genero));
@@ -173,6 +189,9 @@ class Utilities
         return null;
     }
 
+    /**
+     * return null or int
+     */
     public static function getLevelAcademic(string $nivel_academico = "")
     {
         $nivel_academico = mb_strtolower(trim($nivel_academico));
