@@ -18,7 +18,8 @@ use App\Models\Core\Adjunto,
     App\RegistroFaseUsuario,
 	App\Models\Core\SesionMasiva;
 
-use App\Imports\Innpulsa\LoadUsersEntities;
+use App\Imports\Innpulsa\LoadUsersEntities,
+	App\Imports\Compensar\LoadUsers;
 
 class CargaExcelController extends Controller {
 
@@ -203,14 +204,6 @@ class CargaExcelController extends Controller {
 	 */
 	public function selectRountine($codigo_documento) {
 		\Log::info('seleccionando rutina');
-		//descargamos excel en esta rutina, esta pensada para cargar datos desde alli,
-		//aun no esta completada
-		// \Artisan::queue('general:loadusers', [
-		// 				// 'user' => \Auth::user()->codigo_usuario,
-		// 				'institution' => session('institution')->codigo_institucion,
-		// 				'codigo_documento' => $codigo_documento
-		// 			]);
-
 		$this->downloadExcell($codigo_documento);
 
 		//seleccionamos rutina por institucion, por ahora será asi
@@ -223,16 +216,11 @@ class CargaExcelController extends Controller {
 				break;
 			case 51:
 				\Log::info('Innpulsa seleccionada');
-				// \Artisan::queue('innpulsa:load_users_entitys', [
-				// 	'path_archivo' => '/storage/app/innpulsa/cargue_usuarios_innpulsa.xlsx'
-				// ]);
 				LoadUsersEntities::upload();
 				break;
 			case 30:
 				\Log::info('compensar seleccionada');
-				\Artisan::queue('compensar:loadusers', [
-					'path_archivo' => '/storage/app/compensar/cargue_usuarios_compensar.xlsx'
-				]);
+				LoadUsers::upload();
 				break;
 		}
 		\Log::info('despues de switch');

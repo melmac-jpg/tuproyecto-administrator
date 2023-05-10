@@ -7,6 +7,9 @@ require("professions.php");
 require("industries.php");
 require("actieconomic.php");
 
+use App\Models\Seguridad\Usuario,
+    App\Models\Core\UsuarioInstitucion;
+
 class Utilities
 {
     /**
@@ -146,7 +149,7 @@ class Utilities
      * obtiene tipo de identificacion
      * $tipo_identificacion string
      */
-    public static function getOptionIdentification(string $tipo_identificacion): int
+    public static function getOptionIdentification(string $tipo_identificacion)
     {
 
         if (is_null($tipo_identificacion)) return null ;
@@ -174,7 +177,7 @@ class Utilities
     /**
      * return null or int
      */
-    public static function getGender(string $genero)
+    public static function getGender(string $genero = "")
     {
         $genero = mb_strtolower(trim($genero));
 
@@ -214,5 +217,38 @@ class Utilities
             return $codigo_nivel_academico[$nivel_academico];
 
         return null;
+    }
+
+    public static function validateDate($date, $format = 'Y-m-d')
+    {
+        $d = \DateTime::createFromFormat($format, $date);
+        return $d && $d->format($format) == $date;
+    }
+
+    public static function getUser($email, $numero_identificacion)
+    {
+        return Usuario::where('correo_electronico', '=',  $email)
+                    ->orWhere('identificacion_usuario', $numero_identificacion)
+                    ->first();
+    }
+
+    
+    public static function getUsuarioInstitucion(int $codigo_usuario, int $codigo_institucion)
+    {
+		return UsuarioInstitucion::where('codigo_usuario', '=', $codigo_usuario)
+                                ->where('codigo_institucion', '=', $codigo_institucion)
+                                ->first();
+    }
+
+    
+    public static function getIdentificationUser(string $identification, int $codigo_institucion)
+    {
+        $query = Usuario::query();
+        $query->select();
+        $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->where('usuario_institucion.codigo_institucion', '=', $codigo_institucion);
+        $query->where('usuario.identificacion_usuario', '=', $identification);
+        $data = $query->first();
+        return $data;
     }
 }

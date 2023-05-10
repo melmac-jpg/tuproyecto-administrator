@@ -2,7 +2,7 @@
 
 namespace App\Imports\Innpulsa;
 
-use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto, DateTime, Config;
+use Log, Lang, Storage, Excel, DB, SendEmail, Hash, TuProyecto, Config;
 
 use App\Models\Seguridad\Usuario,
     App\Models\Seguridad\Rol,
@@ -58,7 +58,7 @@ class LoadUsersEntities extends Utilities
                 $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //OBLIGAROTIO
                 $data_user['movil']                 = trim($resul['celular']); //OBLIGAROTIO
                 $data_user['telefono']              = trim($resul['telefono']);
-                $data_user['nivel_academico']       = self::getLevelAcademic(trim($resul['nivel_educacion']), 2);//OBLIGAROTIO
+                $data_user['nivel_academico']       = self::getLevelAcademic($resul['nivel_educacion']);//OBLIGAROTIO
                 $data_user['codigo_ocupacion']      = self::getOcupation($resul['ocupacion']); //ocupación (persona) obligatorio
                 $data_user['codigo_profesion']      = self::getProfession($resul['profesion']); //profesión (persona) obligatorio
                 $data_user['id_institucion']        = self::ID_INSTITUTION;
@@ -117,14 +117,10 @@ class LoadUsersEntities extends Utilities
                             $user->password = Hash::make($password);
                             $user->save();
 
-                            $codigo_usuario = $user->codigo_usuario;
-
                             array_push($history, "- Se crea el usuario: " . $data_user['correo_electronico'] ."\n");
                             \Log::info("Creo el usuario: " . $data_user['correo_electronico'] . "\n");
                     } else {
                         //UPDATE USER
-                        $codigo_usuario = $user->codigo_usuario;
-
                         if($data_user['telefono'] != "")
                             $user->telefono_usuario = $data_user['telefono'];
                         if($data_user['tipo_identificacion'] != "")
@@ -136,18 +132,18 @@ class LoadUsersEntities extends Utilities
                         if($data_user['ciudad_nacimiento']  != "")
                             $user->codigo_ciudad = $data_user['ciudad_nacimiento'] ;
 
-                        $user->profesion_usuario = self::getProfesion($data_user['codigo_profesion']);
+                        $user->profesion_usuario = $data_user['codigo_profesion'];
 
                         // $password = str_random(8);
                         $user->password = Hash::make($password);
                         $user->save();
 
-                        $user_institution = self::getusuarioInstitucion($codigo_usuario);
+                        $user_institution = self::getUsuarioInstitucion($user->codigo_usuario, self::ID_INSTITUTION);
                         if(!$user_institution instanceof UsuarioInstitucion){
-                            $user_identification = self::getIdentificationUser($data_user['numero_identificacion']);
+                            $user_identification = self::getIdentificationUser($data_user['numero_identificacion'], self::ID_INSTITUTION);
                             if (!$user_identification instanceof Usuario) {
                                 $n_user_institution = new UsuarioInstitucion;
-                                $n_user_institution->codigo_usuario = $codigo_usuario;
+                                $n_user_institution->codigo_usuario = $user->codigo_usuario;
                                 $n_user_institution->codigo_institucion = self::ID_INSTITUTION;
                                 $n_user_institution->codigo_estado = 8;
                                 $n_user_institution->codigo_rol = self::ID_ROL_USER;
@@ -158,24 +154,24 @@ class LoadUsersEntities extends Utilities
 
                                 $user_rol = RolUsuario::where('codigo_institucion', self::ID_INSTITUTION)
                                                         ->where('role_id', self::ID_ROL_INSTITUTION)
-                                                        ->where('user_id', $codigo_usuario)
+                                                        ->where('user_id', $user->codigo_usuario)
                                                         ->first();
                                 if(!$user_rol instanceof RolUsuario) {
                                     $user_rol = new RolUsuario;
                                     $user_rol->role_id = self::ID_ROL_INSTITUTION;
-                                    $user_rol->user_id = $codigo_usuario;
+                                    $user_rol->user_id = $user->codigo_usuario;
                                     $user_rol->codigo_institucion = self::ID_INSTITUTION;
                                     $user_rol->save();
                                 }
 
                                 $user_rol_associated = RolUsuario::where('codigo_institucion', self::ID_INSTITUTION)
                                                                     ->where('role_id', self::ID_ROL_ASSOCIATED)
-                                                                    ->where('user_id', $codigo_usuario)
+                                                                    ->where('user_id', $user->codigo_usuario)
                                                                     ->first();
                                 if(!$user_rol_associated instanceof RolUsuario) {
                                     $user_rol_associated = new RolUsuario;
                                     $user_rol_associated->role_id = self::ID_ROL_ASSOCIATED;
-                                    $user_rol_associated->user_id = $codigo_usuario;
+                                    $user_rol_associated->user_id = $user->codigo_usuario;
                                     $user_rol_associated->codigo_institucion = self::ID_INSTITUTION;
                                     $user_rol_associated->save();
                                 }
@@ -314,31 +310,6 @@ class LoadUsersEntities extends Utilities
 
     }
 
-    public static function getUser($email, $numero_identificacion)
-    {
-        return Usuario::where('correo_electronico', '=',  $email)
-                    ->orWhere('identificacion_usuario', $numero_identificacion)
-                    ->first();
-    }
-
-    public static function getIdentificationUser($identification)
-    {
-        $query = Usuario::query();
-        $query->select();
-        $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
-        $query->where('usuario_institucion.codigo_institucion', '=', self::ID_INSTITUTION);
-        $query->where('usuario.identificacion_usuario', '=', $identification);
-        $data = $query->first();
-        return $data;
-    }
-
-    public static function getusuarioInstitucion($id_user)
-    {
-		return UsuarioInstitucion::where('codigo_usuario', '=', $id_user)
-                                    ->where('codigo_institucion', '=', self::ID_INSTITUTION)
-                                    ->first();
-    }
-
     private static function createEntity($codigo_usuario, $data, $codigo_institucion)
     {
         //User
@@ -463,12 +434,6 @@ class LoadUsersEntities extends Utilities
         $dataEntity->save();
         $message = "Se creó la entidad: " . $data['nombre_usuario'] . "\n";
         return [true, $message];
-    }
-
-    public static function validateDate($date, $format = 'Y-m-d')
-    {
-        $d = DateTime::createFromFormat($format, $date);
-        return $d && $d->format($format) == $date;
     }
 
     public static function validateData($results): void
@@ -777,20 +742,4 @@ class LoadUsersEntities extends Utilities
         return false;
     }
 
-    private static function getProfesion(int $codigo_profesion_persona): string
-    {
-        $profesion = ProfesionPersona::where('codigo_profesion_persona', $codigo_profesion_persona)
-                                    ->where("codigo_estado", 8)
-                                    ->get();
-
-        return $profesion[0]->nombnre_profesion_persona? : '';
-    }
-
-    private function getOcupacion(int $codigo_ocupacion_persona): string
-    {
-        $ocupacion = OcupacionPersona::where('codigo_ocupacion_persona', $codigo_ocupacion_persona)
-                                    ->where("codigo_estado", 8)
-                                    ->get();
-        return $ocupacion[0]->nombnre_profesion_persona? : '';
-    }
 }
