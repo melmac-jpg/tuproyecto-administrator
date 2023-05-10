@@ -1701,7 +1701,9 @@ class FaseUsuarioController extends Controller
 										$registerPhase->notificacion_registro_fase_usuario = true;
 										$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 
-										$data = [];
+										//Se apaga correo de rechazo reto 1 aldea 2.0
+										Log::info('Se apaga correo emails.program.innpulsa.moment__one__refused');
+										/* $data = [];
 										$data['_template'] = 'emails.program.innpulsa.moment__one__refused';
 										$data['_subject'] = 'Notificacion Momento 1';
 										$data['_to'] = $dataUser->correo_electronico;
@@ -1709,7 +1711,7 @@ class FaseUsuarioController extends Controller
 										$data['_entity_name'] = $dataUser->entity_name;
 										$data['_inst'] = session('institution')->codigo_institucion;
 										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
-										SendEmail::notification($data);
+										SendEmail::notification($data); */
 									}
 								} else {
 									$registerPhase->visualizacion_usuario = false;
