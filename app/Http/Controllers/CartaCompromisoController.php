@@ -168,6 +168,7 @@ class CartaCompromisoController extends Controller
                 {
                     switch ($registerPhase->codigo_fase) {
                         case Fase::getIdPhase('three_challenge'):
+                            Log::info('three_challenge');
                             $data = [];
                             $data['_template'] = 'emails.program.innpulsa.cartacompromiso';
                             $data['_inst'] = session('institution')->codigo_institucion;
@@ -193,14 +194,16 @@ class CartaCompromisoController extends Controller
                             $registerPhase->save();
                         break;
                         case Fase::getIdPhase('aldea__20_three__challenge'):
-                            $data = [];
+                            //Se apaga correo de aceptación reto 3.0 aldea 2.0
+                            Log::info('Se apaga correo emails.program.innpulsa.cartacompromiso');
+                            /* $data = [];
                             $data['_template'] = 'emails.program.innpulsa.cartacompromiso';
                             $data['_inst'] = session('institution')->codigo_institucion;
                             $data['_subject'] = 'Bienvenido al Reto 3 de Aldea ¡Conéctate con tu asesor! - ALDEA';
                             $data['_to'] = $user->correo_electronico;
                             $data['_to_name'] = ucwords(strtolower($user->user_name));
                             $data['_url_action'] = '/marketplace';
-                            SendEmail::notification($data);
+                            SendEmail::notification($data); */
 
                             Innpulsa::notificationLetterEngagement($registerPhase->codigo_registro_fase_usuario, $user);
 
