@@ -1881,7 +1881,9 @@ class FaseUsuarioController extends Controller
 										'ACL'    => 'public-read'
 										]);
 
-										$data = [];
+										//Se apaga correo de aceptación reto 2.0 aldea 2.0
+										Log::info('Se apaga correo emails.program.innpulsa.challenge__two');
+									/* 	$data = [];
 										$data['_template'] = 'emails.program.innpulsa.challenge__two';
 										$data['_subject'] = 'Notificación Reto 2 ¡Conversa con Expertos! de ALDEA';
 										$data['_to'] = $dataUser->correo_electronico;
@@ -1894,9 +1896,8 @@ class FaseUsuarioController extends Controller
 										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
 										$data['_inst'] = session('institution')->codigo_institucion;
 										$data['_attach'] = [$result['ObjectURL'] => 'Carta de Llaves de Acceso.pdf'];
-
 										$data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
-										SendEmail::notification($data);
+										SendEmail::notification($data); */
 									} else {
 										$registerPhase->codigo_estado = Estado::getState('rejected');
 										$registerPhase->visualizacion_usuario = true;
@@ -1927,7 +1928,9 @@ class FaseUsuarioController extends Controller
 										'ACL'    => 'public-read'
 										]);
 
-										$data = [];
+										//Se apaga correo de rechazo reto 2.0 aldea 2.0
+										Log::info('Se apaga correo emails.program.innpulsa.challenge__two_refused');
+										/* $data = [];
 										$data['_template'] = 'emails.program.innpulsa.challenge__two_refused';
 										$data['_subject'] = 'Notificación Reto 2 ¡Conversa con Expertos! de ALDEA';
 										$data['_to'] = $dataUser->correo_electronico;
@@ -1939,7 +1942,7 @@ class FaseUsuarioController extends Controller
 										$data['_fecha_aplicacion'] = date("Y-m-d",strtotime($dataUser->fecha_registro_convocatoria."+ 180 days"));
 										$data['_inst'] = session('institution')->codigo_institucion;
 										$data['_attach'] = [$result['ObjectURL'] => 'Carta de Llaves de Acceso.pdf'];
-										SendEmail::notification($data);
+										SendEmail::notification($data); */
 									}
 								} else {
 									$registerPhase->visualizacion_usuario = false;
