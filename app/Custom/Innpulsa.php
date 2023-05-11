@@ -2131,6 +2131,7 @@ class Innpulsa
 	public static function notificationLetterEngagement($codigo_registro_fase, $businessman)
 	{
 		// Send notification
+		\Log::info('Correo de notificación carta compromiso para innpulsa');
 		$data = [];
 		$data['_template'] = 'emails.program.innpulsa.notificacionliderr3';
 		$data['_inst'] = session('institution')->codigo_institucion;
