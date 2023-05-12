@@ -19,7 +19,9 @@ use App\Models\Core\Adjunto,
 	App\Models\Core\SesionMasiva;
 
 use App\Imports\Innpulsa\LoadUsersEntities,
-	App\Imports\Compensar\LoadUsers;
+	App\Imports\Compensar\LoadUsers,
+	App\Imports\Propace\LoadUsersPropace;
+
 
 class CargaExcelController extends Controller {
 
@@ -203,27 +205,25 @@ class CargaExcelController extends Controller {
 	 * permite seleccionar rutina
 	 */
 	public function selectRountine($codigo_documento) {
-		\Log::info('seleccionando rutina');
+		Log::info('seleccionando rutina');
 		$this->downloadExcell($codigo_documento);
 
 		//seleccionamos rutina por institucion, por ahora será asi
 		switch (session('institution')->codigo_institucion) {
 			case 75:
-				\Log::info('rutina Propace seleccionada');
-				\Artisan::queue('propace:loadusers', [
-					'path_archivo' => '/storage/app/propace/cargue_usuarios_propace.xlsx'
-				]);
+				Log::info('Rutina de Propace seleccionada.');
+				LoadUsersPropace::upload();
 				break;
 			case 51:
-				\Log::info('Innpulsa seleccionada');
+				Log::info('Innpulsa seleccionada');
 				LoadUsersEntities::upload();
 				break;
 			case 30:
-				\Log::info('compensar seleccionada');
+				Log::info('compensar seleccionada');
 				LoadUsers::upload();
 				break;
 		}
-		\Log::info('despues de switch');
+		Log::info('Despues del switch.');
 		return;
 
 	}
