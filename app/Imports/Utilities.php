@@ -8,7 +8,8 @@ require("industries.php");
 require("actieconomic.php");
 
 use App\Models\Seguridad\Usuario,
-    App\Models\Core\UsuarioInstitucion;
+    App\Models\Core\UsuarioInstitucion,
+    App\Models\Core\Persona;
 
 class Utilities
 {
@@ -250,5 +251,21 @@ class Utilities
         $query->where('usuario.identificacion_usuario', '=', $identification);
         $data = $query->first();
         return $data;
+    }
+
+    /**
+     * Obtiene datos del modelo Persona mediante el codigo_usuario.
+     *
+     * @access public
+     * @static function
+     * @param int id_user
+     * @return object $person
+     */
+    public static function getPerson($id_user)
+    {
+        $query = Persona::query();
+        $query->where('codigo_usuario', $id_user);
+        $person = $query->first();
+        return $person;
     }
 }
