@@ -4,11 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 
-use Auth, Artisan,
-	DB, Input,
-	Request, Response,
-	stdClass, Log,
-	TuProyecto;
+use Auth, Artisan, DB, Input, Request, Response, stdClass, Log, TuProyecto, Storage;
 
 use App\Models\Core\{Adjunto, AdjuntoUsuario,
 	Estado, TipoAdjunto};
@@ -16,6 +12,7 @@ use App\Models\Core\{Adjunto, AdjuntoUsuario,
 use App\Models\Seguridad\Usuario;
 
 use App\Models\Param\Documento;
+use App\Imports\Compensar\LoadUsersEntities;
 
 class CargaExcelEntidadesController extends Controller {
 
@@ -75,58 +72,42 @@ class CargaExcelEntidadesController extends Controller {
 	        	abort(404);
 			}
 
+			$codigo_documento = (int) $data['codigo_documento'];
+
+			// Evalua si existe un archivo único.
+			$query = Documento::query();
+			$query->select(
+					'documento.codigo_documento',
+					DB::raw('(CASE WHEN adjunto_usuario.codigo_adjunto IS NULL THEN false ELSE true END) as file'
+				));
+			$query->join('param.institucion_documento', 'institucion_documento.codigo_documento', '=', 'documento.codigo_documento');
+			$query->leftJoin('core.adjunto_usuario', function($join) use($user) {
+				$join->on('adjunto_usuario.codigo_documento', '=', 'documento.codigo_documento')
+					->on('adjunto_usuario.codigo_institucion', '=', 'institucion_documento.codigo_institucion')
+					->where('adjunto_usuario.codigo_usuario', '=', $user->codigo_usuario)
+					->where('adjunto_usuario.codigo_estado', '=', Estado::getState('active'));
+			});
+			$query->where('institucion_documento.codigo_institucion',  session('institution')->codigo_institucion );
+			$query->where('institucion_documento.codigo_estado', Estado::getState('active'));
+			$query->where('documento.codigo_documento', $codigo_documento );
+			$query->where('institucion_documento.documento_unico', true);
+
+			$document = $query->get();
+
+			if( $document->count() > 0 &&  $document->where('file', true)->count() > 0 ) {
+						$response = new stdClass();
+						$errmsg = "No se puede volver a cargar este documento";
+						Log::error(sprintf('%s:%s', 'CargaExcelEntidadesController:store 115', $errmsg ));
+						return Response::json(['success' => false, 'msg' =>  $errmsg,'errors' => $errmsg]);
+			}
+
 			$attachedUser = new AdjuntoUsuario;
 
 			if ($attachedUser->isValid($data)) {
 				DB::beginTransaction();
 	        	try {
-
-					$codigo_documento = (int) $data['codigo_documento'];
-
-					// Evalua si existe un archivo único.
-					$query = Documento::query();
-					$query->select(
-							'documento.codigo_documento',
-							DB::raw('(CASE WHEN adjunto_usuario.codigo_adjunto IS NULL THEN false ELSE true END) as file'
-						));
-					$query->join('param.institucion_documento', 'institucion_documento.codigo_documento', '=', 'documento.codigo_documento');
-					$query->leftJoin('core.adjunto_usuario', function($join) use($user) {
-						$join->on('adjunto_usuario.codigo_documento', '=', 'documento.codigo_documento')
-							->on('adjunto_usuario.codigo_institucion', '=', 'institucion_documento.codigo_institucion')
-							->where('adjunto_usuario.codigo_usuario', '=', $user->codigo_usuario)
-							->where('adjunto_usuario.codigo_estado', '=', Estado::getState('active'));
-					});
-					$query->where('institucion_documento.codigo_institucion',  session('institution')->codigo_institucion );
-					$query->where('institucion_documento.codigo_estado', Estado::getState('active'));
-					$query->where('documento.codigo_documento', $codigo_documento );
-					$query->where('institucion_documento.documento_unico', true);
-
-					$document = $query->get();
-
-					if( $document->count() > 0 &&  $document->where('file', true)->count() > 0 ) {
-								$response = new stdClass();
-								DB::rollback();
-								$errmsg = "No se puede volver a cargar este documento";
-								Log::error(sprintf('%s:%s', 'CargaExcelEntidadesController:store 115', $errmsg ));
-								return Response::json(['success' => false, 'msg' =>  $errmsg,'errors' => $errmsg]);
-					}
-
-					$attached = null;
-
-					if(Request::has('codigo_tipo_adjunto') && Request::get('codigo_tipo_adjunto') == TipoAdjunto::getTypeAttached('gallery')) {
-
-						//Adjunto
-						$attached = new Adjunto();
-						$attached->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('gallery');
-						$attached->direccion_adjunto = Request::get('direccion_adjunto');
-						$attached->codigo_privacidad_contenido =  Input::get('codigo_privacidad_contenido');
-						$attached->fecha_adjunto = date('Y-m-d H:i:s');
-						$attached->save();
-
-					} elseif (Request::hasFile('file')) {
-
+					if (Request::hasFile('file')) {
 						$file = Input::file('file');
-
 						//Establece el nombre del archivo.
 						switch (session('institution')->codigo_institucion) {
 							case 75 or 51 or 30:
@@ -137,36 +118,13 @@ class CargaExcelEntidadesController extends Controller {
 								break;
 						}
 
-						$result = Adjunto::upload($file->getRealPath(), $file_name, 'document');
-
-						if(is_object($result) && $result->success === true) {
-
-							// Adjunto
-							$attached = new Adjunto();
-							$attached->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('excel');
-							$attached->direccion_adjunto = $result->file_path;
-							$attached->nombre_adjunto = $file_name;
-							$attached->fecha_adjunto = date('Y-m-d H:i:s');
-							$attached->save();
-						}
-					}
-
-					if($attached instanceof Adjunto) {
-
-						// Adjunto Usuario
-						$attachedUser->fill($data);
-						$attachedUser->codigo_adjunto = $attached->codigo_adjunto;
-						$attachedUser->codigo_usuario = $user->codigo_usuario;
-						$attachedUser->codigo_institucion = session('institution')->codigo_institucion;
-						$attachedUser->codigo_estado = Estado::getState('active');
-						$attachedUser->codigo_privacidad_contenido = Input::get('codigo_privacidad_contenido');
-						$attachedUser->fecha_adjunto_usuario = date('Y-m-d');
-						$attachedUser->hora_adjunto_usuario = date('H:i:s');
-						$attachedUser->save();
-
 						// Prepare response
-						$response = AdjuntoUsuario::buildAttached(AdjuntoUsuario::getDataAttached($attachedUser->codigo_adjunto, $attachedUser->codigo_usuario));
+						// $response = AdjuntoUsuario::buildAttached(AdjuntoUsuario::getDataAttached($attachedUser->codigo_adjunto, $attachedUser->codigo_usuario));
+						$response = new \stdClass();
 						$response->success = true;
+
+						// Guarda el archivo en la carpeta 'storage/nombre_institucion'
+						Storage::disk('local')->putFileAs('compensar', $file, $file_name);
 
 						//Selecciona rutina
 						$this->selectRountine($codigo_documento);
@@ -186,7 +144,6 @@ class CargaExcelEntidadesController extends Controller {
 						return Response::json($response);
 					}
 
-					DB::rollback();
 					return Response::json(['success' => false, 'errors' => 'No se pudo cargar el archivo']);
 				}catch(\Exception $e){
 					DB::rollback();
@@ -205,22 +162,13 @@ class CargaExcelEntidadesController extends Controller {
 	 */
 	public function selectRountine($codigo_documento) {
 
-		//Descargamos excel en esta rutina, para cargar datos.
-		Artisan::queue('general:loadusers', [
-						'institution' => session('institution')->codigo_institucion,
-						'codigo_documento' => $codigo_documento
-				]);
-
-		$nombre_archivo = 'cargue_usuarios_entidades_' . session('institution')->slug_institucion . '.xlsx';
-		$ruta_archivo = session('institution')->slug_institucion . '/' . $nombre_archivo;
-		$path_archivo = '/storage/app/' . $ruta_archivo;
-
 		//Seleccionamos rutina por institucion.
 		switch (session('institution')->codigo_institucion) {
 			case 30:
-				Artisan::queue('compensar:loadusersentities', [
-					'path_archivo' => $path_archivo
-				]);
+				// Artisan::queue('compensar:loadusersentities', [
+				// 	'path_archivo' => $path_archivo
+				// ]);
+				LoadUsersEntities::upload();
 			break;
 		}
 
@@ -381,10 +329,12 @@ class CargaExcelEntidadesController extends Controller {
 	public function viewFileErrorsEntities()
 	{
 
-		$path = storage_path().'/'.'app'.'/compensar/errores_archivo_entidades.txt';
+		$path = storage_path().'/'.'app'.'/' . session('institution')->slug_institucion . '/errores_cargue_entidades.txt';
 
 		if (file_exists($path)) {
 			return Response::download($path);
+		} else {
+			return redirect()->route('entidad.index');
 		}
 	}
 

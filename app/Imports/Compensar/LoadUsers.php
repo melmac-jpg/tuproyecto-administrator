@@ -193,7 +193,7 @@ class LoadUsers extends Utilities
     /**
      * return null or int
      */
-    public static function getGender(string $genero = "")
+    public static function getGender($genero = "")
     {
         $genero = mb_strtolower(trim($genero));
 

@@ -93,7 +93,7 @@ class LoadUsersEntities extends Utilities
                 $data_entity['identificacion_usuario']      = trim($resul['numero_identificacion_empresa']); //obligatorio
                 $data_entity['nombre_usuario']              = trim($resul['nombre_entidad']); //obligatorio
                 $data_entity['codigo_ciudad']               = self::getIdOption(trim($resul['ciudad_entidad']), 4); //obligatorio
-                $data_entity['fecha_nacimiento_usuario']    = trim($resul['fecha_ini_operacion_empresa']); //obligatorio
+                $data_entity['fecha_nacimiento_usuario']    = substr(trim($resul['fecha_ini_operacion_empresa']), 0, 10); //obligatorio
                 $data_entity['codigo_categoria_proyecto']   = self::getIndustry($resul['industria_entidad']); //obligatorio
                 $data_entity['codigo_etapa_proyecto']       = self::getPhase($resul['etapa_entidad']); //obligatorio
                 $data_entity['codigo_sector_interes']       = self::getSectorInteres($resul['acti_economica_ciuu_empresa']); //obligatorio
@@ -226,7 +226,7 @@ class LoadUsersEntities extends Utilities
                 //Aceptar terminos y condiciones
                 CargaUsuarios::acceptTerms($user, self::ID_INSTITUTION);
             }
-            unset($resuls);
+            unset($results);
             array_push($history, "Finalizo");
 
             // Send notification
@@ -515,7 +515,7 @@ class LoadUsersEntities extends Utilities
                 $data_entity['identificacion_usuario']      = trim($resul['numero_identificacion_empresa']); //obligatorio
                 $data_entity['nombre_usuario']              = trim($resul['nombre_entidad']); //obligatorio
                 $data_entity['codigo_ciudad']               = self::getIdOption(trim($resul['ciudad_entidad']), 4); //obligatorio
-                $data_entity['fecha_nacimiento_usuario']    = trim($resul['fecha_ini_operacion_empresa']); //obligatorio
+                $data_entity['fecha_nacimiento_usuario']    = substr(trim($resul['fecha_ini_operacion_empresa']), 0, 10); //obligatorio
                 $data_entity['codigo_categoria_proyecto']   = self::getIndustry($resul['industria_entidad']); //obligatorio
                 $data_entity['codigo_etapa_proyecto']       = self::getPhase($resul['etapa_entidad']); //obligatorio
                 $data_entity['codigo_sector_interes']       = self::getSectorInteres($resul['acti_economica_ciuu_empresa']); //obligatorio
@@ -587,7 +587,7 @@ class LoadUsersEntities extends Utilities
         }
         $content = implode($history);
 
-        Storage::disk('local')->put('innpulsa/errores_archivo.txt', $content);
+        Storage::disk('local')->put('innpulsa/errores_cargue_entidades.txt', $content);
 
         \Log::info("Fin validacion datos");
 

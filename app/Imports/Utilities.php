@@ -16,7 +16,7 @@ class Utilities
     /**
      * return null or int
      */
-    public static function  getOcupation(string $ocupation = "")
+    public static function  getOcupation($ocupation = "")
     {
         $ocupation = mb_strtolower(trim($ocupation));
 
@@ -30,7 +30,7 @@ class Utilities
     /**
      * return null or int
      */
-    public static function  getProfession(string $profession = "")
+    public static function  getProfession($profession = "")
     {
         $profession = mb_strtolower(trim($profession));
 
@@ -44,7 +44,7 @@ class Utilities
     /**
      * return null or int
      */
-    public static function  getIndustry(string $industry = "")
+    public static function  getIndustry($industry = "")
     {
         $industry = mb_strtolower(trim($industry));
 
@@ -58,7 +58,7 @@ class Utilities
     /**
      * return null or int
      */
-    public static function  getPhase(string $phase = "")
+    public static function  getPhase($phase = "")
     {
         $phase = mb_strtolower(trim($phase));
 
@@ -68,6 +68,8 @@ class Utilities
             'semilla'=>144,
             'etapa temprana'=>145,
             'consolidación'=>142,
+            'idea' => 70,
+            'en marcha' => 71
         ];
         if (array_key_exists($phase, $phases))
             return $phases[$phase];
@@ -78,7 +80,7 @@ class Utilities
     /**
      * return null or int
      */
-    public static function  getSectorInteres(string $sector = "")
+    public static function  getSectorInteres($sector = "")
     {
         $sector = mb_strtolower(trim($sector));
 
@@ -93,7 +95,7 @@ class Utilities
     /**
      * return null or int
      */
-    public static function  getEntityCoverage(string $coverage = "")
+    public static function  getEntityCoverage($coverage = "")
     {
         $coverage = mb_strtolower(trim($coverage));
 
@@ -113,7 +115,7 @@ class Utilities
     /**
      * return null or int
      */
-    public static function  getTypeSociety(string $society_company = "")
+    public static function  getTypeSociety($society_company = "")
     {
         $society_company = mb_strtolower(trim($society_company));
 
@@ -150,7 +152,7 @@ class Utilities
      * obtiene tipo de identificacion
      * $tipo_identificacion string
      */
-    public static function getOptionIdentification(string $tipo_identificacion)
+    public static function getOptionIdentification($tipo_identificacion)
     {
 
         if (is_null($tipo_identificacion)) return null ;
@@ -178,7 +180,7 @@ class Utilities
     /**
      * return null or int
      */
-    public static function getGender(string $genero = "")
+    public static function getGender($genero = "")
     {
         $genero = mb_strtolower(trim($genero));
 
@@ -196,7 +198,7 @@ class Utilities
     /**
      * return null or int
      */
-    public static function getLevelAcademic(string $nivel_academico = "")
+    public static function getLevelAcademic($nivel_academico = "")
     {
         $nivel_academico = mb_strtolower(trim($nivel_academico));
 
