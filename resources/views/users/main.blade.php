@@ -199,7 +199,7 @@
               <h5 >Archivos adjuntos</h5>
               <p>
                 <a
-                  href=""
+                  href="https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/file/users_propace.xlsx"
                   type="button"
                   title="Descargar Plantilla"
                   >
