@@ -191,13 +191,13 @@ app || (app = {});
                 debug: false,
                 template: 'qq-attachments-uploadexcel-entities-users-template',
                 session: {
-                    endpoint: window.Misc.urlFull(Route.route('adjunto.excelentidades.index')),
-                    params: {
-                        'codigo_usuario': $('#codigo_usuario').val(),
-                        'codigo_tipo_adjunto': 10,
-                        'codigo_documento': 18
-                    },
-                    refreshOnRequest: false
+                    // endpoint: window.Misc.urlFull(Route.route('adjunto.excelentidades.index')),
+                    // params: {
+                    //     'codigo_usuario': $('#codigo_usuario').val(),
+                    //     'codigo_tipo_adjunto': 10,
+                    //     'codigo_documento': 18
+                    // },
+                    // refreshOnRequest: false
                 },
                 request: {
                     inputName: 'file',
@@ -212,7 +212,7 @@ app || (app = {});
                     }
                 },
                 deleteFile: {
-                    enabled: true,
+                    enabled: false,
                     endpoint: window.Misc.urlFull(Route.route('adjunto.excelentidades.index')),
                     customHeaders: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
@@ -236,7 +236,7 @@ app || (app = {});
                     }
                 },
                 autoUpload: false,
-                multiple: true,
+                multiple: false,
                 validation: {
                     allowedExtensions: ['xlsx'],
                     itemLimit: 0,
@@ -345,10 +345,12 @@ app || (app = {});
 			};
 
             window.Misc.showAlertBox({
-                text: 'Espera mientras se cargan los datos...',
+                text: 'Espera mientras se cargan los datos. No regargue el navegador.',
                 type: 'info',
                 closeTime: 3000
             });
+
+            window.Misc.setSpinner('#form-upload-entities-documents');
 
 			this.$uploaderFile.fineUploader('setParams', params, id);
 		},
@@ -387,7 +389,8 @@ app || (app = {});
 
                 this.uploadFileErrors();
 	        }
-
+            
+            window.Misc.removeSpinner('#form-upload-entities-documents');
 
         },
 
