@@ -246,7 +246,7 @@ class LoadUsersEntities extends Utilities
         \Log::info("Finalizo");
     }
 
-    private static function getEntity(string $entity = "")
+    private static function getEntity($entity = "")
     {
         $entity = mb_strtolower(trim($entity));
 
@@ -262,7 +262,7 @@ class LoadUsersEntities extends Utilities
         return null;
     }
 
-    private static function getIdentificationCompany(string $type = "")
+    private static function getIdentificationCompany($type = "")
     {
         $type = mb_strtolower(trim($type));
 
@@ -289,7 +289,7 @@ class LoadUsersEntities extends Utilities
         return null;
     }
 
-    public static function getLevelAcademic(string $nivel_academico = "")
+    public static function getLevelAcademic($nivel_academico = "")
     {
         $nivel_academico = mb_strtolower(trim($nivel_academico));
 
