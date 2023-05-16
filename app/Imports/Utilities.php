@@ -187,6 +187,7 @@ class Utilities
         $codigo_genero = [
             'masculino' => 1,
             'femenino' => 2,
+            'prefiero no decirlo' => 3,
         ];
 
         if (array_key_exists($genero, $codigo_genero))
