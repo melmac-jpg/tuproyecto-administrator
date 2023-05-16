@@ -587,7 +587,7 @@ class LoadUsersEntities extends Utilities
         }
         $content = implode($history);
 
-        Storage::disk('local')->put('innpulsa/errores_cargue_entidades.txt', $content);
+        Storage::disk('local')->put('innpulsa/errores_archivo.txt', $content);
 
         \Log::info("Fin validacion datos");
 

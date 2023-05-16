@@ -192,7 +192,7 @@ class CargaExcelController extends Controller {
 					return Response::json(['success' => false, 'errors' => 'No se pudo cargar el archivo']);
 				}catch(\Exception $e){
 					DB::rollback();
-					Log::error(sprintf('%s:%s', 'CargaExcelController:store linea 199', $e->getMessage()));
+					Log::error(sprintf('%s:%s', 'CargaExcelController:store', $e->getMessage()));
 					return Response::json(['success' => false, 'errors' => 'No se pudo cargar el archivo, revisa el txt']);
 				}
 			}
