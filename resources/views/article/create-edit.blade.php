@@ -116,7 +116,7 @@
 										</div>
 									</div>
 								</div>
-								<div class="row">
+								<div class="row" style="overflow-x: scroll;">
 									<div class="col-md-12 form-group">
 										<label>Contenido <span class="required">*</span></label>
                     <div id="CloneDiv" style="display: none;"></div>
@@ -249,6 +249,11 @@
       setTimeout(function(){
         element1.appendChild(element.children[0]);
       }, 200);
+
+	  document.getElementsByClassName('editor-content-preview x_panel').item(0).style.display = "none";
+
+	  var doc = document.getElementsByClassName('editor-content');
+	  	doc[0].childNodes[0].childNodes[0].childNodes[0].style.width = "740px"; //mismo ancho del contenedor en plataforma
     }
   </script>
 @stop
