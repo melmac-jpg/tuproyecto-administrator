@@ -119,8 +119,15 @@
 								<div class="row" style="overflow-x: scroll;">
 									<div class="col-md-12 form-group">
 										<label>Contenido <span class="required">*</span></label>
-                    <div id="CloneDiv" style="display: none;"></div>
-                    <section id="article-project-editor">
+										<div>
+											<a
+												href="{{ route('contenido.show', ['contenido' => $content->codigo_contenido] ) }}"
+												target="_blank"
+												title="Ver contenido"><i class="fa fa-eye"></i> Ver
+											</a>
+										</div>
+										<div id="CloneDiv" style="display: none;"></div>
+                    						<section id="article-project-editor">
 											{{-- Render component pulse-editor --}}
 											<input type="hidden" name="texto_contenido" value="{{ (isset($content)) ? $content->texto_contenido : '' }}" required>
 										</section>
