@@ -345,7 +345,7 @@ app || (app = {});
 			};
 
             window.Misc.showAlertBox({
-                text: 'Espera mientras se cargan los datos. No regargue el navegador.',
+                text: 'Espere mientras se cargan los datos. No recargue el navegador.',
                 type: 'info',
                 closeTime: 3000
             });
