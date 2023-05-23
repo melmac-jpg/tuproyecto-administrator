@@ -121,22 +121,24 @@ class LoadUsersEntities extends Utilities
                             \Log::info("Creo el usuario: " . $data_user['correo_electronico'] . "\n");
                     } else {
                         //UPDATE USER
-                        if($data_user['telefono'] != "")
-                            $user->telefono_usuario = $data_user['telefono'];
-                        if($data_user['tipo_identificacion'] != "")
-                            $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
-                        if($data_user['movil'] != "")
-                            $user->movil_usuario = $data_user['movil'];
-                        if($data_user['numero_identificacion'] != "")
-                            $user->identificacion_usuario = $data_user['numero_identificacion'];
-                        if($data_user['ciudad_nacimiento']  != "")
-                            $user->codigo_ciudad = $data_user['ciudad_nacimiento'] ;
+                        $persona = Persona::where('codigo_usuario', $user->codigo_usuario)->first();
 
-                        $user->profesion_usuario = $data_user['codigo_profesion'];
+                        if (!$persona instanceof Persona) {
+                            array_push($history, "- correo_electronico o numero_identificacion ya existe pero como una entidad o empresa: " . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
+                            \Log::info("- correo_electronico o numero_identificacion ya existe pero como una entidad o empresa: " . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
+                            // DB::rollback();
+                            continue;
+                        }
 
-                        // $password = str_random(8);
-                        $user->password = Hash::make($password);
-                        $user->save();
+                        $user = CargaUsuarios::update($data_user, $data_require, $user, $persona);
+
+                        // dd($user, gettype($user));
+                        if (is_string($user)) {
+                            array_push($history, $user . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
+                            \Log::info($user . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
+                            // DB::rollback();
+                            continue;
+                        }
 
                         $user_institution = self::getUsuarioInstitucion($user->codigo_usuario, self::ID_INSTITUTION);
                         if(!$user_institution instanceof UsuarioInstitucion){
@@ -182,14 +184,13 @@ class LoadUsersEntities extends Utilities
                                 // DB::rollback();
                                 array_push($history, "- Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra en la institución \n");
                                 \Log::info("- Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado en la institución \n");
-                                continue;
+                                // continue;
                             }
-                        }
-                        else{
+                        } else {
                             array_push($history, "- Usuario ya existe, se actualiza:: " . $data_user['correo_electronico'] . "\n");
                             \Log::info("- Usuario ya existe, se actualiza: " . $data_user['correo_electronico'] . "\n");
                             // DB::rollback();
-                            continue;
+                            // continue;
                         }
                     }
                 } catch (\Exception $e) {

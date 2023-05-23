@@ -139,6 +139,103 @@ class CargaUsuarios
             throw new \Exception("Error Processing Save User");
         }
     }
+
+    /**
+     * return Usuario | string
+     */
+    public static function update($data_user, $data_require = [], Usuario $user, Persona $n_person)
+    {
+        try {
+
+            if (
+                $user->identificacion_usuario == $data_user['numero_identificacion']
+                && $user->correo_electronico != $data_user['correo_electronico']
+            ) {
+                $correo = Usuario::where('correo_electronico', $data_user['correo_electronico'])->first();
+                if ($correo instanceof Usuario) {
+                    //no se actualiza correo suministrado, no continua.
+                    return $msg = '- El correo_electronico suministrado ya está en uso, valide. ';
+                }
+            }
+
+            if (
+                $user->correo_electronico == $data_user['correo_electronico']
+                && $user->identificacion_usuario != $data_user['numero_identificacion']
+            ) {
+                $cedula = Usuario::where('identificacion_usuario', $data_user['numero_identificacion'])->first();
+                if ($cedula instanceof Usuario) {
+                    //no se actualiza numero identificacion suministrado, no continua.
+                    return $msg = '- El numero_identificacion suministrado ya está en uso, valide. ';
+                }
+            }
+
+            $user->codigo_estado = 8; //activo
+            $user->correo_electronico = $data_user['correo_electronico'];
+
+            if(isset($data_require['nombre_usuario']) && $data_require['nombre_usuario'])
+                $user->nombre_usuario = $data_user['nombre_usuario'];
+
+            if(isset($data_require['fecha_nacimiento']) && $data_require['fecha_nacimiento'])
+                $user->fecha_nacimiento_usuario = empty($data_user['fecha_nacimiento']) ? null : $data_user['fecha_nacimiento'];
+
+            if(isset($data_require['movil']) && $data_require['movil'])
+                $user->movil_usuario = $data_user['movil'];
+
+            if(isset($data_require['telefono']) && $data_require['telefono'])
+                $user->telefono_usuario = $data_user['telefono'];
+
+            if(isset($data_require['direccion_usuario']) && $data_require['direccion_usuario'])
+                $user->direccion_usuario = $data_user['direccion_usuario'];
+
+            if(isset($data_require['tipo_identificacion']) && $data_require['tipo_identificacion'])
+                $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
+
+            if(isset($data_require['numero_identificacion']) && $data_require['numero_identificacion'])
+                $user->identificacion_usuario = $data_user['numero_identificacion'];
+
+            if(isset($data_require['ciudad_nacimiento']) && $data_require['ciudad_nacimiento'])
+                $user->codigo_ciudad = $data_user['ciudad_nacimiento'];
+
+            // $password = str_random(8);
+            $password = 'Ii1!'; //default password para innpulsa
+            $user->password = Hash::make($password);
+            $user->save();
+
+            // $n_person = Persona::where('codigo_usuario', $user->codigo_usuario)->first();
+
+            // if (!$n_person instanceof Persona) {
+            //     throw new \Exception("Error en rutina, no existe codigo usuario $user->codigo_usuario en Persona");
+            // }
+
+            // $n_person->codigo_usuario = $user->codigo_usuario;
+
+            if(isset($data_require['sexo']) && $data_require['sexo'])
+                $n_person->genero_persona = $data_user['sexo'];
+
+            if(isset($data_require['primer_apellido']) && $data_require['primer_apellido'])
+                $n_person->primer_apellido_persona = $data_user['primer_apellido'];
+
+            if(isset($data_require['segundo_apellido']) && $data_require['segundo_apellido'])
+                $n_person->segundo_apellido_persona = $data_user['segundo_apellido'];
+
+            if(isset($data_require['nivel_academico']) && $data_require['nivel_academico'])
+                $n_person->codigo_nivel_educacion = $data_user['nivel_academico'];
+
+            if(isset($data_require['codigo_ocupacion']) && $data_require['codigo_ocupacion'])
+                $n_person->codigo_ocupacion_persona = $data_user['codigo_ocupacion'];
+
+            if(isset($data_require['codigo_profesion']) && $data_require['codigo_profesion'])
+                $n_person->codigo_profesion_persona = $data_user['codigo_profesion'];
+
+            $n_person->save();
+
+            return $user;
+
+        } catch (\Exception $e) {
+            Log::error(sprintf('%s:%s', 'CargaUsuarios::update ', $e->getMessage()));
+            throw new \Exception("Error Processing Update User");
+        }
+    }
     /**
      * Método que permite aceptar terminos y condiciones de la plataforma
      *
