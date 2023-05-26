@@ -131,7 +131,7 @@
               <h5 >Archivos adjuntos</h5>
               <p>
                 <a
-                  href="https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/compensar/users_compensar.xlsx"
+                  href="https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/file/cargue_datos_compensar.xlsx"
                   type="button"
                   title="Descargar Plantilla"
                   >
@@ -165,7 +165,7 @@
               <h5 >Archivos adjuntos</h5>
               <p>
                 <a
-                  href="https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/cargue_datos_innpulsa.xlsx"
+                  href="https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/file/cargue_datos_innpulsa+(1).xlsx"
                   type="button"
                   title="Descargar Plantilla"
                   >

@@ -209,7 +209,7 @@
 							<h5>Archivos adjuntos</h5>
 							<p>
 								<a
-									href="https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/compensar/users_entities_compensar.xlsx"
+									href="https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/file/users_entities_compensar+(1).xlsx"
 									type="button"
 									title="Descargar Plantilla"
 									>
