@@ -490,7 +490,7 @@ class LoadUsersEntities extends Utilities
                     array_push($history, "- La fila " . ($key + 2). " tiene nombre_entidad vacío" . "\n");
                 }
 
-                if (is_null($data_entity['ciudad_entidad'])) {dd($data_entity['ciudad_entidad']);
+                if (is_null($data_entity['ciudad_entidad'])) {
                     array_push($history, "- La fila " . ($key + 2). " tiene ciudad_entidad vacío o el dato es incorrecto." . "\n");
                 }
 
