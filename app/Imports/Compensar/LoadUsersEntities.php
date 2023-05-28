@@ -121,19 +121,25 @@ class LoadUsersEntities extends Utilities
                     array_push($history, "Creo el usuario: ".$data_user['correo_electronico']."\n");
                     Log::info("Creo el usuario: ".$data_user['correo_electronico']."\n");
                 } else {
+                    //UPDATE USER
+                    $persona = Persona::where('codigo_usuario', $user->codigo_usuario)->first();
 
-                    if($data_user['telefono'] != "")
-                        $user->telefono_usuario = $data_user['telefono'];
-                    if($data_user['tipo_identificacion'] != "")
-                            $user->tipo_identificacion_usuario = $data_user['tipo_identificacion'];
-                    if($data_user['movil'] != "")
-                        $user->movil_usuario = $data_user['movil'];
-                    if($data_user['numero_identificacion'] != "")
-                            $user->identificacion_usuario = $data_user['numero_identificacion'];
-                    if($data_user['direccion_usuario'] != "")
-                        $user->direccion_usuario = $data_user['direccion_usuario'];
+                    if (!$persona instanceof Persona) {
+                        array_push($history, "- correo_electronico o numero_identificacion ya existe pero como una entidad o empresa: " . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
+                        \Log::info("- correo_electronico o numero_identificacion ya existe pero como una entidad o empresa: " . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
+                        // DB::rollback();
+                        continue;
+                    }
 
-                    $user->save();
+                    $user = CargaUsuarios::update($data_user, $data_require, $user, $persona);
+
+                    // dd($user, gettype($user));
+                    if (is_string($user)) {
+                        array_push($history, $user . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
+                        \Log::info($user . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
+                        // DB::rollback();
+                        continue;
+                    }
 
                     $usuario_institucion = self::getUsuarioInstitucion($user->codigo_usuario, self::ID_INSTITUTION);
                     if(!$usuario_institucion instanceof UsuarioInstitucion){
