@@ -193,12 +193,10 @@ class LoadUsersEntities extends Utilities
                         } else {
                             array_push($history, "Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado en la institucion, se actualiza. \n");
                             \Log::info("Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado  en la institucion\n");
-                            continue;
                         }
                     } else {
                         array_push($history, "Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
                         \Log::info("Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
-                        continue;
                     }
                 }
 
