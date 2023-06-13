@@ -77,7 +77,9 @@ class CargaEvaluacion
 		}
 
         // get items
-        $items = ItemEvaluacionEmprendimiento::where('codigo_estado' , Estado::getState('active'))->orderBy('codigo_item_evaluacion', 'asc')->get();
+        $items = ItemEvaluacionEmprendimiento::where('codigo_estado' , Estado::getState('active'))
+												->where('codigo_evaluacion_emprendimiento', $id_evaluation_enterprenurship)
+												->orderBy('codigo_item_evaluacion', 'asc')->get();
 
         $answers = [];
         $response = new \stdClass();
@@ -96,7 +98,8 @@ class CargaEvaluacion
 						//$choice = OpcionEvaluacionPregunta::where('codigo_opc_eval_pregunta', '=', $data[$item->codigo_item_evaluacion])->first();
 
                         $eval_item_entrepreneurship = EvaluacionItemEmprendimiento::where('evaluacion_item_emprendimiento.codigo_resultado_evaluacion', $evaluation_result->codigo_resultado_evaluacion)
-                        ->where('evaluacion_item_emprendimiento.codigo_item_evaluacion', $item->codigo_item_evaluacion)->first();
+                        												->where('evaluacion_item_emprendimiento.codigo_item_evaluacion', $item->codigo_item_evaluacion)
+																		->first();
 
 						if ($item->codigo_tipo_evaluacion_item != 5)
 						{
