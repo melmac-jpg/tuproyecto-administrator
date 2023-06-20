@@ -101,6 +101,8 @@ class LoadDataDiagnosis extends Command
 
             foreach($results as $key => $resul){
 
+                if (self::isFinal($resul)) break;
+
                 Log::info("Registrando postulación: " . $resul['postulacion']);
 
                 $log['postulacion'] = $resul['postulacion'];
@@ -409,7 +411,9 @@ class LoadDataDiagnosis extends Command
         $data_survey[6371] = $this->getIdOption($resul['evalua_caja_capital'], 2);
         $data_survey[6372] = $this->getIdOption($resul['desarrollo_proyecto_innovacion'], 2);
         $data_survey[6374] = trim($resul['describa_proyecto_innovacion']);
-        $data_survey[6373] = $this->getIdOption($resul['estado_proyecto'], 2);
+
+        $resp_6373 = $this->getIdOption($resul['estado_proyecto'], 2);
+        $data_survey[6373] = $resp_6373 ?: '14406';
 
         if ($resul['areas_innovacion_producto_servicio'] == '14034-Mejoramiento de producto(s) y/o servicio(s) (calidad, funcionalidad, presentación).') {
             $data_survey[6464] = '14034';
@@ -417,6 +421,8 @@ class LoadDataDiagnosis extends Command
             $data_survey[6464] = '14035';
         }elseif ($resul['areas_innovacion_producto_servicio'] == '14034-Mejoramiento de producto(s) y/o servicio(s) (calidad, funcionalidad, presentación).14035-Desarrollo de nuevos productos y servicios exitosos.') {
             $data_survey[6464] = $this->getOption('14034-14035');
+        } else {
+            $data_survey[6464] = '14405';
         }
 
         if ($resul['areas_innovacion_mercado'] == '14036-Mantener su nivel de participación en el mercado.') {
@@ -425,9 +431,11 @@ class LoadDataDiagnosis extends Command
             $data_survey[6465] = '14037';
         }elseif ($resul['areas_innovacion_mercado'] == '14036-Mantener su nivel de participación en el mercado.14037-Ingresar a nuevos nichos de mercado.') {
             $data_survey[6465] = $this->getOption('14036-14037');
+        } else {
+            $data_survey[6465] = '14404';
         }
 
-        $data_survey[6466] = $this->getOption($resul['areas_innovacion_procesos']);
+        $data_survey[6466] = $resul['areas_innovacion_procesos'] ? $this->getOption($resul['areas_innovacion_procesos']) : '14403';
         $data_survey[6467] = trim($resul['otros_impactos']);
 
         //[6375]pregunta [13839]columna [13829]fila
@@ -938,5 +946,19 @@ class LoadDataDiagnosis extends Command
         $data['groupings'] = $groupings;
 
         return $data;
+    }
+
+    private static function isFinal($resul): bool
+    {
+        //si los campos obligatorias están vacios se entiende que es el final
+        //del archivo
+        if (
+            $resul['postulacion'] == null
+        ) {
+            \Log::info('isFinal');
+            return true;
+        }
+
+        return false;
     }
 }
