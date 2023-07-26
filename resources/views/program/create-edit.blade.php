@@ -217,6 +217,7 @@
 											<div class="row">
 												<div class="col-md-12 form-group">
 													<label>Descripción <span class="required">*</span></label>
+													<div id="CloneDiv" style="display: none;"></div>
 													<section id="description-program-editor">
 														{{-- Render component pulse-editor --}}
 														<input type="hidden" name="descripcion_convocatoria" value="{{ isset($program) ? $program->descripcion_convocatoria : '' }}" required>
@@ -1160,5 +1161,25 @@
 			</table>
 		</div>
 	</script>
+	<script>
+		setTimeout(function(){
+			$('#description-program-editor').clone().appendTo("#CloneDiv");
+			element = document.getElementsByClassName('editor-content-preview x_panel').item(0);
+			$("#CloneDiv").remove();
+			element1 = document.getElementsByClassName('note-editable').item(0);
+			element1.removeChild(element1.children[0]);
+			element2 = document.getElementsByClassName('note-editing-area').item(0);
+			element2.removeChild(element2.children[0]);
+			for (let index = 0; index < element.children.length; index++) {
+				cloneElement(element,element1)
+			}
+		}, 1000);
+	
+		function cloneElement(element,element1){
+			setTimeout(function(){
+				element1.appendChild(element.children[0]);
+			}, 200);
+		}
+  </script>
 
 @stop
