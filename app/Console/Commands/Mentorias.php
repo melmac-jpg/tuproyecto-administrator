@@ -95,13 +95,13 @@ class Mentorias extends Command
       $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
       
-      \Log::info('codigo usuario: ' . $user->codigo_usuario);      
+      // \Log::info('codigo usuario: ' . $user->codigo_usuario);      
 
       foreach ($dataQuery as $key => $value) {
-        \Log::info('codigo asesoria: ' . $value->codigo_asesoria);
-        \Log::info('codigo institucion: ' . $institution->codigo_institucion);
+        // \Log::info('codigo asesoria: ' . $value->codigo_asesoria);
+        // \Log::info('codigo institucion: ' . $institution->codigo_institucion);
            $mentor = $this->getMentor($value->codigo_asesoria, $institution->codigo_institucion);
-     
+
             if ( $mentor instanceof Asesoria){
                 $attached = $mentor->attachedAdvice()->get();
 
@@ -121,7 +121,7 @@ class Mentorias extends Command
                 $dataQuery[$key]->attached = 'Sin adjuntos';
             }
 
-        \Log::info('adjuntos?: ' . $key . ' ' . $dataQuery[$key]->attached);
+        // \Log::info('adjuntos?: ' . $key . ' ' . $dataQuery[$key]->attached);
 
       }
 
