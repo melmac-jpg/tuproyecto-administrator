@@ -7,7 +7,7 @@ use Request, DB, Config;
 use App\Models\Core\Estado,
 	App\Models\Param\Parametro,
 	App\Models\Param\VersionTerminos,
-	App\Models\Param\TerminosCondiciones, 
+	App\Models\Param\TerminosCondiciones,
 	App\Models\Seguridad\Modulo;
 
 class Institucion extends Model
@@ -126,8 +126,6 @@ class Institucion extends Model
 			$institution = self::institution('bolivar');
 		}elseif (strpos(Request::getHost(), 'lms') !== false) {
 			$institution = self::institution('muy');
-		}elseif (strpos(Request::getHost(), 'copo') !== false) {
-			$institution = self::institution('copo');
 		}elseif (strpos(Request::getHost(), 'compensar') !== false) {
 			$institution = self::institution('compensar');
 		}elseif (strpos(Request::getHost(), 'cenisoft') !== false) {
@@ -152,8 +150,9 @@ class Institucion extends Model
 			$institution = self::institution('rutan');
 		}elseif (strpos(Request::getHost(), 'mipymeinnovabolivar') !== false) {
 			$institution = self::institution('siinova');
-		}
-
+		}elseif (strpos(Request::getHost(), 'copo') !== false) {
+			$institution = self::institution('copo');
+    }
 		$institution = self::findOrFail($institution);
 		return $institution;
 	}
