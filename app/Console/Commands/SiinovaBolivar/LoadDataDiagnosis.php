@@ -416,26 +416,26 @@ class LoadDataDiagnosis extends Command
         $data_survey[6373] = $resp_6373 ?: '14406';
 
         if ($resul['areas_innovacion_producto_servicio'] == '14034-Mejoramiento de producto(s) y/o servicio(s) (calidad, funcionalidad, presentación).') {
-            $data_survey[6464] = '14034';
+            $data_survey[6464] = $this->getOption('14034');
         }elseif ($resul['areas_innovacion_producto_servicio'] == '14035-Desarrollo de nuevos productos y servicios exitosos.') {
-            $data_survey[6464] = '14035';
+            $data_survey[6464] = $this->getOption('14035');
         }elseif ($resul['areas_innovacion_producto_servicio'] == '14034-Mejoramiento de producto(s) y/o servicio(s) (calidad, funcionalidad, presentación).14035-Desarrollo de nuevos productos y servicios exitosos.') {
             $data_survey[6464] = $this->getOption('14034-14035');
         } else {
-            $data_survey[6464] = '14405';
+            $data_survey[6464] = $this->getOption('14405');
         }
 
         if ($resul['areas_innovacion_mercado'] == '14036-Mantener su nivel de participación en el mercado.') {
-            $data_survey[6465] = '14036';
+            $data_survey[6465] = $this->getOption('14036');
         }elseif ($resul['areas_innovacion_mercado'] == '14037-Ingresar a nuevos nichos de mercado.') {
-            $data_survey[6465] = '14037';
+            $data_survey[6465] = $this->getOption('14037');
         }elseif ($resul['areas_innovacion_mercado'] == '14036-Mantener su nivel de participación en el mercado.14037-Ingresar a nuevos nichos de mercado.') {
             $data_survey[6465] = $this->getOption('14036-14037');
         } else {
-            $data_survey[6465] = '14404';
+            $data_survey[6465] = $this->getOption('14404');
         }
 
-        $data_survey[6466] = $resul['areas_innovacion_procesos'] ? $this->getOption($resul['areas_innovacion_procesos']) : '14403';
+        $data_survey[6466] = $resul['areas_innovacion_procesos'] ? $this->getOption($resul['areas_innovacion_procesos']) : $this->getOption('14403');
         $data_survey[6467] = trim($resul['otros_impactos']);
 
         //[6375]pregunta [13839]columna [13829]fila
@@ -457,16 +457,15 @@ class LoadDataDiagnosis extends Command
         $data_survey[6375][13840][13836] = trim($resul['personas_primaria_2022']);
         $data_survey[6375][13839][13837] = trim($resul['personas_ninguno_2021']);
         $data_survey[6375][13840][13837] = trim($resul['personas_ninguno_2022']);
-
         //Suma el total de personas 2021.
-        $data_survey[6375][13839][13838] =  $data_survey[6375][13839][13829] + $data_survey[6375][13839][13830] +
-        $data_survey[6375][13839][13832] + $data_survey[6375][13839][13833] + $data_survey[6375][13839][13834] +
-        $data_survey[6375][13839][13835] + $data_survey[6375][13839][13836] + $data_survey[6375][13839][13837];
+        $data_survey[6375][13839][13838] =  $data_survey[6375][13839][13829] +
+        $data_survey[6375][13839][13830] + $data_survey[6375][13839][13831] + $data_survey[6375][13839][13832] + $data_survey[6375][13839][13833] +
+        $data_survey[6375][13839][13834] + $data_survey[6375][13839][13835] + $data_survey[6375][13839][13836] + $data_survey[6375][13839][13837];
 
         //Suma el total de personas 2022.
-        $data_survey[6375][13840][13838] = $data_survey[6375][13840][13829] + $data_survey[6375][13840][13830] +
-        $data_survey[6375][13840][13832] + $data_survey[6375][13840][13833] + $data_survey[6375][13840][13834] +
-        $data_survey[6375][13840][13835] + $data_survey[6375][13840][13836] + $data_survey[6375][13840][13837];
+        $data_survey[6375][13840][13838] = $data_survey[6375][13840][13829] +
+        $data_survey[6375][13840][13830] + $data_survey[6375][13840][13831] + $data_survey[6375][13840][13832] + $data_survey[6375][13840][13833] +
+        $data_survey[6375][13840][13834] + $data_survey[6375][13840][13835] + $data_survey[6375][13840][13836] + $data_survey[6375][13840][13837];
 
         $data_survey[6376][13850][13841] = trim($resul['inversion_tecnica_consultoria_2021']);
         $data_survey[6376][13851][13841] = trim($resul['inversion_tecnica_consultoria_2022']);

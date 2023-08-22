@@ -287,8 +287,8 @@ class CargaEncuesta
                                 foreach ($fields as $field) {
                                     //if( $data->has(sprintf("pregunta_%s_opcion_%s_campo_%s", $question->codigo_pregunta_encuesta, $choice->codigo_opcion_encuesta, $field->codigo_opcion_encuesta)) ) {
                                     //Log::info($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta]);
-                                        if(!empty($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta])) {
 
+                                        if($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta] != null && $data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta] != '') {
                                         $answer = RespuestaEncuesta::where('codigo_usuario', $user->codigo_usuario)
                                                                         ->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
                                                                         ->where('codigo_opcion_encuesta', $choice->codigo_opcion_encuesta)
