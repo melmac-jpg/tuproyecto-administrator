@@ -160,7 +160,7 @@ class EmailCertificate extends Command
 
         $s3 = AWS::createClient('s3');
 
-        $bucket = 'static.tuproyecto.com';
+        $bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
         $filename = sprintf('%s_%s_%s.pdf', 'certificado_Programa de formación a cuidadores_', $user->codigo_usuario.'_', 75);
         $key = sprintf('%s/%s/%s/%s', 'documents', 'certificados', 'cursos', $filename);

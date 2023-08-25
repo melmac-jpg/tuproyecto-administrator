@@ -55,7 +55,7 @@ class EmailCertificatePfc30 extends Command
             if ( $curseCompleted[ $key ]->count >= count($codigosCursos) ) {
                 $testCompleto = $this->getCompleteTest( $value->codigo_usuario );
                 Log::error("Test completos?  $testCompleto");
-                
+
                 if ( $testCompleto and $curseCompleted[$key]->envio_certificado == 0 ) {
                     $urlCertificado = $this->certificateTotal( $value );
                     InscripcionCurso::where( 'codigo_inscripcion_curso', $value->codigo_inscripcion_curso)
@@ -87,11 +87,11 @@ class EmailCertificatePfc30 extends Command
                 $this->info($message);
             }
         }
- 
+
        // Log::info("Total usuarios registrados a la convocatoria, registrados a cursos y que completaron cursos: $curseCompleted ");
     }
 
-    
+
     /**
      * Function to get complete test zarit
      */
@@ -110,8 +110,8 @@ class EmailCertificatePfc30 extends Command
                     ['usuario_encuesta.codigo_usuario', '=', $userId],
                     ['usuario_encuesta.codigo_estado', '=', Estado::getState('complete')],
                 ]);
-               
-        $encuesta2 = $test2->get(); 
+
+        $encuesta2 = $test2->get();
         if ( $encuesta1->count() > 0 && $encuesta2->count() > 0 )
             $encuesta = true;
         else
@@ -125,7 +125,7 @@ class EmailCertificatePfc30 extends Command
      */
 
     public static function certificateTotal( $user ) {
-    
+
         //se usa array $meses ya que no toma configuraciòn de idioma
         $meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 
@@ -144,7 +144,7 @@ class EmailCertificatePfc30 extends Command
 
         $s3 = AWS::createClient('s3');
 
-        $bucket = 'static.tuproyecto.com';
+        $bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
         $filename = sprintf('%s_%s_%s.pdf', 'certificado_Programa de formación a cuidadores_', $user->codigo_usuario.'_', 75);
         $key = sprintf('%s/%s/%s/%s', 'documents', 'certificados', 'cursos', $filename);

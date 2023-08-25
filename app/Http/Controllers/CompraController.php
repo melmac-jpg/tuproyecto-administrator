@@ -199,18 +199,18 @@ class CompraController extends Controller
 
 						$purchaseAgreement->save();
 						$encryptPurchase = TuProyecto::encryptSrcParams([$id]);
-			 
+
 						$data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
 
 						$fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);
-						
+
 						$pdf = App::make('dompdf.wrapper');
 						$pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
 
 
 						$s3 = AWS::createClient('s3');
 
-						$bucket = 'static.tuproyecto.com';
+						$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
 						$filename = sprintf('%s_%s.pdf', 'acta_aprobacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
 						$key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
@@ -252,7 +252,7 @@ class CompraController extends Controller
 
 				$purchase->save();
 				$purchaseAgreement->save();
-				
+
 				// Commit Transaction
 				DB::commit();
 				return response()->json(['success' => true, 'message' => $message, 'codigo_estado' => $purchase->codigo_estado, 'state_agreement' => $purchaseAgreement->codigo_estado]);

@@ -23,7 +23,7 @@ class GestionController extends Controller
             $s3 = AWS::createClient('s3');
 
             $results = $s3->ListObjects([
-                'Bucket' => 'static.tuproyecto.com',
+                'Bucket' => env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com'),
                 'Prefix' => 'reports/'.session('institution')->codigo_institucion.'/'.Auth::user()->codigo_usuario
             ]);
 
@@ -39,11 +39,11 @@ class GestionController extends Controller
 
                     $reports[] = $data;
                 }
-            }        
+            }
 
             return Datatables::of($reports)->make(true);
         }
-        
+
         return view('reports.management.index');
     }
 
@@ -60,7 +60,7 @@ class GestionController extends Controller
             if(!$deleteReport){
                 throw new \Exception("Reporte no eliminado {$id}");
             }
-            
+
             return response()->json(['success' => true, 'message' => 'Se ha eliminado el reporte correctamente.']);
         }catch(\Exception $e){
             Log::error(sprintf('%s:%s', 'GestionController:destroy', $e->getMessage()));

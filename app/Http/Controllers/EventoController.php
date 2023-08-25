@@ -325,7 +325,7 @@ class EventoController extends Controller
 					]);
 				}
 				//end edit recordatorios
-                
+
           if ($request->has('codigo_evento') && $request->has('codigo_organizador')) {
             if (!empty($request->codigo_evento) && !empty($request->codigo_organizador)) {
               Evento::where('codigo_evento', $request->codigo_evento)
@@ -454,9 +454,9 @@ class EventoController extends Controller
 						}
 					}
 				}
-        			
+
 				$user = Usuario::find(\Auth::user()->codigo_usuario);
-		
+
 				activity()
 				->performedOn($user)
 				->withProperties([
@@ -466,7 +466,7 @@ class EventoController extends Controller
 					'event' => $event->nombre_evento
 					]
 				])
-				->log($codigo_estado == Estado::getState('inactive') ? 'activitylog.event.deactivated' : 'activitylog.event.activated');		
+				->log($codigo_estado == Estado::getState('inactive') ? 'activitylog.event.deactivated' : 'activitylog.event.activated');
 
 				// Commit Transaction
 				DB::commit();
@@ -522,7 +522,7 @@ class EventoController extends Controller
 
       $s3 = AWS::createClient('s3');
 
-      $bucket = 'static.tuproyecto.com';
+      $bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
       $filename = sprintf('%s_%s_%s_%s.pdf', 'certificado_evento', $request->codigo_evento, $request->codigo_usuario, session('institution')->codigo_institucion);
       $key = sprintf('%s/%s/%s', 'documents', 'certificados', $filename);

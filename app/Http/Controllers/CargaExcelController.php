@@ -396,7 +396,7 @@ class CargaExcelController extends Controller {
         // $contents = Storage::disk('s3')->get($url);
         $type ='documents';
         $key = sprintf('%s/%d/%d/%s', $type, date('Y'), date('m'), $nombre_archivo);
-        $bucket = 'static.tuproyecto.com';
+        $bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
         $s3 = \AWS::createClient('s3');
 
         $result = $s3->getObject([
