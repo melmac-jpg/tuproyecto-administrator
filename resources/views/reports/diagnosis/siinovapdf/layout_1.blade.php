@@ -160,7 +160,7 @@
 			.container-service {
 				display: flex;
 				justify-content: center;
-				margin-top: 600px;
+				margin-top: 15px;
 				border: 1px solid rgb(184, 178, 178);
 			}
 			.item {
