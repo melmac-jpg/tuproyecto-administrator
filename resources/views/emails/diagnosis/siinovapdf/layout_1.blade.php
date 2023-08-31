@@ -155,12 +155,14 @@
 				display: flex;
 				justify-content: center;
 				margin-top: 200px;
+        margin-bottom: 15px;
 				border: 1px solid rgb(184, 178, 178);
 			}
 			.container-service {
 				display: flex;
 				justify-content: center;
-				margin-top: 15px;
+				margin-top: 200px;
+        margin-bottom: 15px;
 				border: 1px solid rgb(184, 178, 178);
 			}
 			.item {
@@ -182,7 +184,7 @@
 				margin-top: 200px
 			}
 			.margin-top-service {
-				margin-top: 500px
+				margin-top: 200px
 			}
 		</style>
 	</head>
@@ -223,7 +225,7 @@
 			</div>
 
 			{{--  Grafico de radar => INNOVACIÓN CONCEPTUAL Y FOCALIZADA  --}}
-			<div @if ($_type_scoring == true) class="container-product" @else class="container-service" @endif>
+			<div>
 				@include('reports.diagnosis.siinovapdf.scoring-1_1', ['answers_eval' => $_answers_eval])
 			</div>
 			<div>
