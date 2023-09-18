@@ -10,7 +10,7 @@ use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 
-use Zizaco\Entrust\Traits\EntrustUserTrait;
+use Greatsami\Entrust\Traits\EntrustUserTrait;
 
 use DB, Cache, Config, Validator, Auth;
 use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado,

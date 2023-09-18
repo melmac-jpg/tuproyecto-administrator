@@ -15,28 +15,15 @@ class ActivityLogger extends \Spatie\Activitylog\ActivityLogger
      */
     public function log(string $description)
     {
-        if (! $this->logEnabled) {
+        if ($this->logStatus->disabled()) {
             return;
         }
 
         $activity = ActivitylogServiceProvider::getActivityModelInstance();
-
-        if ($this->performedOn) {
-            $activity->subject()->associate($this->performedOn);
-        }
-
-        if ($this->causedBy) {
-            $activity->causer()->associate($this->causedBy);
-        }
-
-        $activity->properties = $this->properties;
-
+        $activity->properties = $this->getActivity()->properties;
         $activity->description = $this->replacePlaceholders($description, $activity);
-
-        $activity->log_name = $this->logName;
-
-        $activity->codigo_institucion = session('institution')->codigo_institucion;
-
+        $activity->log_name = $this->defaultLogName;
+        $activity->codigo_institucion = RegistroSesion::getInstitution();
         $activity->save();
 
         return $activity;
