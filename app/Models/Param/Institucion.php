@@ -37,7 +37,6 @@ class Institucion extends Model
 			case 'ecopetrol': return 53;
 			case 'creame': return 64;
 			case 'medellinstartupcity': return 66;
-			case 'copo': return 68;
 			case 'dinamiza': return 69;
 			case 'sacudete': return 70;
 			case 'serviu': return 74;
@@ -53,6 +52,9 @@ class Institucion extends Model
 			case 'atrevetemipyme': return 60;
 			case 'rutan': return 61;
 			case 'siinova': return 62;
+			case 'betsalem': return 77;
+			case 'metamorfosis': return 70;
+			case 'copo': return 68;
 			default: return 'Not institution identified';
 		endswitch;
     }
@@ -72,7 +74,6 @@ class Institucion extends Model
 			case 53: return 'ecopetrol';
 			case 64: return 'creame';
 			case 66: return 'medellinstartupcity';
-			case 68: return 'copo';
 			case 69: return 'dinamiza';
 			case 70: return 'sacudete';
 			case 74: return 'serviu';
@@ -88,6 +89,9 @@ class Institucion extends Model
 			case 60: return 'atrevetemipyme';
 			case 61: return 'rutan';
 			case 62: return 'siinova';
+      case 77: return 'betsalem';
+      case 70: return 'metamorfosis';
+			case 68: return 'copo';
 			default: return 'not_institution';
 		endswitch;
     }
@@ -150,6 +154,10 @@ class Institucion extends Model
 			$institution = self::institution('rutan');
 		}elseif (strpos(Request::getHost(), 'mipymeinnovabolivar') !== false) {
 			$institution = self::institution('siinova');
+		}elseif (strpos(Request::getHost(), 'betsalem') !== false) {
+			$institution = self::institution('betsalem');
+		}elseif (strpos(Request::getHost(), 'metamorfosis') !== false) {
+			$institution = self::institution('metamorfosis');
 		}elseif (strpos(Request::getHost(), 'copo') !== false) {
 			$institution = self::institution('copo');
     }
