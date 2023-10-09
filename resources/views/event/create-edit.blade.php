@@ -1555,5 +1555,5 @@
 					element1.appendChild(element.children[0]);
 				}, 200);
 			}
-	  </script>
+	  </script> 
 @stop
