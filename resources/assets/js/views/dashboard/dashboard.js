@@ -33,7 +33,7 @@ app || (app = {});
             }
 
             this.$rowContent = this.$('.tp_row-content');
-            this.$wrapDashboard = this.$('#dashboard-list');
+            this.$wrapDashboard = this.$('#dashboard-list .container-dashboard');
             // Agregar elementos HTML para mostrar mensajes de error
             this.$startFilterError = $('<span class="text-danger"></span>');
             this.$endFilterError = $('<span class="text-danger"></span>');
@@ -67,67 +67,140 @@ app || (app = {});
                     attributes = this.attributes;
             }
 
+            // Número de columnas por fila
+            var columnsPerRow = 3;
+            // Contador para realizar un seguimiento del número de elementos en la fila actual
+            var elementsInCurrentRow = 0;
+            // Contador para realizar un seguimiento del índice actual
+            var currentIndex = 0;
+            var $currentRow;
+
             $.each(attributes, function (key, value) {
 
                 //switch (key) {
-                        console.log(key, value);
+                         console.log(key, value);
+                        // Verifica si es necesario abrir una nueva fila
+                        if (elementsInCurrentRow === 0) {
+                            $currentRow = $('<div class="row"></div>');
+                            _this.$wrapDashboard.append($currentRow);
+                        }
+                        // Crea un elemento canvas y ajústalo según sea necesario
                         var canvas = document.getElementById(key + '-chart');
                         if (canvas) {
-                            Chart.getChart(canvas).destroy();
-                            canvas.parentNode.removeChild(canvas);
-                        }
-                        canvas = document.createElement('canvas');
-                        canvas.id = key + '-chart'; // Identificador único para el canvas
-                                            // Establecer el ancho máximo para el canvas
-                        canvas.style.maxWidth = '30%';
+                                 Chart.getChart(canvas).destroy();
+                                 canvas.parentNode.removeChild(canvas);
+                         }
+                        var canvas = document.createElement('canvas');
+                        canvas.id = key + '-chart';
+                        canvas.width = 200;
+                        canvas.height = 200;
 
-                        // Establecer la altura máxima para el canvas
-                        canvas.style.maxHeight = '350px';
-                        canvas.style.display = 'inline-block';
-                        // Agregar el canvas al DOM
-                        _this.$wrapDashboard.append(canvas);
+                        // Agrega el canvas a la columna actual
+
+                        var $column = $('<div class="col-12 col-sm-6 col-md-6 col-lg-4"></div>');
+                        $column.append(canvas);
+                        $currentRow.append($column);
 
 
-
-                        // Obtener el contexto del canvas
                         var ctx = canvas.getContext('2d');
                         var labels = [];
                         var data = [];
-                        value.data[0].map(function(item) {
-                            data.push(item.y);
-                            if (key=='usuarios') {
-                                // Convertir la fecha en el formato deseado, por ejemplo, solo el nombre del mes
-                                var fecha = new Date(item.x);
-                                var nombreMes = fecha.toLocaleDateString('es-ES', { year: 'numeric', month: 'long' });
-                                labels.push(nombreMes);
-                            } else {
-                                console.log("aqui");
-                                labels.push(item.x);
-                            }
-                        });
+                        // value.data[0].map(function(item) {
+                        //     data.push(item.y);
+                        //     if (key=='usuarios') {
+                        //         // Convertir la fecha en el formato deseado, por ejemplo, solo el nombre del mes
+                        //         var fecha = new Date(); // Obtén la fecha actual
+                        //         var nombreMes = fecha.toLocaleString('default', { month: 'long' });
+                        //         labels.push(nombreMes);
+                        //     } else {
+                        //         // console.log("aqui");
+                        //         labels.push(item.x);
+                        //     }
 
+                        // });
+                        var datasets = [];
+                         if (key=='usuarios') {
+                            for (var i = 0; i < value.data[0].length; i++) {
+                                console.log(value.data[0][i]);
+                                var data =value.data[0][i];
+
+                                var datasetData = [];
+                                var numericKeys = Object.keys(data).filter(key => !isNaN(key));
+                                var length = numericKeys.length;
+
+                                for (var j = 0; j < length; j++) {
+                                    var entry = data[j];
+                                    var fecha = new Date(entry.x);
+                                    var nombreMes = fecha.toLocaleDateString('es-ES', {month: 'long' });
+                                    datasetData.push({
+                                        x: nombreMes,
+                                        y: entry.y
+                                    });
+                                }
+                                var year = new Date(entry.x);
+                                var year = year.toLocaleDateString('es-ES', {year: 'numeric'});
+                                var dataset = {
+                                    label: year,
+                                    data: datasetData,
+                                    borderColor: data[length-1][0],
+                                    backgroundColor: data[length-1][1],
+                                };
+
+                                datasets.push(dataset);
+                            }
+                        } else if(key=='roles'){
+                            for (var i = 0; i < value.data[0].length; i++) {
+                                console.log(value.data[0][i]);
+                                var data =value.data[0][i];
+
+                                var datasetData = [];
+                                var numericKeys = Object.keys(data).filter(key => !isNaN(key));
+                                var length = numericKeys.length;
+
+                                for (var j = 0; j < length; j++) {
+                                    var entry = data[j];
+                                    datasetData.push({
+                                        x: entry.x,
+                                        y: entry.y
+                                    });
+                                }
+                                console.log(data[0].x);
+                                var dataset = {
+                                    label: data[0].x,
+                                    data: datasetData,
+                                    borderColor: data[length-1][0],
+                                    backgroundColor: data[length-1][1],
+                                };
+
+                                datasets.push(dataset);
+                            }
+                        } else {
+                            value.data[0].map(function(item) {
+                                data.push(item.y);
+                                    console.log("aqui");
+                                    labels.push(item.x);
+                            });
+                            var dataset = {
+                                data: data,
+                                // borderColor: value.colors[0],
+                                // backgroundColor: value.colors[1],
+                            };
+                            datasets.push(dataset)
+                        }
+
+
+
+
+                         console.log(datasets);
                         // Configurar los datos del gráfico (reemplaza esto con tus propios datos)
                         var chartData = {
                             labels: labels,
-                            datasets: [{
-                                label: key,
-                                data: data,
-                                backgroundColor: value.colors[1],
-                                borderColor:  value.colors[0],
-                                pointStyle: 'circle',
-                                pointRadius: 5,
-                                pointHoverRadius: 10
-                            }
-                        ],
-
-
+                            datasets: datasets,
                         };
 
+                        console.log(chartData);
                         // Configurar las opciones del gráfico (puedes personalizar esto según tus necesidades)
-                        var chartOptions = {
-                            responsive: true,
-
-                        };
+                        var chartOptions = value.options;
 
                         // Crear una instancia del gráfico Chart.js
                         var chart = new Chart(ctx, {
@@ -135,6 +208,16 @@ app || (app = {});
                             data: chartData,
                             options: chartOptions,
                         });
+
+                        // Incrementa el contador de elementos en la fila actual
+                        elementsInCurrentRow++;
+
+                        // Verifica si es necesario cerrar la fila actual
+                if (elementsInCurrentRow === columnsPerRow || currentIndex === attributes.length - 1 || key=='cantidad_convocatorias') {
+                    elementsInCurrentRow = 0;
+                }
+
+                currentIndex++;
                 //}
 
                 // var view = new app.EchartsView({
@@ -190,7 +273,7 @@ app || (app = {});
                 success: function (data) {
                     // Maneja la respuesta exitosa del servidor aquí
                     // data contiene la respuesta del servidor en formato JSON
-                    console.log(data);
+                    // console.log(data);
                     _this.attributes = data;
                     _this.render();
                     // Puedes actualizar tu gráfico o realizar otras acciones en función de la respuesta

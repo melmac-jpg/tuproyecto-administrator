@@ -17,9 +17,10 @@
 
           <button id="send_filter" class="btn btn-warning" style="display:block; margin-top:5px;">Filtrar</button>
         </div>
+        <div class="container container-dashboard">
 
 				{{-- Render template id="dashboard-list-tpl" --}}
-
+        </div>
 			</div>
 		</div>
 	</div>
