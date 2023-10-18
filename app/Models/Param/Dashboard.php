@@ -25,45 +25,185 @@ class Dashboard extends Model
 	{
     $newData = [];
     $where = "WHERE fecha_registro_usuario >= NOW() - INTERVAL '5 months'";
+    $date_range = "WITH date_range AS (SELECT generate_series(date_trunc('month', NOW() - INTERVAL '5 months'),date_trunc('month', NOW()),INTERVAL '1 month') AS x)";
     if (isset($filters['start_date']) && isset($filters['end_date'])) {
       $where = "WHERE fecha_registro_usuario >= '".$filters['start_date']. "' AND fecha_registro_usuario <= '".$filters['end_date']. "'";
+      $date_range = "WITH date_range AS (SELECT generate_series(date_trunc('month', '".$filters['start_date']."'::date),date_trunc('month', '".$filters['end_date']."'::date),INTERVAL '1 month') AS x)";
     }
 
-     $institution = session('institution')->slug_institucion;
-    $information = ['usuarios', 'roles', 'registros', 'convocatorias', 'eventos','cursos', 'entidades', 'etapas', 'acompañamientos', 'mentores', 'articulos', 'discusiones', 'productos'];
+    $institution = session('institution')->slug_institucion;
+    $information = ['usuarios', 'roles', 'registros', 'convocatorias_activas', 'convocatorias_abiertas', 'eventos','cursos', 'entidades', 'etapas', 'acompañamientos', 'mentores', 'articulos', 'discusiones', 'productos'];
+
+
     foreach ($information as $item) {
       switch ($item) {
         case 'usuarios':
-          $query = "SELECT DATE_TRUNC('month', fecha_registro_usuario) AS x, COUNT(codigo_usuario) AS y FROM ". $institution.".estadistica_usuarios ". $where ."  GROUP BY DATE_TRUNC('month', fecha_registro_usuario) order by x ASC";
-          //dd($query);
+          $query = $date_range." SELECT date_range.x AS x, COALESCE(COUNT(eu.codigo_usuario), 0) AS y FROM date_range LEFT JOIN ". $institution.".estadistica_usuarios eu ON date_trunc('month', eu.fecha_registro_usuario) = date_range.x GROUP BY date_range.x ORDER BY date_range.x ASC";
+
           $resultados = DB::select($query);
+
+          // Crear un array para las etiquetas del eje X (años)
+          $labels = [];
+          // Crear un array para los datos de cada año
+          $data = [];
+
+          // Crear un array asociativo para agrupar los datos por año
+          $agrupadoPorAnio = [];
+          foreach ($resultados as $resultado) {
+            $fecha = new \DateTime($resultado->x);
+            $year = $fecha->format('Y');
+
+            if (!isset($agrupadoPorAnio[$year])) {
+                $agrupadoPorAnio[$year] = [];
+                $agrupadoPorAnio[$year]['colors'] = [
+                  '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+                ];
+            }
+
+            $agrupadoPorAnio[$year][] = [
+              'x' => $resultado->x,
+              'y' => $resultado->y,
+            ];
+          }
+          // Reorganizar los datos en un nuevo array con índices numéricos
+          $agrupadoPorAnioNumerico = array_values($agrupadoPorAnio);
+
           $newData['usuarios'] = [
             'name' => 'Usuarios',
             'type' => 'line',
             'data' => [
-              $resultados
+              $agrupadoPorAnioNumerico
+            ],
+            'labels' => [
+              'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
             ],
             'colors' => [
-              '#fff475', '#fff475'
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ],
+            'border' => '#fff475',
+            'options' => [
+              'responsive' => true,
+              'interaction' => [
+                'mode' => 'index',
+                'intersect' => false
+              ]
             ]
           ];
           break;
 
         case 'roles':
-          $query = "SELECT title AS x, COUNT(codigo_rol) AS y  FROM ". $institution.".estadistica_roles ". $where ." GROUP BY x";
-
+          $query = "SELECT title AS x, COALESCE(COUNT(codigo_rol), 0) AS y  FROM ". $institution.".estadistica_roles ". $where ." GROUP BY x";
+          //dd($query);
           $resultados = DB::select($query);
+          $roles = [];
+          $count = 0;
+          foreach ($resultados as $rol) {
+            $roles [$count][0] = $rol;
+            $roles [$count]['colors'] = [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ];
+            $count ++;
+          }
           $newData['roles'] = [
             'name' => 'Roles',
             'type' => 'bar',
             'data' => [
-              $resultados
+              $roles
             ],
             'colors' => [
-              '#fff475', '#fff475'
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ],
+            'border' => '#fff475',
+            'options' => [
+              'responsive' => true,
+              'interaction' => [
+                'mode' => 'index',
+                'intersect' => false
+              ]
             ]
           ];
           break;
+
+          case 'registros':
+            $query = "SELECT CASE WHEN codigo_estado = 8 THEN 'Registros Completos' ELSE 'Registros Incompletos' END AS x, COALESCE(COUNT(codigo_usuario), 0) AS y  FROM ". $institution.".seguimiento_registros ". $where ." GROUP BY CASE WHEN codigo_estado = 8 THEN 'Registros Completos' ELSE 'Registros Incompletos' END";
+            //  dd($query);
+            $resultados = DB::select($query);
+
+            $newData['registros'] = [
+              'name' => 'Registros Completos',
+              'type' => 'doughnut',
+              'data' => [
+                $resultados
+              ],
+              'colors' => [
+                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+              ],
+              'border' => '#ffffff00',
+              'options' => [
+                'responsive' => true
+              ]
+            ];
+            break;
+          case 'convocatorias_activas':
+            $where = "WHERE fecha_creacion_convocatoria >= NOW() - INTERVAL '5 months'";
+            if (isset($filters['start_date']) && isset($filters['end_date'])) {
+              $where = "WHERE fecha_creacion_convocatoria >= '".$filters['start_date']. "' AND fecha_creacion_convocatoria <= '".$filters['end_date']. "'";
+            }
+            $query = "SELECT CASE WHEN codigo_estado = 8 THEN 'Activas' ELSE 'Inactivas' END AS x, COALESCE(COUNT(codigo_convocatoria), 0) AS y  FROM ". $institution.".estadistica_convocatorias_activas ". $where ." GROUP BY x";
+             //dd($query);
+            $resultados = DB::select($query);
+            $newData['convocatorias_activas'] = [
+              'name' => 'Convocatorias',
+              'type' => 'doughnut',
+              'data' => [
+                $resultados
+              ],
+              'colors' => [
+                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+              ],
+              'border' => '#ffffff00'
+            ];
+            break;
+          case 'convocatorias_abiertas':
+            $where = "WHERE fecha_creacion_convocatoria >= NOW() - INTERVAL '5 months'";
+            if (isset($filters['start_date']) && isset($filters['end_date'])) {
+              $where = "WHERE fecha_creacion_convocatoria >= '".$filters['start_date']. "' AND fecha_creacion_convocatoria <= '".$filters['end_date']. "'";
+            }
+            $query = "SELECT SUM(cerrados) AS x, SUM(abiertos) AS y FROM ( SELECT
+            CASE
+                WHEN fecha_cierre_convocatoria <= CURRENT_DATE AND NOT permanente_convocatoria THEN 1
+                ELSE 0
+            END AS cerrados,
+            CASE
+                WHEN fecha_cierre_convocatoria > CURRENT_DATE OR permanente_convocatoria THEN 1
+                ELSE 0
+            END AS abiertos
+            FROM ". $institution.".estadistica_convocatorias_abiertas) AS subconsulta";
+              //dd($query);
+            $resultados = DB::select($query);
+            $count = 0;
+            $convocatorias = array(
+              array(
+                'x' => 'Abiertas',
+                'y' => $resultados[0]->y
+              ),
+              array(
+                'x' => 'Cerradas',
+                'y' => $resultados[0]->x
+              )
+              );
+            $newData['cantidad_convocatorias'] = [
+              'name' => 'Convocatorias Abiertas',
+              'type' => 'doughnut',
+              'data' => [
+                $convocatorias
+              ],
+              'colors' => [
+                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+              ],
+              'border' => '#ffffff00'
+            ];
+            break;
 
         default:
           # code...
