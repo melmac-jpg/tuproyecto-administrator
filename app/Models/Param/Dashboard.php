@@ -95,6 +95,7 @@ class Dashboard extends Model
           $query = "SELECT title AS x, COALESCE(COUNT(codigo_rol), 0) AS y  FROM ". $institution.".estadistica_roles ". $where ." GROUP BY x";
           //dd($query);
           $resultados = DB::select($query);
+          //dd($query);
           $roles = [];
           $count = 0;
           foreach ($resultados as $rol) {
@@ -205,6 +206,43 @@ class Dashboard extends Model
             ];
             break;
 
+          case 'cursos':
+              $where = "WHERE fecha_apertura_curso >= NOW() - INTERVAL '5 months'";
+            if (isset($filters['start_date']) && isset($filters['end_date'])) {
+              $where = "WHERE fecha_apertura_curso >= '".$filters['start_date']. "' AND fecha_cierre_curso <= '".$filters['end_date']. "'";
+            }
+            $query = "SELECT CASE WHEN codigo_estado = 8 THEN 'Activos' ELSE 'Inactivos' END AS x, COALESCE(COUNT(codigo_curso), 0) AS y  FROM ". $institution.".estadistica_cursos ". $where ." GROUP BY x";
+             //dd($query);
+            $resultados = DB::select($query);
+            //dd($resultados);
+            $cursos = [];
+            $count = 0;
+            foreach ($resultados as $curso) {
+              $cursos [$count][0] = $curso;
+              $cursos [$count]['colors'] = [
+                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+              ];
+              $count ++;
+            }
+            $newData['cursos'] = [
+              'name' => 'Cursos',
+              'type' => 'bar',
+              'data' => [
+                $cursos
+              ],
+              'colors' => [
+                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+              ],
+              'border' => '#ffffff00',
+              'options' => [
+                'responsive' => true,
+                'interaction' => [
+                  'mode' => 'index',
+                  'intersect' => false
+                ]
+              ]
+            ];
+            break;
         default:
           # code...
           break;

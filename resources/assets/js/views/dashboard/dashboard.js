@@ -98,6 +98,8 @@ app || (app = {});
                         // Agrega el canvas a la columna actual
 
                         var $column = $('<div class="col-12 col-sm-6 col-md-6 col-lg-4"></div>');
+                        var tittle = $('<h2 style="text-align: center;color: #2a3f54;font-weight: bold;">'+value.name+'</h2>');
+                        $column.append(tittle);
                         $column.append(canvas);
                         $currentRow.append($column);
 
@@ -148,7 +150,7 @@ app || (app = {});
 
                                 datasets.push(dataset);
                             }
-                        } else if(key=='roles'){
+                        } else if(key=='roles' || key=='cursos'){
                             for (var i = 0; i < value.data[0].length; i++) {
                                 console.log(value.data[0][i]);
                                 var data =value.data[0][i];
