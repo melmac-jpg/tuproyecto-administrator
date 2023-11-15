@@ -24,6 +24,7 @@
 		"laravel/ui": "^3.0",
 		"laravelcollective/html": "^6.4",
 		"leafo/scssphp": "0.0.12",
+		"league/flysystem-aws-s3-v3": "^1.0",
 		"lord/laroute": "2.*",
 		"maatwebsite/excel": "^3.1",
 		"mongodb/laravel-mongodb": "^3.7",

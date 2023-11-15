@@ -9,6 +9,7 @@ use App\Models\Core\TipoEvento;
 use App\Models\Param\Institucion;
 use App\Models\Seguridad\Usuario;
 use Illuminate\Console\Command;
+use App\Exports\ReportsExport;
 use DB, Excel, Storage, SendEmail;
 
 class Events extends Command
@@ -74,7 +75,7 @@ class Events extends Command
       $query->where('evento_institucion.codigo_institucion', '=', Institucion::institution('compensar'));
       $query->where('tipo_evento_calendario.codigo_clase_tipo_evento', '=', ClaseTipoEvento::getClass('platform'));
       $query->groupBy(
-          'evento.nombre_evento',  'evento.fecha_evento', 'usuario.nombre_usuario', 
+          'evento.nombre_evento',  'evento.fecha_evento', 'usuario.nombre_usuario',
           'persona.primer_apellido_persona', 'persona.segundo_apellido_persona',
           'usuario.movil_usuario', 'usuario.correo_electronico',
           'usuario.identificacion_usuario', 'tipo_identificacion.nombre_tipo_identificacion',
@@ -87,56 +88,66 @@ class Events extends Command
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_evento', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('compensar'), $user->codigo_usuario, $filename);
 
-      $file = Excel::create($filename, function($excel) use ($dataQuery) {
-          $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
-              $sheet->setAllBorders('thin');
-              $array = array(
-                  'Código de evento',
-                  'Nombre Evento',
-                  'Fecha evento',
-                  'Fecha fin',
-                  'Lugar Evento',
-                  'Nombres',
-                  'Apellidos',
-                  'Celular',
-                  'Correo Electronico',
-                  'Numero de Documento',
-                  'Tipo de identificacion',
-                  'Ciudad',
-                  'Fecha entrega certificado',
-                  'Certificado entregado',
-                  'Código certificado',
-                  'Asistencias',
-                  'Facilitador'
-              );
+      $array = array(
+        'Código de evento',
+        'Nombre Evento',
+        'Fecha evento',
+        'Fecha fin',
+        'Lugar Evento',
+        'Nombres',
+        'Apellidos',
+        'Celular',
+        'Correo Electronico',
+        'Numero de Documento',
+        'Tipo de identificacion',
+        'Ciudad',
+        'Fecha entrega certificado',
+        'Certificado entregado',
+        'Código certificado',
+        'Asistencias',
+        'Facilitador'
+    );
 
-              $sheet->rows(array(
-                  $array,
-              ));
-                    
-              foreach ($dataQuery as $value) {
-                  $sheet->appendRow([
-                      $value->codigo_evento,
-                      $value->nombre_evento,
-                      $value->fecha_evento,
-                      $value->fecha_fin_evento,
-                      $value->lugar_evento,
-                      $value->nombre_usuario,
-                      $value->apellido_usuario,
-                      $value->movil_usuario,
-                      $value->correo_electronico,
-                      $value->identificacion_usuario,
-                      $value->nombre_tipo_identificacion,
-                      $value->nombre_ciudad,
-                      isset($value->fecha_certificado) ? $value->fecha_certificado : '',
-                      isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
-                      isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_certificado : '',
-                      isset($value->asistencia_usuario) && $value->asistencia_usuario != 0 ? $value->asistencia_usuario : 'Sin asistencia',
-                      isset($value->facilitator) ? $value->facilitator : '',
-                  ]);
-              }
-          });    
-      })->string('xlsx');
+    $data = collect([]);
+    foreach ($dataQuery as $value)
+    {
+      unset($record);
+
+      $record[] =  $value->codigo_evento;
+      $record[] =  $value->nombre_evento;
+      $record[] =  $value->fecha_evento;
+      $record[] =    $value->fecha_fin_evento;
+      $record[] =    $value->lugar_evento;
+      $record[] =   $value->nombre_usuario;
+      $record[] =    $value->apellido_usuario;
+      $record[] =   $value->movil_usuario;
+      $record[] =    $value->correo_electronico;
+      $record[] =   $value->identificacion_usuario;
+      $record[] =   $value->nombre_tipo_identificacion;
+      $record[] =  $value->nombre_ciudad;
+      $record[] =   isset($value->fecha_certificado) ? $value->fecha_certificado : '';
+      $record[] =   isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar';
+      $record[] =  isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_certificado : '';
+      $record[] =    isset($value->asistencia_usuario) && $value->asistencia_usuario != 0 ? $value->asistencia_usuario : 'Sin asistencia';
+      $record[] =   isset($value->facilitator) ? $value->facilitator : '';
+
+      $data[] = $record;
+  }
+
+
+      $export = new ReportsExport([
+        $array], [$dataQuery]
+      );
+
+      // Genera el archivo Excel y guárdalo en storage/app/reports
+      $file = Excel::store($export,$filepath,'s3', null, [
+        'visibility' => 'public',
+    ]);
+
+      // Obtén la URL del archivo en S3
+      $fileUrl = Storage::disk('s3')->url($filepath);
+
+      dd($fileUrl);
 
       // Store file to s3
       Storage::put($filepath, $file, 'public');
