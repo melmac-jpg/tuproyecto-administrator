@@ -52,8 +52,11 @@ class Events extends Command
       }
 
       $query = Evento::query();
+      $fecha_ini=$_REQUEST["fehca_ini"];
+      $fecha_fin=$_REQUEST["fecha_fin"];
+      $query->whereBetween('evento.fecha_evento', [$fecha_ini,$fecha_fin]);
       $query->select(
-          'evento.codigo_evento', 'evento.fecha_fin_evento',
+          'evento.codigo_evento',
           'evento.nombre_evento', 'evento.fecha_evento', 'evento.lugar_evento', 'usuario.nombre_usuario',
           DB::raw("CONCAT( persona.primer_apellido_persona, ' ', persona.segundo_apellido_persona ) as apellido_usuario"),
           'usuario.movil_usuario', 'usuario.correo_electronico','usuario.identificacion_usuario',
@@ -107,32 +110,6 @@ class Events extends Command
         'Asistencias',
         'Facilitador'
     );
-
-    $data = collect([]);
-    foreach ($dataQuery as $value)
-    {
-      unset($record);
-
-      $record[] =  $value->codigo_evento;
-      $record[] =  $value->nombre_evento;
-      $record[] =  $value->fecha_evento;
-      $record[] =    $value->fecha_fin_evento;
-      $record[] =    $value->lugar_evento;
-      $record[] =   $value->nombre_usuario;
-      $record[] =    $value->apellido_usuario;
-      $record[] =   $value->movil_usuario;
-      $record[] =    $value->correo_electronico;
-      $record[] =   $value->identificacion_usuario;
-      $record[] =   $value->nombre_tipo_identificacion;
-      $record[] =  $value->nombre_ciudad;
-      $record[] =   isset($value->fecha_certificado) ? $value->fecha_certificado : '';
-      $record[] =   isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar';
-      $record[] =  isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_certificado : '';
-      $record[] =    isset($value->asistencia_usuario) && $value->asistencia_usuario != 0 ? $value->asistencia_usuario : 'Sin asistencia';
-      $record[] =   isset($value->facilitator) ? $value->facilitator : '';
-
-      $data[] = $record;
-  }
 
 
       $export = new ReportsExport([
