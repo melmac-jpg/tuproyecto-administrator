@@ -120,14 +120,6 @@ class Events extends Command
       $file = Excel::store($export,$filepath,'s3', null, [
         'visibility' => 'public',
     ]);
-
-      // Obtén la URL del archivo en S3
-      $fileUrl = Storage::disk('s3')->url($filepath);
-
-      dd($fileUrl);
-
-      // Store file to s3
-      Storage::put($filepath, $file, 'public');
       // File valid
       if(!Storage::has($filepath)) {
         throw new \Exception("Error recuperando xls reporte general eventos ($filepath).");

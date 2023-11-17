@@ -1,37 +1,26 @@
 <?php
-
 namespace App\Exports;
 
-use Illuminate\Contracts\View\View;
-use Maatwebsite\Excel\Concerns\FromView;
+use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
-class ReportsExport implements FromView, WithHeadings
+class ReportsExport implements FromArray, WithHeadings
 {
-    protected $headings;
-    protected $data;
-    protected $cities;
-    protected $viewPath;
+    protected $invoices;
 
-    public function __construct(array $headings, array $data, array $cities, $viewPath = null)
+    public function __construct(array $headings, array $invoices)
     {
-        $this->headings = $headings;
-        $this->data = $data;
-        $this->cities = $cities;
-        $this->viewPath = $viewPath;
+      $this->headings = $headings;
+      $this->invoices = $invoices;
     }
 
     public function headings(): array
     {
-        return $this->headings;
+      return $this->headings;
     }
 
-    public function view(): View
+    public function array(): array
     {
-        return view($this->viewPath, [
-            'headings' => $this->headings,
-            'data' => $this->data,
-            'cities' => $this->cities,
-        ]);
+        return $this->invoices;
     }
 }

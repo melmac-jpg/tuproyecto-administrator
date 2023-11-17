@@ -187,17 +187,16 @@ class Evaluation extends Command
         // Prepare file
         $filename = sprintf('%s_%s.xlsx', 'reporte_evaluaciones', date('YmdHms'));
         $filepath = sprintf('reports/%s/%s/%s', $institution, $user->codigo_usuario, $filename);
-        $file = Excel::create($filename, function ($excel) use ($header, $dataReport) {
-          $excel->sheet('Reporte evaluaciones', function ($sheet) use ($header, $dataReport) {
 
-            $sheet->appendRow($header);
-            $sheet->rows($dataReport);
+        $export = new ReportsExport([
+          $header], [$dataReport]
+        );
 
-           });
-        })->string('xlsx');
+        // Genera el archivo Excel y guárdalo en storage/app/reports
+        $file = Excel::store($export,$filepath,'s3', null, [
+          'visibility' => 'public',
+      ]);
 
-        // Store file to s3
-        Storage::put($filepath, $file, 'public');
         // File valid
         if (!Storage::has($filepath)) {
           throw new \Exception("Error recuperando xlsx reporte reto monitoreo File($filepath).");
