@@ -42047,7 +42047,7 @@ app || (app = {});
             this.gridSearchTable = this.$gridSearchTable.DataTable({
                 dom: "<'row'<'col-sm-5'l><'col-sm-7'p>>" +
                 "<'row'<'col-sm-12'tr>>" + "<'row'<'col-sm-11'i><'col-sm-1'>>",
-                "lengthMenu": [[15, 25, 50, 100], [15, 25, 50, 100]],
+                "lengthMenu": [[15, 25, 50, 100, 1000], [15, 25, 50, 100, 1000]],
                 processing: true,
                 serverSide: true,
                 language: window.Misc.dataTableES(),
@@ -42542,7 +42542,7 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            
+
                             if( full.visualizacion_usuario ) {
                                 return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
                             }else {
@@ -42883,7 +42883,7 @@ app || (app = {});
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
 
-                            if( full.visualizacion_usuario ) {  
+                            if( full.visualizacion_usuario ) {
                                 return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
                             }else {
                                 return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
@@ -43247,7 +43247,7 @@ app || (app = {});
 
                                             default:
                                                 _this.gridSearchTable.ajax.reload( null, false );
-                                       
+
                                                 break;
                                         }
 
