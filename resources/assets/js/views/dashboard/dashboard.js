@@ -87,6 +87,8 @@ app || (app = {});
                         // Crea un elemento canvas y ajústalo según sea necesario
                         var canvas = document.getElementById(key + '-chart');
                         if (canvas) {
+                           // Selecciona el elemento h2 por su clase y lo elimina
+                                $('.'+key+'').remove();
                                  Chart.getChart(canvas).destroy();
                                  canvas.parentNode.removeChild(canvas);
                          }
@@ -98,7 +100,7 @@ app || (app = {});
                         // Agrega el canvas a la columna actual
 
                         var $column = $('<div class="col-12 col-sm-6 col-md-6 col-lg-4"></div>');
-                        var tittle = $('<h2 style="text-align: center;color: #2a3f54;font-weight: bold;">'+value.name+'</h2>');
+                        var tittle = $('<h2 class='+key+' style="text-align: center;color: #2a3f54;font-weight: bold;">'+value.name+'</h2>');
                         $column.append(tittle);
                         $column.append(canvas);
                         $currentRow.append($column);
@@ -215,7 +217,7 @@ app || (app = {});
                         elementsInCurrentRow++;
 
                         // Verifica si es necesario cerrar la fila actual
-                if (elementsInCurrentRow === columnsPerRow || currentIndex === attributes.length - 1 || key=='cantidad_convocatorias') {
+                if (elementsInCurrentRow === columnsPerRow || currentIndex === attributes.length - 1 || key=='cantidad_convocatorias' || key=='cursos') {
                     elementsInCurrentRow = 0;
                 }
 

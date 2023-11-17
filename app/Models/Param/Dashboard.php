@@ -92,7 +92,27 @@ class Dashboard extends Model
           break;
 
         case 'roles':
-          $query = "SELECT title AS x, COALESCE(COUNT(codigo_rol), 0) AS y  FROM ". $institution.".estadistica_roles ". $where ." GROUP BY x";
+          $where_roles = ">= NOW() - INTERVAL '5 months'";
+          if (isset($filters['start_date']) && isset($filters['end_date'])) {
+            $where_roles = "BETWEEN '".$filters['start_date']."' AND '".$filters['end_date']."'";
+          }
+          $query = "(
+            SELECT title AS x, COUNT(codigo_usuario) AS y
+            FROM " . $institution . ".estadistica_roles
+            WHERE fecha_registro_usuario " . $where_roles . "
+            GROUP BY x
+        )
+        UNION
+        (
+            SELECT title AS x, 0 AS y
+            FROM " . $institution . ".estadistica_roles
+            WHERE title NOT IN (
+                SELECT DISTINCT title
+                FROM " . $institution . ".estadistica_roles
+                WHERE fecha_registro_usuario " . $where_roles . "
+            )
+        )
+        ORDER BY x";
           //dd($query);
           $resultados = DB::select($query);
           //dd($query);
@@ -126,10 +146,57 @@ class Dashboard extends Model
           break;
 
           case 'registros':
-            $query = "SELECT CASE WHEN codigo_estado = 8 THEN 'Registros Completos' ELSE 'Registros Incompletos' END AS x, COALESCE(COUNT(codigo_usuario), 0) AS y  FROM ". $institution.".seguimiento_registros ". $where ." GROUP BY CASE WHEN codigo_estado = 8 THEN 'Registros Completos' ELSE 'Registros Incompletos' END";
+            $where_registros = ">= NOW() - INTERVAL '5 months'";
+          if (isset($filters['start_date']) && isset($filters['end_date'])) {
+            $where_registros = "BETWEEN '".$filters['start_date']."' AND '".$filters['end_date']."'";
+          }
+          $query = "
+          SELECT
+              CASE
+                  WHEN codigo_estado = 8 THEN 'Registros Completos'
+                  ELSE 'Registros Incompletos'
+              END AS x,
+              COALESCE(COUNT(codigo_usuario), 0) AS y
+          FROM
+              " . $institution . ".seguimiento_registros
+          WHERE fecha_registro_usuario " . $where_registros . "
+          GROUP BY
+              x
+
+          UNION
+
+          SELECT
+              CASE
+                  WHEN codigo_estado = 8 THEN 'Registros Completos'
+                  ELSE 'Registros Incompletos'
+              END,
+              0 AS x
+          FROM
+              " . $institution . ".seguimiento_registros
+          WHERE
+              codigo_estado NOT IN (
+                  SELECT DISTINCT
+                      codigo_estado
+                  FROM
+                      " . $institution . ".seguimiento_registros
+                  WHERE
+                      fecha_registro_usuario " . $where_registros . "
+              )
+          ORDER BY
+              x;
+          ";
             //  dd($query);
             $resultados = DB::select($query);
 
+          $registros = [];
+          $count = 0;
+          foreach ($resultados as $registro) {
+            $registros [$count][0] = $registro;
+            $registros [$count]['colors'] = [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ];
+            $count ++;
+          }
             $newData['registros'] = [
               'name' => 'Registros Completos',
               'type' => 'doughnut',
@@ -207,12 +274,50 @@ class Dashboard extends Model
             break;
 
           case 'cursos':
-              $where = "WHERE fecha_apertura_curso >= NOW() - INTERVAL '5 months'";
+            $where_cursos = "fecha_apertura_curso >= NOW() - INTERVAL '5 months'";
+
             if (isset($filters['start_date']) && isset($filters['end_date'])) {
-              $where = "WHERE fecha_apertura_curso >= '".$filters['start_date']. "' AND fecha_cierre_curso <= '".$filters['end_date']. "'";
+              $where_cursos = "fecha_apertura_curso >= '".$filters['start_date']. "' AND fecha_cierre_curso <= '".$filters['end_date']. "'";
             }
-            $query = "SELECT CASE WHEN codigo_estado = 8 THEN 'Activos' ELSE 'Inactivos' END AS x, COALESCE(COUNT(codigo_curso), 0) AS y  FROM ". $institution.".estadistica_cursos ". $where ." GROUP BY x";
-             //dd($query);
+
+            $query = "
+          SELECT
+              CASE
+                  WHEN codigo_estado = 8 THEN 'Activos'
+                  ELSE 'Inactivos'
+              END AS x,
+              COALESCE(COUNT(codigo_curso), 0) AS y
+          FROM
+              " . $institution . ".estadistica_cursos
+          WHERE " . $where_cursos . "
+          GROUP BY
+              x
+
+          UNION
+
+          SELECT
+              CASE
+                  WHEN codigo_estado = 8 THEN 'Activos'
+                  ELSE 'Inactivos'
+              END,
+              0 AS x
+          FROM
+              " . $institution . ".estadistica_cursos
+          WHERE
+              codigo_estado NOT IN (
+                  SELECT DISTINCT
+                      codigo_estado
+                  FROM
+                      " . $institution . ".estadistica_cursos
+                  WHERE
+                       " . $where_cursos . "
+              )
+          ORDER BY
+              x;
+          ";
+
+
+
             $resultados = DB::select($query);
             //dd($resultados);
             $cursos = [];
@@ -220,7 +325,7 @@ class Dashboard extends Model
             foreach ($resultados as $curso) {
               $cursos [$count][0] = $curso;
               $cursos [$count]['colors'] = [
-                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+                '#' . bin2hex(random_bytes(3)), '#' . bin2hex(random_bytes(3))
               ];
               $count ++;
             }
@@ -243,6 +348,82 @@ class Dashboard extends Model
               ]
             ];
             break;
+
+            case 'entidades':
+              $where_entidades = ">= NOW() - INTERVAL '5 months'";
+
+              if (isset($filters['start_date']) && isset($filters['end_date'])) {
+                $where_entidades = "BETWEEN '".$filters['start_date']."' AND '".$filters['end_date']."'";
+              }
+
+              $query = "
+    SELECT
+        x,
+        SUM(y) AS y
+    FROM (
+        SELECT
+            DISTINCT nombre_clase_emprendimiento AS x,
+            COALESCE(COUNT(codigo_entidad), 0) AS y
+        FROM
+            " . $institution . ".entidades
+        WHERE created_at " . $where_entidades . "
+        GROUP BY
+            x
+
+        UNION
+
+        SELECT
+            DISTINCT nombre_clase_emprendimiento,
+            0 AS y
+        FROM
+            " . $institution . ".entidades
+        WHERE
+            nombre_clase_emprendimiento NOT IN (
+                SELECT DISTINCT
+                    nombre_clase_emprendimiento
+                FROM
+                    " . $institution . ".estadistica_cursos
+                WHERE created_at " . $where_entidades . "
+            )
+    ) AS subquery
+    GROUP BY
+        x
+    ORDER BY
+        x;
+";
+
+
+
+              $resultados = DB::select($query);
+              // dd($resultados);
+              $entidades = [];
+              $count = 0;
+              foreach ($resultados as $entidad) {
+                $entidades [$count][0] = $entidad;
+                $entidades [$count]['colors'] = [
+                  '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+                ];
+                $count ++;
+              }
+              $newData['entidades'] = [
+                'name' => 'Entidades',
+                'type' => 'doughnut',
+                'data' => [
+                  $resultados
+                ],
+                'colors' => [
+                  '#' . bin2hex(random_bytes(3)), '#' . bin2hex(random_bytes(3))
+                ],
+                'border' => '#ffffff00',
+                'options' => [
+                  'responsive' => true,
+                  'interaction' => [
+                    'mode' => 'index',
+                    'intersect' => false
+                  ]
+                ]
+              ];
+              break;
         default:
           # code...
           break;
