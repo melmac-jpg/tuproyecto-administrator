@@ -40,7 +40,7 @@ class Institucion extends Model
 			case 'dinamiza': return 69;
 			case 'sacudete': return 70;
 			case 'serviu': return 74;
-			case 'sja': return 57;
+			case 'saroa': return 57;
 			case 'propace': return 75;
 			case 'hilandoempresa': return 23;
 			case 'bwee': return 73;
@@ -77,7 +77,7 @@ class Institucion extends Model
 			case 69: return 'dinamiza';
 			case 70: return 'sacudete';
 			case 74: return 'serviu';
-			case 57: return 'sja';
+			case 57: return 'saroa';
 			case 75: return 'propace';
 			case 23: return 'hilandoempresa';
 			case 73: return 'bwee';
@@ -136,8 +136,8 @@ class Institucion extends Model
 			$institution = self::institution('cenisoft');
 		}elseif (strpos(Request::getHost(), 'serviu') !== false) {
 			$institution = self::institution('serviu');
-		}elseif (strpos(Request::getHost(), 'sja') !== false) {
-			$institution = self::institution('sja');
+		}elseif (strpos(Request::getHost(), 'saroa') !== false) {
+			$institution = self::institution('saroa');
 		}elseif (strpos(Request::getHost(), 'propace') !== false) {
 			$institution = self::institution('propace');
 		}elseif (strpos(Request::getHost(), 'bwee') !== false) {
