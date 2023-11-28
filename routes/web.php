@@ -93,7 +93,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::get('getTemasSesionList', 'MentoriaMasivaController@getTemasSesionList')->name('gettemassesionlist');
 		Route::get('sesiones/table/{mentoriamasiva}', 'MentoriaMasivaController@getSessionsMass');
 		Route::get('sesion/table/{mentoriamasiva}', 'MentoriaMasivaController@getSingleSession');
-	
+
 		Route::post('descripcion', 'MentoriaSesionesController@descriptionMentoring');
 		Route::post('tasks', 'MentoriaSesionesController@TareaMentoria');
 		Route::post('TagSesion', 'MentoriaSesionesController@TagSesionMentoria');
@@ -157,7 +157,13 @@ Route::group(['middleware' => 'auth'], function()
 		Route::post('storementoria', 'ConvocatoriaController@storeMentoria');
 		Route::post('deleteMentor', 'ConvocatoriaController@deleteMentor');
 
+    Route::prefix('faqs')->group(function () {
+      Route::get('{id}', 'PreguntasFrecuentesController@index')->name('faqs.index');
 
+      Route::post('{program}', 'PreguntasFrecuentesController@store')->name('faqs.store');
+      Route::patch('{program}/{id}', 'PreguntasFrecuentesController@update')->name('faqs.update');
+      Route::delete('{program}/{id}', 'PreguntasFrecuentesController@destroy')->name('faqs.status');
+    });
 	});
 
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);
@@ -188,7 +194,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('reporte', 'Reportes\ReporteEntidadController', ['only' => ['index']]);
 	});
 	Route::resource('entidad', 'EntidadController', ['except' => ['destroy']]);
-	Route::resource('proyecto', 'ProyectoController', ['only' => ['index']]);
+	//Route::resource('proyecto', 'ProyectoController', ['only' => ['index']]);
 
 	/*
 	| Prefix evaluacion

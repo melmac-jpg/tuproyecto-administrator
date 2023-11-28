@@ -397,4 +397,14 @@ class Convocatoria extends Model
 		return $this->hasMany('App\Models\Core\Fase', 'codigo_convocatoria', 'codigo_convocatoria');
 	}
 
+  /**
+   * The preguntasFrecuentes that belong to the Convocatoria
+   *
+   * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+   */
+  public function preguntasFrecuentes()
+  {
+    return $this->belongsToMany(PreguntaFrecuente::class, 'core.faq_convocatoria', 'codigo_convocatoria', 'codigo_preguntas_frecuentes');
+  }
+
 }
