@@ -203,13 +203,12 @@
 										</li>
 										<li role="presentation"><a href="#tab_policies" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Políticas</a>
 										</li>
-                    <li role="presentation"><a href="#tab_faq" role="tab" id="faq-tab" data-toggle="tab" aria-expanded="false">Preguntas frecuentes</a>
-										</li>
                     @if (isset($program))
+                      <li role="presentation">
+                        <a href="#tab_faq" role="tab" id="faq-tab" data-toggle="tab" aria-expanded="false">Preguntas frecuentes</a>
+                      </li>
                       <li role="presentation"><a href="#tab_upload_files" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Cargar Archivo</a>
                       </li>
-                    @endif
-                    @if (isset($program))
                       <li role="presentation"><a href="#tab_categories_and_stages" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Categorías y Etapas</a>
                       </li>
                     @endif
@@ -260,14 +259,14 @@
 												</div>
 											</div>
 										</div>
+                    @if (isset($program))
                     <div role="tabpanel" class="tab-pane fade" id="tab_faq" aria-labelledby="home-tab">
 											<div class="row">
 												<div class="col-md-12 form-group">
 													<label>Preguntas frecuentes</label>
                           <div id="faq-container">
-                            <a href="javascript:void(0)" class="btn btn-success" @click="setFaq()">Crear Pregunta Frecuente</a>
-
-                            <div>
+                            <div v-if="faq == null">
+                              <a href="javascript:void(0)" class="btn btn-success" @click="setFaq()">Registrar pregunta frecuente</a>
                               <table class="table">
                                 <thead class="thead-light">
                                   <tr>
@@ -289,28 +288,24 @@
                               </table>
                             </div>
 
-                            <!-- Modal Create Edit FAQ -->
-                            <div class="modal fade bd-example-modal-lg" id="faqModal" tabindex="-1" role="dialog" aria-labelledby="faqModalLabel" style="z-index: 1060" aria-hidden="true">
-                              <div class="modal-dialog modal-lg" role="document">
-                                <div class="modal-content">
-                                  <div class="modal-header">
-                                    <h5 class="modal-title" id="faqModalLabel">@{{ faq.codigo_preguntas_frecuentes ? 'Editar' : 'Crear' }}</h5>
-                                  </div>
-                                  <div class="modal-body">
-                                    <form action="#">
-                                      <div class="form-group">
-                                        <label>Pregunta <span class="text-danger">*</span></label>
-                                        <input type="text" name="" v-model="faq.texto_preguntas_frecuentes" class="form-control" />
-                                      </div>
-                                      <div class="form-group">
-                                        <label>Respuesta <span class="text-danger">*</span></label>
-                                        <div id="editor"></div>
-                                      </div>
-                                    </form>
-                                  </div>
-                                  <div class="modal-footer">
-                                    <a href="javascript:void(0)" class="btn btn-secondary" data-dismiss="modal">Cancelar</a>
-                                    <a href="javascript:void(0)" class="btn btn-primary" @click="saveFaq()" v-bind:disabled="!faq.texto_preguntas_frecuentes">Guardar</a>
+                            <div v-else>
+                              <div class="card">
+                                <div class="card-body">
+                                  <h3 class="card-title">@{{ faq.codigo_preguntas_frecuentes ? 'Editar' : 'Registrar' }} pregunta frecuente</h3>
+                                  <hr />
+                                  <a href="javascript:void(0)" @click="faq = null" class="btn btn-danger">Cancelar</a>
+                                  <div class="container">
+                                    <div class="form-group">
+                                      <label>Pregunta <span class="text-danger">*</span></label>
+                                      <input type="text" name="" v-model="faq.texto_preguntas_frecuentes" class="form-control" />
+                                    </div>
+                                    <div class="form-group">
+                                      <label>Respuesta <span class="text-danger">*</span></label>
+                                      <div id="editor"></div>
+                                    </div>
+                                    <div class="form-group">
+                                      <a href="javascript:void(0)" class="btn btn-primary" @click="saveFaq()" v-bind:disabled="!faq.texto_preguntas_frecuentes">Guardar</a>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
@@ -319,6 +314,7 @@
 												</div>
 											</div>
 										</div>
+                    @endif
 										<div role="tabpanel" class="tab-pane fade" id="tab_upload_files" aria-labelledby="home-tab">
 											<div class="row">
 												<div class="col-md-12 form-group">
@@ -1246,16 +1242,22 @@
 @stop
 
 @section('scripts')
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.1/sweetalert2.min.css" integrity="sha512-l1vPIxNzx1pUOKdZEe4kEnWCBzFVVYX5QziGS7zRZE4Gi5ykXrfvUgnSBttDbs0kXe2L06m9+51eadS+Bg6a+A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.1/sweetalert2.min.css" />
+  <style>
+    .ck-balloon-panel {
+      z-index: 9998!important;
+    }
+  </style>
   <script src="https://cdn.ckeditor.com/ckeditor5/40.1.0/classic/ckeditor.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.1/sweetalert2.min.js" integrity="sha512-lhtxV2wFeGInLAF3yN3WN/2wobmk+HuoWjyr3xgft42IY0xv4YN7Ao8VnYOwEjJH1F7I+fadwFQkVcZ6ege6kA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.1/sweetalert2.min.js"></script>
+  @isset($program)
   <script>
     new Vue({
       el: "#faq-container",
       data: {
         program: '{{ $program->codigo_convocatoria }}',
         faqs: [],
-        faq: {},
+        faq: null,
         message: 'Hi!',
         editor: null
       },
@@ -1273,34 +1275,33 @@
         setFaq: function (faq = {}) {
           if (this.editor) { this.editor.destroy(); }
           this.faq = faq;
-          $("#faqModal").modal({
-            backdrop: 'static',
-            keyboard: false
-          });
-          ClassicEditor
-            .create(document.querySelector('#editor'), {
-              htmlSupport: {
-                allow: [
-                  {
-                    name: /.*/,
-                    attributes: true,
-                    classes: true,
-                    styles: true
-                  }
-                ]
-              },
-              htmlEmbed: {
-                showPreviews: true
-              },
-              placeholder: '¡Escribe la respuesta aquí!'
-            })
-            .then((newEditor) => {
-              this.editor = newEditor;
-              this.editor.setData(this.faq.respuesta_preguntas_frecuentes || '');
-            })
-            .catch( error => {
-              console.error( error );
-            });
+          setTimeout(() => {
+            ClassicEditor
+              .create(document.querySelector('#editor'), {
+                toolbar: [ 'undo', 'redo', '|', 'bold', 'italic', '|', 'link', 'insertTable', '|', 'numberedList', 'bulletedList' ],
+                htmlSupport: {
+                  allow: [
+                    {
+                      name: /.*/,
+                      attributes: true,
+                      classes: true,
+                      styles: true
+                    }
+                  ]
+                },
+                htmlEmbed: {
+                  showPreviews: true
+                },
+                placeholder: '¡Escribe la respuesta aquí!'
+              })
+              .then((newEditor) => {
+                this.editor = newEditor;
+                this.editor.setData(this.faq.respuesta_preguntas_frecuentes || '');
+              })
+              .catch( error => {
+                console.error( error );
+              });
+          }, 100);
         },
 
         saveFaq: function () {
@@ -1332,8 +1333,8 @@
                 icon: 'success'
               });
               $("#faqModal").modal('hide');
-              this.faq = {};
               this.getFaqs();
+              this.faq = null;
             },
             error: () => {
               Swal.fire('Ha ocurrido un error', 'Ha ocurrido un error mientras se realizaba la operación, por favor inténtelo de nuevo', 'danger');
@@ -1377,11 +1378,12 @@
       }
     });
   </script>
+  @endisset
   <script>
     $(function () {
       $("[data-toggle='tab']").on('click', function () {
         const id = $(this).attr('id');
-        $("#tab_program > div > div > button").css('display', (id == 'faq-tab' ? 'none' : 'block'));
+        $("#form-program > div.col-md-2.col-md-offset-5.col-sm-4.col-sm-offset-4.col-xs-12 > button").css('display', (id == 'faq-tab' ? 'none' : 'block'));
       })
     });
   </script>
