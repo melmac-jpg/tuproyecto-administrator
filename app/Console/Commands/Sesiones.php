@@ -59,6 +59,10 @@ class Sesiones extends Command
       }
 // dd($user->codigo_usuario);
       $query = Mentoria::query();
+      $fecha_ini = $_REQUEST["fecha_ini_sesion"];
+      $fecha_fin = $_REQUEST["fecha_fin_sesion"];
+      $query->whereBetween('evento.fecha_evento', [$fecha_ini,$fecha_fin]);
+
       $query->select(
           DB::raw("CONCAT( mentor.nombre_usuario, ' ', p_mentor.primer_apellido_persona ) as nombre_mentor"),
           DB::raw("CONCAT( usuario.nombre_usuario, ' ', p_usuario.primer_apellido_persona ) as nombre_emprendedor"),
