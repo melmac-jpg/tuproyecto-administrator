@@ -37,6 +37,12 @@ app || (app = {});
             // Agregar elementos HTML para mostrar mensajes de error
             this.$startFilterError = $('<span class="text-danger"></span>');
             this.$endFilterError = $('<span class="text-danger"></span>');
+            var input_start = $('#start_filter');
+            var fechaActual = new Date().toISOString().split('T')[0];
+            input_start.attr('max', fechaActual);
+            var input_end = $('#end_filter');
+            var fechaActual = new Date().toISOString().split('T')[0];
+            input_end.attr('max', fechaActual);
             $('#start_filter').after(this.$startFilterError);
             $('#end_filter').after(this.$endFilterError);
             // Agregar evento change al campo start_filter
@@ -66,7 +72,11 @@ app || (app = {});
                 var _this = this,
                     attributes = this.attributes;
             }
+            // var miDiv = document.getElementsByClassName('container-dashboard');
+            // console.log(miDiv);
 
+            // // Elimina todos los elementos hijos usando innerHTML
+            // miDiv.innerHTML = '';
             // Número de columnas por fila
             var columnsPerRow = 3;
             // Contador para realizar un seguimiento del número de elementos en la fila actual
@@ -78,7 +88,7 @@ app || (app = {});
             $.each(attributes, function (key, value) {
 
                 //switch (key) {
-                         console.log(key, value);
+                        //  console.log(key, value);
                         // Verifica si es necesario abrir una nueva fila
                         if (elementsInCurrentRow === 0) {
                             $currentRow = $('<div class="row"></div>');
@@ -88,7 +98,7 @@ app || (app = {});
                         var canvas = document.getElementById(key + '-chart');
                         if (canvas) {
                            // Selecciona el elemento h2 por su clase y lo elimina
-                                $('.'+key+'').remove();
+                                $('.container_'+key+'').remove();
                                  Chart.getChart(canvas).destroy();
                                  canvas.parentNode.removeChild(canvas);
                          }
@@ -100,9 +110,11 @@ app || (app = {});
                         // Agrega el canvas a la columna actual
 
                         var $column = $('<div class="col-12 col-sm-6 col-md-6 col-lg-4"></div>');
-                        var tittle = $('<h2 class='+key+' style="text-align: center;color: #2a3f54;font-weight: bold;">'+value.name+'</h2>');
-                        $column.append(tittle);
-                        $column.append(canvas);
+                        var container = $('<div class=container_'+key+' style="margin: 5px;border: 0.2px solid #6b6b6b;padding: 10px;"></div>');
+                        var tittle = $('<h5 class='+key+' style="text-align: center;color: #000;font-weight: bold;">'+value.name+'</h5>');
+                        $column.append(container);
+                        container.append(tittle);
+                        container.append(canvas);
                         $currentRow.append($column);
 
 
@@ -125,7 +137,7 @@ app || (app = {});
                         var datasets = [];
                          if (key=='usuarios') {
                             for (var i = 0; i < value.data[0].length; i++) {
-                                console.log(value.data[0][i]);
+                                // console.log(value.data[0][i]);
                                 var data =value.data[0][i];
 
                                 var datasetData = [];
@@ -152,9 +164,9 @@ app || (app = {});
 
                                 datasets.push(dataset);
                             }
-                        } else if(key=='roles' || key=='cursos'){
+                        } else if(key=='roles' || key=='cursos' || key=='eventos' || key=='etapas' || key=='mentorias' || key=='articulos'){
                             for (var i = 0; i < value.data[0].length; i++) {
-                                console.log(value.data[0][i]);
+                                // console.log(value.data[0][i]);
                                 var data =value.data[0][i];
 
                                 var datasetData = [];
@@ -168,7 +180,7 @@ app || (app = {});
                                         y: entry.y
                                     });
                                 }
-                                console.log(data[0].x);
+                                // console.log(data[0].x);
                                 var dataset = {
                                     label: data[0].x,
                                     data: datasetData,
@@ -181,7 +193,7 @@ app || (app = {});
                         } else {
                             value.data[0].map(function(item) {
                                 data.push(item.y);
-                                    console.log("aqui");
+                                    // console.log("aqui");
                                     labels.push(item.x);
                             });
                             var dataset = {
@@ -195,14 +207,14 @@ app || (app = {});
 
 
 
-                         console.log(datasets);
+                        //  console.log(datasets);
                         // Configurar los datos del gráfico (reemplaza esto con tus propios datos)
                         var chartData = {
                             labels: labels,
                             datasets: datasets,
                         };
 
-                        console.log(chartData);
+                        // console.log(chartData);
                         // Configurar las opciones del gráfico (puedes personalizar esto según tus necesidades)
                         var chartOptions = value.options;
 
@@ -217,7 +229,7 @@ app || (app = {});
                         elementsInCurrentRow++;
 
                         // Verifica si es necesario cerrar la fila actual
-                if (elementsInCurrentRow === columnsPerRow || currentIndex === attributes.length - 1 || key=='cantidad_convocatorias' || key=='cursos') {
+                if (elementsInCurrentRow === columnsPerRow || currentIndex === attributes.length - 1) {
                     elementsInCurrentRow = 0;
                 }
 
@@ -266,6 +278,7 @@ app || (app = {});
 
         performAjaxRequest: function (startDate, endDate) {
             var _this = this;
+            this.$wrapDashboard.empty();
             $.ajax({
                 url: Route.route('/'), // Reemplaza con la URL de tu backend
                 method: 'GET', // Puedes ajustar el método HTTP según tu necesidad
