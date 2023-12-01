@@ -10,35 +10,35 @@ use DB;
 
 class Dashboard extends Model
 {
-	/**
-	 * The database table used by the model.
-	 *
-	 * @var string
-	 */
-    protected $table = 'param.dashboard';
+  /**
+   * The database table used by the model.
+   *
+   * @var string
+   */
+  protected $table = 'param.dashboard';
 
-   	protected $primaryKey = 'codigo_dashboard';
+  protected $primaryKey = 'codigo_dashboard';
 
-   	public $timestamps = false;
+  public $timestamps = false;
 
-	public static function data(array $filters = [])
-	{
+  public static function data(array $filters = [])
+  {
     $newData = [];
     $where = "WHERE fecha_registro_usuario >= NOW() - INTERVAL '5 months'";
     $date_range = "WITH date_range AS (SELECT generate_series(date_trunc('month', NOW() - INTERVAL '5 months'),date_trunc('month', NOW()),INTERVAL '1 month') AS x)";
     if (isset($filters['start_date']) && isset($filters['end_date'])) {
-      $where = "WHERE fecha_registro_usuario >= '".$filters['start_date']. "' AND fecha_registro_usuario <= '".$filters['end_date']. "'";
-      $date_range = "WITH date_range AS (SELECT generate_series(date_trunc('month', '".$filters['start_date']."'::date),date_trunc('month', '".$filters['end_date']."'::date),INTERVAL '1 month') AS x)";
+      $where = "WHERE fecha_registro_usuario >= '" . $filters['start_date'] . "' AND fecha_registro_usuario <= '" . $filters['end_date'] . "'";
+      $date_range = "WITH date_range AS (SELECT generate_series(date_trunc('month', '" . $filters['start_date'] . "'::date),date_trunc('month', '" . $filters['end_date'] . "'::date),INTERVAL '1 month') AS x)";
     }
 
     $institution = session('institution')->slug_institucion;
-    $information = ['usuarios', 'roles', 'registros', 'convocatorias_activas', 'convocatorias_abiertas', 'eventos','cursos', 'entidades', 'etapas', 'acompañamientos', 'mentores', 'articulos', 'discusiones', 'productos'];
+    $information = ['usuarios', 'roles', 'registros', 'convocatorias_activas', 'convocatorias_abiertas', 'eventos', 'cursos', 'entidades', 'etapas', 'mentorias', 'mentores', 'articulos', 'discusiones', 'productos'];
 
 
     foreach ($information as $item) {
       switch ($item) {
         case 'usuarios':
-          $query = $date_range." SELECT date_range.x AS x, COALESCE(COUNT(eu.codigo_usuario), 0) AS y FROM date_range LEFT JOIN ". $institution.".estadistica_usuarios eu ON date_trunc('month', eu.fecha_registro_usuario) = date_range.x GROUP BY date_range.x ORDER BY date_range.x ASC";
+          $query = $date_range . " SELECT date_range.x AS x, COALESCE(COUNT(eu.codigo_usuario), 0) AS y FROM date_range LEFT JOIN " . $institution . ".estadistica_usuarios eu ON date_trunc('month', eu.fecha_registro_usuario) = date_range.x GROUP BY date_range.x ORDER BY date_range.x ASC";
 
           $resultados = DB::select($query);
 
@@ -54,10 +54,11 @@ class Dashboard extends Model
             $year = $fecha->format('Y');
 
             if (!isset($agrupadoPorAnio[$year])) {
-                $agrupadoPorAnio[$year] = [];
-                $agrupadoPorAnio[$year]['colors'] = [
-                  '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
-                ];
+              $agrupadoPorAnio[$year] = [];
+              $agrupadoPorAnio[$year]['colors'] = [
+                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+              ];
             }
 
             $agrupadoPorAnio[$year][] = [
@@ -69,16 +70,28 @@ class Dashboard extends Model
           $agrupadoPorAnioNumerico = array_values($agrupadoPorAnio);
 
           $newData['usuarios'] = [
-            'name' => 'Usuarios',
+            'name' => 'Trazabilidad de usuarios por periodo',
             'type' => 'line',
             'data' => [
               $agrupadoPorAnioNumerico
             ],
             'labels' => [
-              'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+              'Enero',
+              'Febrero',
+              'Marzo',
+              'Abril',
+              'Mayo',
+              'Junio',
+              'Julio',
+              'Agosto',
+              'Septiembre',
+              'Octubre',
+              'Noviembre',
+              'Diciembre'
             ],
             'colors' => [
-              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
             ],
             'border' => '#fff475',
             'options' => [
@@ -94,20 +107,20 @@ class Dashboard extends Model
         case 'roles':
           $where_roles = ">= NOW() - INTERVAL '5 months'";
           if (isset($filters['start_date']) && isset($filters['end_date'])) {
-            $where_roles = "BETWEEN '".$filters['start_date']."' AND '".$filters['end_date']."'";
+            $where_roles = "BETWEEN '" . $filters['start_date'] . "' AND '" . $filters['end_date'] . "'";
           }
           $query = "(
-            SELECT title AS x, COUNT(codigo_usuario) AS y
+            SELECT name AS x, COUNT(role_id) AS y
             FROM " . $institution . ".estadistica_roles
             WHERE fecha_registro_usuario " . $where_roles . "
             GROUP BY x
         )
         UNION
         (
-            SELECT title AS x, 0 AS y
+            SELECT name AS x, 0 AS y
             FROM " . $institution . ".estadistica_roles
-            WHERE title NOT IN (
-                SELECT DISTINCT title
+            WHERE name NOT IN (
+                SELECT DISTINCT name
                 FROM " . $institution . ".estadistica_roles
                 WHERE fecha_registro_usuario " . $where_roles . "
             )
@@ -119,20 +132,22 @@ class Dashboard extends Model
           $roles = [];
           $count = 0;
           foreach ($resultados as $rol) {
-            $roles [$count][0] = $rol;
-            $roles [$count]['colors'] = [
-              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            $roles[$count][0] = $rol;
+            $roles[$count]['colors'] = [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
             ];
-            $count ++;
+            $count++;
           }
           $newData['roles'] = [
-            'name' => 'Roles',
+            'name' => 'Usuarios por rol',
             'type' => 'bar',
             'data' => [
               $roles
             ],
             'colors' => [
-              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
             ],
             'border' => '#fff475',
             'options' => [
@@ -145,10 +160,10 @@ class Dashboard extends Model
           ];
           break;
 
-          case 'registros':
-            $where_registros = ">= NOW() - INTERVAL '5 months'";
+        case 'registros':
+          $where_registros = ">= NOW() - INTERVAL '5 months'";
           if (isset($filters['start_date']) && isset($filters['end_date'])) {
-            $where_registros = "BETWEEN '".$filters['start_date']."' AND '".$filters['end_date']."'";
+            $where_registros = "BETWEEN '" . $filters['start_date'] . "' AND '" . $filters['end_date'] . "'";
           }
           $query = "
           SELECT
@@ -185,59 +200,89 @@ class Dashboard extends Model
           ORDER BY
               x;
           ";
-            //  dd($query);
-            $resultados = DB::select($query);
+          //  dd($query);
+          $resultados = DB::select($query);
 
           $registros = [];
           $count = 0;
           foreach ($resultados as $registro) {
-            $registros [$count][0] = $registro;
-            $registros [$count]['colors'] = [
-              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            $registros[$count][0] = $registro;
+            $registros[$count]['colors'] = [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
             ];
-            $count ++;
+            $count++;
           }
-            $newData['registros'] = [
-              'name' => 'Registros Completos',
-              'type' => 'doughnut',
-              'data' => [
-                $resultados
-              ],
-              'colors' => [
-                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
-              ],
-              'border' => '#ffffff00',
-              'options' => [
-                'responsive' => true
-              ]
-            ];
-            break;
-          case 'convocatorias_activas':
-            $where = "WHERE fecha_creacion_convocatoria >= NOW() - INTERVAL '5 months'";
-            if (isset($filters['start_date']) && isset($filters['end_date'])) {
-              $where = "WHERE fecha_creacion_convocatoria >= '".$filters['start_date']. "' AND fecha_creacion_convocatoria <= '".$filters['end_date']. "'";
+          // dd($registros);
+          $show = false;
+          foreach ($registros as $value) {
+            if ($value[0]->y != 0) {
+              $show = true;
             }
-            $query = "SELECT CASE WHEN codigo_estado = 8 THEN 'Activas' ELSE 'Inactivas' END AS x, COALESCE(COUNT(codigo_convocatoria), 0) AS y  FROM ". $institution.".estadistica_convocatorias_activas ". $where ." GROUP BY x";
-             //dd($query);
-            $resultados = DB::select($query);
-            $newData['convocatorias_activas'] = [
-              'name' => 'Convocatorias',
-              'type' => 'doughnut',
-              'data' => [
-                $resultados
-              ],
-              'colors' => [
-                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
-              ],
-              'border' => '#ffffff00'
-            ];
-            break;
-          case 'convocatorias_abiertas':
-            $where = "WHERE fecha_creacion_convocatoria >= NOW() - INTERVAL '5 months'";
-            if (isset($filters['start_date']) && isset($filters['end_date'])) {
-              $where = "WHERE fecha_creacion_convocatoria >= '".$filters['start_date']. "' AND fecha_creacion_convocatoria <= '".$filters['end_date']. "'";
+          }
+          if (!$show) {
+            if (isset($newData['registros'])) {
+              unset($newData['registros']);
             }
-            $query = "SELECT SUM(cerrados) AS x, SUM(abiertos) AS y FROM ( SELECT
+            break;
+          }
+          $newData['registros'] = [
+            'name' => 'Registro de usuarios (Completo)',
+            'type' => 'doughnut',
+            'data' => [
+              $resultados
+            ],
+            'colors' => [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ],
+            'border' => '#ffffff00',
+            'options' => [
+              'responsive' => true
+            ]
+          ];
+          break;
+        case 'convocatorias_activas':
+          $where = "WHERE fecha_creacion_convocatoria >= NOW() - INTERVAL '5 months'";
+          if (isset($filters['start_date']) && isset($filters['end_date'])) {
+            $where = "WHERE fecha_creacion_convocatoria >= '" . $filters['start_date'] . "' AND fecha_creacion_convocatoria <= '" . $filters['end_date'] . "'";
+          }
+          $query = "SELECT CASE WHEN codigo_estado = 8 THEN 'Activas' ELSE 'Inactivas' END AS x, COALESCE(COUNT(codigo_convocatoria), 0) AS y  FROM " . $institution . ".estadistica_convocatorias_activas " . $where . " GROUP BY x";
+          //dd($query);
+          $resultados = DB::select($query);
+          // dd(count($resultados));
+          $show = true;
+          if (count($resultados) == 0) {
+            $show = false;
+          }
+          if (!$show) {
+            if (isset($newData['convocatorias_activas'])) {
+
+              unset($newData['convocatorias_activas']);
+            }
+            break;
+          }
+
+
+          $newData['convocatorias_activas'] = [
+            'name' => 'Convocatorias en estado activo',
+            'type' => 'doughnut',
+            'data' => [
+              $resultados
+            ],
+            'colors' => [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ],
+            'border' => '#ffffff00'
+          ];
+          break;
+        case 'convocatorias_abiertas':
+          $where = "WHERE fecha_creacion_convocatoria >= NOW() - INTERVAL '5 months'";
+          if (isset($filters['start_date']) && isset($filters['end_date'])) {
+            $where = "WHERE fecha_creacion_convocatoria >= '" . $filters['start_date'] . "' AND fecha_creacion_convocatoria <= '" . $filters['end_date'] . "'";
+          }
+          $query = "SELECT SUM(cerrados) AS x, SUM(abiertos) AS y FROM ( SELECT
             CASE
                 WHEN fecha_cierre_convocatoria <= CURRENT_DATE AND NOT permanente_convocatoria THEN 1
                 ELSE 0
@@ -246,41 +291,169 @@ class Dashboard extends Model
                 WHEN fecha_cierre_convocatoria > CURRENT_DATE OR permanente_convocatoria THEN 1
                 ELSE 0
             END AS abiertos
-            FROM ". $institution.".estadistica_convocatorias_abiertas) AS subconsulta";
-              //dd($query);
-            $resultados = DB::select($query);
-            $count = 0;
-            $convocatorias = array(
-              array(
-                'x' => 'Abiertas',
-                'y' => $resultados[0]->y
-              ),
-              array(
-                'x' => 'Cerradas',
-                'y' => $resultados[0]->x
-              )
-              );
-            $newData['cantidad_convocatorias'] = [
-              'name' => 'Convocatorias Abiertas',
-              'type' => 'doughnut',
-              'data' => [
-                $convocatorias
-              ],
-              'colors' => [
-                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
-              ],
-              'border' => '#ffffff00'
-            ];
-            break;
+            FROM " . $institution . ".estadistica_convocatorias_abiertas) AS subconsulta";
+          //dd($query);
+          $resultados = DB::select($query);
+          $count = 0;
+          $convocatorias = array(
+            array(
+              'x' => 'Abiertas',
+              'y' => $resultados[0]->y
+            ),
+            array(
+              'x' => 'Cerradas',
+              'y' => $resultados[0]->x
+            )
+          );
 
-          case 'cursos':
-            $where_cursos = "fecha_apertura_curso >= NOW() - INTERVAL '5 months'";
-
-            if (isset($filters['start_date']) && isset($filters['end_date'])) {
-              $where_cursos = "fecha_apertura_curso >= '".$filters['start_date']. "' AND fecha_cierre_curso <= '".$filters['end_date']. "'";
+          // dd($convocatorias);
+          $show = false;
+          foreach ($convocatorias as $value) {
+            if ($value["y"] != 0) {
+              $show = true;
             }
+          }
 
-            $query = "
+          if (!$show) {
+            if (isset($newData['cantidad_convocatorias'])) {
+              unset($newData['cantidad_convocatorias']);
+              break;
+            }
+          }
+          $newData['cantidad_convocatorias'] = [
+            'name' => 'Convocatorias en estado abiertas por periodo de tiempo',
+            'type' => 'doughnut',
+            'data' => [
+              $convocatorias
+            ],
+            'colors' => [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ],
+            'border' => '#ffffff00'
+          ];
+          break;
+
+        case 'convocatorias_abiertas':
+          $where = "WHERE fecha_creacion_convocatoria >= NOW() - INTERVAL '5 months'";
+          if (isset($filters['start_date']) && isset($filters['end_date'])) {
+            $where = "WHERE fecha_creacion_convocatoria >= '" . $filters['start_date'] . "' AND fecha_creacion_convocatoria <= '" . $filters['end_date'] . "'";
+          }
+          $query = "SELECT SUM(cerrados) AS x, SUM(abiertos) AS y FROM ( SELECT
+            CASE
+                WHEN fecha_cierre_convocatoria <= CURRENT_DATE AND NOT permanente_convocatoria THEN 1
+                ELSE 0
+            END AS cerrados,
+            CASE
+                WHEN fecha_cierre_convocatoria > CURRENT_DATE OR permanente_convocatoria THEN 1
+                ELSE 0
+            END AS abiertos
+            FROM " . $institution . ".estadistica_convocatorias_abiertas) AS subconsulta";
+          //dd($query);
+          $resultados = DB::select($query);
+          $count = 0;
+          $convocatorias = array(
+            array(
+              'x' => 'Abiertas',
+              'y' => $resultados[0]->y
+            ),
+            array(
+              'x' => 'Cerradas',
+              'y' => $resultados[0]->x
+            )
+          );
+          $newData['cantidad_convocatorias'] = [
+            'name' => 'Convocatorias en estado abiertas por periodo de tiempo',
+            'type' => 'doughnut',
+            'data' => [
+              $convocatorias
+            ],
+            'colors' => [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ],
+            'border' => '#ffffff00'
+          ];
+          break;
+
+
+        case 'eventos':
+          $where_eventos = "fecha_inicio_evento >= NOW() - INTERVAL '5 days'";
+
+          // if (isset($filters['start_date']) && isset($filters['end_date'])) {
+          //   $where_cursos = "fecha_inicio_evento >= '".$filters['start_date']. "' AND fecha_fin_evento <= '".$filters['end_date']. "'";
+          // }
+
+          $query = "
+    SELECT
+        'En curso' AS x,
+        COALESCE(COUNT(codigo_evento), 0) AS y
+    FROM
+        " . $institution . ".estadistica_eventos
+    WHERE
+        fecha_fin_evento >= NOW() - INTERVAL '5 days'
+
+    UNION
+
+    SELECT
+        'Vencidos' AS x,
+        COALESCE(COUNT(codigo_evento), 0) AS y
+    FROM
+        " . $institution . ".estadistica_eventos
+    WHERE
+        fecha_fin_evento < NOW()
+    ORDER BY
+        x;
+";
+
+
+
+          $resultados = DB::select($query);
+
+          // dd($resultados);
+          $eventos = [];
+          $count = 0;
+          foreach ($resultados as $curso) {
+            $eventos[$count][0] = $curso;
+            $eventos[$count]['colors'] = [
+              '#' . bin2hex(random_bytes(3)),
+              '#' . bin2hex(random_bytes(3))
+            ];
+            $count++;
+          }
+          $newData['eventos'] = [
+            'name' => 'Eventos',
+            'type' => 'bar',
+            'data' => [
+              $eventos
+            ],
+            'colors' => [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ],
+            'border' => '#ffffff00',
+            'options' => [
+              'responsive' => true,
+              'interaction' => [
+                'mode' => 'index',
+                'intersect' => false
+              ]
+            ]
+          ];
+          break;
+
+
+
+
+
+        case 'cursos':
+          $where_cursos = "fecha_apertura_curso >= NOW() - INTERVAL '5 months'";
+
+          if (isset($filters['start_date']) && isset($filters['end_date'])) {
+            $where_cursos = "fecha_apertura_curso >= '" . $filters['start_date'] . "' AND fecha_cierre_curso <= '" . $filters['end_date'] . "'";
+          }
+
+          $query = "
           SELECT
               CASE
                   WHEN codigo_estado = 8 THEN 'Activos'
@@ -318,45 +491,47 @@ class Dashboard extends Model
 
 
 
-            $resultados = DB::select($query);
-            //dd($resultados);
-            $cursos = [];
-            $count = 0;
-            foreach ($resultados as $curso) {
-              $cursos [$count][0] = $curso;
-              $cursos [$count]['colors'] = [
-                '#' . bin2hex(random_bytes(3)), '#' . bin2hex(random_bytes(3))
-              ];
-              $count ++;
-            }
-            $newData['cursos'] = [
-              'name' => 'Cursos',
-              'type' => 'bar',
-              'data' => [
-                $cursos
-              ],
-              'colors' => [
-                '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
-              ],
-              'border' => '#ffffff00',
-              'options' => [
-                'responsive' => true,
-                'interaction' => [
-                  'mode' => 'index',
-                  'intersect' => false
-                ]
-              ]
+          $resultados = DB::select($query);
+          //dd($resultados);
+          $cursos = [];
+          $count = 0;
+          foreach ($resultados as $curso) {
+            $cursos[$count][0] = $curso;
+            $cursos[$count]['colors'] = [
+              '#' . bin2hex(random_bytes(3)),
+              '#' . bin2hex(random_bytes(3))
             ];
-            break;
+            $count++;
+          }
+          $newData['cursos'] = [
+            'name' => 'Cursos en estado activo',
+            'type' => 'bar',
+            'data' => [
+              $cursos
+            ],
+            'colors' => [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ],
+            'border' => '#ffffff00',
+            'options' => [
+              'responsive' => true,
+              'interaction' => [
+                'mode' => 'index',
+                'intersect' => false
+              ]
+            ]
+          ];
+          break;
 
-            case 'entidades':
-              $where_entidades = ">= NOW() - INTERVAL '5 months'";
+        case 'entidades':
+          $where_entidades = ">= NOW() - INTERVAL '5 months'";
 
-              if (isset($filters['start_date']) && isset($filters['end_date'])) {
-                $where_entidades = "BETWEEN '".$filters['start_date']."' AND '".$filters['end_date']."'";
-              }
+          if (isset($filters['start_date']) && isset($filters['end_date'])) {
+            $where_entidades = "BETWEEN '" . $filters['start_date'] . "' AND '" . $filters['end_date'] . "'";
+          }
 
-              $query = "
+          $query = "
     SELECT
         x,
         SUM(y) AS y
@@ -394,36 +569,258 @@ class Dashboard extends Model
 
 
 
-              $resultados = DB::select($query);
-              // dd($resultados);
-              $entidades = [];
-              $count = 0;
-              foreach ($resultados as $entidad) {
-                $entidades [$count][0] = $entidad;
-                $entidades [$count]['colors'] = [
-                  '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
-                ];
-                $count ++;
-              }
-              $newData['entidades'] = [
-                'name' => 'Entidades',
-                'type' => 'doughnut',
-                'data' => [
-                  $resultados
-                ],
-                'colors' => [
-                  '#' . bin2hex(random_bytes(3)), '#' . bin2hex(random_bytes(3))
-                ],
-                'border' => '#ffffff00',
-                'options' => [
-                  'responsive' => true,
-                  'interaction' => [
-                    'mode' => 'index',
-                    'intersect' => false
-                  ]
-                ]
-              ];
-              break;
+          $resultados = DB::select($query);
+          //  dd($resultados);
+          $entidades = [];
+          $count = 0;
+          foreach ($resultados as $entidad) {
+            $entidades[$count][0] = $entidad;
+            $entidades[$count]['colors'] = [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ];
+            $count++;
+          }
+
+          $show = false;
+          foreach ($resultados as $value) {
+            if ($value->y != 0) {
+              $show = true;
+            }
+          }
+
+          if (!$show) {
+            if (isset($newData['entidades'])) {
+              unset($newData['entidades']);
+            }
+            break;
+          }
+
+          $newData['entidades'] = [
+            'name' => 'Entidades registradas',
+            'type' => 'doughnut',
+            'data' => [
+              $resultados
+            ],
+            'colors' => [
+              '#' . bin2hex(random_bytes(3)),
+              '#' . bin2hex(random_bytes(3))
+            ],
+            'border' => '#ffffff00',
+            'options' => [
+              'responsive' => true,
+              'interaction' => [
+                'mode' => 'index',
+                'intersect' => false
+              ]
+            ]
+          ];
+          break;
+
+
+
+        case 'etapas':
+
+          $query = "
+      SELECT
+           nombre_etapa_proyecto AS x,
+        COALESCE(COUNT(codigo_etapa_proyecto), 0) AS y
+        FROM
+        " . $institution . ".estadistica_etapas
+        GROUP BY
+        x;
+  ";
+
+
+
+          $resultados = DB::select($query);
+          // dd($resultados);
+          $etapas = [];
+          $count = 0;
+          foreach ($resultados as $entidad) {
+            $etapas[$count][0] = $entidad;
+            $etapas[$count]['colors'] = [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ];
+            $count++;
+          }
+          $newData['etapas'] = [
+            'name' => 'Etapas',
+            'type' => 'bar',
+            'data' => [
+              $etapas
+            ],
+            'colors' => [
+              '#' . bin2hex(random_bytes(3)),
+              '#' . bin2hex(random_bytes(3))
+            ],
+            'border' => '#ffffff00',
+            'options' => [
+              'responsive' => true,
+              'interaction' => [
+                'mode' => 'index',
+                'intersect' => false
+              ]
+            ]
+          ];
+          break;
+
+        case 'mentorias':
+
+          $query = "
+        SELECT
+             nombre_estado AS x,
+          COALESCE(COUNT(codigo_asesoria), 0) AS y
+          FROM
+          " . $institution . ".estadistica_mentorias
+          GROUP BY
+          x;
+    ";
+
+
+
+          $resultados = DB::select($query);
+          // dd($resultados);
+          $mentorias = [];
+          $count = 0;
+          foreach ($resultados as $entidad) {
+            $mentorias[$count][0] = $entidad;
+            $mentorias[$count]['colors'] = [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ];
+            $count++;
+          }
+          $newData['mentorias'] = [
+            'name' => 'Proceso de mentoría y/o acompañamiento',
+            'type' => 'bar',
+            'data' => [
+              $mentorias
+            ],
+            'colors' => [
+              '#' . bin2hex(random_bytes(3)),
+              '#' . bin2hex(random_bytes(3))
+            ],
+            'border' => '#ffffff00',
+            'options' => [
+              'responsive' => true,
+              'interaction' => [
+                'mode' => 'index',
+                'intersect' => false
+              ]
+            ]
+          ];
+          break;
+
+
+        case 'mentores':
+          $where_entidades = ">= NOW() - INTERVAL '5 months'";
+
+          if (isset($filters['start_date']) && isset($filters['end_date'])) {
+            $where_entidades = "BETWEEN '" . $filters['start_date'] . "' AND '" . $filters['end_date'] . "'";
+          }
+
+          $query = "
+                    SELECT
+                    codigo_estado AS x,
+                 COALESCE(COUNT(codigo_usuario), 0) AS y
+                 FROM
+                 " . $institution . ".estadistica_mentores
+                 GROUP BY
+                 x;
+           ";
+
+
+
+          $resultados = DB::select($query);
+          // dd($resultados);
+          $mentorias = [];
+          $count = 0;
+          foreach ($resultados as $entidad) {
+            $mentorias[$count][0] = $entidad;
+            $mentorias[$count][0]->x = Estado::getNameState($mentorias[$count][0]->x);
+            $mentorias[$count]['colors'] = [
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT),
+              '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+            ];
+            $count++;
+          }
+          $newData['mentores'] = [
+            'name' => 'Mentores por estado',
+            'type' => 'doughnut',
+            'data' => [
+              $resultados
+            ],
+            'colors' => [
+              '#' . bin2hex(random_bytes(3)),
+              '#' . bin2hex(random_bytes(3))
+            ],
+            'border' => '#ffffff00',
+            'options' => [
+              'responsive' => true,
+              'interaction' => [
+                'mode' => 'index',
+                'intersect' => false
+              ]
+            ]
+          ];
+          break;
+
+
+
+        //             case 'articulos':
+
+        //               $query = "
+        //     SELECT
+        //          nombre_estado AS x,
+        //       COALESCE(COUNT(codigo_contenido), 0) AS y
+        //       FROM
+        //       " . $institution . ".estadistica_articulos
+        //       GROUP BY
+        //       x;
+        // ";
+
+
+
+        //               $resultados = DB::select($query);
+        //               // dd($resultados);
+        //               $articulos = [];
+        //               $count = 0;
+        //               foreach ($resultados as $entidad) {
+        //                 $articulos [$count][0] = $entidad;
+        //                 $articulos [$count]['colors'] = [
+        //                   '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT), '#' . str_pad(dechex(mt_rand(0, 0xFFFFFF)), 6, '0', STR_PAD_LEFT)
+        //                 ];
+        //                 $count ++;
+        //               }
+        //               $newData['articulos'] = [
+        //                 'name' => 'Articulos publicados',
+        //                 'type' => 'bar',
+        //                 'data' => [
+        //                   $articulos
+        //                 ],
+        //                 'colors' => [
+        //                   '#' . bin2hex(random_bytes(3)), '#' . bin2hex(random_bytes(3))
+        //                 ],
+        //                 'border' => '#ffffff00',
+        //                 'options' => [
+        //                   'indexAxis' => 'y',
+        //                   'responsive' => true,
+        //                   'plugins' => [
+        //                     'legend' => [
+        //                       'position'=> 'right',
+        //                     ],
+        //                   ],
+
+        //                   'interaction' => [
+        //                     'mode' => 'index',
+        //                     'intersect' => false
+        //                   ]
+        //                 ]
+        //               ];
+        //               break;
+
         default:
           # code...
           break;
@@ -432,10 +829,10 @@ class Dashboard extends Model
 
     // dd($newData['usuarios']['data'][0]);
     // exit;
-		// $query = Dashboard::query();
-		// $query->where('dashboard.codigo_institucion', session('institution')->codigo_institucion);
-		// $data = $query->first();
-		// if(!is_null($data)){
+    // $query = Dashboard::query();
+    // $query->where('dashboard.codigo_institucion', session('institution')->codigo_institucion);
+    // $data = $query->first();
+    // if(!is_null($data)){
     //   // array eventos
     //   $newData['eventos'] = [
     //     'name' => 'Eventos',
@@ -449,37 +846,37 @@ class Dashboard extends Model
     //     ]
     //   ];
 
-		// 	// array convocatorias
-		// 	$newData['convocatorias'] = [
-		// 		'name' => 'Convocatorias',
-		// 		'type' => 'pie',
-		// 		'data' => [
-		// 			transtp('dashboard.programs.open') => $data->convocatorias_abiertas,
-		// 			transtp('dashboard.programs.closed') => $data->convocatorias_cerradas
-		// 		],
-		// 		'colors' => [
-		// 			'#2b90d9', '#3f4040'
-		// 			// '#fff1b9', '#3f4040'
-		// 		]
-		// 	];
+    // 	// array convocatorias
+    // 	$newData['convocatorias'] = [
+    // 		'name' => 'Convocatorias',
+    // 		'type' => 'pie',
+    // 		'data' => [
+    // 			transtp('dashboard.programs.open') => $data->convocatorias_abiertas,
+    // 			transtp('dashboard.programs.closed') => $data->convocatorias_cerradas
+    // 		],
+    // 		'colors' => [
+    // 			'#2b90d9', '#3f4040'
+    // 			// '#fff1b9', '#3f4040'
+    // 		]
+    // 	];
 
-		// 	// array articulos
+    // 	// array articulos
     //   $newData['articulos'] = [
-		// 		'name' => 'Artículos',
-		// 		'type' => 'pie',
-		// 		'data' => [
-		// 			transtp('dashboard.articles.approved') => $data->articulos_aprobados,
-		// 			transtp('dashboard.articles.rejected') => $data->articulos_rechazados
-		// 		],
-		// 		'colors' => ['#E71D36', '#2EC4B6']
-		// 	];
+    // 		'name' => 'Artículos',
+    // 		'type' => 'pie',
+    // 		'data' => [
+    // 			transtp('dashboard.articles.approved') => $data->articulos_aprobados,
+    // 			transtp('dashboard.articles.rejected') => $data->articulos_rechazados
+    // 		],
+    // 		'colors' => ['#E71D36', '#2EC4B6']
+    // 	];
 
-		// 	// etapa proyecto
+    // 	// etapa proyecto
     //   $projectStage = EtapaProyecto::query();
     //   $projectStage->select("numero_registro_etapa_proyecto",
     //     DB::raw("SUBSTRING(trim(etapa_proyecto.nombre_etapa_proyecto), 0, 30) as nombre_etapa_proyecto")
     //   );
-		// 	$projectStage->where('codigo_institucion', $data->codigo_institucion);
+    // 	$projectStage->where('codigo_institucion', $data->codigo_institucion);
     //   $projectStage->where('codigo_estado', Estado::getState('active'));
     //   $projectStage->where('numero_registro_etapa_proyecto', '>', 0);
     //   $projectStage->orderBy('numero_registro_etapa_proyecto', 'desc');
@@ -487,39 +884,39 @@ class Dashboard extends Model
     //   $arrayProjectStage = $projectStage->pluck('numero_registro_etapa_proyecto', 'nombre_etapa_proyecto')->toArray();
 
     //   // array etapa proyecto
-		// 	$newData['etapaproyecto'] = [
-		// 		'name' => 'Etapa proyecto',
-		// 		'type' => 'pie',
+    // 	$newData['etapaproyecto'] = [
+    // 		'name' => 'Etapa proyecto',
+    // 		'type' => 'pie',
     //     'data' => $arrayProjectStage,
 
-		// 	];
+    // 	];
 
-		// 	// clases entidad
-		// 	$entrepreneurshipClass = ClaseEmprendimiento::query();
-		// 	$entrepreneurshipClass->join('core.clase_emprendimiento_insti', function($join) use($data){
-		// 		$join->on('clase_emprendimiento.codigo_clase_emprendimiento', '=', 'clase_emprendimiento_insti.codigo_clase_emprendimiento')
-		// 			->where('clase_emprendimiento_insti.codigo_institucion', '=', $data->codigo_institucion)
-		// 			->where('clase_emprendimiento_insti.codigo_estado', '=', Estado::getState('active'));
-		// 	});
-		// 	$arrayEntrePreneur = $entrepreneurshipClass->pluck('numero_registro_clase_emprendimiento', 'nombre_clase_emprendimiento')->toArray();
+    // 	// clases entidad
+    // 	$entrepreneurshipClass = ClaseEmprendimiento::query();
+    // 	$entrepreneurshipClass->join('core.clase_emprendimiento_insti', function($join) use($data){
+    // 		$join->on('clase_emprendimiento.codigo_clase_emprendimiento', '=', 'clase_emprendimiento_insti.codigo_clase_emprendimiento')
+    // 			->where('clase_emprendimiento_insti.codigo_institucion', '=', $data->codigo_institucion)
+    // 			->where('clase_emprendimiento_insti.codigo_estado', '=', Estado::getState('active'));
+    // 	});
+    // 	$arrayEntrePreneur = $entrepreneurshipClass->pluck('numero_registro_clase_emprendimiento', 'nombre_clase_emprendimiento')->toArray();
 
-		// 	// array clases entidad
-		// 	$newData['claseentidad'] = [
-		// 		'name' => 'Entidades',
-		// 		'type' => 'pie',
-		// 		'data' => $arrayEntrePreneur,
-		// 		'colors' => ['#ff7473', '#ffc952']
-		// 	];
+    // 	// array clases entidad
+    // 	$newData['claseentidad'] = [
+    // 		'name' => 'Entidades',
+    // 		'type' => 'pie',
+    // 		'data' => $arrayEntrePreneur,
+    // 		'colors' => ['#ff7473', '#ffc952']
+    // 	];
 
-		// 	// array acompañamientos
-		// 	$newData['acompanamientos'] = [
-		// 		'name' => 'Acompañamientos',
-		// 		'type' => 'pie',
-		// 		'data' => [
-		// 			transtp('dashboard.accompaniments.minusthree') => $data->numero_acompanamientos_menos_tres,
-		// 			transtp('dashboard.accompaniments.three') => $data->numero_acompanamientos_tres,
-		// 			transtp('dashboard.accompaniments.six') => $data->numero_acompanamientos_seis
-		// 		]
+    // 	// array acompañamientos
+    // 	$newData['acompanamientos'] = [
+    // 		'name' => 'Acompañamientos',
+    // 		'type' => 'pie',
+    // 		'data' => [
+    // 			transtp('dashboard.accompaniments.minusthree') => $data->numero_acompanamientos_menos_tres,
+    // 			transtp('dashboard.accompaniments.three') => $data->numero_acompanamientos_tres,
+    // 			transtp('dashboard.accompaniments.six') => $data->numero_acompanamientos_seis
+    // 		]
     //   ];
 
     //   // num llaves asignadas
@@ -585,23 +982,23 @@ class Dashboard extends Model
     //     ];
     //   }
 
-		// 	// top mentores
-		// 	$mentor = RolUsuario::query();
-		// 	$mentor->select('usuario_institucion.numero_acompanamientos AS numeroacompanamientos',
-		// 		DB::raw("initcap(CASE WHEN usuario.tipo_usuario = ".Usuario::typeUser('person')." THEN ( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) ELSE usuario.nombre_usuario END) AS nombre_usuario")
-		// 	);
-		// 	$mentor->join('core.usuario_institucion', function($join) use($data){
-		// 		$join->on('rol_usuario.user_id', '=', 'usuario_institucion.codigo_usuario')
-		// 			->where('rol_usuario.codigo_institucion', '=', $data->codigo_institucion)
-		// 			->where('rol_usuario.role_id', '=', Rol::getRol('mentor'));
-		// 	});
-		// 	$mentor->join('seguridad.usuario', 'rol_usuario.user_id', '=', 'usuario.codigo_usuario');
-		// 	$mentor->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+    // 	// top mentores
+    // 	$mentor = RolUsuario::query();
+    // 	$mentor->select('usuario_institucion.numero_acompanamientos AS numeroacompanamientos',
+    // 		DB::raw("initcap(CASE WHEN usuario.tipo_usuario = ".Usuario::typeUser('person')." THEN ( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) ELSE usuario.nombre_usuario END) AS nombre_usuario")
+    // 	);
+    // 	$mentor->join('core.usuario_institucion', function($join) use($data){
+    // 		$join->on('rol_usuario.user_id', '=', 'usuario_institucion.codigo_usuario')
+    // 			->where('rol_usuario.codigo_institucion', '=', $data->codigo_institucion)
+    // 			->where('rol_usuario.role_id', '=', Rol::getRol('mentor'));
+    // 	});
+    // 	$mentor->join('seguridad.usuario', 'rol_usuario.user_id', '=', 'usuario.codigo_usuario');
+    // 	$mentor->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
 
-		// 	$mentor->where('usuario_institucion.numero_acompanamientos', '>', 0);
-		// 	$mentor->orderBy('usuario_institucion.numero_acompanamientos', 'desc');
-		// 	$mentor->limit(15);
-		// 	$arrayMentor = $mentor->pluck('numeroacompanamientos', 'nombre_usuario')->toArray();
+    // 	$mentor->where('usuario_institucion.numero_acompanamientos', '>', 0);
+    // 	$mentor->orderBy('usuario_institucion.numero_acompanamientos', 'desc');
+    // 	$mentor->limit(15);
+    // 	$arrayMentor = $mentor->pluck('numeroacompanamientos', 'nombre_usuario')->toArray();
 
     //   if(!empty($arrayMentor)){
     //     // array top mentores
@@ -783,7 +1180,7 @@ class Dashboard extends Model
     //     ];
     //   }
 
-  // }
-		return $newData;
-	}
+    // }
+    return $newData;
+  }
 }
