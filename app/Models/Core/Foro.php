@@ -37,16 +37,18 @@ class Foro extends Model {
 				->where('categoria_foro_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('categoria_foro_institucion.codigo_estado', '=', Estado::getState('active'));
     });
-    
+
 		$query->join('core.categoria_foro', function($join){
 			$join->on('categoria_foro.codigo_categoria_foro', '=', 'categoria_foro_institucion.codigo_categoria_foro')
 				->where('categoria_foro.codigo_estado', '=', Estado::getState('active'));
 		});
 
-	
+    $query->join('core.foro_institucion', 'foro_institucion.codigo_foro', 'foro.codigo_foro');
+    $query->where('foro_institucion.codigo_institucion', session('institution')->codigo_institucion);
+
 		// Emprendedor
 		$query->join('seguridad.usuario', 'foro.codigo_usuario', '=', 'usuario.codigo_usuario');
-		
+
 
 	    if( isset($filters['codigo_estado']) && !empty($filters['codigo_estado']) ) {
 			$query->where('foro.codigo_estado', '=', $filters['codigo_estado']);
@@ -68,14 +70,14 @@ class Foro extends Model {
 			$query->where('foro.fecha_apertura_foro', '<', $filters['fecha_fin_foro']);
 		}
 
-		
+
 		 // Filter Order
 		 $order = null;
 		 $columns = null;
 		 $dir = 'asc';
 
-		
-		
+
+
 		 if( isset($filters['order']) && !empty($filters['order']) && isset($filters['columns']) && !empty($filters['columns']) ) {
 			 $order = $filters['order'];
 			 $columns = $filters['columns'];
@@ -87,17 +89,17 @@ class Foro extends Model {
 				}else{
 					$query->orderBy($columns[$order[0]['column']]['data'], $dir);
 					$query->orderBy('foro.fecha_apertura_foro', 'desc');
-					$query->orderBy('foro.hora_apertura_foro', 'desc');	
-				}			
+					$query->orderBy('foro.hora_apertura_foro', 'desc');
+				}
 			 }else {
 				$query->orderBy('foro.fecha_apertura_foro', 'desc');
 				$query->orderBy('foro.hora_apertura_foro', 'desc');
-		
+
 			 }
 		 }else{
 			$query->orderBy('foro.fecha_apertura_foro', 'desc');
 			$query->orderBy('foro.hora_apertura_foro', 'desc');
-	
+
 		 }
 
 		return $query->get();
@@ -106,7 +108,7 @@ class Foro extends Model {
 
   public static function getForum($id)
 	{
-		
+
 	$query = Foro::query();
     $query->select('foro.codigo_foro', 'foro.descripcion_foro', 'foro.fecha_apertura_foro', 'foro.hora_apertura_foro',
     'foro.fecha_cierre_foro', 'foro.hora_cierre_foro','categoria_foro.nombre_categoria_foro', 'foro.url_foro', 'foro.titulo_foro',
@@ -118,16 +120,16 @@ class Foro extends Model {
 					->where('categoria_foro_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
 					->where('categoria_foro_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
-    
+
 		$query->join('core.categoria_foro', function($join){
 			$join->on('categoria_foro.codigo_categoria_foro', '=', 'categoria_foro_institucion.codigo_categoria_foro')
 				->where('categoria_foro.codigo_estado', '=', Estado::getState('active'));
 		});
 
-	
+
 		// Emprendedor
 		$query->join('seguridad.usuario', 'foro.codigo_usuario', '=', 'usuario.codigo_usuario');
-	
+
 		$query->where('foro.codigo_foro', $id);
 		return $query->get();
 	}
