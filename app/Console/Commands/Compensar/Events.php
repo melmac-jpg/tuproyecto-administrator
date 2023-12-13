@@ -71,6 +71,8 @@ class Events extends Command
 
       $query->select(
           'evento.codigo_evento',
+
+
           'evento.nombre_evento', 'evento.fecha_evento', 'evento.lugar_evento', 'usuario.nombre_usuario',
           DB::raw("CONCAT( persona.primer_apellido_persona, ' ', persona.segundo_apellido_persona ) as apellido_usuario"),
           'usuario.movil_usuario', 'usuario.correo_electronico','usuario.identificacion_usuario',
@@ -131,13 +133,11 @@ class Events extends Command
       // Genera el archivo Excel y guárdalo en storage/app/reports
       $file = Excel::store($export, $filepath, 's3', null, [
         'visibility' => 'public',
-      ]);
-      // File valid
-      if(!Storage::has($filepath)) {
-        throw new \Exception("Error recuperando xls reporte general eventos ($filepath).");
-      }
-      // Get url
-      $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+    ]);
+
+
+    $fileUrl = Storage::disk('s3')->url($filepath);
+
       // Send mail
       $data = [];
       $data['_template'] = 'emails.report';
@@ -145,7 +145,7 @@ class Events extends Command
       $data['_to'] = $user->correo_electronico;
       $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
       $data['_inst'] = Institucion::institution('compensar');
-      $data['_url'] = $fileurl;
+      $data['_url'] = $fileUrl;
       SendEmail::notification($data);
     }
 }
