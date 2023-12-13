@@ -10,6 +10,7 @@ use App\Models\Param\Institucion;
 use App\Models\Seguridad\Usuario;
 use Illuminate\Console\Command;
 use App\Exports\ReportsExport;
+use Illuminate\Support\Facades\Validator;
 use DB, Excel, Storage, SendEmail;
 
 class Events extends Command
@@ -19,7 +20,7 @@ class Events extends Command
      *
      * @var string
      */
-    protected $signature = 'compensar:events {user}';
+    protected $signature = 'compensar:events {user} {--startAt=} {--endAt=}';
 
     /**
      * The console command description.
@@ -52,9 +53,22 @@ class Events extends Command
       }
 
       $query = Evento::query();
-      $fecha_ini=$_REQUEST["fecha_ini"];
-      $fecha_fin=$_REQUEST["fecha_fin"];
-      $query->whereBetween('evento.fecha_evento', [$fecha_ini,$fecha_fin]);
+
+      $startAt = $this->option('startAt');
+      $endAt = $this->option('endAt');
+
+      $validator = Validator::make([
+        'startAt' => $startAt,
+        'endAt' => $endAt
+      ], [
+        'startAt' => 'nullable|date_format:Y-m-d',
+        'endAt' => 'nullable|required_with:startAt|date_format:Y-m-d|after_or_equal:startAt'
+      ]);
+
+      if (!$validator->fails()) {
+        $query->whereBetween('evento.fecha_evento', [$startAt, $endAt]);
+      }
+
       $query->select(
           'evento.codigo_evento',
           'evento.nombre_evento', 'evento.fecha_evento', 'evento.lugar_evento', 'usuario.nombre_usuario',
@@ -109,17 +123,15 @@ class Events extends Command
         'Código certificado',
         'Asistencias',
         'Facilitador'
-    );
-
-
-      $export = new ReportsExport([
-        $array], [$dataQuery]
       );
 
+
+      $export = new ReportsExport([$array], [$dataQuery]);
+
       // Genera el archivo Excel y guárdalo en storage/app/reports
-      $file = Excel::store($export,$filepath,'s3', null, [
+      $file = Excel::store($export, $filepath, 's3', null, [
         'visibility' => 'public',
-    ]);
+      ]);
       // File valid
       if(!Storage::has($filepath)) {
         throw new \Exception("Error recuperando xls reporte general eventos ($filepath).");
