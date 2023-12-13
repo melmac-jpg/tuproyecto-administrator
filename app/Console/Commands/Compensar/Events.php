@@ -52,7 +52,7 @@ class Events extends Command
       }
 
       $query = Evento::query();
-      $fecha_ini=$_REQUEST["fehca_ini"];
+      $fecha_ini=$_REQUEST["fecha_ini"];
       $fecha_fin=$_REQUEST["fecha_fin"];
       $query->whereBetween('evento.fecha_evento', [$fecha_ini,$fecha_fin]);
       $query->select(
