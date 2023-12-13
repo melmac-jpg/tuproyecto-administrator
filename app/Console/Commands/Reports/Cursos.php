@@ -68,8 +68,8 @@ class Cursos extends Command
               'startAt' => $startAt,
               'endAt' => $endAt
             ], [
-              'startAt' => 'nullable|date_format:Y-m-d',
-              'endAt' => 'nullable|required_with:startAt|date_format:Y-m-d|after_or_equal:startAt'
+              'startAt' => 'required|date_format:Y-m-d',
+              'endAt' => 'required|required_with:startAt|date_format:Y-m-d|after_or_equal:startAt'
             ]);
 
             if (!$validator->fails()) {
