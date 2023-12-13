@@ -7,6 +7,7 @@ use App\Models\Param\Institucion;
 use App\Models\Seguridad\Usuario;
 use Illuminate\Console\Command;
 use App\Exports\ReportsExport;
+use Illuminate\Support\Facades\Validator;
 use Log, DB, Excel, Storage, SendEmail;
 
 class Mentorias extends Command
@@ -16,7 +17,7 @@ class Mentorias extends Command
      *
      * @var string
      */
-    protected $signature = 'admin:mentorias {user} {institution}';
+    protected $signature = 'admin:mentorias {user} {institution} {--startAt=} {--endAt=}';
 
     /**
      * The console command description.
@@ -57,6 +58,22 @@ class Mentorias extends Command
       }
 
       $query = Asesoria::query();
+
+      $startAt = $this->option('startAt');
+      $endAt = $this->option('endAt');
+
+      $validator = Validator::make([
+        'startAt' => $startAt,
+        'endAt' => $endAt
+      ], [
+        'startAt' => 'nullable|date_format:Y-m-d',
+        'endAt' => 'nullable|required_with:startAt|date_format:Y-m-d|after_or_equal:startAt'
+      ]);
+
+      if (!$validator->fails()) {
+        $query->whereBetween('asesoria.fecha_asesoria', [$startAt, $endAt]);
+      }
+
       $query->select(
           'asesoria.codigo_asesoria',
           'asesoria.fecha_asesoria',

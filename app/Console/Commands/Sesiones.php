@@ -10,7 +10,8 @@ use App\Models\Core\Asesoria,
     App\Models\Aprende\TareaMentoria,
     App\Models\Aprende\TagSesionMentoria,
     Illuminate\Console\Command;
-    use App\Exports\ReportsExport;
+use App\Exports\ReportsExport;
+use Illuminate\Support\Facades\Validator;
 use Log, DB, Excel, Storage, SendEmail;
 
 class Sesiones extends Command
@@ -20,7 +21,7 @@ class Sesiones extends Command
      *
      * @var string
      */
-    protected $signature = 'admin:sesiones {user} {institution}';
+    protected $signature = 'admin:sesiones {user} {institution} {--startAt=} {--endAt=}';
 
     /**
      * The console command description.
@@ -57,11 +58,23 @@ class Sesiones extends Command
       if(!$institution instanceof Institucion) {
         throw new \Exception("Error recuperando institucion {$this->argument('institution')}.");
       }
-// dd($user->codigo_usuario);
+
       $query = Mentoria::query();
-      $fecha_ini = $_REQUEST["fecha_ini_sesion"];
-      $fecha_fin = $_REQUEST["fecha_fin_sesion"];
-      $query->whereBetween('evento.fecha_evento', [$fecha_ini,$fecha_fin]);
+
+      $startAt = $this->option('startAt');
+      $endAt = $this->option('endAt');
+
+      $validator = Validator::make([
+        'startAt' => $startAt,
+        'endAt' => $endAt
+      ], [
+        'startAt' => 'nullable|date_format:Y-m-d',
+        'endAt' => 'nullable|required_with:startAt|date_format:Y-m-d|after_or_equal:startAt'
+      ]);
+
+      if (!$validator->fails()) {
+        $query->whereBetween('evento.fecha_evento', [$startAt, $endAt]);
+      }
 
       $query->select(
           DB::raw("CONCAT( mentor.nombre_usuario, ' ', p_mentor.primer_apellido_persona ) as nombre_mentor"),

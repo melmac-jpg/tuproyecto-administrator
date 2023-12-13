@@ -32,7 +32,7 @@
                   </div>
                   <div class="form-group">
                     <p>Fecha final</p>
-                    <input  type="date"  class="x_panel @error('fecha_final') is-invalid @enderror" name="fecha_final" id="fecha_final" value="{{ old('start_at') }}" />
+                    <input  type="date"  class="x_panel @error('fecha_final') is-invalid @enderror" name="fecha_final" id="fecha_final" value="{{ old('fecha_final') }}" />
 
                     @error('fecha_final')
                       <span class="invalid-feedback" role="alert">

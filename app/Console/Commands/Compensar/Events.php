@@ -70,9 +70,7 @@ class Events extends Command
       }
 
       $query->select(
-          'evento.codigo_evento',
-
-
+          'evento.codigo_evento', 'evento.fecha_fin_evento',
           'evento.nombre_evento', 'evento.fecha_evento', 'evento.lugar_evento', 'usuario.nombre_usuario',
           DB::raw("CONCAT( persona.primer_apellido_persona, ' ', persona.segundo_apellido_persona ) as apellido_usuario"),
           'usuario.movil_usuario', 'usuario.correo_electronico','usuario.identificacion_usuario',

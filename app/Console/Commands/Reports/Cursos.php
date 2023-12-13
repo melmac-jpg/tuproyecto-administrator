@@ -4,7 +4,7 @@ namespace App\Console\Commands\Reports;
 
 use Illuminate\Console\Command;
 use App\Exports\ReportsCustomExport;
-
+use Illuminate\Support\Facades\Validator;
 use Log, Storage, Excel, DB, SendEmail;
 
 use App\Models\Seguridad\Usuario, App\Models\Aprende\Curso, App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Seguridad\Rol;
@@ -16,7 +16,7 @@ class Cursos extends Command
      *
      * @var string
      */
-    protected $signature = 'reports:cursos {user} {institution}';
+    protected $signature = 'reports:cursos {user} {institution} {--startAt=} {--endAt=}';
 
     /**
      * The console command description.
@@ -61,6 +61,21 @@ class Cursos extends Command
 
             // Prepare data
             $query = Curso::query();
+            $startAt = $this->option('startAt');
+            $endAt = $this->option('endAt');
+
+            $validator = Validator::make([
+              'startAt' => $startAt,
+              'endAt' => $endAt
+            ], [
+              'startAt' => 'nullable|date_format:Y-m-d',
+              'endAt' => 'nullable|required_with:startAt|date_format:Y-m-d|after_or_equal:startAt'
+            ]);
+
+            if (!$validator->fails()) {
+              $query->whereBetween('inscripcion_curso.fecha_inscripcion_curso', [$startAt, $endAt]);
+            }
+
             $query->select('curso.nombre_curso as nombre_curso', 'usuario.identificacion_usuario', 'usuario.correo_electronico as correo_electronico', 'usuario.movil_usuario as movil_usuario', 'usuario.telefono_usuario as telefono_usuario','inscripcion_curso.fecha_inscripcion_curso as fecha_inscripcion', 'inscripcion_curso.hora_inscripcion_curso as hora_inscripcion',
                 DB::raw('tipo_identificacion.nombre_tipo_identificacion as tipo_identificacion_usuario'),
                 DB::raw('initcap(usuario.nombre_usuario) as nombre_persona'),
