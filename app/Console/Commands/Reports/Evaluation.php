@@ -1,6 +1,9 @@
 <?php
 
 namespace App\Console\Commands\Reports;
+// Se añade tiempo maximo de ejecucion en consultas SQL
+ini_set('max_execution_time', 3600);
+set_time_limit(3600);
 
 use App\Models\Core\AsignacionJurado;
 use App\Models\Core\Estado;
@@ -8,6 +11,7 @@ use App\Models\Core\EvaluacionEmprendimiento;
 use App\Models\Param\Institucion;
 use App\Models\Seguridad\Usuario;
 use Illuminate\Console\Command;
+use App\Exports\ReportsExport;
 use DB, Log, Excel, Storage, SendEmail;
 
 class Evaluation extends Command
@@ -197,12 +201,8 @@ class Evaluation extends Command
           'visibility' => 'public',
       ]);
 
-        // File valid
-        if (!Storage::has($filepath)) {
-          throw new \Exception("Error recuperando xlsx reporte reto monitoreo File($filepath).");
-        }
-        // Get url
-        $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+      $fileUrl = Storage::disk('s3')->url($filepath);
+
         if (isset($institution) && isset($user->codigo_usuario)) {
           // Send mail
           $data = [];
@@ -212,7 +212,7 @@ class Evaluation extends Command
           $data['_to'] = $user->correo_electronico;
           $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
           $data['_inst'] = $institution;
-          $data['_url'] = $fileurl;
+          $data['_url'] = $fileUrl;
           SendEmail::notification($data);
         }
       } catch (\Exception $e) {

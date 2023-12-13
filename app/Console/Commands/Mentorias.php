@@ -170,17 +170,10 @@ class Mentorias extends Command
         'visibility' => 'public',
     ]);
 
-    $fileUrl = Storage::disk('s3')->url($filepath);
-
-      dd($fileUrl);
       \Log::info("Termino el excel \n");
 
       // File valid
-      if(!Storage::has($filepath)) {
-        throw new \Exception("Error recuperando xls reporte general de mentorias ($filepath).");
-      }
-      // Get url
-      $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+      $fileUrl = Storage::disk('s3')->url($filepath);
       // Send mail
       $data = [];
       $data['_template'] = 'emails.report';
@@ -188,7 +181,7 @@ class Mentorias extends Command
       $data['_to'] = $user->correo_electronico;
       $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
       $data['_inst'] = $institution->codigo_institucion;
-      $data['_url'] = $fileurl;
+      $data['_url'] = $fileUrl;
       SendEmail::notification($data);
       \Log::info("Termino el reporte \n");
     }
