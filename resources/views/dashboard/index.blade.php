@@ -4,7 +4,7 @@
 @section('dashboard.content')
 	<div class="row tp_row-content">
 		<div class="row">
-			<div id="dashboard-list" style="width: 100%; margin:30px">
+			<div id="dashboard-list" class="hidden" style="width: 100%; margin:30px">
         <div id="filters" style="display: block; margin-bottom:10px;">
           <div id="div_start_filter"  style="display:inline-block; width:30%;">
             <label for="start_date">Fecha de inicio</label>
