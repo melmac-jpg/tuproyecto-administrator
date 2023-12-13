@@ -348,6 +348,14 @@ app || (app = {});
             "><b>(Esta información es general)</b></p>
                                 `;
                                 container.append(h5);
+                                var total_productos = 0;
+                                for (let i = 0; i < productos.length; i++) {
+
+                                    var valor = productos[i].y
+
+                                    total_productos += valor;
+                                }
+
                             for (let index = 0; index < productos.length; index++) {
                                 var producto = productos[index];
                                  // Crear el contenedor div
@@ -359,6 +367,7 @@ app || (app = {});
 
                                 var valor = producto.y
 
+                                var porcentaje = '('+Math.round((valor * 100)/total_productos)+'%)';
                                 // Crear el div interno con la estructura proporcionada
                                 var innerHTML = `
                                     <div class="container_productos_${estadoProducto}" style="margin: 5px;border: none;padding: 10px;border-radius: 10px;background: #dcd7d3;">
@@ -371,7 +380,7 @@ app || (app = {});
                                         <span class="cursos_${estadoProducto}" style="font-size: 2vw; color: #000; font-weight: bold;">${valor}</span>
                                         <span class="accuary" style="
                                         font-size: vw;
-                                    ">(50%)</span>
+                                    ">${porcentaje}</span>
                                         </div>
 
                                     </div>

@@ -23,17 +23,17 @@
 				{{-- Render template id="dashboard-list-tpl" --}}
           <div class="row">
             <div class="col-12 col-sm-6 col-md-6 col-lg-4">
-              <div class="container_usuarios" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px;">
+              <div class="container_usuarios" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px; height: 95%;">
                 <h5 class="usuarios" style="color: #000;font-weight: bold;font-size: 1.2vw;font-size: 1.2vw;">Trazabilidad de usuarios por periodo</h5>
               </div>
             </div>
             <div class="col-12 col-sm-6 col-md-6 col-lg-4">
-              <div class="container_roles" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px;">
+              <div class="container_roles" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px; height: 95%;">
                 <h5 class="roles" style="color: #000;font-weight: bold;font-size: 1.2vw;">Usuarios por rol</h5>
               </div>
             </div>
             <div class="col-12 col-sm-6 col-md-6 col-lg-4">
-              <div class="container_registros" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px;">
+              <div class="container_registros" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px; height: 95%;">
                 <div class="registros_completos">
                   <h5 class="registros" style="color: #000;font-weight: bold;font-size: 1.2vw;">Registro de usuarios (Completo)</h5>
                   <img src="https://s3.us-west-2.amazonaws.com/static-dev.tuproyecto.com/images/analitica/usuarios.png" alt="" style="
@@ -75,17 +75,17 @@
           </div>
           <div class="row">
             <div class="col-12 col-sm-6 col-md-6 col-lg-4">
-              <div class="container_convocatorias_activas" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px;">
+              <div class="container_convocatorias_activas" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px;height: 98%;">
                 <h5 class="convocatorias_activas" style="color: #000;font-weight: bold;font-size: 1.2vw;">Convocatorias en estado activo</h5>
               </div>
             </div>
             <div class="col-12 col-sm-6 col-md-6 col-lg-4">
-              <div class="container_cantidad_convocatorias" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px;">
+              <div class="container_cantidad_convocatorias" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px;height: 98%;">
                 <h5 class="cantidad_convocatorias" style="color: #000;font-weight: bold;font-size: 1.2vw;">Convocatorias en estado abiertas por periodo de tiempo</h5>
               </div>
             </div>
             <div class="col-12 col-sm-6 col-md-6 col-lg-4">
-              <div class="container_eventos" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px;">
+              <div class="container_eventos" style="margin: 5px;border: 0.2px solid #8989894f;padding: 10px; border-radius: 10px;height: 98%;">
                 <h5 class="eventos" style="color: #000;font-weight: bold;font-size: 1.2vw;">Eventos</h5>
               </div>
             </div>
