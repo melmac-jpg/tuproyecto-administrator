@@ -47,7 +47,7 @@ class PdfServiceProvider extends DomPDFServiceProvider
 
             $options = $this->app->make('dompdf.options');
             $dompdf = new Dompdf($options);
-            $path = realpath($app['config']->get('dompdf.public_path') ?: base_path('public'));
+            $path = realpath($this->app['config']->get('dompdf.public_path') ?: base_path('public'));
             if ($path === false) {
                 throw new \RuntimeException('Cannot resolve public path');
             }
@@ -57,7 +57,7 @@ class PdfServiceProvider extends DomPDFServiceProvider
         $this->app->alias('dompdf', Dompdf::class);
 
         $this->app->bind('dompdf.wrapper', function ($app) {
-            return new PDF($app['dompdf'], $app['config'], $app['files'], $app['view']);
+            return new PDF($this->app['dompdf'], $this->app['config'], $this->app['files'], $this->app['view']);
         });
     }
 }

@@ -70,14 +70,16 @@ class Events extends Command
       }
 
       $query->select(
-          'evento.codigo_evento', 'evento.fecha_fin_evento',
-          'evento.nombre_evento', 'evento.fecha_evento', 'evento.lugar_evento', 'usuario.nombre_usuario',
+          'evento.codigo_evento', 'evento.nombre_evento', 'evento.fecha_evento', 'evento.fecha_fin_evento', 'evento.lugar_evento', 'usuario.nombre_usuario',
           DB::raw("CONCAT( persona.primer_apellido_persona, ' ', persona.segundo_apellido_persona ) as apellido_usuario"),
           'usuario.movil_usuario', 'usuario.correo_electronico','usuario.identificacion_usuario',
-          'tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.certificado_evento',
-          'usuario_evento.fecha_certificado', 'usuario_evento.codigo_usuario_evento as codigo_certificado',
-          'evento.facilitator',
-	      DB::raw("COUNT(asistencia_sesion.codigo_sesion_evento::text) as asistencia_usuario")
+          'tipo_identificacion.nombre_tipo_identificacion',
+          'ciudad.nombre_ciudad',
+          'usuario_evento.fecha_certificado',
+          DB::raw("CASE usuario_evento.certificado_evento WHEN true THEN 'Entregado' ELSE 'Sin entregar' END certificado_evento"),
+          'usuario_evento.codigo_usuario_evento as codigo_certificado',
+          DB::raw("COUNT(asistencia_sesion.codigo_sesion_evento::text) as asistencia_usuario"),
+          'evento.facilitator'
           );
       $query->join('core.evento_institucion', 'evento_institucion.codigo_evento', '=', 'evento.codigo_evento');
       $query->join('core.tipo_evento_calendario', 'tipo_evento_calendario.codigo_tipo_evento_calendario', '=', 'evento_institucion.codigo_tipo_evento_calendario');
@@ -131,7 +133,7 @@ class Events extends Command
       // Genera el archivo Excel y guárdalo en storage/app/reports
       $file = Excel::store($export, $filepath, 's3', null, [
         'visibility' => 'public',
-    ]);
+      ]);
 
 
     $fileUrl = Storage::disk('s3')->url($filepath);
