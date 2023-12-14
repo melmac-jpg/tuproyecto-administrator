@@ -277,7 +277,7 @@ class Convocatoria extends Model
    * Sync Algolia index
    */
   public function syncIndex(){
-	
+
 	\Artisan::queue('algolia:syncitem', [
 		'type' => 'program',
 		'id' => $this->codigo_convocatoria
@@ -306,7 +306,7 @@ class Convocatoria extends Model
    * Desync Algolia index
    */
   public function desyncIndex(){
-	
+
 	\Artisan::queue('algolia:desyncitem', [
 		'type' => 'program',
 		'id' => $this->codigo_convocatoria
@@ -339,7 +339,14 @@ class Convocatoria extends Model
 	public function apply(Usuario $user, UsuarioEncuesta $userSurvey)
 	{
 		// Register call
-		$register = new RegistroConvocatoria;
+    $register = RegistroConvocatoria::where('codigo_convocatoria', $this->codigo_convocatoria)
+                ->where('codigo_usuario', $userSurvey->codigo_usuario)
+                ->where('codigo_estado', Estado::getState('active'))
+                ->orderBy('codigo_registro_convocatoria', 'desc')
+                ->first();
+    if(!$register instanceof RegistroConvocatoria) {
+		  $register = new RegistroConvocatoria;
+    }
 		$register->codigo_usuario_encuesta = $userSurvey->codigo_usuario_encuesta;
 		$register->codigo_convocatoria = $this->codigo_convocatoria;
 		$register->codigo_usuario = $user->codigo_usuario;
@@ -354,7 +361,12 @@ class Convocatoria extends Model
 			Log::critical("FATAL ERROR => No se encuentra la fase de registro de la convocatoria $this->codigo_convocatoria");
 		}
 
-		$registro_fase = new RegistroFaseUsuario;
+    $registro_fase = RegistroFaseUsuario::where('codigo_registro_convocatoria', $register->codigo_registro_convocatoria)
+    ->orderBy('codigo_registro_convocatoria', 'desc')
+    ->first();
+    if(!$registro_fase instanceof RegistroFaseUsuario) {
+		  $registro_fase = new RegistroFaseUsuario;
+    }
 		$registro_fase->codigo_fase = $fase->codigo_fase;
 		$registro_fase->codigo_registro_convocatoria = $register->codigo_registro_convocatoria;
 		$registro_fase->codigo_usuario = $user->codigo_usuario;
@@ -384,5 +396,15 @@ class Convocatoria extends Model
 	{
 		return $this->hasMany('App\Models\Core\Fase', 'codigo_convocatoria', 'codigo_convocatoria');
 	}
+
+  /**
+   * The preguntasFrecuentes that belong to the Convocatoria
+   *
+   * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+   */
+  public function preguntasFrecuentes()
+  {
+    return $this->belongsToMany(PreguntaFrecuente::class, 'core.faq_convocatoria', 'codigo_convocatoria', 'codigo_preguntas_frecuentes');
+  }
 
 }

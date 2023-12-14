@@ -5,7 +5,7 @@ namespace App\Models\Seguridad;
 use DB;
 
 use App\Models\Seguridad\Rol;
-
+use App\Models\Core\Estado;
 use Illuminate\Database\Eloquent\Model;
 
 class RolUsuario extends Model
@@ -52,16 +52,17 @@ class RolUsuario extends Model
 
 		$query->where('rol.id', '<>', Rol::getRol('superadmin'));
 		$query->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('rol_institucion.codigo_estado', Estado::getState('active'));
 		$query->orderby('rol.title', 'asc');
 		return $query->get();
 	}
 
 	public static function getRolUsuarioInstitucion($codigo_institucion, $codigo_usuario, $codigo_rol)
-	{		
-		$query = RolUsuario::query();		
+	{
+		$query = RolUsuario::query();
 		$query->where("codigo_institucion",$codigo_institucion);
 		$query->where("user_id",$codigo_usuario);
 		$query->where("role_id",$codigo_rol);
-		return $query->first();	
+		return $query->first();
 	}
 }

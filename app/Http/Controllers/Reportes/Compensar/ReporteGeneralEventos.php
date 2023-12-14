@@ -36,14 +36,26 @@ class ReporteGeneralEventos extends Controller
      */
     public function store(Request $request)
     {
-      \Artisan::queue('compensar:events', [
-        'user' => \Auth::user()->codigo_usuario
+      $request->validate([
+        'fecha_inicial' => 'nullable|date_format:Y-m-d',
+        'fecha_final' => 'nullable|required_with:fecha_inicial|date_format:Y-m-d|after_or_equal:fecha_inicial'
+      ], [
+        'after_or_equal' => 'El campo :attribute debe ser una fecha posterior o igual a :date'
       ]);
 
       $user = Usuario::find(\Auth::user()->codigo_usuario);
       if(!$user instanceof Usuario) {
         throw new \Exception("Error recuperando reporte general de eventos ".\Auth::user()->codigo_usuario);
       }
+
+      $startAt = $request->get('fecha_inicial');
+      $endAt = $request->get('fecha_final');
+
+      \Artisan::queue("compensar:events", [
+        'user' => \Auth::user()->codigo_usuario,
+        '--startAt' => $startAt,
+        '--endAt' => $endAt,
+      ]);
 
       activity()
         ->performedOn($user)

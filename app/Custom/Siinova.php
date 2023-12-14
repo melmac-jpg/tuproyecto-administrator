@@ -87,10 +87,9 @@ class Siinova
                 $key_6481= $data_answers_announcement['userSurvey']['codigo_usuario_encuesta'] . "_6481";
                 $key_6482= $data_answers_announcement['userSurvey']['codigo_usuario_encuesta'] . "_6482";
 
-
                 $legal_representative = $data_answers_announcement['answers'][$key_6480]['texto_respuesta_encuesta'];
                 $legal_repre_phone_number = $data_answers_announcement['answers'][$key_6481]['texto_respuesta_encuesta'];
-                $legal_repre_email = $data_answers_announcement['answers'][$key_6482]['texto_respuesta_encuesta'];
+                $legal_repre_email = isset($data_answers_announcement['answers'][$key_6482]['texto_respuesta_encuesta']) ? $data_answers_announcement['answers'][$key_6482]['texto_respuesta_encuesta'] : "";
 
                 //Preparando los datos que contendrá el pdf.
                 $data_pdf = [];

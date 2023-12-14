@@ -1,6 +1,9 @@
 <?php
 
 namespace App\Console\Commands\Reports;
+// Se añade tiempo maximo de ejecucion en consultas SQL
+ini_set('max_execution_time', 3600);
+set_time_limit(3600);
 
 use App\Models\Core\AsignacionJurado;
 use App\Models\Core\Estado;
@@ -8,6 +11,7 @@ use App\Models\Core\EvaluacionEmprendimiento;
 use App\Models\Param\Institucion;
 use App\Models\Seguridad\Usuario;
 use Illuminate\Console\Command;
+use App\Exports\ReportsExport;
 use DB, Log, Excel, Storage, SendEmail;
 
 class Evaluation extends Command
@@ -187,23 +191,18 @@ class Evaluation extends Command
         // Prepare file
         $filename = sprintf('%s_%s.xlsx', 'reporte_evaluaciones', date('YmdHms'));
         $filepath = sprintf('reports/%s/%s/%s', $institution, $user->codigo_usuario, $filename);
-        $file = Excel::create($filename, function ($excel) use ($header, $dataReport) {
-          $excel->sheet('Reporte evaluaciones', function ($sheet) use ($header, $dataReport) {
 
-            $sheet->appendRow($header);
-            $sheet->rows($dataReport);
+        $export = new ReportsExport([
+          $header], [$dataReport]
+        );
 
-           });
-        })->string('xlsx');
+        // Genera el archivo Excel y guárdalo en storage/app/reports
+        $file = Excel::store($export,$filepath,'s3', null, [
+          'visibility' => 'public',
+      ]);
 
-        // Store file to s3
-        Storage::put($filepath, $file, 'public');
-        // File valid
-        if (!Storage::has($filepath)) {
-          throw new \Exception("Error recuperando xlsx reporte reto monitoreo File($filepath).");
-        }
-        // Get url
-        $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+      $fileUrl = Storage::disk('s3')->url($filepath);
+
         if (isset($institution) && isset($user->codigo_usuario)) {
           // Send mail
           $data = [];
@@ -213,7 +212,7 @@ class Evaluation extends Command
           $data['_to'] = $user->correo_electronico;
           $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
           $data['_inst'] = $institution;
-          $data['_url'] = $fileurl;
+          $data['_url'] = $fileUrl;
           SendEmail::notification($data);
         }
       } catch (\Exception $e) {

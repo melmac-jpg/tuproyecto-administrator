@@ -21,7 +21,7 @@ class PdfServiceProvider extends DomPDFServiceProvider
      * @throws \Exception
      * @return void
      */
-    public function register()
+    public function register(): void
     {
     	$configPath = config_path('dompdf.php');
         $this->mergeConfigFrom($configPath, 'dompdf');
@@ -47,10 +47,11 @@ class PdfServiceProvider extends DomPDFServiceProvider
 
             $options = $this->app->make('dompdf.options');
             $dompdf = new Dompdf($options);
-            $dompdf->setBasePath(realpath(base_path('public')));
-            if(isset($options['context']) && is_array($options['context'])) {
-            	$dompdf->setHttpContext( stream_context_create($options['context']) );
-           	}
+            $path = realpath($app['config']->get('dompdf.public_path') ?: base_path('public'));
+            if ($path === false) {
+                throw new \RuntimeException('Cannot resolve public path');
+            }
+            $dompdf->setBasePath($path);
             return $dompdf;
         });
         $this->app->alias('dompdf', Dompdf::class);

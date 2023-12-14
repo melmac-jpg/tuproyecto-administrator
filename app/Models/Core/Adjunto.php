@@ -60,7 +60,7 @@ class Adjunto extends Model
 				$s3 = AWS::createClient('s3');
 
 				// Dynamic bucket
-				$bucket = 'static.tuproyecto.com';
+				$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 				if(!$s3->doesBucketExist($bucket)) {
 				    $s3->createBucket(['Bucket' => $bucket]);
 				}
@@ -97,13 +97,13 @@ class Adjunto extends Model
 				$s3 = AWS::createClient('s3');
 
 				// Dynamic bucket
-				$bucket = 'static.tuproyecto.com';
+				$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 				if(!$s3->doesBucketExist($bucket)) {
 					$s3->createBucket(['Bucket' => $bucket]);
 				}
 
 				$key = sprintf('%s/%s/%s/%s', $type, 'institutions', $nombre_institucion, $file_name);
-				
+
 				// Upload file to S3
 				$result = $s3->putObject([
 					'Bucket' =>  $bucket,
@@ -111,12 +111,12 @@ class Adjunto extends Model
 					'Body'   =>  fopen($file_path, 'rb'),
 					'ACL'    => 'public-read'
 				]);
-				
+
 				$response = new \stdClass();
 				$response->success = true;
 				$response->file_path = $result['ObjectURL'];
 				return $response;
-				
+
 			} catch (\Exception $e) {
 				throw new \Exception($e->getMessage());
 			}
@@ -137,7 +137,7 @@ class Adjunto extends Model
         $s3 = AWS::createClient('s3');
 
         // Dynamic bucket
-        $bucket = 'static.tuproyecto.com';
+        $bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
         if(!$s3->doesBucketExist($bucket)) {
           $s3->createBucket(['Bucket' => $bucket]);
         }
@@ -162,7 +162,7 @@ class Adjunto extends Model
     throw new \Exception('file is undefined');
   }
 
-  public static function buildAttachmentInstitution($institution, $type, $parametro, $meta, $modulo, $code_parametro) {		
+  public static function buildAttachmentInstitution($institution, $type, $parametro, $meta, $modulo, $code_parametro) {
 		$adjunto = [];
 		$object = new \stdClass();
 
@@ -181,7 +181,7 @@ class Adjunto extends Model
 					return array();
 				}
 			break;
-			case 'logoMail': 
+			case 'logoMail':
 				if (isset($institution->imagen_notificacion_mail)) {
 					$object->uuid = TuProyecto::encryptSrcParams([$institution->imagen_notificacion_mail]);
 					$object->direccion_adjunto = $institution->imagen_notificacion_mail;
@@ -225,7 +225,7 @@ class Adjunto extends Model
 			break;
 			case 'imageLogoHeader':
 				$parametrosInstitucion = ParametroInstitucion::where('codigo_institucion', '=', $institution->codigo_institucion)->where('codigo_parametro', '=', $parametro)->where('codigo_estado', '=', Estado::getState('active'))->first();
-				
+
 				if ($parametrosInstitucion instanceof ParametroInstitucion) {
 					$object->uuid = TuProyecto::encryptSrcParams([$parametrosInstitucion->valor_parametro]);
 					$object->direccion_adjunto = $parametrosInstitucion->valor_parametro;
@@ -260,7 +260,7 @@ class Adjunto extends Model
 					return array();
 				}
 			break;
-			case 'imageModule':				
+			case 'imageModule':
 				$parametroModuloInstitucion = ParametroModulo::where('codigo_institucion', '=', $institution->codigo_institucion)->where('codigo_modulo', '=', $modulo)->where('codigo_parametro', '=', $code_parametro)->where('codigo_estado', '=', Estado::getState('active'))->first();
 
 				if ($parametroModuloInstitucion instanceof ParametroModulo) {
@@ -278,6 +278,6 @@ class Adjunto extends Model
 				}
 
 			break;
-		}		
+		}
   }
 }

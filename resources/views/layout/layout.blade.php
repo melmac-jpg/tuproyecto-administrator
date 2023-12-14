@@ -43,7 +43,8 @@
 		        </footer>
 			</div>
 	    </div>
-
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue{{ $app->environment('production') ? '.min' : '' }}.js"></script>
 		<script>window.document.url = "{{ URL::to('/') }}";</script>
 		<script>window.document.platform = "{{ URL::to(session('institution')->url_institucion) }}";</script>
 		{{-- Libraries so: foundation, underscore, backbone, etc --}}
@@ -53,8 +54,9 @@
 		{{-- App --}}
 		<script src="{{ elixir('js/app.js') }}"></script>
 		{{-- Realtime --}}
-		 @if (Auth::check() && $app->environment('production')) 
+		 @if (Auth::check() && $app->environment('production'))
 			{{-- <script src="{{ elixir('js/realtime.js') }}"></script>  --}}
-		@endif 
+		@endif
+    @yield('scripts')
 	</body>
 </html>

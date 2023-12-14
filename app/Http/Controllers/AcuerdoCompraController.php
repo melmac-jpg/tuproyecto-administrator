@@ -94,7 +94,7 @@ class AcuerdoCompraController extends Controller
       if(!$purchasedAgreement instanceof AcuerdoCompra) {
           $message = 'El acuerdo de compra no es válido';
           Log::error(sprintf('%s:%s ID #%s', 'AcuerdoCompraController::show', $message, $purchaseAgreement->codigo_acuerdo_compra));
-          return response()->json(['success' => false, 'errors' => $message], 500);    
+          return response()->json(['success' => false, 'errors' => $message], 500);
       }
 			return response()->json(AcuerdoCompra::buildPurchaseAgreement($purchasedAgreement));
 		}
@@ -164,7 +164,7 @@ class AcuerdoCompraController extends Controller
 
             $s3 = AWS::createClient('s3');
 
-            $bucket = 'static.tuproyecto.com';
+            $bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
             $filename = sprintf('%s_%s.pdf', 'acta_ampliacion_acuerdo', $purchaseAgreement->codigo_acuerdo_compra);
             $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
@@ -232,7 +232,7 @@ class AcuerdoCompraController extends Controller
           $fecha_liquidacion = date('Y-m-d', $fecha_liquidacion);
           $purchaseAgreement->fecha_liquidacion_acuerdo = $fecha_liquidacion;
           $purchaseAgreement->codigo_estado = Estado::getState('inactive');
-          $purchaseId = TuProyecto::encryptSrcParams([$purchaseAgreement->codigo_compra]); 
+          $purchaseId = TuProyecto::encryptSrcParams([$purchaseAgreement->codigo_compra]);
           switch ($request->action_liquidate) {
             case 1:
               $devolutionResources = $purchase->valor_total_compra + $voucher->devolucion_voucher;
@@ -257,7 +257,7 @@ class AcuerdoCompraController extends Controller
 
               $s3 = AWS::createClient('s3');
 
-              $bucket = 'static.tuproyecto.com';
+              $bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
               $filename = sprintf('%s_%s.pdf', 'acta_liquidacion_bolsa_acuerdo', $purchaseAgreement->codigo_acuerdo_compra);
               $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
@@ -272,7 +272,7 @@ class AcuerdoCompraController extends Controller
               $data['_template'] = 'emails.program.liquidatereintegratenotification';
               $data['_subject'] = 'Liquidación de acuerdo de negociación en Aldea';
               $data['_to'] = $purchaseAgreement->correo_comprador;
-              
+
               $data['_url_action'] = sprintf("/%s/%s", 'marketplace/compras/evaluacion', $purchaseId);
               $data['comment'] = trans('program.mail.body.agreement.liquidate.bolsa.confirm', ['institution' => session('institution')->nombre_institucion,
                 'purchaser_rep_leg' => $purchaseAgreement->nombre_representante_legal_comprador.' '.$purchaseAgreement->apellido_representante_legal_comprador,
@@ -281,7 +281,7 @@ class AcuerdoCompraController extends Controller
                 'company_name' => $purchaseAgreement->comprador]);
               $data['_attach'] = [$result['ObjectURL'] => 'Acta liquidacion de acuerdo.pdf'];
               SendEmail::notification($data);
-  
+
               $data['_template'] = 'emails.program.liquidateseller';
               $data['_to'] = $purchaseAgreement->correo_vendedor;
               $data['_url_action'] = sprintf("/%s/%s", 'marketplace/ventas/evaluacion', $purchaseId);
@@ -308,7 +308,7 @@ class AcuerdoCompraController extends Controller
 
               $s3 = AWS::createClient('s3');
 
-              $bucket = 'static.tuproyecto.com';
+              $bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
               $filename = sprintf('%s_%s.pdf', 'acta_liquidacion_recurso_comprador_acuerdo', $purchaseAgreement->codigo_acuerdo_compra);
               $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);

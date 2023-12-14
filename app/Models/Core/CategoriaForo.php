@@ -72,6 +72,7 @@ class CategoriaForo extends Model
 				->orWhere('categoria_foro.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('categoria_foro_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
+    $query->where('categoria_foro.codigo_institucion', session('institution')->codigo_institucion);
 
 		// Filters
 		if(isset($filters['q']) && !empty($filters['q'])) {

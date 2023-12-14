@@ -4,7 +4,7 @@ namespace App\Models\Seguridad;
 
 use Input, Cache, Validator, Auth, DB, Log;
 
-use Zizaco\Entrust\EntrustRole;
+use Greatsami\Entrust\EntrustRole;
 
 use App\Traits\AppLogsActivity;
 

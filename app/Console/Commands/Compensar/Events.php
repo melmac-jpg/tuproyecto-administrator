@@ -9,6 +9,8 @@ use App\Models\Core\TipoEvento;
 use App\Models\Param\Institucion;
 use App\Models\Seguridad\Usuario;
 use Illuminate\Console\Command;
+use App\Exports\ReportsExport;
+use Illuminate\Support\Facades\Validator;
 use DB, Excel, Storage, SendEmail;
 
 class Events extends Command
@@ -18,7 +20,7 @@ class Events extends Command
      *
      * @var string
      */
-    protected $signature = 'compensar:events {user}';
+    protected $signature = 'compensar:events {user} {--startAt=} {--endAt=}';
 
     /**
      * The console command description.
@@ -51,6 +53,22 @@ class Events extends Command
       }
 
       $query = Evento::query();
+
+      $startAt = $this->option('startAt');
+      $endAt = $this->option('endAt');
+
+      $validator = Validator::make([
+        'startAt' => $startAt,
+        'endAt' => $endAt
+      ], [
+        'startAt' => 'required|date_format:Y-m-d',
+        'endAt' => 'required|required_with:startAt|date_format:Y-m-d|after_or_equal:startAt'
+      ]);
+
+      if (!$validator->fails()) {
+        $query->whereBetween('evento.fecha_evento', [$startAt, $endAt]);
+      }
+
       $query->select(
           'evento.codigo_evento', 'evento.fecha_fin_evento',
           'evento.nombre_evento', 'evento.fecha_evento', 'evento.lugar_evento', 'usuario.nombre_usuario',
@@ -74,7 +92,7 @@ class Events extends Command
       $query->where('evento_institucion.codigo_institucion', '=', Institucion::institution('compensar'));
       $query->where('tipo_evento_calendario.codigo_clase_tipo_evento', '=', ClaseTipoEvento::getClass('platform'));
       $query->groupBy(
-          'evento.nombre_evento',  'evento.fecha_evento', 'usuario.nombre_usuario', 
+          'evento.nombre_evento',  'evento.fecha_evento', 'usuario.nombre_usuario',
           'persona.primer_apellido_persona', 'persona.segundo_apellido_persona',
           'usuario.movil_usuario', 'usuario.correo_electronico',
           'usuario.identificacion_usuario', 'tipo_identificacion.nombre_tipo_identificacion',
@@ -87,65 +105,37 @@ class Events extends Command
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_evento', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('compensar'), $user->codigo_usuario, $filename);
 
-      $file = Excel::create($filename, function($excel) use ($dataQuery) {
-          $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
-              $sheet->setAllBorders('thin');
-              $array = array(
-                  'Código de evento',
-                  'Nombre Evento',
-                  'Fecha evento',
-                  'Fecha fin',
-                  'Lugar Evento',
-                  'Nombres',
-                  'Apellidos',
-                  'Celular',
-                  'Correo Electronico',
-                  'Numero de Documento',
-                  'Tipo de identificacion',
-                  'Ciudad',
-                  'Fecha entrega certificado',
-                  'Certificado entregado',
-                  'Código certificado',
-                  'Asistencias',
-                  'Facilitador'
-              );
+      $array = array(
+        'Código de evento',
+        'Nombre Evento',
+        'Fecha evento',
+        'Fecha fin',
+        'Lugar Evento',
+        'Nombres',
+        'Apellidos',
+        'Celular',
+        'Correo Electronico',
+        'Numero de Documento',
+        'Tipo de identificacion',
+        'Ciudad',
+        'Fecha entrega certificado',
+        'Certificado entregado',
+        'Código certificado',
+        'Asistencias',
+        'Facilitador'
+      );
 
-              $sheet->rows(array(
-                  $array,
-              ));
-                    
-              foreach ($dataQuery as $value) {
-                  $sheet->appendRow([
-                      $value->codigo_evento,
-                      $value->nombre_evento,
-                      $value->fecha_evento,
-                      $value->fecha_fin_evento,
-                      $value->lugar_evento,
-                      $value->nombre_usuario,
-                      $value->apellido_usuario,
-                      $value->movil_usuario,
-                      $value->correo_electronico,
-                      $value->identificacion_usuario,
-                      $value->nombre_tipo_identificacion,
-                      $value->nombre_ciudad,
-                      isset($value->fecha_certificado) ? $value->fecha_certificado : '',
-                      isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
-                      isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_certificado : '',
-                      isset($value->asistencia_usuario) && $value->asistencia_usuario != 0 ? $value->asistencia_usuario : 'Sin asistencia',
-                      isset($value->facilitator) ? $value->facilitator : '',
-                  ]);
-              }
-          });    
-      })->string('xlsx');
 
-      // Store file to s3
-      Storage::put($filepath, $file, 'public');
-      // File valid
-      if(!Storage::has($filepath)) {
-        throw new \Exception("Error recuperando xls reporte general eventos ($filepath).");
-      }
-      // Get url
-      $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+      $export = new ReportsExport([$array], [$dataQuery]);
+
+      // Genera el archivo Excel y guárdalo en storage/app/reports
+      $file = Excel::store($export, $filepath, 's3', null, [
+        'visibility' => 'public',
+    ]);
+
+
+    $fileUrl = Storage::disk('s3')->url($filepath);
+
       // Send mail
       $data = [];
       $data['_template'] = 'emails.report';
@@ -153,7 +143,7 @@ class Events extends Command
       $data['_to'] = $user->correo_electronico;
       $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
       $data['_inst'] = Institucion::institution('compensar');
-      $data['_url'] = $fileurl;
+      $data['_url'] = $fileUrl;
       SendEmail::notification($data);
     }
 }

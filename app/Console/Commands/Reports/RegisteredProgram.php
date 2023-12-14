@@ -19,6 +19,7 @@ use App\Models\Core\Convocatoria,
     App\Models\Core\PreguntaEncuesta;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
+use App\Exports\ReportsExport;
 use Log, Storage, Excel, DB, SendEmail;
 
 class RegisteredProgram extends Command
@@ -359,24 +360,24 @@ class RegisteredProgram extends Command
             $filename = sprintf('%s_%s_%s.xlsx', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
-            $file = Excel::create($filename, function($excel) use($header, $data) {
-                $excel->sheet('Aplicaciones', function($sheet) use($header, $data) {
-                    // Titles
-                    $sheet->appendRow($header);
-                    // Data
-                    $sheet->rows($data);
-                 });
-            })->string('xlsx');
+            $export = new ReportsExport([
+              $header], [$data]
+            );
+
+            // Genera el archivo Excel y guárdalo en storage/app/reports
+            $file = Excel::store($export,$filepath,'s3', null, [
+              'visibility' => 'public',
+          ]);
+
+            // Obtén la URL del archivo en S3
+            $fileUrl = Storage::disk('s3')->url($filepath);
             \Log::info("Creo excel \n");
 
-            // Store file to s3
-            Storage::put($filepath, $file, 'public');
-
-            // File valid
             if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xlsx reporte registros convocatoria File($filepath).");
-            }
-
+              throw new \Exception("Error recuperando xlsx reporte registros convocatoria File($filepath).");
+          }
+            \Log::info("Subio excel \n");
+            // File valid
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
             \Log::info("Cargo excel \n");

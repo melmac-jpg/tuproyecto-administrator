@@ -174,10 +174,10 @@ return [
         Aws\Laravel\AwsServiceProvider::class,
         Lord\Laroute\LarouteServiceProvider::class,
         Maatwebsite\Excel\ExcelServiceProvider::class,
-        Zizaco\Entrust\EntrustServiceProvider::class,
+        Greatsami\Entrust\EntrustServiceProvider::class,
         Yajra\Datatables\DatatablesServiceProvider::class,
         Intervention\Image\ImageServiceProvider::class,
-        Arturgrigio\GoogleCalendar\GoogleCalendarServiceProvider::class
+        Spatie\GoogleCalendar\GoogleCalendarServiceProvider::class
     ],
 
     /*
@@ -208,7 +208,7 @@ return [
         'File'      => Illuminate\Support\Facades\File::class,
         'Gate'      => Illuminate\Support\Facades\Gate::class,
         'Hash'      => Illuminate\Support\Facades\Hash::class,
-        'Input'     => Illuminate\Support\Facades\Input::class,
+        'Input'     => Illuminate\Support\Facades\Request::class,
         'Lang'      => Illuminate\Support\Facades\Lang::class,
         'Log'       => Illuminate\Support\Facades\Log::class,
         'Mail'      => Illuminate\Support\Facades\Mail::class,
@@ -229,10 +229,10 @@ return [
         'Excel'     => Maatwebsite\Excel\Facades\Excel::class,
         'Form'      => Collective\Html\FormFacade::class,
         'HTML'      => Collective\Html\HtmlFacade::class,
-        'Entrust'   => Zizaco\Entrust\EntrustFacade::class,
+        'Entrust'   => Greatsami\Entrust\EntrustFacade::class,
         'Datatables'=> Yajra\Datatables\Datatables::class,
         'AWS'       => Aws\Laravel\AwsFacade::class,
         'Image'     => Intervention\Image\Facades\Image::class,
-        'GoogleCalendar' => Arturgrigio\GoogleCalendar\GoogleCalendarFacade::class
+        'GoogleCalendar' => Spatie\GoogleCalendar\GoogleCalendarFacade::class
     ],
 ];

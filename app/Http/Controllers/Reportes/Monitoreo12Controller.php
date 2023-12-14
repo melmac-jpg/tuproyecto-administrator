@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
+use App\Exports\ReportsExport;
 
 use App\Models\Core\Estado, App\Models\Core\Ciudad, App\Models\Core\RegistroFaseUsuario, App\Models\Seguridad\Usuario;
 
@@ -45,7 +46,7 @@ class Monitoreo12Controller extends Controller
 		if(!$user instanceof Usuario) {
 			throw new \Exception("Error recuperando usuario en sesión.");
 		}
-			
+
 		// Data
 		$query = RegistroFaseUsuario::query();
 		$query->select('numero_registro_convocatoria', 'usuario.nombre_usuario', 'usuario.identificacion_usuario', DB::raw("(fecha_registro_convocatoria || ' ' || hora_registro_convocatoria) as fecha_registro_convocatoria"), 'puntaje_total_eval_emprendi', 'evaluador.nombre_usuario as nombre_evaluador', 'notificacion_cambio_registro_fase', 'nombre_categoria_proyecto', 'puntaje_total_encuesta as puntaje_reto1',
@@ -175,18 +176,19 @@ class Monitoreo12Controller extends Controller
 		$query->where('registro_fase_usuario.codigo_fase', 150);
 		$query->orderBy('fecha_registro_convocatoria','asc');
 		$query->orderBy('hora_registro_convocatoria','asc');
-		$data = $query->get();
+		$data = $query->get()->toArray();
 
 		// Cities
 		$cities = Ciudad::whereIn('codigo_ciudad', $query->pluck('ciudad_usuario')->all())->pluck('nombre_ciudad', 'codigo_ciudad')->toArray();
 
 		$filename = sprintf('%s_%s_%s', 'reporte_monitoreo_1_2', date('Y_m_d'), date('H_m_s'));
 
-		Excel::create($filename, function($excel) use($data, $cities) {
-			$excel->sheet('Monitoreo reto 1.2', function($sheet) use($data, $cities) {
-				$sheet->loadView('reports.program.innpulsa.monitoreo12.report', compact('data', 'cities'));
-			});
-		})->download('xlsx');
+    $headings = ['No.', 'Entidad', 'Nit', 'Cédula', 'Sector o Industria', 'Ciudad/Departamento', 'Puntaje Inicial', 'Criterio 1 Producto con Diferencial', 'Criterio 2 Proyección Comercial', 'Criterio 3 Validación Comercial', 'Criterio 4 Equipo de Trabajo', 'Puntaje Final', 'Aprobado Reto 2', 'Fecha de registro', 'Fecha de Notificación', 'Evaluador'];
+
+    $viewPath= "reports.program.innpulsa.monitoreo12.report";
+
+    return Excel::download(new ReportsExport($headings, $data, $cities, $viewPath), 'report.xlsx');
+
 	}
 
 	/**

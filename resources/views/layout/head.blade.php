@@ -7,8 +7,8 @@
 
 <title>Administración | {{ session('institution')->nombre_institucion }}</title>
 
-<link rel="shortcut icon" href="{{ session('metatags')->favicon ? session('metatags')->favicon : 'http://static.tuproyecto.com/images/institutions/favicon.ico.png' }}" />
-<link rel="icon" type="image/x-icon" href="{{ session('metatags')->favicon ? session('metatags')->favicon : 'http://static.tuproyecto.com/images/institutions/favicon.ico.png' }}">
+<link rel="shortcut icon" href="{{ session('metatags')->favicon ? session('metatags')->favicon : 'https://static.tuproyecto.com/images/institutions/favicon.ico.png' }}" />
+<link rel="icon" type="image/x-icon" href="{{ session('metatags')->favicon ? session('metatags')->favicon : 'https://static.tuproyecto.com/images/institutions/favicon.ico.png' }}">
 <meta name="description" content="{{ session('institution')->descripcion_institucion }}">
 
 

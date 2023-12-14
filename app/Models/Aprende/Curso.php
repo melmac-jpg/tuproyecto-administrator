@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use DB, Auth, Validator, AWS, TuProyecto, Datatables;
 
-use App\Models\Core\Estado,  
+use App\Models\Core\Estado,
 	App\Models\Core\Formulario,
 	App\Models\Core\PrivacidadContenido,
 	App\Models\Core\TipoAdjunto,
@@ -302,7 +302,7 @@ class Curso extends Model
 			$s3 = AWS::createClient('s3');
 
 			// Dynamic bucket
-			$bucket = 'static.tuproyecto.com';
+			$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 			if(!$s3->doesBucketExist($bucket)) {
 				$s3->createBucket(['Bucket' => $bucket]);
 			}
@@ -413,7 +413,7 @@ class Curso extends Model
 	}
 
 	//reporte de curso individual
-	public static function getCourseUsers(Institucion $institucion, int $codigo_curso) 
+	public static function getCourseUsers(Institucion $institucion, int $codigo_curso)
 	{
 		$query = Curso::query();
 		$query->select(

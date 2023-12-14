@@ -204,10 +204,11 @@
 										<li role="presentation"><a href="#tab_policies" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Políticas</a>
 										</li>
                     @if (isset($program))
+                      <li role="presentation">
+                        <a href="#tab_faq" role="tab" id="faq-tab" data-toggle="tab" aria-expanded="false">Preguntas frecuentes</a>
+                      </li>
                       <li role="presentation"><a href="#tab_upload_files" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Cargar Archivo</a>
                       </li>
-                    @endif
-                    @if (isset($program))
                       <li role="presentation"><a href="#tab_categories_and_stages" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Categorías y Etapas</a>
                       </li>
                     @endif
@@ -258,6 +259,62 @@
 												</div>
 											</div>
 										</div>
+                    @if (isset($program))
+                    <div role="tabpanel" class="tab-pane fade" id="tab_faq" aria-labelledby="home-tab">
+											<div class="row">
+												<div class="col-md-12 form-group">
+													<label>Preguntas frecuentes</label>
+                          <div id="faq-container">
+                            <div v-if="faq == null">
+                              <a href="javascript:void(0)" class="btn btn-success" @click="setFaq()">Registrar pregunta frecuente</a>
+                              <table class="table">
+                                <thead class="thead-light">
+                                  <tr>
+                                    <th scope="col">Pregunta</th>
+                                    <th scope="col">Acciones</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr v-for="faq in faqs">
+                                    <td>@{{ faq.texto_preguntas_frecuentes }}</td>
+                                    <td>
+                                      <a href="javascript:void(0)" @click="setFaq(faq)" class="btn btn-success">Editar</a>
+                                      <a href="javascript:void(0)" @click="changeStatus(faq)" class="btn" v-bind:class="faq.codigo_estado == 8 ? 'btn-danger' : 'btn-warning'">
+                                        @{{ faq.codigo_estado == 8 ? 'Deshabilitar' : 'Habilitar' }}
+                                      </a>
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+
+                            <div v-else>
+                              <div class="card">
+                                <div class="card-body">
+                                  <h3 class="card-title">@{{ faq.codigo_preguntas_frecuentes ? 'Editar' : 'Registrar' }} pregunta frecuente</h3>
+                                  <hr />
+                                  <a href="javascript:void(0)" @click="faq = null" class="btn btn-danger">Cancelar</a>
+                                  <div class="container">
+                                    <div class="form-group">
+                                      <label>Pregunta <span class="text-danger">*</span></label>
+                                      <input type="text" name="" v-model="faq.texto_preguntas_frecuentes" class="form-control" />
+                                    </div>
+                                    <div class="form-group">
+                                      <label>Respuesta <span class="text-danger">*</span></label>
+                                      <div id="editor"></div>
+                                    </div>
+                                    <div class="form-group">
+                                      <a href="javascript:void(0)" class="btn btn-primary" @click="saveFaq()" v-bind:disabled="!faq.texto_preguntas_frecuentes">Guardar</a>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+												</div>
+											</div>
+										</div>
+                    @endif
 										<div role="tabpanel" class="tab-pane fade" id="tab_upload_files" aria-labelledby="home-tab">
 											<div class="row">
 												<div class="col-md-12 form-group">
@@ -1161,6 +1218,7 @@
 			</table>
 		</div>
 	</script>
+
 	<script>
 		setTimeout(function(){
 			$('#description-program-editor').clone().appendTo("#CloneDiv");
@@ -1174,12 +1232,159 @@
 				cloneElement(element,element1)
 			}
 		}, 1000);
-	
+
 		function cloneElement(element,element1){
 			setTimeout(function(){
 				element1.appendChild(element.children[0]);
 			}, 200);
 		}
   </script>
-
 @stop
+
+@section('scripts')
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.1/sweetalert2.min.css" />
+  <style>
+    .ck-balloon-panel {
+      z-index: 9998!important;
+    }
+  </style>
+  <script src="https://cdn.ckeditor.com/ckeditor5/40.1.0/classic/ckeditor.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.1/sweetalert2.min.js"></script>
+  @isset($program)
+  <script>
+    new Vue({
+      el: "#faq-container",
+      data: {
+        program: '{{ $program->codigo_convocatoria }}',
+        faqs: [],
+        faq: null,
+        message: 'Hi!',
+        editor: null
+      },
+      methods: {
+        getFaqs: function () {
+          $.ajax({
+            method: "GET",
+            url: "{{ route('convocatoria.faqs.index', $program->codigo_convocatoria) }}",
+            success: (data, xhr, status) => {
+              this.faqs = data;
+            }
+          });
+        },
+
+        setFaq: function (faq = {}) {
+          if (this.editor) { this.editor.destroy(); }
+          this.faq = faq;
+          setTimeout(() => {
+            ClassicEditor
+              .create(document.querySelector('#editor'), {
+                toolbar: [ 'undo', 'redo', '|', 'bold', 'italic', '|', 'link', 'insertTable', '|', 'numberedList', 'bulletedList' ],
+                htmlSupport: {
+                  allow: [
+                    {
+                      name: /.*/,
+                      attributes: true,
+                      classes: true,
+                      styles: true
+                    }
+                  ]
+                },
+                htmlEmbed: {
+                  showPreviews: true
+                },
+                placeholder: '¡Escribe la respuesta aquí!'
+              })
+              .then((newEditor) => {
+                this.editor = newEditor;
+                this.editor.setData(this.faq.respuesta_preguntas_frecuentes || '');
+              })
+              .catch( error => {
+                console.error( error );
+              });
+          }, 100);
+        },
+
+        saveFaq: function () {
+          const question = this.faq.texto_preguntas_frecuentes;
+          const answer = this.editor.getData();
+
+          if (!question || question.trim() == '' || !answer || answer.trim() == '') {
+            Swal.fire('Campos obligatorios', 'Los campos "Pregunta" y "Respuesta" son obligatorios', 'warning');
+            return 0;
+          }
+
+          const urls = {
+            'save': '{{ route('convocatoria.faqs.store', $program->codigo_convocatoria) }}',
+            'update': '{{ route('convocatoria.faqs.update', [$program->codigo_convocatoria, '']) }}/',
+          }
+
+          const config = {
+            method: this.faq.codigo_preguntas_frecuentes ? 'PATCH': 'POST',
+            url: this.faq.codigo_preguntas_frecuentes ? urls.update + this.faq.codigo_preguntas_frecuentes : urls.save,
+            contentType: "application/json",
+            data: JSON.stringify({
+              texto_preguntas_frecuentes: question,
+              respuesta_preguntas_frecuentes: answer,
+            }),
+            success: (data, xhr) => {
+              Swal.close();
+              Swal.fire({
+                title: this.faq.codigo_preguntas_frecuentes ? 'Pregunta frecuente actualizada' : 'Pregunta frecuente creada',
+                icon: 'success'
+              });
+              $("#faqModal").modal('hide');
+              this.getFaqs();
+              this.faq = null;
+            },
+            error: () => {
+              Swal.fire('Ha ocurrido un error', 'Ha ocurrido un error mientras se realizaba la operación, por favor inténtelo de nuevo', 'danger');
+            }
+          }
+
+          Swal.fire({
+            title: 'Guardando',
+            text: 'Por favor espere...',
+            allowEscapeKey: false,
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            willOpen: () => Swal.showLoading()
+          });
+
+          $.ajax(config);
+        },
+
+        changeStatus: function (faq) {
+          Swal.fire({
+            title: 'Realizando cambios',
+            text: 'Por favor espere...',
+            allowEscapeKey: false,
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            willOpen: () => Swal.showLoading()
+          });
+
+          $.ajax({
+            method: 'DELETE',
+            url: '{{ route('convocatoria.faqs.status', [$program->codigo_convocatoria, '']) }}/' + faq.codigo_preguntas_frecuentes,
+            success: (data, xhr) => {
+              this.getFaqs();
+              Swal.fire('Cambios realizados', data.message, 'success');
+            }
+          })
+        }
+      },
+      mounted() {
+        this.getFaqs();
+      }
+    });
+  </script>
+  @endisset
+  <script>
+    $(function () {
+      $("[data-toggle='tab']").on('click', function () {
+        const id = $(this).attr('id');
+        $("#form-program > div.col-md-2.col-md-offset-5.col-sm-4.col-sm-offset-4.col-xs-12 > button").css('display', (id == 'faq-tab' ? 'none' : 'block'));
+      })
+    });
+  </script>
+@endsection

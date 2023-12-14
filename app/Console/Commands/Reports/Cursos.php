@@ -3,7 +3,8 @@
 namespace App\Console\Commands\Reports;
 
 use Illuminate\Console\Command;
-
+use App\Exports\ReportsCustomExport;
+use Illuminate\Support\Facades\Validator;
 use Log, Storage, Excel, DB, SendEmail;
 
 use App\Models\Seguridad\Usuario, App\Models\Aprende\Curso, App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Seguridad\Rol;
@@ -15,7 +16,7 @@ class Cursos extends Command
      *
      * @var string
      */
-    protected $signature = 'reports:cursos {user} {institution}';
+    protected $signature = 'reports:cursos {user} {institution} {--startAt=} {--endAt=}';
 
     /**
      * The console command description.
@@ -60,6 +61,21 @@ class Cursos extends Command
 
             // Prepare data
             $query = Curso::query();
+            $startAt = $this->option('startAt');
+            $endAt = $this->option('endAt');
+
+            $validator = Validator::make([
+              'startAt' => $startAt,
+              'endAt' => $endAt
+            ], [
+              'startAt' => 'required|date_format:Y-m-d',
+              'endAt' => 'required|required_with:startAt|date_format:Y-m-d|after_or_equal:startAt'
+            ]);
+
+            if (!$validator->fails()) {
+              $query->whereBetween('inscripcion_curso.fecha_inscripcion_curso', [$startAt, $endAt]);
+            }
+
             $query->select('curso.nombre_curso as nombre_curso', 'usuario.identificacion_usuario', 'usuario.correo_electronico as correo_electronico', 'usuario.movil_usuario as movil_usuario', 'usuario.telefono_usuario as telefono_usuario','inscripcion_curso.fecha_inscripcion_curso as fecha_inscripcion', 'inscripcion_curso.hora_inscripcion_curso as hora_inscripcion',
                 DB::raw('tipo_identificacion.nombre_tipo_identificacion as tipo_identificacion_usuario'),
                 DB::raw('initcap(usuario.nombre_usuario) as nombre_persona'),
@@ -132,72 +148,17 @@ class Cursos extends Command
             $filename = sprintf('%s_%s.xlsx', 'reporte_cursos', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institucion->codigo_institucion, $user->codigo_usuario, $filename);
 
-            $file = Excel::create($filename, function($excel) use($header, $data) {
-                // Set the title
-                $excel->setTitle('Reporte Cursos');
+            $export = new ReportsCustomExport([
+              $header], [$data]
+            );
 
-                // Set sheet alignement
-                $excel->getDefaultStyle()
-                        ->getAlignment()
-                        ->setVertical(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+            // Generar el archivo Excel y guardarlo en storage/app/reports
+            Excel::store($export, $filepath, 's3', null, [
+                'visibility' => 'public',
+            ]);
 
-                $excel->sheet('Reporte Cursos', function($sheet) use($header, $data) {
-
-                    // borders
-                    $sheet->setAllBorders('thin');
-
-                    // Font family
-                    $sheet->setFontFamily('Calibri');
-
-                    // Set auto size for sheet
-                    $sheet->setAutoSize(true);
-
-                     // Titles
-                    $sheet->appendRow($header);
-                    $lastHeaderColumm = $sheet->getHighestColumn();
-
-                    // Data
-                    $sheet->rows($data);
-
-                    // Add First Row with title
-                    $sheet->prependRow(1,['Cursos']);
-
-                    // Set Row Styles:
-                    $sheet->row(1, function($row) {
-                        $row->setBackground('#A9F5F2');
-                        $row->setAlignment('center');
-
-                        // Set font
-                        $row->setFont(array(
-                            'size'       => '14'
-                        ));
-                    });
-
-                    $sheet->cells('A2:'.$lastHeaderColumm.'2', function($cells) {
-                        $cells->setBackground('#A9F5F2');
-                        $cells->setAlignment('center');
-
-                        // Set font
-                        $cells->setFont(array(
-                            'size'       => '12'
-                        ));
-                    });
-
-                    $lastColumm = $sheet->getHighestColumn();
-                    $colummnRange = 'A1:'.$lastColumm.'1';
-                    $sheet->mergeCells($colummnRange);
-                });
-            })->string('xlsx');
-
-              Storage::put($filepath, $file, 'public');
-
-            // File valid
-            if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xlsx reporte cursos File($filepath).");
-            }
-
-            // Get url
-            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+            // Obtener la URL del archivo almacenado
+            $fileUrl = Storage::disk('s3')->url($filepath);
 
             // Send mail
             $data = [];
@@ -206,7 +167,7 @@ class Cursos extends Command
             $data['_to'] = $user->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institucion->codigo_institucion;
-            $data['_url'] = $fileurl;
+            $data['_url'] = $fileUrl;
             SendEmail::notification($data);
 
         }catch(\Exception $e) {

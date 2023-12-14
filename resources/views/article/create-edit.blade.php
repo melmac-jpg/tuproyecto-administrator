@@ -259,10 +259,6 @@
         element1.appendChild(element.children[0]);
       }, 200);
 
-	  document.getElementsByClassName('editor-content-preview x_panel').item(0).style.display = "none";
-
-	  var doc = document.getElementsByClassName('editor-content');
-	  	doc[0].childNodes[0].childNodes[0].childNodes[0].style.width = "740px"; //mismo ancho del contenedor en plataforma
     }
   </script>
 @stop

@@ -23,7 +23,7 @@ return [
     ],
 
     'credentials' => [
-        'key'    => 'AKIAIHA6MKLO5U7CECGA',
-        'secret' => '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',
+        'key'    => env('AWS_BUCKET_KEY','AKIAY4SNKXXZPEMCUJNS'),
+        'secret' => env('AWS_BUCKET_SECRET', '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'),
     ]
 ];

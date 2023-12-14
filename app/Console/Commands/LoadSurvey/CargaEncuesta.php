@@ -75,21 +75,21 @@ class CargaEncuesta
                                                 ->where('codigo_usuario', $user->codigo_usuario)
                                                 ->where('codigo_modulo', $resource->module)
                                                 ->where('id_recurso', $resource->resource)
-                                                ->where('codigo_estado', Estado::getState('active'))
+                                                ->orderByDesc('codigo_usuario_encuesta')
                                                 ->first();
 
                 if(!$userSurvey instanceof UsuarioEncuesta) {
                     $userSurvey = new UsuarioEncuesta;
-                    $userSurvey->codigo_encuesta = $survey->codigo_encuesta;
-                    $userSurvey->codigo_usuario = $user->codigo_usuario;
-                    $userSurvey->codigo_modulo = $resource->module;
-                    $userSurvey->id_recurso = $resource->resource;
-                    $userSurvey->codigo_estado = Estado::getState('active');
-                    $userSurvey->fecha_usuario_encuesta = date('Y-m-d');
-                    $userSurvey->hora_usuario_encuesta = date('H:i:s');
-                    $userSurvey->save();
                 }
 
+                $userSurvey->codigo_encuesta = $survey->codigo_encuesta;
+                $userSurvey->codigo_usuario = $user->codigo_usuario;
+                $userSurvey->codigo_modulo = $resource->module;
+                $userSurvey->id_recurso = $resource->resource;
+                $userSurvey->codigo_estado = Estado::getState('active');
+                $userSurvey->fecha_usuario_encuesta = date('Y-m-d');
+                $userSurvey->hora_usuario_encuesta = date('H:i:s');
+                $userSurvey->save();
                 if(!$userSurvey instanceof UsuarioEncuesta) {
                     throw new \Exception(sprintf('%s:%s', 'CargaEncuesta::store', "No es posible definir usuario encuesta"));
                 }
@@ -287,8 +287,8 @@ class CargaEncuesta
                                 foreach ($fields as $field) {
                                     //if( $data->has(sprintf("pregunta_%s_opcion_%s_campo_%s", $question->codigo_pregunta_encuesta, $choice->codigo_opcion_encuesta, $field->codigo_opcion_encuesta)) ) {
                                     //Log::info($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta]);
-                                        if(!empty($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta])) {
 
+                                        if($data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta] != null && $data->answers_form_convocatory[$question->codigo_pregunta_encuesta][$choice->codigo_opcion_encuesta][$field->codigo_opcion_encuesta] != '') {
                                         $answer = RespuestaEncuesta::where('codigo_usuario', $user->codigo_usuario)
                                                                         ->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
                                                                         ->where('codigo_opcion_encuesta', $choice->codigo_opcion_encuesta)
@@ -380,9 +380,7 @@ class CargaEncuesta
 
                 if( ($assignment_jury instanceof AsignacionJurado) && in_array($assignment_jury->codigo_estado, [Estado::getState('active'), Estado::getState('evaluated')]))
                 {
-                    DB::rollback();
-                    Log::critical("Este jurado ($data->email_evaluator) ya se encuentra asignado...");
-                    die;
+                    Log::info("Este jurado ($data->email_evaluator) ya se encuentra asignado, se procede a actualizar evaluacion");
                 }
 
                 if(!$assignment_jury instanceof AsignacionJurado)

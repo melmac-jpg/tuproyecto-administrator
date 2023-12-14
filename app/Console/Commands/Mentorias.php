@@ -6,6 +6,8 @@ use App\Models\Core\Asesoria;
 use App\Models\Param\Institucion;
 use App\Models\Seguridad\Usuario;
 use Illuminate\Console\Command;
+use App\Exports\ReportsExport;
+use Illuminate\Support\Facades\Validator;
 use Log, DB, Excel, Storage, SendEmail;
 
 class Mentorias extends Command
@@ -15,7 +17,7 @@ class Mentorias extends Command
      *
      * @var string
      */
-    protected $signature = 'admin:mentorias {user} {institution}';
+    protected $signature = 'admin:mentorias {user} {institution} {--startAt=} {--endAt=}';
 
     /**
      * The console command description.
@@ -56,6 +58,22 @@ class Mentorias extends Command
       }
 
       $query = Asesoria::query();
+
+      $startAt = $this->option('startAt');
+      $endAt = $this->option('endAt');
+
+      $validator = Validator::make([
+        'startAt' => $startAt,
+        'endAt' => $endAt
+      ], [
+        'startAt' => 'required|date_format:Y-m-d',
+        'endAt' => 'required|required_with:startAt|date_format:Y-m-d|after_or_equal:startAt'
+      ]);
+
+      if (!$validator->fails()) {
+        $query->whereBetween('asesoria.fecha_asesoria', [$startAt, $endAt]);
+      }
+
       $query->select(
           'asesoria.codigo_asesoria',
           'asesoria.fecha_asesoria',
@@ -89,13 +107,13 @@ class Mentorias extends Command
      // $query->limit(15);
       $dataQuery = $query->get();
 
-      
+
 
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_mentoria', date('YmdHms'));
       $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
-      
-      // \Log::info('codigo usuario: ' . $user->codigo_usuario);      
+
+      // \Log::info('codigo usuario: ' . $user->codigo_usuario);
 
       foreach ($dataQuery as $key => $value) {
         // \Log::info('codigo asesoria: ' . $value->codigo_asesoria);
@@ -125,69 +143,54 @@ class Mentorias extends Command
 
       }
 
+      $array = array(
+        'Fecha asignación mentor',
+        'Hora asignación mentor',
+        'Fecha de aceptación terminos mentor',
+        'Nombre proyecto',
+        'Mentor',
+        //'Fecha aceptación solicitud',
+        'Cédula mentor',
+        'Email mentor',
+        'Cédula emprendedor',
+        'Nombre emprendedor',
+        'Correo emprendedor',
+        'Estado proceso',
+        'Archivos adjuntos'
+      );
+      $dataToexcel = [];
+      foreach ($dataQuery as $value) {
 
-      $file = Excel::create($filename, function($excel) use ($dataQuery) {
-        $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
-          $sheet->setAllBorders('thin');
-          $array = array(
-            'Fecha asignación mentor',
-            'Hora asignación mentor',
-            'Fecha de aceptación terminos mentor',
-            'Nombre proyecto',
-            'Mentor',
-            //'Fecha aceptación solicitud',
-            'Cédula mentor',
-            'Email mentor',
-            'Cédula emprendedor',
-            'Nombre emprendedor',
-            'Correo emprendedor',
-            'Estado proceso',
-            'Archivos adjuntos'
-          );
+        $dataToexcel [] = [
+          $value->fecha_asesoria,
+          $value->hora_asesoria,
+          $value->fecha_aceptacion_terminos,
+          $value->nombre_entidad,
+          $value->nombre_mentor,
+          //$value->codigo_asesoria,
+          $value->identificacion_mentor,
+          $value->email_mentor,
+          $value->identificacion_mentorizado,
+          $value->nombre_mentorizado,
+          $value->correo_mentorizado,
+          $value->nombre_estado,
+          $value->attached
+        ];
+      }
 
-          $sheet->rows(array(
-            $array,
-          ));
+      $export = new ReportsExport([
+        $array], [$dataToexcel]
+      );
 
-          foreach ($dataQuery as $value) {
-
-            $sheet->appendRow([
-              $value->fecha_asesoria,
-              $value->hora_asesoria,
-              $value->fecha_aceptacion_terminos,
-              $value->nombre_entidad,
-              $value->nombre_mentor,
-              //$value->codigo_asesoria,
-              $value->identificacion_mentor,
-              $value->email_mentor,
-              $value->identificacion_mentorizado,
-              $value->nombre_mentorizado,
-              $value->correo_mentorizado,
-              $value->nombre_estado,
-              $value->attached
-            ]);
-          }
-
-          $abc = 'A';
-          for ($n=0; $n<26; $n++) {
-              $sheet->setWidth(array(
-                $abc++ => 20,
-              ));
-          }
-
-        });
-      })->string('xlsx');
+      // Genera el archivo Excel y guárdalo en storage/app/reports
+      $file = Excel::store($export,$filepath,'s3', null, [
+        'visibility' => 'public',
+    ]);
 
       \Log::info("Termino el excel \n");
 
-      // Store file to s3
-      Storage::put($filepath, $file, 'public');
       // File valid
-      if(!Storage::has($filepath)) {
-        throw new \Exception("Error recuperando xls reporte general de mentorias ($filepath).");
-      }
-      // Get url
-      $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+      $fileUrl = Storage::disk('s3')->url($filepath);
       // Send mail
       $data = [];
       $data['_template'] = 'emails.report';
@@ -195,7 +198,7 @@ class Mentorias extends Command
       $data['_to'] = $user->correo_electronico;
       $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
       $data['_inst'] = $institution->codigo_institucion;
-      $data['_url'] = $fileurl;
+      $data['_url'] = $fileUrl;
       SendEmail::notification($data);
       \Log::info("Termino el reporte \n");
     }

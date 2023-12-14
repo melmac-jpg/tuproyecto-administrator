@@ -16,8 +16,8 @@ class UserEventListener
             $user = $event->user;
 
             \Cookie::queue(\Cookie::forever('_inst_id', session('institution')->codigo_institucion));
-            \Cookie::queue(\Cookie::forever('_user_id', $user->codigo_usuario, null, null, null, null, false));
-            
+            \Cookie::queue(\Cookie::forever('_user_id', $user->codigo_usuario));
+
             // CheckUser on Broadcast
             event(new CheckUser($user));
 

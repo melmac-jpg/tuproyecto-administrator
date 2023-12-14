@@ -595,7 +595,7 @@ class FaseUsuarioController extends Controller
 
 										$s3 = AWS::createClient('s3');
 
-										$bucket = 'static.tuproyecto.com';
+										$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
 										$filename = sprintf('%s_%s.pdf', 'iNNpulsaEmpodera__2020', $registerPhase->codigo_registro_convocatoria);
 										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
@@ -647,7 +647,7 @@ class FaseUsuarioController extends Controller
 
 									$s3 = AWS::createClient('s3');
 
-									$bucket = 'static.tuproyecto.com';
+									$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
 									$filename = sprintf('%s_%s.pdf', 'iNNpulsaEmpodera__2020', $registerPhase->codigo_registro_convocatoria);
 									$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
@@ -898,7 +898,7 @@ class FaseUsuarioController extends Controller
 
 										$s3 = AWS::createClient('s3');
 
-										$bucket = 'static.tuproyecto.com';
+										$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
 										$filename = sprintf('%s_%s.pdf', 'carta_llaves', $registerPhase->codigo_registro_fase_usuario);
 										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
@@ -944,7 +944,7 @@ class FaseUsuarioController extends Controller
 
 										$s3 = AWS::createClient('s3');
 
-										$bucket = 'static.tuproyecto.com';
+										$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
 										$filename = sprintf('%s_%s.pdf', 'carta_llaves', $registerPhase->codigo_registro_fase_usuario);
 										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
@@ -1552,7 +1552,7 @@ class FaseUsuarioController extends Controller
 
 										$s3 = AWS::createClient('s3');
 
-										$bucket = 'static.tuproyecto.com';
+										$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
 										$filename = sprintf('%s_%s.pdf', 'iNNpulsaEmpodera__2020', $registerPhase->codigo_registro_convocatoria);
 										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
@@ -1610,7 +1610,7 @@ class FaseUsuarioController extends Controller
 
 										$s3 = AWS::createClient('s3');
 
-										$bucket = 'static.tuproyecto.com';
+										$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
 										$filename = sprintf('%s_%s.pdf', 'iNNpulsaEmpodera__2020', $registerPhase->codigo_registro_convocatoria);
 										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
@@ -1869,7 +1869,7 @@ class FaseUsuarioController extends Controller
 
 										$s3 = AWS::createClient('s3');
 
-										$bucket = 'static.tuproyecto.com';
+										$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
 										$filename = sprintf('%s_%s.pdf', 'carta_llaves', $registerPhase->codigo_registro_fase_usuario);
 										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
@@ -1916,7 +1916,7 @@ class FaseUsuarioController extends Controller
 
 										$s3 = AWS::createClient('s3');
 
-										$bucket = 'static.tuproyecto.com';
+										$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
 
 										$filename = sprintf('%s_%s.pdf', 'carta_llaves', $registerPhase->codigo_registro_fase_usuario);
 										$key = sprintf('%s/%s/%s', 'documents', 'innpulsa', $filename);
