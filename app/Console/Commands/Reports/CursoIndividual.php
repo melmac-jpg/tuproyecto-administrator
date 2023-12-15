@@ -3,13 +3,14 @@
 namespace App\Console\Commands\Reports;
 
 use Illuminate\Console\Command;
+use App\Exports\ReportsCustomExport;
 
 use Log, Storage, Excel, DB, SendEmail;
 
-use App\Models\Seguridad\Usuario, 
-    App\Models\Aprende\Curso, 
-    App\Models\Param\Institucion, 
-    App\Models\Core\Estado, 
+use App\Models\Seguridad\Usuario,
+    App\Models\Aprende\Curso,
+    App\Models\Param\Institucion,
+    App\Models\Core\Estado,
     App\Models\Seguridad\Rol,
     App\Models\Aprende\AdjuntoTema;
 
@@ -65,7 +66,7 @@ class CursoIndividual extends Command
 
             $curso = Curso::getCourseUsers($institucion, $this->argument('codigo_curso'));
 
-            $getSectionsOfCourse = Curso::select('curso.codigo_curso', 'tema_curso.nombre_tema_curso', 'tema_curso.codigo_tema_curso')          
+            $getSectionsOfCourse = Curso::select('curso.codigo_curso', 'tema_curso.nombre_tema_curso', 'tema_curso.codigo_tema_curso')
                                     ->join('aprende.tema_curso as tema_curso',
                                         'tema_curso.codigo_curso','=','curso.codigo_curso')
                                     ->join('aprende.adjunto_tema',
@@ -117,10 +118,10 @@ class CursoIndividual extends Command
                 $record[] = $register->nombre_ciudad;
                 $record[] = $register->fecha_inscripcion;
                 $record[] = $register->hora_inscripcion;
- 
+
                 if ($getSectionsOfCourse->count() > 0) {
                     foreach ($getSectionsOfCourse as $key => $value) {
-                        
+
                         $porcentaje_avance = $this->getPercentageTemaOfCourse($value->codigo_tema_curso, $register->codigo_usuario);
                         $record[] =  $porcentaje_avance . "% completado";
                     }
@@ -136,72 +137,17 @@ class CursoIndividual extends Command
             $filename = sprintf('%s_%s_%s_%s.xlsx', 'Curso', $curso[0]->nombre_curso, $curso[0]->codigo_curso, date('Ymd'));
             $filepath = sprintf('reports/%s/%s/%s', $institucion->codigo_institucion, $user->codigo_usuario, $filename);
 
-            $file = Excel::create($filename, function($excel) use($header, $data) {
-                // Set the title
-                $excel->setTitle('Reporte de Curso');
+            $export = new ReportsCustomExport([
+              $header], [$data]
+            );
 
-                // Set sheet alignement
-                $excel->getDefaultStyle()
-                        ->getAlignment()
-                        ->setVertical(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+            // Generar el archivo Excel y guardarlo en storage/app/reports
+            Excel::store($export, $filepath, 's3', null, [
+                'visibility' => 'public',
+            ]);
 
-                $excel->sheet('Reporte de Curso', function($sheet) use($header, $data) {
-
-                    // borders
-                    $sheet->setAllBorders('thin');
-
-                    // Font family
-                    $sheet->setFontFamily('Calibri');
-
-                    // Set auto size for sheet
-                    $sheet->setAutoSize(true);
-
-                     // Titles
-                    $sheet->appendRow($header);
-                    $lastHeaderColumm = $sheet->getHighestColumn();
-
-                    // Data
-                    $sheet->rows($data);
-
-                    // Add First Row with title
-                    $sheet->prependRow(1,['Curso']);
-
-                    // Set Row Styles:
-                    $sheet->row(1, function($row) {
-                        $row->setBackground('#A9F5F2');
-                        $row->setAlignment('center');
-
-                        // Set font
-                        $row->setFont(array(
-                            'size'       => '14'
-                        ));
-                    });
-
-                    $sheet->cells('A2:'.$lastHeaderColumm.'2', function($cells) {
-                        $cells->setBackground('#A9F5F2');
-                        $cells->setAlignment('center');
-
-                        // Set font
-                        $cells->setFont(array(
-                            'size'       => '12'
-                        ));
-                    });
-
-                    $lastColumm = $sheet->getHighestColumn();
-                    $colummnRange = 'A1:'.$lastColumm.'1';
-                    $sheet->mergeCells($colummnRange);
-                });
-            })->string('xlsx');
-
-              Storage::put($filepath, $file, 'public');
-
-            // File valid
-            if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xlsx reporte curso File($filepath).");
-            }
-
-            // Get url
-            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+            // Obtener la URL del archivo almacenado
+            $fileUrl = Storage::disk('s3')->url($filepath);
 
             // Send mail
             $data = [];
@@ -210,7 +156,7 @@ class CursoIndividual extends Command
             $data['_to'] = $user->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institucion->codigo_institucion;
-            $data['_url'] = $fileurl;
+            $data['_url'] = $fileUrl;
             SendEmail::notification($data);
 
         }catch(\Exception $e) {
@@ -225,10 +171,10 @@ class CursoIndividual extends Command
 
         $getPercentageTemaOfCourse = DB::select(
             "SELECT ((count(estado_adjunto_usuario.codigo_estado_adjunto) * 100) / count(adjunto_tema.codigo_adjunto)) as porcentaje
-            FROM aprende.adjunto_tema 
-            LEFT JOIN aprende.estado_adjunto_usuario 
-                on adjunto_tema.codigo_tema_curso = estado_adjunto_usuario.codigo_tema_curso 
-                and adjunto_tema.codigo_adjunto = estado_adjunto_usuario.codigo_adjunto 
+            FROM aprende.adjunto_tema
+            LEFT JOIN aprende.estado_adjunto_usuario
+                on adjunto_tema.codigo_tema_curso = estado_adjunto_usuario.codigo_tema_curso
+                and adjunto_tema.codigo_adjunto = estado_adjunto_usuario.codigo_adjunto
                 and estado_adjunto_usuario.codigo_usuario =$register
                 and estado_adjunto_usuario.codigo_estado = " . Estado::getState('active') . "
             WHERE adjunto_tema.codigo_tema_curso=$codigo_tema_curso"
@@ -242,8 +188,8 @@ class CursoIndividual extends Command
             })
             ->where('estado_adjunto_usuario.codigo_tema_curso', '=', $codigo_tema_curso)
             ->get();*/
- 
+
         return $getPercentageTemaOfCourse[0]->porcentaje;
-    }           
-    
+    }
+
 }

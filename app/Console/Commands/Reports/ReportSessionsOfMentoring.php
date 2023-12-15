@@ -10,6 +10,7 @@ use App\Models\Core\Estado,
     App\Models\Core\Asesoria,
     App\Models\Seguridad\Usuario,
     App\Models\Param\Institucion;
+    use App\Exports\ReportsExport;
 use Log, Storage, Excel, DB, SendEmail;
 
 class ReportSessionsOfMentoring extends Command
@@ -47,7 +48,7 @@ class ReportSessionsOfMentoring extends Command
     {
         try {
             $header = $data = $matriz = [];
-            
+
             $codigo_asesoria = $this->argument('codigo_asesoria');
 
             if(!isset($codigo_asesoria)) {
@@ -89,13 +90,13 @@ class ReportSessionsOfMentoring extends Command
             //tema principal
             $query->leftjoin('core.tema_principal_evento', 'tema_principal_evento.codigo_tema_principal_evento',
                 '=', 'evento.codigo_tema_principal_evento');
-            
+
             $query->where('mentoria.codigo_asesoria', $codigo_asesoria);
             $mentorings = $query->get();
 
             $mentor = Asesoria::find($codigo_asesoria);
 
-            $attached_advisory;
+            // $attached_advisory;
             if ( $mentor instanceof Asesoria){
                 $attached = $mentor->attachedAdvice()->get();
 
@@ -152,7 +153,7 @@ class ReportSessionsOfMentoring extends Command
                     }
 
                     $text_hours = $hours[0] > 1 ? 'horas' : 'hora';
-                    
+
                     $mentoring->duration_mentoring = "$hours[0] $text_hours y $hours[1] minutos";
                 } else {
                     $mentoring->duration_mentoring = '---';
@@ -168,11 +169,11 @@ class ReportSessionsOfMentoring extends Command
                 if (count($acuerdos) > 0) {
                     $acuerdos_plan_accion = [];
                     foreach ($acuerdos as $value) {
-                        $acuerdos_plan_accion[] = $value->descripcion_tarea_mentoria; 
+                        $acuerdos_plan_accion[] = $value->descripcion_tarea_mentoria;
                     }
                     $acuerdos_plan_accion1 = "- " . implode("\n- ", $acuerdos_plan_accion);
                     $mentoring->acuerdos_plan_accion = $acuerdos_plan_accion1;
-                    
+
                 }else {
                     $mentoring->acuerdos_plan_accion = '---';
                 }
@@ -180,7 +181,7 @@ class ReportSessionsOfMentoring extends Command
                 if (count($infoEmpren) > 0) {
                     $informacion_emprendimiento = [];
                     foreach ($infoEmpren as $value) {
-                        $informacion_emprendimiento[] = $value->informacion_emprendimiento; 
+                        $informacion_emprendimiento[] = $value->informacion_emprendimiento;
                     }
                     $informacion_emprendimiento1 = "- " . implode("\n- ", $informacion_emprendimiento);
                     $mentoring->informacion_emprendimiento = $informacion_emprendimiento1;
@@ -189,7 +190,7 @@ class ReportSessionsOfMentoring extends Command
                     $mentoring->informacion_emprendimiento = '---';
                 }
 
-                
+
                 unset($record);
                 $record[] = $mentoring->codigo_sesion;
                 $record[] = $mentoring->nombre_evento;
@@ -215,36 +216,40 @@ class ReportSessionsOfMentoring extends Command
             $filename = sprintf('%s_%s_%s.xlsx', 'Reporte de sesiones de mentoria', $codigo_asesoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
-            $file = Excel::create($filename, function($excel) use($header, $data, $attached_advisory) {
-                $excel->sheet('Aplicaciones', function($sheet) use($header, $data, $attached_advisory) {
-                    // Titles
-                    $sheet->appendRow($header);
-                    // Data
-                    $sheet->rows($data);
+            // $file = Excel::create($filename, function($excel) use($header, $data, $attached_advisory) {
+            //     $excel->sheet('Aplicaciones', function($sheet) use($header, $data, $attached_advisory) {
+            //         // Titles
+            //         $sheet->appendRow($header);
+            //         // Data
+            //         $sheet->rows($data);
 
-                   $sheet->cell('M2', function($cell) use ($attached_advisory) {
-                    // manipulate the cell
-                        $cell->setValue($attached_advisory);
-                    });
+            //        $sheet->cell('M2', function($cell) use ($attached_advisory) {
+            //         // manipulate the cell
+            //             $cell->setValue($attached_advisory);
+            //         });
 
-                    // Titles
-                   // $sheet->row('COLUMNA ADD');
+            //         // Titles
+            //        // $sheet->row('COLUMNA ADD');
 
-                 });
-            })->string('xlsx');
+            //      });
+            // })->string('xlsx');
+
+            $export = new ReportsExport([
+              $header], [$data]
+            );
+
+            // Genera el archivo Excel y guárdalo en storage/app/reports
+            $file = Excel::store($export,$filepath,'s3', null, [
+              'visibility' => 'public',
+          ]);
+
+          $fileUrl = Storage::disk('s3')->url($filepath);
+
             \Log::info("Creo excel \n");
 
             // Store file to s3
-            Storage::put($filepath, $file, 'public');
+            // Storage::put($filepath, $file, 'public');
 
-            // File valid
-            if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xlsx reporte registros sesiones mentoria File($filepath).");
-            }
-
-            // Get url
-            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-            \Log::info("Cargo excel \n");
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';
@@ -252,7 +257,7 @@ class ReportSessionsOfMentoring extends Command
             $data['_to'] = $user->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institution->codigo_institucion;
-            $data['_url'] = $fileurl;
+            $data['_url'] = $fileUrl;
             SendEmail::notification($data);
 
             \Log::info("Envio correo \n");

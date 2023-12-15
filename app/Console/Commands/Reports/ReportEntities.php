@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Reports;
 
+use App\Exports\ReportsExport;
 use Illuminate\Console\Command;
 use App\Models\Core\Estado,
     App\Models\Seguridad\Usuario,
@@ -45,7 +46,7 @@ class ReportEntities extends Command
     {
         try {
             $header = $data = $matriz = [];
-            
+
             // Valid arguments
             $user = Usuario::find($this->argument('user'));
             if(!$user instanceof Usuario) {
@@ -86,9 +87,9 @@ class ReportEntities extends Command
                 'ciudad.nombre_ciudad',
                 'sector_interes.nombre_sector_interes',
                 DB::raw("initcap(CASE WHEN usuario.tipo_usuario = ".Usuario::typeUser('person').
-                    " THEN ( (COALESCE(usuario.nombre_usuario, '') || ' ' 
-                    || COALESCE(persona.primer_apellido_persona, '') || ' ' 
-                    || COALESCE(persona.segundo_apellido_persona, '')) ) 
+                    " THEN ( (COALESCE(usuario.nombre_usuario, '') || ' '
+                    || COALESCE(persona.primer_apellido_persona, '') || ' '
+                    || COALESCE(persona.segundo_apellido_persona, '')) )
                     ELSE usuario.nombre_usuario END) AS nombre_usuario"),
                 'founder.codigo_usuario as codigo_founder',
                 'founder.nickname_usuario as nickname_founder',
@@ -98,9 +99,9 @@ class ReportEntities extends Command
                 DB::raw("trim(initcap(ciudadf.nombre_ciudad)) as ciudad_founder"),
                 DB::raw("COALESCE(initcap(ciudadf.distrito_ciudad), '') as distrito_ciudad_founder"),
                 'paisf.nombre_pais as pais_founder',
-                DB::raw("initcap(CASE WHEN founder.tipo_usuario = ".Usuario::typeUser('person')." 
-                    THEN (trim(founder.nombre_usuario) || ' ' || trim(personaf.primer_apellido_persona) 
-                    || ' ' || trim(personaf.segundo_apellido_persona)) ELSE founder.nombre_usuario END) 
+                DB::raw("initcap(CASE WHEN founder.tipo_usuario = ".Usuario::typeUser('person')."
+                    THEN (trim(founder.nombre_usuario) || ' ' || trim(personaf.primer_apellido_persona)
+                    || ' ' || trim(personaf.segundo_apellido_persona)) ELSE founder.nombre_usuario END)
                     as nombre_founder")
             );
 
@@ -208,62 +209,16 @@ class ReportEntities extends Command
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
             $inst_color = $institution->color();
 
-            $file = Excel::create($filename, function($excel) use($header, $data, $inst_color) {
-                $excel->sheet('Aplicaciones', function($sheet) use($header, $data, $inst_color) {
+            $export = new ReportsExport([$header], [$data]);
 
-                    // Titles
-                    $sheet->appendRow($header);
-                    // Data
-                    $sheet->rows($data);
+            // Genera el archivo Excel
+            $file = Excel::store($export, $filepath, 's3', null, [
+              'visibility' => 'public',
+            ]);
 
-                    //ADD COLOR TO FIRST ROW
-                    $sheet->cells('A1:W1', function($cells) use ($inst_color) {
-						$cells->setBackground($inst_color);
-						$cells->setAlignment('center');
-					});
-
-                    //add border
-                    //$sheet->setAllBorders('thin');
-
-                    //set width columns
-					$sheet->setWidth('A', 50);
-					$sheet->setWidth('B', 50);
-					$sheet->setWidth('C', 50);
-					$sheet->setWidth('D', 20);
-					$sheet->setWidth('E', 25);
-					$sheet->setWidth('F', 50);
-					$sheet->setWidth('G', 20);
-					$sheet->setWidth('H', 20);
-					$sheet->setWidth('I', 20);
-					$sheet->setWidth('J', 20);
-					$sheet->setWidth('K', 20);
-					$sheet->setWidth('L', 50);
-					$sheet->setWidth('M', 50);
-					$sheet->setWidth('N', 50);
-					$sheet->setWidth('O', 20);
-					$sheet->setWidth('P', 50);
-					$sheet->setWidth('Q', 50);
-					$sheet->setWidth('R', 50);
-					$sheet->setWidth('S', 50);
-					$sheet->setWidth('T', 50);
-					$sheet->setWidth('U', 50);
-					$sheet->setWidth('V', 50);
-					$sheet->setWidth('W', 20);
-
-                 });
-            })->string('xlsx');
+            $fileUrl = Storage::disk('s3')->url($filepath);
             \Log::info("Creo excel \n");
 
-            // Store file to s3
-            Storage::put($filepath, $file, 'public');
-
-            // File valid
-            if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xlsx reporte de entidades($filepath).");
-            }
-
-            // Get url
-            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
             \Log::info("Cargo excel \n");
             // Send mail
             $data = [];
@@ -272,7 +227,7 @@ class ReportEntities extends Command
             $data['_to'] = $user->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institution->codigo_institucion;
-            $data['_url'] = $fileurl;
+            $data['_url'] = $fileUrl;
             SendEmail::notification($data);
 
             \Log::info("Envio correo \n");

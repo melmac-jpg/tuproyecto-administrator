@@ -9,6 +9,7 @@ use App\Models\Param\DiscusionInstitucion;
 use App\Models\Seguridad\Modulo;
 use App\RegistroSesion;
 use Illuminate\Http\Request;
+use App\Exports\ReportsDownloadExport;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
@@ -405,15 +406,6 @@ class CompraController extends Controller
 			])
 		->log('activitylog.reports');
 
-		Excel::create($filename, function($excel) use($header, $data)
-		{
-			$excel->sheet('Transacciones', function($sheet) use($header, $data)
-			{
-				// Titles
-				$sheet->appendRow($header);
-				// Data
-				$sheet->rows($data);
-			});
-		})->export('xlsx');
+		return (new ReportsDownloadExport([$header], [$data]))->download('Transacciones.xlsx');
 	}
 }

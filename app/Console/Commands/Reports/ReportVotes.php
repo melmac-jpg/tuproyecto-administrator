@@ -5,6 +5,7 @@ namespace App\Console\Commands\Reports;
 use Illuminate\Console\Command;
 
 use App\Models\Param\Institucion, App\Models\Seguridad\Usuario, App\Models\Core\Convocatoria, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
+use App\Exports\ReportsExport;
 
 use Log, Storage, Excel, DB, SendEmail;
 
@@ -78,7 +79,7 @@ class ReportVotes extends Command
             // Leader
             $query->leftjoin('seguridad.usuario as leader', 'entidad.seg_codigo_usuario', '=', 'leader.codigo_usuario');
             $query->leftjoin('core.persona as pleader', 'leader.codigo_usuario', '=', 'pleader.codigo_usuario');
-            
+
             // Location
 			$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
             $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
@@ -88,7 +89,7 @@ class ReportVotes extends Command
 			$query->orderby('contador_like', 'desc');
 			$query->orderby('numero_registro_convocatoria', 'asc');
         	$data = $query->get();
-            
+
         	$header = [];
 			$header[] = 'Registro convocatoria';
 			$header[] = 'Proyecto';
@@ -119,27 +120,14 @@ class ReportVotes extends Command
             $filename = sprintf('%s_%s_%s.xlsx', 'votos', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
-            $file = Excel::create("votos", function($excel) use($header, $datos)
-			{
-				$excel->sheet('Votos', function($sheet) use($header, $datos)
-				{
-					// Titles
-					$sheet->appendRow($header);
-					// Data
-					$sheet->rows($datos);
-				});
-            })->string('xlsx');
-            
-            // Store file to s3
-            Storage::put($filepath, $file, 'public');
+            $export = new ReportsExport([$header], [$datos]);
 
-            // File valid
-            if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xls reporte registros convocatoria File($filepath).");
-            }
+            // Genera el archivo Excel
+            $file = Excel::store($export, $filepath, 's3', null, [
+              'visibility' => 'public',
+            ]);
 
-            // Get url
-            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+            $fileUrl = Storage::disk('s3')->url($filepath);
 
             // Send mail
             $data = [];
@@ -148,7 +136,7 @@ class ReportVotes extends Command
             $data['_to'] = $user->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institution->codigo_institucion;
-            $data['_url'] = $fileurl;
+            $data['_url'] = $fileUrl;
             SendEmail::notification($data);
 
         }catch(\Exception $e) {

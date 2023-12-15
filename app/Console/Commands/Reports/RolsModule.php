@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Reports;
 
 use Illuminate\Console\Command;
+use App\Exports\ReportsExport;
 
 use Log, Storage, Excel, DB, SendEmail;
 
@@ -63,7 +64,7 @@ class RolsModule extends Command
 
             $query = Usuario::query();
             $query->select(
-                'usuario.codigo_usuario', 
+                'usuario.codigo_usuario',
                 DB::raw('lower(usuario.correo_electronico) as correo_electronico'),
                 //'telefono_usuario',
                 'movil_usuario',
@@ -72,14 +73,14 @@ class RolsModule extends Command
                 'aceptacion_terminos.fecha_aceptacion_terminos',
                 'tipo_identificacion.nombre_tipo_identificacion',
                 'usuario_institucion.promedio_evaluacion_mentor',
-                'rol.title as rol', 
-                DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || 
-                        COALESCE(persona.primer_apellido_persona, '') || ' ' || 
+                'rol.title as rol',
+                DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' ||
+                        COALESCE(persona.primer_apellido_persona, '') || ' ' ||
                         COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
                 DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
-                          JOIN param.version_terminos 
+                          JOIN param.version_terminos
                           ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
-                          JOIN param.terminos_condiciones 
+                          JOIN param.terminos_condiciones
                           ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
                           WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('privacy')."'
                           AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
@@ -118,8 +119,8 @@ class RolsModule extends Command
                 $join->on('rol_usuario.role_id', '=', 'rol.id')
                      ->where('rol.id', '<>', Rol::getRol('superadmin'));
             });
- 
- 
+
+
             if( isset($this->argument('filters')['title']) && !empty($this->argument('filters')['title']) ) {
                 $query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) like '%".trim($this->argument('filters')['title'])."%'");
             }
@@ -130,9 +131,9 @@ class RolsModule extends Command
             $query->orderBy('usuario.nombre_usuario', 'asc');
 
 
-            
+
             $usuarios = $query->get();
-  
+
 
             // Prepare header
             $header = [];
@@ -150,7 +151,7 @@ class RolsModule extends Command
             foreach ($usuarios as $usuario)
             {
                 //$usuario->historico_log_rol =  'vacio';
-                
+
                 $historico_log_rol = $this->getLogRol($usuario->codigo_usuario);
 
                 unset($record);
@@ -172,25 +173,14 @@ class RolsModule extends Command
             $filename = sprintf('%s_%s.xlsx', 'reporte_roles_', date('YmdHm'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
-            $file = Excel::create($filename, function($excel) use($header, $data) {
-                $excel->sheet('Exportar Usuarios', function($sheet) use($header, $data) {
-                    // Titles
-                    $sheet->appendRow($header);
-                    // Data
-                    $sheet->rows($data);
-                });
-            })->string('xlsx');
+            $export = new ReportsExport([$header], [$data]);
 
-            // Store file to s3
-            Storage::put($filepath, $file, 'public');
+            // Genera el archivo Excel
+            $file = Excel::store($export, $filepath, 's3', null, [
+              'visibility' => 'public',
+            ]);
 
-            // File valid
-            if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xlsx exportar reporte_roles_ File($filepath).");
-            }
-
-            // Get url
-            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+            $fileUrl = Storage::disk('s3')->url($filepath);
 
             // Send mail
             $data = [];
@@ -199,7 +189,7 @@ class RolsModule extends Command
             $data['_to'] = $user->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institution->codigo_institucion;
-            $data['_url'] = $fileurl;
+            $data['_url'] = $fileUrl;
             SendEmail::notification($data);
 
         }catch(\Exception $e) {

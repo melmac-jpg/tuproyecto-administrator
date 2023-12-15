@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Reports;
 
 use Illuminate\Console\Command;
+use App\Exports\ReportsExport;
 
 use Log, Storage, Excel, DB, SendEmail;
 
@@ -198,25 +199,14 @@ class UsersModule extends Command
             $filename = sprintf('%s_%s.xlsx', 'usuarios', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
-            $file = Excel::create($filename, function($excel) use($header, $data) {
-                $excel->sheet('Exportar Usuarios', function($sheet) use($header, $data) {
-                    // Titles
-                    $sheet->appendRow($header);
-                    // Data
-                    $sheet->rows($data);
-                });
-            })->string('xlsx');
+            $export = new ReportsExport([$header], [$data]);
 
-            // Store file to s3
-            Storage::put($filepath, $file, 'public');
+            // Genera el archivo Excel
+            $file = Excel::store($export, $filepath, 's3', null, [
+              'visibility' => 'public',
+            ]);
 
-            // File valid
-            if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xlsx exportar usuarios File($filepath).");
-            }
-
-            // Get url
-            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+            $fileUrl = Storage::disk('s3')->url($filepath);
 
             // Send mail
             $data = [];
@@ -225,7 +215,7 @@ class UsersModule extends Command
             $data['_to'] = $user->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institution->codigo_institucion;
-            $data['_url'] = $fileurl;
+            $data['_url'] = $fileUrl;
             SendEmail::notification($data);
 
         }catch(\Exception $e) {

@@ -12,6 +12,7 @@ use App\Models\Core\Producto;
 use App\Models\Core\RespuestaEvalCompra;
 use App\Models\Param\Institucion;
 use Illuminate\Http\Request;
+use App\Exports\ReportsDownloadExport;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
@@ -254,16 +255,7 @@ class EvaluacionEmprendimientoController extends Controller
 				])
 			->log('activitylog.reports');
 
-			Excel::create($filename, function($excel) use($header, $data)
-			{
-				$excel->sheet('Asignaciones', function($sheet) use($header, $data)
-				{
-					// Titles
-					$sheet->appendRow($header);
-					// Data
-					$sheet->rows($data);
-				});
-			})->export('xlsx');
+      return (new ReportsDownloadExport([$header], [$data]))->download('Asignaciones.xlsx');
 		}
 		abort(500);
 	}
