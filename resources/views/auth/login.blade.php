@@ -38,8 +38,8 @@
                             <div class="separator">
                                 <div class="clearfix"></div>
                                 <div>
-                                    <img src="{{ $institution->logo_institucion }}" alt="{{ $institution->nombre_institucion }}" style="max-width: 100%;height: auto;"><br>
-                                    <p>©2016 Todos los derechos reservados <a href="http://tuproyecto.com" title="TuProyecto.com" target="_blank">TuProyecto</a></p>
+                                    <img src="{{ $institution->logo_institucion }}" alt="{{ $institution->nombre_institucion }}" style="width: 100px;height: auto;"><br>
+                                    <p>©2016 Todos los derechos reservados <a href="https://tuproyecto.com" title="TuProyecto.com" target="_blank">TuProyecto</a></p>
                                 </div>
                             </div>
                         </form>

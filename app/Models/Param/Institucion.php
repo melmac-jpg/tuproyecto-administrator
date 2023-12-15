@@ -54,6 +54,7 @@ class Institucion extends Model
 			case 'siinova': return 62;
 			case 'betsalem': return 77;
 			case 'metamorfosis': return 70;
+      case 'prana': return 80;
 			case 'copo': return 68;
 			default: return 'Not institution identified';
 		endswitch;
@@ -92,6 +93,7 @@ class Institucion extends Model
       case 77: return 'betsalem';
       case 70: return 'metamorfosis';
 			case 68: return 'copo';
+      case 80: return 'prana';
 			default: return 'not_institution';
 		endswitch;
     }
@@ -158,6 +160,8 @@ class Institucion extends Model
 			$institution = self::institution('betsalem');
 		}elseif (strpos(Request::getHost(), 'metamorfosis') !== false) {
 			$institution = self::institution('metamorfosis');
+		}elseif (strpos(Request::getHost(), 'prana') !== false) {
+			$institution = self::institution('prana');
 		}elseif (strpos(Request::getHost(), 'copo') !== false) {
 			$institution = self::institution('copo');
     }
