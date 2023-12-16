@@ -167,6 +167,7 @@ class RolsModule extends Command
                 //$record[] = $usuario->telefono_usuario;
                 //$record[] = $usuario->movil_usuario;
                 $data[] = $record;
+                sleep(10);
             }
 
             // Prepare file
