@@ -7,6 +7,7 @@ namespace App\Console\Commands\Innpulsa;
 use App\Models\Core\Ciudad;
 use App\Models\Core\UsuarioEvento;
 use Illuminate\Console\Command;
+use App\Exports\ReportsExport;
 use App\Models\Seguridad\Usuario,
 	App\Models\Core\Evento,
 	App\Models\Core\SesionEvento,
@@ -93,125 +94,113 @@ class ReportEvents extends Command
 
 			$filename = sprintf('%s_%s.xlsx', 'reporte_evento', date('YmdHms'));
 			$filepath = sprintf('reports/%s/%s/%s', $institution, $user->codigo_usuario, $filename);
-			$file = Excel::create($filename, function($excel) use($data, $dataSessionOfEvent, $facilitator) {
-				$excel->sheet('Reporte evento', function($sheet)  use($data, $dataSessionOfEvent, $facilitator) {
-					//borders
-					$sheet->setAllBorders('thin');
 
-					$array = array(
-						'Nombres',
-						'Apellidos',
-						'Celular',
-						'Correo Electronico',
-						'Numero de Documento',
-						'Tipo de identificacion',
-						'Ciudad',
-            			'Fecha entrega certificado',
-						'Certificado entregado',
-            			'Codigo certificado'
-					);
+      $header = array(
+        'Nombres',
+        'Apellidos',
+        'Celular',
+        'Correo Electronico',
+        'Numero de Documento',
+        'Tipo de identificacion',
+        'Ciudad',
+              'Fecha entrega certificado',
+        'Certificado entregado',
+              'Codigo certificado'
+      );
 
-					// Add First Row with title
-					$sheet->prependRow(1,["Facilitador: $facilitator"]);
+      $arrayData = array();
 
-					// Validate if exist Sessions
 
-					if(count($dataSessionOfEvent) >= 1) {
-						$num_sesion_ev = array();
+      if(count($dataSessionOfEvent) >= 1) {
+        $num_sesion_ev = array();
 
-						// Add to Array that Sessions
+        // Add to Array that Sessions
 
-						foreach ($dataSessionOfEvent as $valueSesionEvent) {
-							array_push($array, $valueSesionEvent->numero_sesion);
-							array_push($num_sesion_ev, $valueSesionEvent->numero_sesion);
-						}
-						$sheet->rows(array(
-							$array,
-						));
+        foreach ($dataSessionOfEvent as $valueSesionEvent) {
+          array_push($header, "Sesion ". $valueSesionEvent->numero_sesion);
+          array_push($num_sesion_ev, $valueSesionEvent->numero_sesion);
+        }
 
-						// Include rest data of Users
+        // Include rest data of Users
 
-						foreach ($data as $value) {
-							$arrayData = array();
-							array_push($arrayData,
-								$value->nombre_usuario,
-								$value->primer_apellido_persona.' '.$value->segundo_apellido_persona,
-								$value->movil_usuario,
-								$value->correo_electronico,
-								$value->identificacion_usuario,
-								$value->nombre_tipo_identificacion,
-								$value->nombre_ciudad,
-                				isset($value->fecha_certificado) ? $value->fecha_certificado : '',
-                				isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
-                				isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : ''
-							);
+        foreach ($data as $value) {
 
-							$facilitator = isset($value->facilitator) ? $value->facilitator : '';
+          $rowData = [
+            $value->nombre_usuario,
+            $value->primer_apellido_persona.' '.$value->segundo_apellido_persona,
+            $value->movil_usuario,
+            $value->correo_electronico,
+            $value->identificacion_usuario,
+            $value->nombre_tipo_identificacion,
+            $value->nombre_ciudad,
+                    isset($value->fecha_certificado) ? $value->fecha_certificado : '',
+                    isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
+                    isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : ''
+          ];
 
-							// Obtain sessions of Users with Explode
+          $facilitator = isset($value->facilitator) ? $value->facilitator : '';
 
-							$sesion_user = explode(',', $value->sesiones_usuario);
-							if(isset($value->sesiones_usuario)) {
-								$num_sesions = explode(',', $value->num_sesiones);
+          // Obtain sessions of Users with Explode
 
-								/*
-								  Init counter in 0 and validate value of Explode ( Session User ), If the index in array exist, and is equal to Session of Event show response if Assist of did not Assist, and increment the counter.
-								*/
+          $sesion_user = explode(',', $value->sesiones_usuario);
+          if(isset($value->sesiones_usuario)) {
+            $num_sesions = explode(',', $value->num_sesiones);
 
-                				$countSession = 0;
-								foreach ($num_sesion_ev as $itemSession) {
-									if (isset($num_sesions[$countSession])) {
-										if ($num_sesions[$countSession] == $itemSession) {
-											array_push($arrayData, 'Asistio');
+            /*
+              Init counter in 0 and validate value of Explode ( Session User ), If the index in array exist, and is equal to Session of Event show response if Assist of did not Assist, and increment the counter.
+            */
+            $countSession = 0;
+            foreach ($num_sesion_ev as $itemSession) {
+              if (isset($num_sesions[$countSession])) {
+                if ($num_sesions[$countSession] == $itemSession) {
+                  $rowData[] = 'Asistio';
 
-											$countSession++;
-										} else {
-											array_push($arrayData, 'Sin asistencia');
-										}
-									} else {
-										array_push($arrayData, 'Sin asistencia');
-									}
-								}
-							}
-							$sheet->rows(array(
-								$arrayData
-							));
-						}
-					} else {
+                  $countSession++;
+                } else {
+                  $rowData[] = 'Sin asistencia';
+                }
+              } else {
+                $rowData[] = 'Sin asistencia';
+              }
+            }
 
-					  // Validate if not exist Sessions in event
+          }
 
-						array_push($array, 'Sesion');
-						$sheet->rows(array(
-							$array,
-						));
-						foreach ($data as $value) {
-							$sheet->appendRow([
-								$value->nombre_usuario,
-                				$value->primer_apellido_persona.' '.$value->segundo_apellido_persona,
-								$value->movil_usuario,
-								$value->correo_electronico,
-								$value->identificacion_usuario,
-								$value->nombre_tipo_identificacion,
-								$value->nombre_ciudad,
-								isset($value->fecha_certificado) ? $value->fecha_certificado : '',
-								isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
-                				isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : '',
-								'No hay sesiones asignadas para el evento'
-							]);
-						}
-					}
+          $arrayData[] = $rowData;
+        }
+      } else {
 
-				});
-			})->string('xlsx');
-			// Store file to s3
-			Storage::put($filepath, $file, 'public');
-			// File valid
-			if(!Storage::has($filepath)) {
-				throw new \Exception("Error recuperando xls reporte reto evento ($filepath).");
-			}
-			// Get url
-			$fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+        // Validate if not exist Sessions in event
+
+        array_push($header, 'Sesion');
+
+        foreach ($data as $value) {
+          $arrayData [] = [
+            $value->nombre_usuario,
+                    $value->primer_apellido_persona.' '.$value->segundo_apellido_persona,
+            $value->movil_usuario,
+            $value->correo_electronico,
+            $value->identificacion_usuario,
+            $value->nombre_tipo_identificacion,
+            $value->nombre_ciudad,
+            isset($value->fecha_certificado) ? $value->fecha_certificado : '',
+            isset($value->certificado_evento) && $value->certificado_evento ? 'Entregado' : 'Sin entregar',
+                    isset($value->certificado_evento) && $value->certificado_evento ? $value->codigo_usuario_evento : '',
+            'No hay sesiones asignadas para el evento'
+          ];
+        }
+      }
+
+      $export = new ReportsExport([$header], [$arrayData]);
+
+      // Genera el archivo Excel
+      $file = Excel::store($export, $filepath, 's3', null, [
+        'visibility' => 'public',
+      ]);
+
+      $fileUrl = Storage::disk('s3')->url($filepath);
+
+
 			// Send mail
 			$data = [];
 			$data['_template'] = 'emails.report';
@@ -219,7 +208,7 @@ class ReportEvents extends Command
 			$data['_to'] = $user->correo_electronico;
 			$data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
 			$data['_inst'] = $institution;
-			$data['_url'] = $fileurl;
+			$data['_url'] = $fileUrl;
 			SendEmail::notification($data);
 		} catch (\Exception $e) {
 			\Log::error(sprintf('%s:%s', 'ReportEvents:Command', $e->getMessage()));

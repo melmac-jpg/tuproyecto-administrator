@@ -152,7 +152,7 @@ class RolsModule extends Command
             {
                 //$usuario->historico_log_rol =  'vacio';
 
-                $historico_log_rol = $this->getLogRol($usuario->codigo_usuario);
+                // $historico_log_rol = $this->getLogRol($usuario->codigo_usuario);
 
                 unset($record);
                 $record[] = $usuario->nombre_usuario;
@@ -161,13 +161,12 @@ class RolsModule extends Command
                 $record[] = $usuario->movil_usuario;
                 $record[] = $usuario->correo_electronico;
                 $record[] = $usuario->rol;
-                $record[] = $historico_log_rol;
+                $record[] = url("/usuario/ ". $usuario->codigo_usuario);
                 $record[] = $usuario->fecha_aceptacion_privacidad;
                 $record[] = $usuario->fecha_aceptacion_terminos;
                 //$record[] = $usuario->telefono_usuario;
                 //$record[] = $usuario->movil_usuario;
                 $data[] = $record;
-                sleep(10);
             }
 
             // Prepare file
