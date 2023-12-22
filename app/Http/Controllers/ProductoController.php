@@ -3,20 +3,20 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-
+use App\Exports\ReportsDownloadExport;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use Illuminate\Support\Collection as Collection;
 
-use DB, Lang, App, Log, SendEmail, Response, Excel, TuProyecto, Auth;
+use DB, Storage, Lang, App, Log, SendEmail, Response, Excel, TuProyecto, Auth;
 
-use App\Models\Core\Producto, 
-    App\Models\Core\CategoriaProducto, 
-    App\Models\Core\EvaluacionCompra, 
-    App\Models\Core\CategoriaPadreProducto, 
-    App\Models\Core\Compra, 
-    App\Models\Core\Estado, 
+use App\Models\Core\Producto,
+    App\Models\Core\CategoriaProducto,
+    App\Models\Core\EvaluacionCompra,
+    App\Models\Core\CategoriaPadreProducto,
+    App\Models\Core\Compra,
+    App\Models\Core\Estado,
     App\Models\Seguridad\Usuario,
     App\Models\Core\AdjuntoProducto,
     App\Models\Core\Persona;
@@ -152,7 +152,7 @@ class ProductoController extends Controller
 						case 'inactivar':
 							$message = 'inactivado';
                             $codigo_estado = Estado::getState('inactive');
-                            $product->sync_algolia = 3;	
+                            $product->sync_algolia = 3;
 							break;
 						case 'activar':
 							$message = 'activado';
@@ -166,7 +166,7 @@ class ProductoController extends Controller
 				$product->save();
 
                 if($codigo_estado == Estado::getState('inactive')){
-                    $product->sync_algolia = 3;	
+                    $product->sync_algolia = 3;
                     $product->save();
                     $product->desyncIndex();
                 }
@@ -240,7 +240,7 @@ class ProductoController extends Controller
         $query->leftJoin('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
         $query->leftJoin('core.cat_padre_producto', 'cat_padre_producto.codigo_cat_padre_producto', '=', 'categoria_producto_insti.codigo_cat_padre_producto');
         $query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
-		
+
        // $query->join('core.persona','producto.codigo_usuario','=','persona.codigo_usuario');
 
         if($request->has('name_product') && !empty($request->name_product)){
@@ -270,7 +270,7 @@ class ProductoController extends Controller
 		$query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
         $query->orderBy('producto.codigo_producto', 'asc');
         $productos = $query->get();
- 
+
 
         // Prepare header
         $header = [];
@@ -290,7 +290,7 @@ class ProductoController extends Controller
         foreach ($productos as $producto)
         {
             $apellido = Persona::getLastName($producto->codigo_usuario);
-            
+
             unset($record);
             $record[] = $item;
             $record[] = $producto->nombre_entidad;
@@ -320,15 +320,6 @@ class ProductoController extends Controller
 			])
 		->log('activitylog.reports');
 
-        Excel::create($filename, function($excel) use($header, $data)
-        {
-            $excel->sheet('Productos', function($sheet) use($header, $data)
-            {
-                // Titles
-                $sheet->appendRow($header);
-                // Data
-                $sheet->rows($data);
-            });
-        })->export('xlsx');
+      return (new ReportsDownloadExport([$header], [$data]))->download('Productos.xlsx');
     }
 }

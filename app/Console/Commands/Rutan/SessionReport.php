@@ -7,7 +7,7 @@ use App\Custom\Rutan;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder;
-
+use App\Exports\ReportsExport;
 use App\Models\Aprende\Mentoria,
     App\Models\Aprende\TagSesionMentoria,
     App\Models\Aprende\TareaMentoria,
@@ -357,26 +357,14 @@ class SessionReport extends Command
             $filename = sprintf('%s_%s_%s_%s.xlsx', 'sessions', '_general', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
-            $file = Excel::create($filename, function($excel) use($header, $data) {
-                $excel->sheet('data', function($sheet) use($header, $data) {
-                    // Titles
-                    $sheet->appendRow($header);
-                    // Data
-                    $sheet->rows($data);
-                });
-            })->string('xlsx');
-            \Log::info("Excel created \n");
+            $export = new ReportsExport([$header], [$data]);
 
-            // Store file to s3
-            Storage::put($filepath, $file, 'public');
+            // Genera el archivo Excel
+            $file = Excel::store($export, $filepath, 's3', null, [
+              'visibility' => 'public',
+            ]);
 
-            // File valid
-            if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xlsx reporte general sesiones ruta emprendimiento File($filepath).");
-            }
-
-            // Get url
-            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+            $fileUrl = Storage::disk('s3')->url($filepath);
             \Log::info("Excel saved \n");
 
             // Send mail
@@ -387,7 +375,7 @@ class SessionReport extends Command
             $data['_to']       = $user->correo_electronico;
             $data['_to_name']  = ucwords(strtolower($user->nombre_usuario));
             $data['_inst']     = $institution->codigo_institucion;
-            $data['_url']      = $fileurl;
+            $data['_url']      = $fileUrl;
 
             SendEmail::notification($data);
 

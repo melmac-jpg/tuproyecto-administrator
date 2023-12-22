@@ -22,6 +22,7 @@ use App\Models\Core\TemaMentoria,
 	App\Models\Core\RegistroFaseUsuario,
     App\Models\Core\ConvocatoriaMentoria,
     App\Models\Core\Fase;
+    use App\Exports\ReportsExport;
 
 
 class MentoriaMasivaController extends Controller
@@ -529,65 +530,46 @@ class MentoriaMasivaController extends Controller
             $filename = sprintf('%s.xlsx', 'cargue_desarrollo_sesiones');
             $filepath = sprintf('reports/%s/%s/%s', session('institution')->codigo_institucion, $mentoriaMasiva->usuario->codigo_usuario, $filename);
 
-            $file = Excel::create($filename, function($excel) use ($dataQuery) {
-                $excel->sheet('Reporte evento', function($sheet)  use($dataQuery) {
-                    $sheet->setAllBorders('thin');
-                    $array = array(
-                        '# mentoria',
-                        '# sesion',
-                        'Entidad',
-                        'Usuario',
-                        'Correo usuario',
-                        'Fecha mentoria',
-                        'Descripción de la intervención',
-                        'Nombre del Beneficio otorgado',
-                        'Acuerdos/Plan de acción',
-                        'Informacion del emprendimiento',
-                        'Observaciones',
-                        'Duración de la sesión',
-                        'Fases del Proceso ',
-                        '¿Se recomienda para la siguiente etapa?',
-                        'Seguimiento',
-                        'Asignaciónde VOUCHER',
-                    );
+            $header = array(
+              '# mentoria',
+              '# sesion',
+              'Entidad',
+              'Usuario',
+              'Correo usuario',
+              'Fecha mentoria',
+              'Descripción de la intervención',
+              'Nombre del Beneficio otorgado',
+              'Acuerdos/Plan de acción',
+              'Informacion del emprendimiento',
+              'Observaciones',
+              'Duración de la sesión',
+              'Fases del Proceso ',
+              '¿Se recomienda para la siguiente etapa?',
+              'Seguimiento',
+              'Asignaciónde VOUCHER',
+          );
+          $sheet = [];
+          foreach ($dataQuery as $value) {
 
-                    $sheet->rows(array(
-                        $array,
-                    ));
+            $sheet [] = [
+                $value->codigo_asesoria,
+                $value->codigo_sesion,
+                $value->nombre_entidad,
+                $value->nombre_usuario,
+                $value->correo_usuario,
+                $value->fecha_asesoria,
+                $value->descripcion_mentoria,
+            ];
+        }
 
-                    foreach ($dataQuery as $value) {
+          $export = new ReportsExport([$header], [$sheet]);
 
-                        $sheet->appendRow([
-                            $value->codigo_asesoria,
-                            $value->codigo_sesion,
-                            $value->nombre_entidad,
-                            $value->nombre_usuario,
-                            $value->correo_usuario,
-                            $value->fecha_asesoria,
-                            $value->descripcion_mentoria,
-                        ]);
-                    }
+            // Genera el archivo Excel
+            $file = Excel::store($export, $filepath, 's3', null, [
+              'visibility' => 'public',
+            ]);
 
-                    $abc = 'A';
-                    for ($n=0; $n<26; $n++) {
-                        $sheet->setWidth(array(
-                            $abc++ => 20,
-                        ));
-                    }
-
-                });
-            })->string('xlsx');
-
-            //fin creación de excel
-
-            // Store file to s3
-            Storage::put($filepath, $file, 'public');
-            // File valid
-            if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xls reporte general de mentorias ($filepath).");
-            }
-            // Get url
-            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+            $fileUrl = Storage::disk('s3')->url($filepath);
 
             //send email to mentor
             $data = [];
@@ -597,7 +579,7 @@ class MentoriaMasivaController extends Controller
             $data['_to'] = $mentoriaMasiva->usuario->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($mentoriaMasiva->usuario->nombre_usuario));
             $data['_to_name'] = ucwords(strtolower($mentoriaMasiva->usuario->nombre_usuario));
-            $data['_url_action'] = $fileurl;
+            $data['_url_action'] = $fileUrl;
             SendEmail::notification($data);
 
             return response()->json(['success' => true, 'message' => 'Se han creado las sesiones satisfactoriamente']);

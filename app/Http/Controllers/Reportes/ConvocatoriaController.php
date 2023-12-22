@@ -51,8 +51,7 @@ class ConvocatoriaController extends Controller
                 ])
             ->log('activitylog.reports');
 
-        	return redirect()->route('convocatoria.show', ['convocatoria' => $request->program])
-                            ->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+        	return redirect()->route('convocatoria.show', ['convocatorium' => $request->program])->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
 		}
         if($request->has('program'))
 		{
@@ -79,7 +78,10 @@ class ConvocatoriaController extends Controller
                 ])
             ->log('activitylog.reports');
 
-        	return redirect()->route('convocatoria.show', ['convocatoria' => $request->program])->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+        	return redirect()->route(
+            'convocatoria.show', ['convocatorium' => $request->program]
+            )
+            ->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
 		}
 		abort(500);
 	}

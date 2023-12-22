@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Reports;
 
 use Illuminate\Console\Command;
+use App\Exports\ReportsExport;
 
 use Log, Storage, Excel, DB, SendEmail;
 
@@ -58,10 +59,10 @@ class Users extends Command
             $query = Usuario::query();
             $query->select('usuario.codigo_usuario',  'usuario.identificacion_usuario', 'tipo_identificacion.nombre_tipo_identificacion', 'genero_persona', 'nombnre_profesion_persona', 'nombre_ocupacion_persona', 'fecha_registro_info_basica',
                 DB::raw('initcap(nombre_pais) AS nombre_pais'),
-                DB::raw('initcap(nombre_ciudad) AS nombre_ciudad'), 
+                DB::raw('initcap(nombre_ciudad) AS nombre_ciudad'),
                 DB::raw('initcap(distrito_ciudad) AS nombre_departamento'),
-                DB::raw("initcap(usuario.nombre_usuario) AS nombre_usuario"), 
-                DB::raw('lower(usuario.correo_electronico) AS correo_electronico'), 
+                DB::raw("initcap(usuario.nombre_usuario) AS nombre_usuario"),
+                DB::raw('lower(usuario.correo_electronico) AS correo_electronico'),
                 DB::raw('EXTRACT(YEAR FROM age(fecha_nacimiento_usuario)) AS fecha_nacimiento_usuario'),
                 DB::raw("(CASE WHEN rol_usuario.role_id IS NOT NULL THEN 'Si' ELSE 'No' END) AS asociado"),
                 DB::raw("initcap(COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) AS apellido_usuario"),
@@ -90,7 +91,7 @@ class Users extends Command
             });
 
             $query->leftJoin('core.tipo_identificacion', 'tipo_identificacion.codigo_tipo_identificacion', '=', 'usuario.tipo_identificacion_usuario');
-            
+
             $query->leftJoin('core.ocupacion_persona', function($join){
                 $join->on('persona.codigo_ocupacion_persona', '=', 'ocupacion_persona.codigo_ocupacion_persona')
                     ->where('ocupacion_persona.codigo_estado', '=', Estado::getState('active'));
@@ -147,30 +148,19 @@ class Users extends Command
 
                 $data[] = $record;
             }
-            
+
             // Prepare file
             $filename = sprintf('%s_%s.xlsx', 'usuarios', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
-            $file = Excel::create($filename, function($excel) use($header, $data) {
-                $excel->sheet('Usuarios', function($sheet) use($header, $data) {
-                    // Titles
-                    $sheet->appendRow($header);
-                    // Data
-                    $sheet->rows($data);
-                 });
-            })->string('xlsx');
+            $export = new ReportsExport([$header], [$data]);
 
-            // Store file to s3
-            Storage::put($filepath, $file, 'public');
+            // Genera el archivo Excel
+            $file = Excel::store($export, $filepath, 's3', null, [
+              'visibility' => 'public',
+            ]);
 
-            // File valid
-            if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xlsx reporte usuarios File($filepath).");
-            }
-
-            // Get url
-            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+            $fileUrl = Storage::disk('s3')->url($filepath);
 
             // Send mail
             $data = [];
@@ -179,7 +169,7 @@ class Users extends Command
             $data['_to'] = $user->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institution->codigo_institucion;
-            $data['_url'] = $fileurl;
+            $data['_url'] = $fileUrl;
             SendEmail::notification($data);
 
         }catch(\Exception $e) {

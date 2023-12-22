@@ -370,16 +370,9 @@ class RegisteredProgram extends Command
           ]);
 
             // Obtén la URL del archivo en S3
+            // Obtener la URL del archivo almacenado
             $fileUrl = Storage::disk('s3')->url($filepath);
-            \Log::info("Creo excel \n");
 
-            if(!Storage::has($filepath)) {
-              throw new \Exception("Error recuperando xlsx reporte registros convocatoria File($filepath).");
-          }
-            \Log::info("Subio excel \n");
-            // File valid
-            // Get url
-            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
             \Log::info("Cargo excel \n");
             // Send mail
             $data = [];
@@ -388,7 +381,7 @@ class RegisteredProgram extends Command
             $data['_to'] = $user->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institution->codigo_institucion;
-            $data['_url'] = $fileurl;
+            $data['_url'] = $fileUrl;
             SendEmail::notification($data);
 
             \Log::info("Envio correo \n");
