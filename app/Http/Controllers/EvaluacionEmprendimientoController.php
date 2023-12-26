@@ -45,6 +45,7 @@ class EvaluacionEmprendimientoController extends Controller
         if($request->ajax()) {
             return EvaluacionEmprendimiento::getDataEvaluations();
         }
+
         return view('evaluation.main');
     }
 
@@ -53,8 +54,12 @@ class EvaluacionEmprendimientoController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
+      if($request->ajax()) {
+        dd('hola');
+    }
+      return view('evaluation.create');
         //
     }
 
@@ -66,6 +71,7 @@ class EvaluacionEmprendimientoController extends Controller
      */
     public function store(Request $request)
     {
+      dd($request->all());
         //
     }
 

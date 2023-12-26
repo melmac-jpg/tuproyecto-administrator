@@ -8,7 +8,16 @@
 	        <div class="x_panel">
 		        <div class="x_title">
 		            <h2>Evaluación <small>Lista</small></h2>
-		            <div class="clearfix"></div>
+                <ul class="nav navbar-right panel_toolbox">
+                  <li>
+                    <a href="<%= window.Misc.urlFull(Route.route('evaluacion.create') ) %>" title="Crear Evaluación">
+                      <i class="glyphicon glyphicon-pencil"></i> Crear Evaluación
+                    </a>
+                  </li>
+                </ul>
+
+
+                <div class="clearfix"></div>
 		        </div>
 				<div class="x_content">
 					<div class="table-responsive">
@@ -278,5 +287,29 @@
 	    	<% } %>
 		</td>
 	</script>
+  {{-- <script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue{{ $app->environment('production') ? '.min' : '' }}.js"></script>
+  <script>
+    new Vue({
+  el: "#list-evaluation-tpl",
+  data: {
+    // ... tu código actual ...
+  },
+  methods: {
+    setEvaluation: function (faq = {}) {
+      // ... tu código actual ...
+    },
+  },
+  mounted() {
+
+    console.log(document)
+    // Prueba con un evento click directo en el botón
+    document.getElementById('add-question-q').addEventListener('click', () => {
+      console.log('¡Botón clickeado! Abriendo el modal...');
+      $('#crearEvaluacionModal').modal('show');
+    });
+  },
+});
+
+    </script> --}}
 
 @stop

@@ -41,6 +41,17 @@ class EvaluacionEmprendimiento extends Model
     $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 		$query->where('evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
 		$query->where('evaluacion_emprendimiento.codigo_institucion', session('institution')->codigo_institucion);
+    // Obtener el SQL generado
+    $sql = $query->toSql();
+
+    // Obtener los parámetros utilizados en la consulta
+    $bindings = $query->getBindings();
+
+    // Imprimir el SQL y los parámetros
+    // dd([
+    //     'sql' => $sql,
+    //     'bindings' => $bindings,
+    // ]);
 		return Datatables::of($query)->make(true);
   }
 
@@ -133,7 +144,7 @@ class EvaluacionEmprendimiento extends Model
     if (!$purchase instanceof Compra) {
       abort(404);
     }
-    
+
     $query = Institucion::query();
     $query->select('institucion.logo_institucion', 'institucion.nombre_institucion');
     $query->where('institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -209,7 +220,7 @@ class EvaluacionEmprendimiento extends Model
         $resultEvalBuyer = $result->promedio_evaluacion;
       }
     }
-    
+
     $data = [];
     $data['title'] = 'ACTA DE APROBACIÓN DE ENTREGABLES';
     $data['logo_inst'] = $inst->logo_institucion;
