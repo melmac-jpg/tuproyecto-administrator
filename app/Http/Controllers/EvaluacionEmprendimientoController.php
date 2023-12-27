@@ -57,7 +57,6 @@ class EvaluacionEmprendimientoController extends Controller
     public function create(Request $request)
     {
       if($request->ajax()) {
-        dd('hola');
     }
       return view('evaluation.create');
         //
@@ -71,8 +70,38 @@ class EvaluacionEmprendimientoController extends Controller
      */
     public function store(Request $request)
     {
-      dd($request->all());
-        //
+      if($request->ajax()){
+			  $data = $request->all();
+
+			$evaluation = new EvaluacionEmprendimiento;
+			DB::beginTransaction();
+      try {
+          $evaluation->nombre_evaluacion_emprendimiento = $data['nombre_evaluacion_emprendimiento'];
+          $evaluation->descripcion_evaluacion_emprendimiento = $data['descripcion_evaluacion_emprendimiento'];
+          $evaluation->aceptacion_termnos_evaluacion = $data['aceptacion_terminos_evaluacion_emprendimiento'];
+          $evaluation->visibilidad_aplicacion = $data['visibilidad_aplicacion_evaluacion_emprendimiento'];
+          $evaluation->comentario_obligatorio_evaluacion = $data['comentario_obligatorio_evaluacion_emprendimiento'];
+          $evaluation->comentario_evaluacion_cerrado = $data['comentario_evaluacion_cerrado_evaluacion_emprendimiento'];
+          $evaluation->codigo_estado = Estado::getState('active');
+          $evaluation->codigo_usuario = Auth::user()->codigo_usuario;
+          $evaluation->fecha_evaluacion_emprendimiento = $data['fecha_evaluacion_emprendimiento'];
+          $evaluation->hora_evaluacion_emprendimiento = $data['hora_evaluacion_emprendimiento'];
+          $evaluation->codigo_institucion = session('institution')->codigo_institucion;
+          $evaluation->save();
+
+
+					// Commit Transaction
+          DB::commit();
+          return response()->json(['success' => true, 'message' => 'El formulario ha sido creado correctamente.', 'codigo_evaluacion_emprendimiento' => $evaluation->codigo_evaluacion_emprendimiento, 'redirect' => true]);
+
+				}catch(\Exception $e){
+	                DB::rollback();
+	                Log::error(sprintf('%s:%s', 'EvaluacionEmprendimientoController:store', $e->getMessage()));
+	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+	            }
+			return response()->json(['success' => false, 'errors' => $form->errors]);
+		}
+		abort(404);
     }
 
     /**

@@ -24,6 +24,11 @@ class EvaluacionEmprendimiento extends Model
 
    	public $timestamps = false;
 
+     protected $fillable = ['codigo_institucion', 'codigo_estado', 'codigo_usuario', 'nombre_evaluacion_emprendimiento', 'fecha_evaluacion_emprendimiento', 'hora_evaluacion_emprendimiento'];
+
+
+
+
    	public static function getEvaluation($evaluation) {
     	switch ($evaluation) :
 		    case 'evaluationchallenge1': return 8;

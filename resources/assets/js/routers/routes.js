@@ -42,6 +42,7 @@ app || (app = {});
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
             'evaluacion(/)': 'getEvaluationMain',
+            'evaluacion/create': 'getEvaluationCreate',
             'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
             'marketplace(/)': 'getProductMain',
             'marketplace/transacciones(/)': 'getTransactionsMain',
@@ -802,6 +803,18 @@ app || (app = {});
 
             // Render list evaluation
             this.evaluationListView.render();
+        },
+
+        getEvaluationCreate : function() {
+            this.EvaluationModel = new app.EvaluationModel();
+
+            // create view form
+            this.EvaluationCreateView = new app.EvaluationCreateView({
+                model: this.EvaluationModel
+            });
+
+            this.EvaluationCreateView.render();
+
         },
 
          /**
@@ -1920,7 +1933,7 @@ app || (app = {});
 
             this.ResponseEvaluationView.render();
         },
-        
+
         getAssignmentMentor: function (codigo_convocatoria, nickname_usuario) {
             this.$asigmentMentorView = new app.AsigmentMentorView();
             this.$asigmentMentorView.parameters = {
