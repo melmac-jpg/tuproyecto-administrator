@@ -8,11 +8,11 @@
             <div class="x_panel">
                 <div class="x_title">
                     <h2>Etapas <small>Lista</small></h2>
-					<ul class="nav navbar-right panel_toolbox"> 
+					<ul class="nav navbar-right panel_toolbox">
 								<li>
-								<a href="{{ route('entidad.etapa.create') }}"> 
-									<i class="glyphicon glyphicon-pencil"> 	</i>	Crear 	</a>						
-								
+								<a href="{{ route('entidad.etapa.create') }}">
+									<i class="glyphicon glyphicon-pencil"> 	</i>Crear </a>
+
 								</li>
 								</ul>
                     <div class="clearfix"></div>
