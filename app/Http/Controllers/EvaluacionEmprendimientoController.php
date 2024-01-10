@@ -7,9 +7,14 @@ use App\Models\Core\AsignacionMarketplace;
 use App\Models\Core\Compra;
 use App\Models\Core\EntregableAcuerdo;
 use App\Models\Core\EvaluacionCompra;
+use App\Models\Core\EvaluacionItemEmprendimiento;
+use App\Models\Core\GrupoItemEval;
+use App\Models\Core\GrupOpcEvalPregunta;
 use App\Models\Core\ItemEvaluacionCompra;
+use App\Models\Core\ItemEvaluacionEmprendimiento;
 use App\Models\Core\Producto;
 use App\Models\Core\RespuestaEvalCompra;
+use App\Models\Core\TipoEvaluacionItem;
 use App\Models\Param\Institucion;
 use Illuminate\Http\Request;
 use App\Exports\ReportsDownloadExport;
@@ -42,7 +47,12 @@ class EvaluacionEmprendimientoController extends Controller
      */
     public function index(Request $request)
     {
+
         if($request->ajax()) {
+
+
+
+
             return EvaluacionEmprendimiento::getDataEvaluations();
         }
 
@@ -119,6 +129,8 @@ class EvaluacionEmprendimientoController extends Controller
 
         if ($request->ajax()) {
             $response = EvaluacionEmprendimiento::buildEvaluation($evaluation);
+            // $itemEmprendimiento = ItemEvaluacionEmprendimiento::getForm($evaluation);
+            // $response['itemEmprendimiento'] = $itemEmprendimiento;
             return response()->json($response);
         }
         return view('evaluation.main');
@@ -132,7 +144,25 @@ class EvaluacionEmprendimientoController extends Controller
      */
     public function edit($id)
     {
-        //
+      if(!is_numeric($id)) {
+        abort(404);
+      }
+
+      $evaluation = EvaluacionEmprendimiento::getForm($id);
+      if(!$evaluation instanceof EvaluacionEmprendimiento){
+        abort(404);
+      }
+
+      // dd($evaluation);
+
+      $itemEvaluacion = ItemEvaluacionEmprendimiento::getForm($id);
+      $tipoEvaluacionItem = TipoEvaluacionItem::get();
+      $codigoGrupOpcEvalPregunta = GrupOpcEvalPregunta::get();
+      $codigoGrupoItemEval = GrupoItemEval::get();
+
+
+      return view('evaluation.create-edit', compact('evaluation', 'itemEvaluacion', 'tipoEvaluacionItem', 'codigoGrupOpcEvalPregunta', 'codigoGrupoItemEval'));
+
     }
 
     /**

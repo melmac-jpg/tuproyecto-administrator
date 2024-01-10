@@ -198,9 +198,18 @@ Route::group(['middleware' => 'auth'], function () {
     Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index', 'show']]);
     Route::get('evaluacionescomentarios', ['as' => 'evaluacionescomentarios', 'uses' => 'EvaluacionComentarioController@evaluations']);
     Route::resource('comentario', 'EvaluacionComentarioController', ['except' => ['delete']]);
+    Route::resource('pregunta', 'PreguntaEvaluacionController', ['only' => ['index', 'store', 'update', 'destroy']]);
 
   });
-  Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show', 'create', 'store']]);
+  Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show', 'create', 'store', 'edit']]);
+
+   /*
+   | Prefix itemevaluacionemprendimiento
+   */
+  Route::group(['prefix' => 'itemevaluacionemprendimiento', 'as' => 'itemevaluacionemprendimiento.'], function () {
+
+  });
+  Route::resource('itemevaluacionemprendimiento', 'ItemEvaluacionEmprendimientoController', ['only' => ['index', 'show', 'create', 'store', 'edit']]);
 
   /*
    | Prefix course

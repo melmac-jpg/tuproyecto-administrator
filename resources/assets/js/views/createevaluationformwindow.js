@@ -51,11 +51,11 @@ app || (app = {});
 
             //Instance new collection
             this.optionList = new app.OptionsQuestionList();
-            this.formQuestionsList = new app.FormQuestionsList();
+            this.EvaluacionQuestionsList = new app.EvaluacionQuestionsList();
 
             // Models
 
-            this.FormQuestionModel = new app.FormQuestionModel();
+            this.EvaluationQuestionModel = new app.EvaluationQuestionModel();
 
             // Init attributes
             this.$formModal = this.$('#form-modal-all');
@@ -80,14 +80,14 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+            var attributes = this.model.toJSON();
             console.log(this.model);
-            // var attributes = this.model.toJSON();
-            // _.extend(attributes, this.parameters.data, {codigo_version_encuesta: this.parameters.version ? this.parameters.version : this.parameters.data.codigo_version_encuesta});
+            _.extend(attributes, this.parameters.data, {codigo_version_encuesta: this.parameters.version ? this.parameters.version : this.parameters.data.codigo_version_encuesta});
 
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar pregunta');
-            this.$el.find('.content-modal').html( );
-            this.$el.find('#slc_type_question').html();
+            this.$el.find('.content-modal').html( this.template(attributes) );
+            this.$el.find('#slc_type_question').html(this.templateSelectWithoutFather(attributes));
 
             this.parameters.data.update ? this.$el.find('.q-elements-content').prop('disabled', false) : this.$el.find('.q-elements-content').prop('disabled', true);
 
@@ -96,27 +96,27 @@ app || (app = {});
             this.$el.find('#numero_pregunta_encuesta').prop('disabled', true);
             this.$el.find('.padre_check').attr('disabled', true);
 
-            // if (attributes.tipo_campo_pregunta == window._tp.typeQuestionField['select']) {
-            //     this.onTypeQuestionEdit(attributes.tipo_campo_pregunta);
-            // }
+            if (attributes.tipo_campo_pregunta == window._tp.typeQuestionField['select']) {
+                this.onTypeQuestionEdit(attributes.tipo_campo_pregunta);
+            }
 
-            // if (attributes.clase_pregunta_encuesta == 2) {
-            //     this.$el.find('#cor_codigo_pregunta_encuesta').prop('disabled', false);
+            if (attributes.clase_pregunta_encuesta == 2) {
+                this.$el.find('#cor_codigo_pregunta_encuesta').prop('disabled', false);
 
-            //     var optionsQuestionFather = this.$('.options-question-father'), _this = this;
+                var optionsQuestionFather = this.$('.options-question-father'), _this = this;
 
-            //     $.get(window.Misc.urlFull( Route.route('formulario.pregunta.index', {
-            //         codigo_pregunta_encuesta: attributes.padre,
-            //         codigo_version_encuesta: this.parameters.version ? this.parameters.version : this.parameters.data.codigo_version_encuesta,
-            //         codigo_hijo_pregunta: attributes.codigo_pregunta_encuesta,
-            //         options: true
-            //     }) ) )
-            //     .done(function( data ) {
-            //         optionsQuestionFather.html( _this.templateOptionsQuestionFather( { options: data } ) );
+                $.get(window.Misc.urlFull( Route.route('formulario.pregunta.index', {
+                    codigo_pregunta_encuesta: attributes.padre,
+                    codigo_version_encuesta: this.parameters.version ? this.parameters.version : this.parameters.data.codigo_version_encuesta,
+                    codigo_hijo_pregunta: attributes.codigo_pregunta_encuesta,
+                    options: true
+                }) ) )
+                .done(function( data ) {
+                    optionsQuestionFather.html( _this.templateOptionsQuestionFather( { options: data } ) );
 
-            //         _this.ready();
-            //     });
-            // }
+                    _this.ready();
+                });
+            }
 
             this.$el.modal("show").removeAttr('tabindex');
             this.ready();
@@ -206,7 +206,7 @@ app || (app = {});
                 _this = this,
                 optionsQuestionFather = this.$('.options-question-father');
 
-                $.get(window.Misc.urlFull( Route.route('formulario.pregunta.index', {
+                $.get(window.Misc.urlFull( Route.route('evaluacion.pregunta.index', {
                     codigo_pregunta_encuesta: fatherQuestion,
                     codigo_version_encuesta: this.parameters.version,
                     options: true
@@ -477,6 +477,7 @@ app || (app = {});
         * Submit data
         */
         onSubmit: function (e) {
+            console.log('aqui');
             e.preventDefault();
             var _this = this,
                 data = window.Misc.formToJson( this.$formModal );
@@ -506,15 +507,15 @@ app || (app = {});
                         data.tipo_pregunta_encuesta = dataTipoPregunta == 0 ? this.model.toJSON().tipo_pregunta_encuesta :  dataTipoPregunta;
                         data.tipo_campo_pregunta = typeof dataCampoPregunta == 'undefined'  ? this.model.toJSON().tipo_campo_pregunta : dataCampoPregunta;
 
-                        this.FormQuestionModel.save(data,
+                        this.EvaluationQuestionModel.save(data,
                             {wait: true, success: function (model, resp) {
 
                                 var view = new app.FormQuestionItem({
                                     model: model,
-                                    collection: _this.formQuestionsList
+                                    collection: _this.EvaluacionQuestionsList
                                 });
 
-                                _this.formQuestionsList.reset(model.toJSON());
+                                _this.EvaluacionQuestionsList.reset(model.toJSON());
 
                                 window.Misc.removeSpinner({
                                     'wrap': _this.$el,
@@ -568,10 +569,10 @@ app || (app = {});
                                 var view = new app.FormQuestionItem({
                                     model: model,
                                     className: '',
-                                    collection: _this.formQuestionsList
+                                    collection: _this.EvaluacionQuestionsList
                                 });
 
-                                _this.formQuestionsList.add(model);
+                                _this.EvaluacionQuestionsList.add(model);
 
                                 // complete proccess
                                 window.Misc.removeSpinner({
@@ -634,15 +635,15 @@ app || (app = {});
                             data.tipo_pregunta_encuesta = dataTipoPregunta == 0 ? this.model.toJSON().tipo_pregunta_encuesta :  dataTipoPregunta;
                             data.tipo_campo_pregunta = typeof dataCampoPregunta == 'undefined'  ? this.model.toJSON().tipo_campo_pregunta : dataCampoPregunta;
 
-                            this.FormQuestionModel.save(data,
+                            this.EvaluationQuestionModel.save(data,
                                 {wait: true, success: function (model, resp) {
 
                                     var view = new app.FormQuestionItem({
                                         model: model,
-                                        collection: _this.formQuestionsList
+                                        collection: _this.EvaluacionQuestionsList
                                     });
 
-                                    _this.formQuestionsList.reset(model.toJSON());
+                                    _this.EvaluacionQuestionsList.reset(model.toJSON());
 
                                     window.Misc.removeSpinner({
                                         'wrap': _this.$el,
@@ -696,10 +697,10 @@ app || (app = {});
                                     var view = new app.FormQuestionItem({
                                         model: model,
                                         className: '',
-                                        collection: _this.formQuestionsList
+                                        collection: _this.EvaluacionQuestionsList
                                     });
 
-                                    _this.formQuestionsList.add(model);
+                                    _this.EvaluacionQuestionsList.add(model);
 
                                     // complete proccess
                                     window.Misc.removeSpinner({
@@ -753,15 +754,15 @@ app || (app = {});
                     data.tipo_pregunta_encuesta = dataTipoPregunta == 0 ? this.model.toJSON().tipo_pregunta_encuesta :  dataTipoPregunta;
                     data.tipo_campo_pregunta = typeof dataCampoPregunta == 'undefined'  ? this.model.toJSON().tipo_campo_pregunta : dataCampoPregunta;
 
-                    this.FormQuestionModel.save(data,
+                    this.EvaluationQuestionModel.save(data,
                         {wait: true, success: function (model, resp) {
 
                             var view = new app.FormQuestionItem({
                                 model: model,
-                                collection: _this.formQuestionsList
+                                collection: _this.EvaluacionQuestionsList
                             });
 
-                            _this.formQuestionsList.reset(model.toJSON());
+                            _this.EvaluacionQuestionsList.reset(model.toJSON());
 
                             window.Misc.removeSpinner({
                                 'wrap': _this.$el,
@@ -815,10 +816,10 @@ app || (app = {});
                             var view = new app.FormQuestionItem({
                                 model: model,
                                 className: '',
-                                collection: _this.formQuestionsList
+                                collection: _this.EvaluacionQuestionsList
                             });
 
-                            _this.formQuestionsList.add(model);
+                            _this.EvaluacionQuestionsList.add(model);
 
                             // complete proccess
                             window.Misc.removeSpinner({

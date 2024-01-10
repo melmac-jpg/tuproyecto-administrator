@@ -109,6 +109,15 @@ class EvaluacionEmprendimiento extends Model
 		$object->contador_asignados = $evaluation->contador_asignados;
 		$object->nombre_convocatoria = $evaluation->nombre_convocatoria;
 		$object->pendientes = $evaluation->contador_asignados - $evaluation->contador_evaluados;
+    $object->fecha_evaluacion_emprendimiento = $evaluation->fecha_evaluacion_emprendimiento;
+    $object->hora_evaluacion_emprendimiento = $evaluation->hora_evaluacion_emprendimiento;
+    $object->codigo_estado = $evaluation->codigo_estado;
+    $object->codigo_usuario = $evaluation->codigo_usuario;
+    $object->aceptacion_termnos_evaluacion = $evaluation->aceptacion_termnos_evaluacion;
+    $object->visibilidad_aplicacion = $evaluation->visibilidad_aplicacion;
+    $object->comentario_obligatorio_evaluacion = $evaluation->comentario_obligatorio_evaluacion;
+    $object->comentario_evaluacion_cerrado = $evaluation->comentario_evaluacion_cerrado;
+
 
 		return $object;
    	}
@@ -341,4 +350,14 @@ class EvaluacionEmprendimiento extends Model
     return $data;
 
   }
+
+  public static function getForm($id)
+	{
+		$query = EvaluacionEmprendimiento::query();
+		$query->select('evaluacion_emprendimiento.*');
+    $query->where('evaluacion_emprendimiento.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', $id);
+		return $query->first();
+	}
+
 }

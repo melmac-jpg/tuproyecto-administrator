@@ -71,7 +71,7 @@ app || (app = {});
             this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
 
             // Intance new model
-            this.formVersionModel = new app.FormVersionModel();
+            this.formVersionModel = "";
             this.formQuestionGroupModel = new app.FormQuestionGroupModel();
             this.PageModel = Backbone.Model.extend({ idAttribute: 'pagina_grupo_pregunta' });
             this.formQuestion = new app.FormQuestionModel();
@@ -565,6 +565,7 @@ app || (app = {});
                     view: this,
                 }
             });
+            console.log('aqwi' + this.modalQuestionForm);
             this.modalQuestionForm.render();
         },
 
@@ -615,7 +616,7 @@ app || (app = {});
                     encuesta: this.model.get('codigo_encuesta'),
                 },
            });
-
+           console.log(this.modalQuestionForm);
             this.modalQuestionForm.render();
         },
 
@@ -653,7 +654,7 @@ app || (app = {});
                         }
                     }
                 });
-    
+
                 view.stopListening();
                 view.onAddPages();
              }

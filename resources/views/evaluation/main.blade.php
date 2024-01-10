@@ -52,6 +52,11 @@
 		                      	<li>
 		                      	<a href="<%= window.Misc.urlFull(Route.route('evaluacion.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
 		                      	</li>
+                            <li>
+                              <a href="<%= window.Misc.urlFull(Route.route('evaluacion.edit', {evaluacion: codigo_evaluacion_emprendimiento}) ) %>" title="Editar Evaluación">
+                                <i class="glyphicon glyphicon-pencil"></i> Editar Evaluación
+                              </a>
+                            </li>
 		                    </ul>
 	                    <div class="clearfix"></div>
 	                </div>

@@ -43,6 +43,7 @@ app || (app = {});
             'evaluacion/asignacion/:asignacion': 'getAssignment',
             'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/create': 'getEvaluationCreate',
+            'evaluacion/:evaluacion/edit': 'getEvaluationEdit',
             'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
             'marketplace(/)': 'getProductMain',
             'marketplace/transacciones(/)': 'getTransactionsMain',
@@ -809,11 +810,40 @@ app || (app = {});
             this.EvaluationModel = new app.EvaluationModel();
 
             // create view form
-            this.EvaluationCreateView = new app.EvaluationCreateView({
+            this.EvaluationCreateEditView = new app.EvaluationCreateEditView({
                 model: this.EvaluationModel
             });
 
-            this.EvaluationCreateView.render();
+            this.EvaluationCreateEditView.render();
+
+        },
+
+        getEvaluationEdit : function(evaluation) {
+            var EvaluationModel = new app.EvaluationModel();
+            EvaluationModel.idAttribute = 'codigo_evaluacion_encuesta';
+            EvaluationModel.set( {'codigo_evaluacion_encuesta': evaluation}, {'silent':true} );
+            EvaluationModel.fetch();
+
+            console.log(EvaluationModel);
+
+            var ItemEvaluationEmprendimientoModel = new app.ItemEvaluationEmprendimientoModel();
+            ItemEvaluationEmprendimientoModel.idAttribute = 'codigo_evaluacion_encuesta';
+            ItemEvaluationEmprendimientoModel.set( {'codigo_evaluacion_encuesta': evaluation}, {'silent':true} );
+            ItemEvaluationEmprendimientoModel.fetch();
+
+             // Combine both models into a single object
+             var combinedModelData = {
+                evaluationModel: EvaluationModel.toJSON(),
+                itemEvaluationEmprendimientoModel: ItemEvaluationEmprendimientoModel.toJSON()
+            };
+
+            console.log(ItemEvaluationEmprendimientoModel);
+            // create view form
+            this.EvaluationCreateEditView = new app.EvaluationCreateEditView({
+                model: combinedModelData
+            });
+
+            this.EvaluationCreateEditView.render();
 
         },
 
@@ -1297,6 +1327,7 @@ app || (app = {});
         */
         getFormEdit : function(form) {
             this.formModel = new app.FormModel();
+            console.log(this.formModel, form);
             this.formModel.set( {codigo_encuesta: form}, {silent: true} );
 
             if ( this.formCreateEditView instanceof Backbone.View ){

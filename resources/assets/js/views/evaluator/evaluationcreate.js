@@ -16,6 +16,7 @@ app || (app = {});
         events: {
             'submit #form-evaluation' : 'addEvaluation',
             'click #add-question-q': 'onAddQuestion',
+            'click #agregarTipoEvaluacionItem': 'addQuestion'
             // 'click .btn-clear': 'clear'
         },
         parameters: {
@@ -56,6 +57,8 @@ app || (app = {});
                         console.log('Formulario:', this.$formCreate);
             // Events Listener
 
+            this.formQuestion = new app.EvaluationQuestionModel();
+            this.formQuestionsList = new app.EvaluacionQuestionsList();
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
@@ -194,18 +197,50 @@ app || (app = {});
             this.model.save( data, {wait: true} );
         },
 
+        /*
+         * Add survey
+        */
+        addQuestion: function (e) {
+            e.preventDefault();
+            console.log('hola')
+        },
+
         // Add question
         onAddQuestion: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
+            // e.preventDefault();
+            // e.stopPropagation();
 
-            // Intance new model
-            this.formQuestionModel = new app.FormQuestionModel();
-            this.onViewModal(this.formQuestionModel, {codigo_pregunta_encuesta: $(e.currentTarget).attr('data-question'), codigo_grupo_pregunta_encuesta: $(e.currentTarget).attr('data-group')}, this.parameters.view);
+            // // Intance new model
+            // this.EvaluationQuestionModel = new app.EvaluationQuestionModel();
+            // console.log(this.EvaluationQuestionModel);
+            // this.onViewModal(this.EvaluationQuestionModel, {codigo_pregunta_encuesta: $(e.currentTarget).attr('data-question'), codigo_grupo_pregunta_encuesta: $(e.currentTarget).attr('data-group')}, this.parameters.view);
+
+
+
+            e.preventDefault();
+
+            if ( this.modalQuestionForm instanceof Backbone.View ){
+                this.modalQuestionForm.stopListening();
+                this.modalQuestionForm.undelegateEvents();
+              }
+
+            this.modalQuestionForm = new app.CreateEvaluationFormWindow({
+                model: this.formQuestion,
+                collection: this.formQuestionsList,
+                parameters: {
+                    group: $(e.currentTarget).data('group'),
+                    page: $(e.currentTarget).data('page'),
+                    version: $('#codigo_version_encuesta').find('option:selected').val(),
+                    encuesta: this.model.get('codigo_encuesta'),
+                },
+           });
+           console.log(this.modalQuestionForm);
+            this.modalQuestionForm.render();
         },
 
         // View modal by questions
         onViewModal: function (model, data) {
+            console.log(model);
             var codigo_pregunta_encuesta = '',
                 codigo_grupo_pregunta_encuesta = model.get('codigo_grupo_pregunta_encuesta');
 
@@ -221,7 +256,7 @@ app || (app = {});
 
             this.modalQuestionForm = new app.CreateEvaluationFormWindow({
                 model: model,
-                collection: this.formQuestionsList,
+                collection: this.EvaluacionQuestionsList,
                 parameters: {
                     data: {
                         codigo_encuesta: this.model.get('codigo_encuesta'),
@@ -232,6 +267,7 @@ app || (app = {});
                     view: this,
                 }
             });
+            console.log(this.modalQuestionForm);
             this.modalQuestionForm.render();
         },
 

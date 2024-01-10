@@ -98,4 +98,62 @@
 	</div>
 </script>
 
+{{-- Template modal options question --}}
+<script type="text/template" id="form-options-question-tpl">
+  <div class="form-group">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+      <label>Nombre Item Evaluacion</span></label
+
+
+      <section id="name-question">
+        {{-- Render component pulse-editor --}}
+        <input type="hidden" name="texto_pregunta_encuesta">
+      </section>
+    </div>
+  </div>
+  <div class="form-group">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+      <label>Descripción Item Evaluación</span></label>
+      <section id="name-question-help">
+        {{-- Render component pulse-editor --}}
+        <input type="hidden" name="texto_opcional_pregunta">
+      </section>
+    </div>
+  </div>
+  <div class="form-group">
+    <div class="col-md-4 col-sm-4 col-xs-12">
+      <label>Grupo Opcion Evaluación Pregunta</label>
+      <select name="tipo_pregunta_encuesta" id="tipo_pregunta_encuesta" class="form-control">
+        <option value="0" <%= typeof(clase_pregunta_encuesta) == 'number' ? '' : 'selected' %> >  Seleccione </option>
+        <option value="1" <%= typeof(clase_pregunta_encuesta) == 'number' && clase_pregunta_encuesta == 1 ? 'selected' : '' %> > Pregunta </option>
+        <option value="2" <%= typeof(clase_pregunta_encuesta) == 'number' && clase_pregunta_encuesta == 2 ? 'selected' : '' %> > Subpregunta </option>
+      </select>
+    </div>
+    <div class="col-md-4 col-sm-4 col-xs-12">
+      <label>Código Pregunta Encuesta</label>
+      <select name="tipo_pregunta_encuesta" id="tipo_pregunta_encuesta" class="form-control">
+        <option value="0" <%= typeof(clase_pregunta_encuesta) == 'number' ? '' : 'selected' %> >  Seleccione </option>
+        <option value="1" <%= typeof(clase_pregunta_encuesta) == 'number' && clase_pregunta_encuesta == 1 ? 'selected' : '' %> > Pregunta </option>
+        <option value="2" <%= typeof(clase_pregunta_encuesta) == 'number' && clase_pregunta_encuesta == 2 ? 'selected' : '' %> > Subpregunta </option>
+      </select>
+    </div>
+    <div class="col-md-4 col-sm-4 col-xs-12">
+      <label>Porcentaje Item Evaluación Emprendimiento</label>
+      <input type="text" name="porcentaje_item_eval_emprendi" id="porcentaje_item_eval_emprendi" class="form-control" required>
+    </div>
+    <div class="col-md-4 col-sm-4 col-xs-12">
+      <label>Orden Item Evaluación Emprendimiento</label>
+      <input type="text" name="orden_item_eval_emprendi" id="orden_item_eval_emprendi" class="form-control" required>
+    </div>
+    <div class="col-md-4 col-sm-4 col-xs-12">
+      <label>Grupo Item Evaluación Emprendimiento</label>
+      <select name="tipo_pregunta_encuesta" id="tipo_pregunta_encuesta" class="form-control">
+        <option value="0" <%= typeof(clase_pregunta_encuesta) == 'number' ? '' : 'selected' %> >  Seleccione </option>
+        <option value="1" <%= typeof(clase_pregunta_encuesta) == 'number' && clase_pregunta_encuesta == 1 ? 'selected' : '' %> > Pregunta </option>
+        <option value="2" <%= typeof(clase_pregunta_encuesta) == 'number' && clase_pregunta_encuesta == 2 ? 'selected' : '' %> > Subpregunta </option>
+      </select>
+    </div>
+  </div>
+</script>
+
 @stop

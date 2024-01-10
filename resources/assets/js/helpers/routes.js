@@ -2131,9 +2131,29 @@
                         "GET",
                         "HEAD"
                     ],
+                    "uri": "itemevaluacionemprendimiento",
+                    "name": "itemevaluacionemprendimiento.index",
+                    "action":"App\Http\Controllers\ItemEvaluacionEmprendimientoController@index"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
                     "uri": "evaluacion\/{evaluacion}",
                     "name": "evaluacion.show",
                     "action":"App\Http\Controllers\EvaluacionEmprendimientoController@show"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "itemevaluacionemprendimiento\/{itemevaluacion}",
+                    "name": "itemevaluacionemprendimiento.show",
+                    "action":"App\Http\Controllers\ItemEvaluacionEmprendimientoController@show"
                 },
                 {
                     "host": null,
@@ -3732,6 +3752,16 @@
                 {
                     "host": null,
                     "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "evaluacion\/pregunta",
+                    "name": "evaluacion.pregunta.index",
+                    "action":"App\Http\Controllers\PreguntaEvaluacionController@index"
+                },
+                {
+                    "host": null,
+                    "methods": [
                         "POST"
                     ],
                     "uri": "formulario\/pregunta",
@@ -3921,6 +3951,16 @@
                     "uri": "formulario\/{formulario}\/edit",
                     "name": "formulario.edit",
                     "action":"App\Http\Controllers\FormularioController@edit"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "evaluacion\/{evaluacion}\/edit",
+                    "name": "evaluacion.edit",
+                    "action":"App\Http\Controllers\EvaluacionEmprendimientoController@edit"
                 },
                 {
                     "host": null,
