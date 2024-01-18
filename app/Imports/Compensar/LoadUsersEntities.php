@@ -2,6 +2,7 @@
 
 namespace App\Imports\Compensar;
 
+use App\Imports\EntitiesUsersCompensar;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
@@ -29,208 +30,11 @@ class LoadUsersEntities extends Utilities
     {
         \Log::info('leyendo');
 
-        $history = array();
 
-        Excel::load('/storage/app/compensar/cargue_usuarios_entidades_compensar.xlsx', function($reader) use($history) {
-            $results = $reader->get()->toArray();
+        $filePath = 'compensar/cargue_usuarios_entidades_compensar.xlsx';
 
-            self::validateData($results);
+        Excel::import(new EntitiesUsersCompensar, Storage::disk('local')->path($filePath));
 
-            foreach($results as $resul){
-                //si los campos obligatorias están vacios se entiende que es el final
-                //del archivo
-                if (self::isFinal($resul)) break;
-
-                //user data
-                $data_user = [];
-                $data_user['tipo_identificacion']   = self::getOptionIdentification($resul['tipo_identificacion']);
-                $data_user['numero_identificacion'] = trim($resul['numero_identificacion']); //OBLIGATORIO
-                $data_user['nombre_usuario']        = trim($resul['primer_nombre']) . ' ' . trim($resul['segundo_nombre']);
-                $data_user['primer_apellido']       = trim($resul['primer_apellido']); //OBLIGATORIO
-                $data_user['segundo_apellido']      = trim($resul['segundo_apellido']);//NO SOBLIGATORIO
-                $data_user['fecha_nacimiento']      = substr(trim($resul['fecha_de_nacimiento']),0,10); //OBLIGATORIO
-                $data_user['telefono']              = trim($resul['telefono']); //NO OBLIGATORIO
-                $data_user['movil']                 = trim($resul['celular']); //OBLIGATORIO
-                $data_user['correo_electronico']    = strtolower(trim($resul['correo_electronico']));
-                $data_user['direccion_usuario']     = strtolower(trim($resul['direccion'])); //OBLIGATORIO
-                $data_user['sexo']                  = self::getGender($resul['genero']); //OBLIGATORIO
-                $data_user['nivel_academico']       = self::getLevelAcademic($resul['nivel_academico']);//NO OBLIGATORIO
-                $data_user['ciudad_nacimiento']     = 2257; //Bogotá por fecto, necesario para que no redirija al step/perfil al iniciar sesión
-                $data_user['id_institucion']        = self::ID_INSTITUTION;
-                $data_user['id_rol_institucion']    = self::ID_ROL_INSTITUTION;
-                $data_user['id_rol_associated']     = self::ID_ROL_ASSOCIATED;
-
-
-                //Allows you to identify the fields to be loaded by institution
-                $data_require = [
-                    "tipo_identificacion"   => true,
-                    "numero_identificacion" => true,
-                    "nombre_usuario"        => true,
-                    "primer_apellido"       => true,
-                    "segundo_apellido"      => true,
-                    "fecha_nacimiento"      => true,
-                    "telefono"              => true,
-                    "movil"                 => true,
-                    "correo_electronico"    => true,
-                    "direccion_usuario"     => true,
-                    "sexo"                  => true,
-                    "nivel_academico"       => true,
-                    "ciudad_nacimiento"     => true,
-                    "usuario_institucion"   => true,
-                ];
-
-                //Datos de la entidad.
-                $data_entity = [];
-                $data_entity['codigo_clase_empre_insti']   = self::getEntity($resul['tipo_entidad']);
-                $data_entity['codigo_tipo_identificacion'] = self::getIdentificationCompany($resul['tipo_identificacion_empresa']);
-                $data_entity['identificacion_usuario']     = trim($resul['numero_identificacion_empresa']);
-                $data_entity['nombre_usuario']             = trim($resul['nombre_entidad']);
-                $data_entity['codigo_ciudad']              = self::getIdOption(trim($resul['ciudad_entidad']), 4);
-                $data_entity['fecha_nacimiento_usuario']   = trim($resul['fecha_inicio_operacion_empresa']);
-                $data_entity['codigo_categoria_proyecto']  = self::getCategoryProject($resul['industria_entidad']);
-                $data_entity['codigo_etapa_proyecto']      = self::getPhase($resul['etapa_entidad']);
-                $data_entity['codigo_sector_interes']      = self::getSectorInteres($resul['actividad_economica_ciuu_empresa']);
-                $data_entity['codigo_tipo_sociedad']       = self::getTypeSociety($resul['tipo_sociedad_empresa']);
-                $data_entity['cubrimiento_entidad']        = self::getEntityCoverage($resul['cubrimiento_empresa']);
-                $data_entity['correo_contacto']            = trim($resul['correo_contacto_empresa']);
-                $data_entity['biografia_usuario']          = trim($resul['descripcion_entidad']);
-                $data_entity['telefono_usuario']           = trim($resul['telefono_empresa']);
-                $data_entity['numero_whatsapp']            = trim($resul['numero_whatsapp_empresa']);
-                $data_entity['pagina_web_usuario']         = trim($resul['pagina_web_empresa']);
-                $data_entity['facebook_usuario']           = trim($resul['facebook_entidad']);
-                $data_entity['twitter_usuario']            = trim($resul['twitter_entidad']);
-                $data_entity['linkedin_usuario']           = trim($resul['instagram_entidad']);
-                $data_entity['instagram_usuario']          = trim($resul['linkedin_entidad']);
-
-
-                $user = self::getUser($data_user['correo_electronico'], $data_user['numero_identificacion']);
-                if ((!$user instanceof Usuario)) {
-                    $user = CargaUsuarios::store($data_user, $data_require);
-
-                    // Send notification
-                    $data = [];
-                    $data['_inst'] = self::ID_INSTITUTION;
-                    $data['_to'] = $data_user['correo_electronico'];
-                    $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
-                    $data['_subject'] = "Confirmación de registro plataforma";
-                    $data['_template'] = 'emails.user.restorepassword';
-                    $data['_change_password']  = "/password/email";
-                    // $data['_current_password']  = $user->password;
-                    SendEmail::notification($data);
-    
-                    array_push($history, "Creo el usuario: ".$data_user['correo_electronico']."\n");
-                    Log::info("Creo el usuario: ".$data_user['correo_electronico']."\n");
-                } else {
-                    //UPDATE USER
-                    $persona = Persona::where('codigo_usuario', $user->codigo_usuario)->first();
-
-                    if (!$persona instanceof Persona) {
-                        array_push($history, "- correo_electronico o numero_identificacion ya existe pero como una entidad o empresa: " . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
-                        \Log::info("- correo_electronico o numero_identificacion ya existe pero como una entidad o empresa: " . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
-                        // DB::rollback();
-                        continue;
-                    }
-
-                    $user = CargaUsuarios::update($data_user, $data_require, $user, $persona);
-
-                    // dd($user, gettype($user));
-                    if (is_string($user)) {
-                        array_push($history, $user . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
-                        \Log::info($user . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
-                        // DB::rollback();
-                        continue;
-                    }
-
-                    $usuario_institucion = self::getUsuarioInstitucion($user->codigo_usuario, self::ID_INSTITUTION);
-                    if(!$usuario_institucion instanceof UsuarioInstitucion){
-                        $usuarioIdentificacion = self::getIdentificationUser($data_user['numero_identificacion'], self::ID_INSTITUTION);
-                        if (!$usuarioIdentificacion instanceof Usuario) {
-                            $nusuario_institucion = new UsuarioInstitucion;
-                            $nusuario_institucion->codigo_usuario = $user->codigo_usuario;
-                            $nusuario_institucion->codigo_institucion = self::ID_INSTITUTION;
-                            $nusuario_institucion->codigo_estado = 8;
-                            $nusuario_institucion->codigo_rol = 3;
-                            $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
-                            $nusuario_institucion->hora_registro_usuario = date('H:m:i');
-                            $nusuario_institucion->save();
-
-                            $userRol = RolUsuario::where('codigo_institucion', self::ID_INSTITUTION)
-                                                ->where('role_id', self::ID_ROL_INSTITUTION)
-                                                ->where('user_id', $user->codigo_usuario)
-                                                ->first();
-                            if(!$userRol instanceof RolUsuario) {
-                                $userRol = new RolUsuario;
-                                $userRol->role_id = self::ID_ROL_INSTITUTION;
-                                $userRol->user_id = $user->codigo_usuario;
-                                $userRol->codigo_institucion = self::ID_INSTITUTION;
-                                $userRol->save();
-                            }
-
-                            $userRolAsociado = RolUsuario::where('codigo_institucion', self::ID_INSTITUTION)
-                                                    ->where('role_id', self::ID_ROL_ASSOCIATED)
-                                                    ->where('user_id', $user->codigo_usuario)
-                                                    ->first();
-                            if(!$userRolAsociado instanceof RolUsuario) {
-                                $userRolAsociado = new RolUsuario;
-                                $userRolAsociado->role_id = self::ID_ROL_ASSOCIATED;
-                                $userRolAsociado->user_id = $user->codigo_usuario;
-                                $userRolAsociado->codigo_institucion = self::ID_INSTITUTION;
-                                $userRolAsociado->save();
-                            }
-
-                            // Send notification
-                            $data = [];
-                            $data['_inst'] = self::ID_INSTITUTION;
-                            $data['_to'] = $data_user['correo_electronico'];
-                            $data['_to_name'] = ucwords(strtolower($data_user['nombre_usuario']));
-                            $data['_subject'] = "Confirmación de registro plataforma";
-                            $data['_template'] = 'emails.user.restorepassword';
-                            $data['_change_password']  = "/password/email";
-
-                            SendEmail::notification($data);
-                            array_push($history, "Se crea el usuario en la institucion: ".$data_user['correo_electronico']."\n");
-                            \Log::info("Se crea el usuario en la institucion: ".$data_user['correo_electronico']."\n");
-                        } else {
-                            array_push($history, "Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado en la institucion, se actualiza. \n");
-                            \Log::info("Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado  en la institucion\n");
-                        }
-                    } else {
-                        array_push($history, "Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
-                        \Log::info("Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
-                    }
-                }
-
-                //Aceptar terminos y condiciones
-                CargaUsuarios::acceptTerms($user, self::ID_INSTITUTION);
-
-                //Crea entidad si tiene codigo_usuario
-                if (isset($user->codigo_usuario) && !empty($user->codigo_usuario)) {
-                    $response = CargaEntidad::store($user->codigo_usuario, $data_entity, self::ID_INSTITUTION);
-                    Log::info($response[1]);
-                    array_push($history, $response[1] ."\n");
-
-                    if (!$response[0]) {
-                        // DB::rollback();
-                        continue;
-                    }
-                }
-            }
-
-            unset($results);
-            array_push($history, "Finalizo");
-
-            // Send notification
-            $data = [];
-            $data['_inst'] = self::ID_INSTITUTION;
-            $data['_to'] = 'mcarriong@compensar.com';
-            $data['to_copy'] = ['administracion@tuproyecto.com', 'testertuproyecto@gmail.com'];
-            $data['_to_name'] = 'Fomento Empresarial';
-            $data['_subject'] = "Carga de datos";
-            $data['_template'] = 'emails.user.notificationdata';
-            $data['_history'] = $history;
-
-            SendEmail::notification($data);
-        });
         \Log::info("Finalizo");
     }
 
@@ -577,7 +381,7 @@ class LoadUsersEntities extends Utilities
 
             if (!array_key_exists('tipo_identificacion_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado tipo_identificacion_empresa" . "\n");
-                
+
             if (!array_key_exists('numero_identificacion_empresa', $resul) )
                 array_push($history, "- No está definido el encabezado numero_identificacion_empresa" . "\n");
 
