@@ -137,6 +137,7 @@ class RolsModule extends Command
 
             // Prepare header
             $header = [];
+            $header[] = 'Codigo';
             $header[] = 'Nombre';
             $header[] = 'Número de identificación';
             $header[] = 'Tipo de identificación';
@@ -148,32 +149,71 @@ class RolsModule extends Command
             $header[] = 'Fecha de aceptación de términos y condiciones de mentoría';
 
             $data = collect([]);
+            $usersId = [];
             foreach ($usuarios as $usuario)
             {
                 //$usuario->historico_log_rol =  'vacio';
-
+                $usersId [] = $usuario->codigo_usuario;
                 // $historico_log_rol = $this->getLogRol($usuario->codigo_usuario);
 
-                unset($record);
-                $record[] = $usuario->nombre_usuario;
-                $record[] = $usuario->identificacion_usuario;
-                $record[] = $usuario->nombre_tipo_identificacion;
-                $record[] = $usuario->movil_usuario;
-                $record[] = $usuario->correo_electronico;
-                $record[] = $usuario->rol;
-                $record[] = url("/usuario/ ". $usuario->codigo_usuario);
-                $record[] = $usuario->fecha_aceptacion_privacidad;
-                $record[] = $usuario->fecha_aceptacion_terminos;
-                //$record[] = $usuario->telefono_usuario;
-                //$record[] = $usuario->movil_usuario;
-                $data[] = $record;
+                // unset($record);
+                // $record[] = $usuario->codigo_usuario;
+                // $record[] = $usuario->nombre_usuario;
+                // $record[] = $usuario->identificacion_usuario;
+                // $record[] = $usuario->nombre_tipo_identificacion;
+                // $record[] = $usuario->movil_usuario;
+                // $record[] = $usuario->correo_electronico;
+                // $record[] = $usuario->rol;
+                // $record[] = "";
+                // $record[] = $usuario->fecha_aceptacion_privacidad;
+                // $record[] = $usuario->fecha_aceptacion_terminos;
+                // //$record[] = $usuario->telefono_usuario;
+                // //$record[] = $usuario->movil_usuario;
+                // $data[] = $record;
             }
+
+            $getLogRol = LogActivity::select('id', 'description', 'properties', 'subject_id', 'created_at')
+                        ->whereIn('subject_id', $usersId)
+                        ->where('codigo_institucion', 30)
+                        ->where('description', 'like', 'activitylog.user.role.%')
+                        ->orderBy('id', 'desc')
+                        ->get();
+
+            $dataInform = collect([]);
+            foreach ($usuarios as $usuario) {
+              $dataHistorico = [];
+              foreach ($getLogRol as $key => $value) {
+                if ($value->subject_id==$usuario->codigo_usuario) {
+                 $dataHistorico[] = $value;
+                }
+              }
+              $historico_log_rol = $this->getLogRol($dataHistorico);
+              unset($record);
+              $record[] = $usuario->codigo_usuario;
+              $record[] = $usuario->nombre_usuario;
+              $record[] = $usuario->identificacion_usuario;
+              $record[] = $usuario->nombre_tipo_identificacion;
+              $record[] = $usuario->movil_usuario;
+              $record[] = $usuario->correo_electronico;
+              $record[] = $usuario->rol;
+              $record[] =  $historico_log_rol;
+              $record[] = $usuario->fecha_aceptacion_privacidad;
+              $record[] = $usuario->fecha_aceptacion_terminos;
+              //$record[] = $usuario->telefono_usuario;
+              //$record[] = $usuario->movil_usuario;
+              $dataInform[] = $record;
+            }
+
+
+            // $historico_log_rol = $this->getLogRol($getLogRol);
+
+
 
             // Prepare file
             $filename = sprintf('%s_%s.xlsx', 'reporte_roles_', date('YmdHm'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
-            $export = new ReportsExport([$header], [$data]);
+            $export = new ReportsExport([$header], [$dataInform]);
 
             // Genera el archivo Excel
             $file = Excel::store($export, $filepath, 's3', null, [
@@ -198,14 +238,7 @@ class RolsModule extends Command
         }
     }
 
-    public function getLogRol( int $user_id) {
-        $getLogRol = LogActivity::select('id', 'description', 'properties', 'created_at')
-                        ->where('subject_id', $user_id)
-                        ->where('codigo_institucion', 30)
-                        ->where('description', 'like', '%activitylog.user.role.%')
-                        ->orderBy('id', 'desc')
-                        ->limit(5)
-                        ->get();
+    public function getLogRol( array $getLogRol) {
 
         if(count($getLogRol) > 0) {
             $historico_log_rol = '';

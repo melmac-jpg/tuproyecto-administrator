@@ -8,6 +8,13 @@
             <div class="x_panel">
                 <div class="x_title">
                     <h2>Etapas <small>Lista</small></h2>
+					<ul class="nav navbar-right panel_toolbox">
+								<li>
+								<a href="{{ route('entidad.etapa.create') }}">
+									<i class="glyphicon glyphicon-pencil"> 	</i>Crear </a>
+
+								</li>
+								</ul>
                     <div class="clearfix"></div>
                 </div>
                 <div class="x_content">
@@ -30,7 +37,6 @@
 							<div class="col-md-7 col-md-offset-5 ">
 								<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 								<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
-								<a href="{{ route('entidad.etapa.create') }}" class="btn btn-success btn-create">Crear</a>
 							</div>
 						</div>
 						{!! Form::close() !!}
