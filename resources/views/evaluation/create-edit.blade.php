@@ -14,14 +14,13 @@
 					</ul>
 					<div class="clearfix"></div>
 				</div>
-				@if(isset($evaluation))
+
 	              	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
 						<li role="form-questions" class="active"><a href="#tab_form-questions" role="tab" id="form-questions-tab" data-toggle="tab" aria-expanded="false">General</a>
 						</li>
 						<li role="form_versions_platform"><a href="#tab_form_versions_platform" role="tab" id="form_versions-platform-tab" data-toggle="tab" aria-expanded="false">Versiones</a>
 						</li>
 	              	</ul>
-				@endif
                 <div id="myTabContent" class="tab-content">
 					<div role="tabpanel" class="tab-pane fade active in" id="tab_form-questions" aria-labelledby="form-questions-tab">
 						<!-- start general form -->
@@ -76,10 +75,14 @@
                     <option value="0" {{ isset($evaluation) && $evaluation->comentario_evaluacion_cerrado == 0 ? 'selected' : '' }}> No </option>
                   </select>
                 </div>
+                <input type="hidden" id="codigo_usuario" name="codigo_usuario" value="{{$evaluation->codigo_usuario}}">
               </div>
+              <hr>
               <br>
+              <input type="hidden" id="numberItems" name="total_number_items" value="{{count($itemEvaluacion)}}">
               @for($i = 0; $i < count($itemEvaluacion); $i++)
               <div id="item-evaluation-{{$i}}">
+                <input type="hidden" id="codigo_item_evaluacion_{{$i}}" name="codigo_item_evaluacion_{{$i}}" value="{{$itemEvaluacion[$i]->codigo_item_evaluacion}}">
                 <div class="form-group">
                   <div class="col-md-4 col-sm-4 col-xs-12">
                     <label>Tipo evaluacion del item <span class="required">*</span></label>
@@ -99,17 +102,17 @@
                   </div>
                   <div class="col-md-4 col-sm-4 col-xs-12">
                     <label>Porcentaje item evaluación</span></label>
-                    <input type="number" name="porcentaje_item_eval_emprendi_{{$i}}" id="porcentaje_item_eval_emprendi_{{$i}}" class="form-control" value="{{$itemEvaluacion[$i]->porcentaje_item_eval_emprendi}}"  required>
+                    <input type="number" name="porcentaje_item_eval_emprendi_{{$i}}" id="porcentaje_item_eval_emprendi_{{$i}}" class="form-control" value="{{$itemEvaluacion[$i]->porcentaje_item_eval_emprendi}}" >
                   </div>
                 </div>
                 <div class="form-group">
                   <div class="col-md-4 col-sm-4 col-xs-12">
                     <label>Orden item evaluación</span></label>
-                    <input type="number" name="orden_item_eval_emprendi_{{$i}}" id="orden_item_eval_emprendi_{{$i}}" class="form-control" value="{{$itemEvaluacion[$i]->orden_item_eval_emprendi}}"  required>
+                    <input type="number" name="orden_item_eval_emprendi_{{$i}}" id="orden_item_eval_emprendi_{{$i}}" class="form-control" value="{{$itemEvaluacion[$i]->orden_item_eval_emprendi}}">
                   </div>
                   <div class="col-md-4 col-sm-4 col-xs-12">
                     <label>Grupo item <span class="required">*</span></label>
-                    <select name="grup_opc_eval_pregunta_{{$i}}" id="grup_opc_eval_pregunta_{{$i}}" class="form-control" required>
+                    <select name="grupo_item_{{$i}}" id="grupo_item_{{$i}}" class="form-control">
                       @foreach ( $codigoGrupoItemEval as $cGrupItemEval)
                         <option value="{{$cGrupItemEval->codigo_grupo_item_eval}}" {{ isset($itemEvaluacion[$i]) && $itemEvaluacion[$i]->codigo_grupo_item_eval == $cGrupItemEval->codigo_grupo_item_eval ? 'selected' : '' }}> {{$cGrupItemEval->nombre_grupo_item_eval}} </option>
                       @endforeach
@@ -121,7 +124,7 @@
                   <div class="col-md-12 col-sm-12 col-xs-12">
                     <label>Nombre item</span></label>
                     <section id="name-question-help">
-                      <input type="text" name="nombre_item_evaluacion_{{$i}}" id="nombre_item_evaluacion_{{$i}}" class="form-control"  required>
+                      <input type="text" name="nombre_item_evaluacion_{{$i}}" id="nombre_item_evaluacion_{{$i}}" class="form-control" value="{{$itemEvaluacion[$i]->nombre_item_evaluacion}}"  required>
                     </section>
                   </div>
                 </div>
@@ -129,10 +132,12 @@
                   <div class="col-md-12 col-sm-12 col-xs-12">
                     <label>Descripcion item</span></label>
                     <section id="name-question-help">
-                      <textarea type="text" name="descripcion_item_evaluacion_{{$i}}" id="descripcion_item_evaluacion_{{$i}}" class="form-control" data-parsley-maxlength="200" required></textarea>
+                      <textarea type="text" name="descripcion_item_evaluacion_{{$i}}" id="descripcion_item_evaluacion_{{$i}}" class="form-control" data-parsley-maxlength="200">{{$itemEvaluacion[$i]->descripcion_item_evaluacion}}</textarea>
                     </section>
                   </div>
                 </div>
+                <hr>
+                <br>
               </div>
 
               @endfor

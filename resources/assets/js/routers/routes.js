@@ -810,21 +810,20 @@ app || (app = {});
             this.EvaluationModel = new app.EvaluationModel();
 
             // create view form
-            this.EvaluationCreateEditView = new app.EvaluationCreateEditView({
+            this.EvaluationCreateView = new app.EvaluationCreateView({
                 model: this.EvaluationModel
             });
 
-            this.EvaluationCreateEditView.render();
+            this.EvaluationCreateView.render();
 
         },
 
         getEvaluationEdit : function(evaluation) {
             var EvaluationModel = new app.EvaluationModel();
+            console.log()
             EvaluationModel.idAttribute = 'codigo_evaluacion_encuesta';
             EvaluationModel.set( {'codigo_evaluacion_encuesta': evaluation}, {'silent':true} );
             EvaluationModel.fetch();
-
-            console.log(EvaluationModel);
 
             var ItemEvaluationEmprendimientoModel = new app.ItemEvaluationEmprendimientoModel();
             ItemEvaluationEmprendimientoModel.idAttribute = 'codigo_evaluacion_encuesta';
@@ -837,10 +836,9 @@ app || (app = {});
                 itemEvaluationEmprendimientoModel: ItemEvaluationEmprendimientoModel.toJSON()
             };
 
-            console.log(ItemEvaluationEmprendimientoModel);
             // create view form
             this.EvaluationCreateEditView = new app.EvaluationCreateEditView({
-                model: combinedModelData
+                model: EvaluationModel
             });
 
             this.EvaluationCreateEditView.render();

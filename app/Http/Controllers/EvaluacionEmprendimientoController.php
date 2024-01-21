@@ -68,7 +68,13 @@ class EvaluacionEmprendimientoController extends Controller
     {
       if($request->ajax()) {
     }
-      return view('evaluation.create');
+
+      $tipoEvaluacionItem = TipoEvaluacionItem::get();
+      $codigoGrupOpcEvalPregunta = GrupOpcEvalPregunta::get();
+      $codigoGrupoItemEval = GrupoItemEval::get();
+
+
+      return view('evaluation.create', compact('tipoEvaluacionItem', 'codigoGrupOpcEvalPregunta', 'codigoGrupoItemEval'));
         //
     }
 
@@ -80,6 +86,7 @@ class EvaluacionEmprendimientoController extends Controller
      */
     public function store(Request $request)
     {
+
       if($request->ajax()){
 			  $data = $request->all();
 
@@ -102,14 +109,48 @@ class EvaluacionEmprendimientoController extends Controller
 
 					// Commit Transaction
           DB::commit();
-          return response()->json(['success' => true, 'message' => 'El formulario ha sido creado correctamente.', 'codigo_evaluacion_emprendimiento' => $evaluation->codigo_evaluacion_emprendimiento, 'redirect' => true]);
 
 				}catch(\Exception $e){
 	                DB::rollback();
 	                Log::error(sprintf('%s:%s', 'EvaluacionEmprendimientoController:store', $e->getMessage()));
 	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-	            }
-			return response()->json(['success' => false, 'errors' => $form->errors]);
+	      }
+
+        $idEvaluation = $evaluation->codigo_evaluacion_emprendimiento;
+
+        $totalItems = $data['total_number_items'];
+
+        for ($i=0; $i < $totalItems; $i++) {
+          $itemEvaluation = new ItemEvaluacionEmprendimiento;
+
+          //Se guardan los items de la evaluación
+          DB::beginTransaction();
+          try {
+            //Se guerda la información general de la evaluación
+            $itemEvaluation->codigo_evaluacion_emprendimiento = $idEvaluation;
+            $itemEvaluation->codigo_estado = 8;
+            $itemEvaluation->codigo_tipo_evaluacion_item = $data['tipo_evaluacion_item_'.$i];
+            $itemEvaluation->nombre_item_evaluacion = $data['nombre_item_evaluacion_'.$i];
+            $itemEvaluation->descripcion_item_evaluacion = $data['descripcion_item_evaluacion_'.$i];
+            $itemEvaluation->codigo_grup_opc_eval_pregunta = $data['grup_opc_eval_pregunta_'.$i];
+            $itemEvaluation->porcentaje_item_eval_emprendi = $data['porcentaje_item_eval_emprendi_'.$i] != "" ? $data['porcentaje_item_eval_emprendi_'.$i] : null;
+            $itemEvaluation->orden_item_eval_emprendi = $data['orden_item_eval_emprendi_'.$i] != "" ? $data['orden_item_eval_emprendi_'.$i] : null;
+            $itemEvaluation->codigo_grupo_item_eval = $data['grupo_item_'.$i];
+            $itemEvaluation->save();
+
+
+            // Commit Transaction
+            DB::commit();
+
+          }catch(\Exception $e){
+              DB::rollback();
+              Log::error(sprintf('%s:%s', 'EvaluacionEmprendimientoController:update', $e->getMessage()));
+              return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+          }
+        }
+
+
+			return response()->json(['success' => false]);
 		}
 		abort(404);
     }
@@ -175,6 +216,73 @@ class EvaluacionEmprendimientoController extends Controller
     public function update(Request $request, $id)
     {
         //
+
+        //Obtener información de actualización de la evaluacion
+        if($request->ajax()){
+          $data = $request->all();
+
+        $evaluation = EvaluacionEmprendimiento::findOrFail($id);
+        DB::beginTransaction();
+        try {
+            //Se guerda la información general de la evaluación
+            $evaluation->nombre_evaluacion_emprendimiento = $data['nombre_evaluacion_emprendimiento'];
+            $evaluation->descripcion_evaluacion_emprendimiento = $data['descripcion_evaluacion_emprendimiento'];
+            $evaluation->aceptacion_termnos_evaluacion = $data['aceptacion_terminos_evaluacion_emprendimiento'] == 0 ? false : true;
+            $evaluation->visibilidad_aplicacion = $data['visibilidad_aplicacion_evaluacion_emprendimiento'] == 0 ? false : true;
+            $evaluation->comentario_obligatorio_evaluacion = $data['comentario_obligatorio_evaluacion_emprendimiento'] == 0 ? false : true;
+            $evaluation->comentario_evaluacion_cerrado = $data['comentario_evaluacion_cerrado_evaluacion_emprendimiento'] == 0 ? false : true;
+            $evaluation->fecha_evaluacion_emprendimiento = $data['fecha_evaluacion_emprendimiento'];
+            $evaluation->codigo_institucion = session('institution')->codigo_institucion;
+            $evaluation->hora_evaluacion_emprendimiento = $data['hora_evaluacion_emprendimiento'];
+            $evaluation->codigo_estado = Estado::getState('active');
+            $evaluation->codigo_usuario = $data['codigo_usuario'];
+            $evaluation->save();
+
+
+            // Commit Transaction
+            DB::commit();
+          }catch(\Exception $e){
+              DB::rollback();
+              Log::error(sprintf('%s:%s', 'EvaluacionEmprendimientoController:update', $e->getMessage()));
+              return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+          }
+
+          $totalItems = $data['total_number_items'];
+
+          for ($i=0; $i < $totalItems; $i++) {
+            $itemEvaluation = ItemEvaluacionEmprendimiento::findOrFail($data['codigo_item_evaluacion_'.$i]);
+
+            if (!$itemEvaluation instanceof ItemEvaluacionEmprendimiento) {
+              $itemEvaluation = new ItemEvaluacionEmprendimiento;
+            }
+            //Se guardan los items de la evaluación
+            DB::beginTransaction();
+            try {
+              //Se guerda la información general de la evaluación
+              $itemEvaluation->codigo_tipo_evaluacion_item = $data['tipo_evaluacion_item_'.$i];
+              $itemEvaluation->nombre_item_evaluacion = $data['nombre_item_evaluacion_'.$i];
+              $itemEvaluation->descripcion_item_evaluacion = $data['descripcion_item_evaluacion_'.$i];
+              $itemEvaluation->codigo_grup_opc_eval_pregunta = $data['grup_opc_eval_pregunta_'.$i];
+              $itemEvaluation->porcentaje_item_eval_emprendi = $data['porcentaje_item_eval_emprendi_'.$i] != "" ? $data['porcentaje_item_eval_emprendi_'.$i] : null;
+              $itemEvaluation->orden_item_eval_emprendi = $data['orden_item_eval_emprendi_'.$i] != "" ? $data['orden_item_eval_emprendi_'.$i] : null;
+              $itemEvaluation->codigo_grupo_item_eval = $data['grupo_item_'.$i];
+              $itemEvaluation->save();
+
+
+              // Commit Transaction
+              DB::commit();
+
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error(sprintf('%s:%s', 'EvaluacionEmprendimientoController:update', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+          }
+
+
+
+        return response()->json(['success' => true]);
+      }
     }
 
     /**

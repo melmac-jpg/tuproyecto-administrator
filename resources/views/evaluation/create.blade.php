@@ -17,6 +17,10 @@
 					</ul>
 					<div class="clearfix"></div>
 				</div>
+	              	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+						<li role="form-questions" class="active"><a href="#tab_form-questions" role="tab" id="form-questions-tab" data-toggle="tab" aria-expanded="false">General</a>
+						</li>
+	              	</ul>
                 <div id="crearEvaluacionFormulario" class="tab-content">
 					<div role="tabpanel" class="tab-pane fade active in" id="tab_form-questions" aria-labelledby="form-questions-tab">
 						<!-- start general form -->
@@ -72,13 +76,69 @@
                   </select>
                 </div>
               </div>
+              <input type="hidden" id="numberItems" name="total_number_items" value="1">
+
+            </div>
+            <div id="item-evaluation-0">
+              <div class="form-group">
+                <div class="col-md-4 col-sm-4 col-xs-12">
+                  <label>Tipo evaluacion del item <span class="required">*</span></label>
+                  <select name="tipo_evaluacion_item_0" id="tipo_evaluacion_item_0" class="form-control" required>
+                    @foreach ( $tipoEvaluacionItem as $teItem)
+                      <option value="{{$teItem->codigo_tipo_evaluacion_item}}"> {{$teItem->nombre_tipo_evaluacion_item}} </option>
+                    @endforeach
+                  </select>
+                </div>
+                <div class="col-md-4 col-sm-4 col-xs-12">
+                  <label>Grupo opcion de pregunta <span class="required">*</span></label>
+                  <select name="grup_opc_eval_pregunta_0" id="grup_opc_eval_pregunta_0" class="form-control" required>
+                    @foreach ( $codigoGrupOpcEvalPregunta as $cGrupOpcEval)
+                      <option value="{{$cGrupOpcEval->codigo_grup_opc_eval_pregunta}}"> {{$cGrupOpcEval->nombre_grup_opc_eval_pregunta}} </option>
+                    @endforeach
+                  </select>
+                </div>
+                <div class="col-md-4 col-sm-4 col-xs-12">
+                  <label>Porcentaje item evaluación</span></label>
+                  <input type="number" name="porcentaje_item_eval_emprendi_0" id="porcentaje_item_eval_emprendi_0" class="form-control">
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="col-md-4 col-sm-4 col-xs-12">
+                  <label>Orden item evaluación</span></label>
+                  <input type="number" name="orden_item_eval_emprendi_0" id="orden_item_eval_emprendi_0" class="form-control">
+                </div>
+                <div class="col-md-4 col-sm-4 col-xs-12">
+                  <label>Grupo item <span class="required">*</span></label>
+                  <select name="grupo_item_0" id="grupo_item_0" class="form-control">
+                    @foreach ( $codigoGrupoItemEval as $cGrupItemEval)
+                      <option value="{{$cGrupItemEval->codigo_grupo_item_eval}}"> {{$cGrupItemEval->nombre_grupo_item_eval}} </option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="col-md-12 col-sm-12 col-xs-12">
+                  <label>Nombre item</span></label>
+                  <section id="name-question-help">
+                    <input type="text" name="nombre_item_evaluacion_0" id="nombre_item_evaluacion_0" class="form-control" required>
+                  </section>
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="col-md-12 col-sm-12 col-xs-12">
+                  <label>Descripcion item</span></label>
+                  <section id="name-question-help">
+                    <textarea type="text" name="descripcion_item_evaluacion_0" id="descripcion_item_evaluacion_0" class="form-control" data-parsley-maxlength="200"></textarea>
+                  </section>
+                </div>
+              </div>
+              <hr>
+              <br>
             </div>
             {{-- Template buttons for question--}}
 
-              <div class="btn-group-page buttons-for-question">
-                <a id="add-question-q" class="text-button add-question"><i class="fa fa-copy"></i> Agregar pregunta </a>
-                <br><br>
-              </div>
+            <button type="button" class="btn btn-primary" id="agregar_ev">Agregar Tipo Evaluación Item</button>
 
 
 

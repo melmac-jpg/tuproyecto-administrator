@@ -2158,6 +2158,16 @@
                 {
                     "host": null,
                     "methods": [
+                        "PUT",
+                        "PATCH"
+                    ],
+                    "uri": "evaluacion",
+                    "name": "evaluacion.update",
+                    "action":"App\Http\Controllers\EvaluacionEmprendimientoController@update"
+                },
+                {
+                    "host": null,
+                    "methods": [
                         "GET",
                         "HEAD"
                     ],
@@ -4669,6 +4679,16 @@
                     "uri": "evaluacion",
                     "name": "evaluacion.store",
                     "action":"App\Http\Controllers\EvaluacionEmprendimientoController@store"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "PUT",
+                        "PATCH"
+                    ],
+                    "uri": "evaluacion\/{evaluacion}",
+                    "name": "evaluacion.update",
+                    "action":"App\Http\Controllers\EvaluacionEmprendimientoController@update"
                 },
         ],
             prefix: '',

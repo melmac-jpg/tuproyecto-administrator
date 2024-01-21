@@ -12,6 +12,7 @@ app || (app = {});
     app.EvaluationCreateEditView = Backbone.View.extend({
         el: '#tab_form-questions',
         events: {
+            'submit #form-survey': 'addSurvey',
             'click #agregar_ev': 'agregarItemEvaluacion'
         },
         parameters: {
@@ -29,6 +30,22 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
 
+            var _this = this;
+            // this.render = _.wrap(this.render, function(render) {
+
+            //     _this.trigger('beforeRender');
+
+            //     render();
+
+            //     _this.trigger('afterRender');
+
+            //     return _this;
+            // });
+
+            // reference to elements
+            this.$contentx = this.$('.content-x');
+            this.$formCreate = this.$('#form-survey');
+            console.log('hola');
 
              // Events Listeners
              this.listenTo( this.model, 'change', this.render );
@@ -47,24 +64,31 @@ app || (app = {});
             console.log('Click en agregarTipoEvaluacionItem');
 
             // Encuentra el último contenedor y obtén su índice
-            var ultimoIndice = $('.item-evaluation-container').length - 1;
 
+            var ultimoIndice = $('#numberItems').val()-1;
+            console.log(ultimoIndice)
             // Clona el último contenedor
             var nuevoContenedor = $('#item-evaluation-' + ultimoIndice).clone();
-
+            console.log(nuevoContenedor)
             // Incrementa el índice y ajusta los identificadores y valores
             var nuevoIndice = ultimoIndice + 1;
 
             nuevoContenedor.attr('id', 'item-evaluation-' + nuevoIndice);
 
+            console.log(nuevoContenedor)
+
             // Ajusta los identificadores y valores dentro del contenedor clonado
             nuevoContenedor.find('[name^="tipo_evaluacion_item_"]').attr('name', 'tipo_evaluacion_item_' + nuevoIndice).val('');
             nuevoContenedor.find('[name^="grup_opc_eval_pregunta_"]').attr('name', 'grup_opc_eval_pregunta_' + nuevoIndice).val('');
             nuevoContenedor.find('[name^="porcentaje_item_eval_emprendi_"]').attr('name', 'porcentaje_item_eval_emprendi_' + nuevoIndice).val('');
-            // ... Repite para otros campos ...
+            nuevoContenedor.find('[name^="orden_item_eval_emprendi_"]').attr('name', 'orden_item_eval_emprendi_' + nuevoIndice).val('');
+            nuevoContenedor.find('[name^="grupo_item_"]').attr('name', 'grupo_item_' + nuevoIndice).val('');
+            nuevoContenedor.find('[name^="nombre_item_evaluacion_"]').attr('name', 'nombre_item_evaluacion_' + nuevoIndice).val('');
+            nuevoContenedor.find('[name^="descripcion_item_evaluacion_"]').attr('name', 'descripcion_item_evaluacion_' + nuevoIndice).val('');
 
             // Agrega el nuevo contenedor al final del formulario
-            this.$('#form-survey').append(nuevoContenedor);
+            this.$('#item-evaluation-' + ultimoIndice).after(nuevoContenedor);
+            $('#numberItems').val(nuevoIndice+1)
         },
 
         /**
@@ -92,6 +116,28 @@ app || (app = {});
             });
         },
 
+        /*
+         * Add survey
+        */
+        addSurvey: async function (e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target);
+            console.log(data);
+            this.parameters.action = true;
+            console.log(this.model);
+
+            try {
+                var save = await this.model.save(data, { wait: true });
+                // Puedes hacer algo con el resultado si es necesario
+                console.log(save);
+                location.reload();
+            } catch (err) {
+                // Manejar errores si la solicitud falla
+                console.error(err);
+            }
+
+            // Recargar la página después de la operación
+        },
 
 
     });

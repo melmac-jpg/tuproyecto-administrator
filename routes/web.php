@@ -201,7 +201,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::resource('pregunta', 'PreguntaEvaluacionController', ['only' => ['index', 'store', 'update', 'destroy']]);
 
   });
-  Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show', 'create', 'store', 'edit']]);
+  Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show', 'create', 'store', 'edit', 'update']]);
 
    /*
    | Prefix itemevaluacionemprendimiento
