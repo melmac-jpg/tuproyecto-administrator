@@ -17,7 +17,8 @@ app || (app = {});
         idAttribute: 'codigo_patrocinador',
         defaults: {
             'nombre_evento': '',
-            'imagen_patrocinador': ''
+            'imagen_patrocinador': '',
+            'descripcion_patrocinador': ''
         },
 
         /**
@@ -35,9 +36,9 @@ app || (app = {});
         */
         validate: function (attrs, options) {
           //  console.log(attrs);
-            if (attrs.nombre_patrocinador == "" || attrs.imagen_patrocinador == "") {
-                return "Ambos campos son obligatorios";
-            }
+            // if (attrs.nombre_patrocinador == "" || attrs.imagen_patrocinador == "" || attrs.imagen_patrocinador == "") {
+            //     return "Todos los campos son obligatorios";
+            // }
         }
     });
 
