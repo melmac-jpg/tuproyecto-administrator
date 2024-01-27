@@ -81,14 +81,6 @@ class PatrocinadorController extends Controller
 				// Commit Transaction
 				DB::commit();
 
-        DB::beginTransaction();
-        $patrocinador_curso = new PatrocinadorCurso;
-        $patrocinador_curso->codigo_patrocinador = $organizer->codigo_patrocinador;
-        $patrocinador_curso->codigo_curso = $request->codigo_curso;
-        $patrocinador_curso->save();
-
-        // Commit Transaction
-        DB::commit();
 				return response()->json(['success' => true, 'message' => 'El organizador ha sido creado correctamente!!']);
 
 			}catch(\Exception $e){

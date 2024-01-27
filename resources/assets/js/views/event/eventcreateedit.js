@@ -31,7 +31,7 @@ app || (app = {});
             'click .invitation': 'onInvitationRemove',
             'click .round-button': 'onAddOrganizer',
             'click .confirm-turn': 'onConfirmAssist',
-            'click .confirm-all-turn': 'onConfirmAllAssist', 
+            'click .confirm-all-turn': 'onConfirmAllAssist',
             'click .confirm-assist': 'onConfirmInvitation',
             'change #numero_sesion': 'searchAssistControl',
             'click #twitter-tab': 'onRenderViewTabTwitter',
@@ -307,7 +307,7 @@ app || (app = {});
                 this.$sendInvitationAll.hide();
 
                 this.renderGuests();
-                
+
                 //renderizar carga de archivo evidencias
                 this.$wrapperDocuments = this.$('#wrap-documents');
                 this.EventAttachedDocuments = new app.EventAttachedDocuments({
@@ -547,7 +547,7 @@ app || (app = {});
                 }
             }
 
-            
+
 
         },
 
@@ -743,7 +743,7 @@ app || (app = {});
             e.preventDefault();
             e.stopPropagation();
 
-            this.modalChannelCategory = new app.FormSampleWindow({
+            this.modalChannelCategory = new app.FormSampleWindowEvent({
                 model: this.organizer,
                 parameters: {
                     template: _.template( ($('#form-modal-tpl').html() || '') ),
@@ -1089,12 +1089,12 @@ app || (app = {});
                 });
                 this.acceptConfirm.render();
             }
-           
+
         },
 
         /**
          * confirm all assist
-         * @param {*} e 
+         * @param {*} e
          */
         onConfirmAllAssist: function (e){
             e.preventDefault();
@@ -1548,13 +1548,13 @@ app || (app = {});
                 data: attributes
             }).done(function(resp) {
                 var _this = this;
-                
+
 
                 window.Misc.removeSpinner({
                     wrap: $('#section-content'),
                     direct: false
                 });
-    
+
                 // response success or error
                 var type = resp.success ? 'success' : 'alert',
                     text = resp.success ?
@@ -1562,28 +1562,28 @@ app || (app = {});
                                 : resp.errors;
 
                 if( _.isObject( resp.errors ) ) {
-    
+
                     var listError = '<ul>';
-    
+
                     $.each(resp.errors, function(field, item) {
                          listError += '<li>'+ item[0] +'</li>';
                     });
                     listError += '</ul>';
-    
+
                     text = listError;
                 }
-    
+
                 var conf = {
                     'text': text,
                     'type': type
                 };
                 _.extend(_this.configAlert, conf);
-    
+
                 //complete proccess
                 if( resp.success !== undefined ) {
                     if( resp.success ){
                         window.Misc.showAlertBox(_this.configAlert);
-    
+
                         if(resp.redirect){
                             window.Misc.redirect( app.AppRouter.navigate( Route.route('evento.edit',{evento: _this.model.get('codigo_evento')}) ) );
                         }
