@@ -354,15 +354,15 @@
 																			<div class="row">
 																				<div class="col-md-3 col-sm-6 col-xs-12">
 																					<label>Nombre <span class="required">*</span></label>
-																					<input type="text" name="nombre_patrocinador" id="nombre_patrocinador" class="form-control" >
+																					<input type="text" name="nombre_patrocinador" id="nombre_patrocinador" class="form-control" required>
 																				</div>
                                         <div class="col-md-3 col-sm-6 col-xs-12">
 																					<label>Descripción <span class="required">*</span></label>
-																					<input type="text" name="descripcion_patrocinador" id="descripcion_patrocinador" class="form-control" >
+																					<input type="text" name="descripcion_patrocinador" id="descripcion_patrocinador" class="form-control" required>
 																				</div>
 																				<div class="col-md-3 col-sm-6 col-xs-12">
 																					<label>Imagen <span class="required">*</span></label>
-																					<input type="file" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" >
+																					<input type="file" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" required>
 																				</div>
                                         <input type="hidden" name="codigo_curso" id="codigo_curso" value="{{$course->codigo_curso}}">
 																				<div class="col-md-3 col-sm-6 col-xs-12">
