@@ -483,4 +483,10 @@ Route::group(['middleware' => 'auth'], function () {
    | Prefix Tag
    */
   Route::resource('tag', 'TagController', ['only' => ['index']]);
+
+  /* Rutas para modulo de reportes*/
+  Route::group(['prefix' => 'reportes', 'as' => 'reportes.'], function () {
+
+  });
+  Route::resource('reportes', 'ReporteController');
 });

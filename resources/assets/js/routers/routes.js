@@ -103,7 +103,8 @@ app || (app = {});
             'foro/categoria(/)' : 'getForoCategoryMain',
             'reportes/gestion': 'getGestionMain',
             'notificacion/output' : 'getNotificationOutputMain',
-            'notificacion/output/create' : 'getNotificationOutputCreate'
+            'notificacion/output/create' : 'getNotificationOutputCreate',
+            'reportes(/)': 'getReports'
         },
 
         /**
@@ -1947,6 +1948,16 @@ app || (app = {});
 
             // Render list reports
             this.managementListView.render();
+        },
+
+        /**
+         * Get Gneral reports
+         */
+        getReports: function() {
+            this.GeneralReportsView = new app.GeneralReportsView();
+
+            // Render list reports
+            this.GeneralReportsView.render();
         },
 
         getResponseEvaluation: function(userSurvey) {
