@@ -72,8 +72,6 @@
                         <br>
                         <hr>
 
-                        {{-- template management report aside filter --}}
-	<script type="text/template" id="management-list-tpl">
     <div class="row">
          <div class="col-md-12 col-sm-12 col-xs-12">
              <div class="x_panel">
@@ -96,7 +94,26 @@
                                  </tr>
                                </thead>
                <tbody >
-                 <!-- Render view  -->
+                @foreach ($reports as $report)
+                  <tr>
+                      <td><a href="{{ $report['download'] }}">  {{ $report['name'] }}</a></td>
+                      <td>{{ $report['date'] }}</td>
+                      <td>{{ $report['size'] }}</td>
+                      <td class="text-center">
+                        <div class="btn-group tp_btn-group">
+                          <button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+                            <i class="fa fa-ellipsis-v"></i>
+                          </button>
+                          <ul class="dropdown-menu dropdown-menu-right" role="menu">
+                            <li><a href="{{ $report['download'] }}" class="btn-active" target="blank" ><i class="fa fa-download"></i> Descargar</a>
+                            </li>
+                            <li><a href="#" class="btn-delete" data-action="eliminar" data-id="reporte_roles__202401231101.xlsx" data-name="reporte_roles__202401231101.xlsx"><i class="fa fa-trash"></i> Eliminar</a>
+                            </li>
+                          </ul>
+                        </div>
+                      </td>
+                  </tr>
+              @endforeach
                </tbody>
                            </table>
                        </div>
@@ -106,22 +123,6 @@
           </div>
        </div>
    </div>
-</script>
-
-{{-- buttons acction --}}
-<script type="text/template" id="buttons-action-report-tpl">
- <div class="btn-group tp_btn-group">
-   <button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
-     <i class="fa fa-ellipsis-v"></i>
-   </button>
-   <ul class="dropdown-menu dropdown-menu-right" role="menu">
-     <li><a href="<%- full.download %>" class="btn-active"><i class="fa fa-download"></i> Descargar</a>
-     </li>
-     <li><a href="#" class="btn-delete" data-action="eliminar" data-id="<%- full.name %>" data-name="<%- full.name %>"><i class="fa fa-trash"></i> Eliminar</a>
-     </li>
-   </ul>
- </div>
-</script>
 
 {{-- template text confirm --}}
 <script type="text/template" id="report-delete-confirm-tpl">

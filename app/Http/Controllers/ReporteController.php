@@ -20,7 +20,6 @@ class ReporteController extends Controller
      */
     public function index(Request $request)
     {
-      if($request->ajax()){
         $reports = [];
         $s3 = AWS::createClient('s3');
 
@@ -42,10 +41,7 @@ class ReporteController extends Controller
                 $reports[] = $data;
             }
         }
-        dd('aqui');
-        return Datatables::of($reports)->make(true);
-    }
-        return view('reports.general.index');
+        return view('reports.general.index', compact('reports'));
     }
 
     /**
