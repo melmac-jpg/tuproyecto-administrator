@@ -21,7 +21,7 @@ class Evaluation extends Command
      *
      * @var string
      */
-    protected $signature = 'evaluations:monitoreo {user}{institution}{filters}';
+    protected $signature = 'evaluations:monitoreo {user}{institution}{filters}{--startAt=} {--endAt=}';
 
     /**
      * The console command description.
@@ -48,6 +48,8 @@ class Evaluation extends Command
     public function handle()
     {
       $evaluation = $this->argument('filters');
+      $startAt = $this->option('startAt');
+      $endAt = $this->option('endAt');
 
       try {
         //Institution
@@ -96,6 +98,9 @@ class Evaluation extends Command
 
         $query->where('fase.codigo_evaluacion_emprendimiento', $evaluation);
         $query->whereIn('asignacion_jurado.codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')]);
+        if($startAt != "" && $endAt != ""){
+          $query->whereBetween('resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', [$startAt, $endAt]);
+        }
         $query->orderBy('numero_registro_convocatoria', 'asc');
 
         $data = $query->get();
