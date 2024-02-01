@@ -89,6 +89,10 @@
 											<label>Fecha cierre</label>
 											<input type="text" name="fecha_cierre_convocatoria" id="fecha_cierre_convocatoria" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ isset($program) ? $program->fecha_cierre_convocatoria : '' }}">
 										</div>
+                    <div class="col-md-2 col-sm-4 col-xs-12">
+											<label>Hora cierre</label>
+											<input type="time" name="hora_cierre_convocatoria" id="hora_cierre_convocatoria" class="form-control" value="{{ isset($program) ? $program->hora_cierre_convocatoria : '' }}">
+										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Tipo <span class="required">*</span></label>
 											<select name="tipo_convocatoria" id="tipo_convocatoria" class="form-control" required>
@@ -151,6 +155,16 @@
 												</div>
 											</div>
 										@endif
+                    @if(isset($program))
+                    <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12">
+											<br>
+                    <div class="checkbox-inline">
+                      <label class="checkbox-inline">
+                        <input type="checkbox" name="estado_evaluacion" class="flat" {{ isset($program) ? $program->codigo_estado == 9 ? 'checked' : '' : '' }}> <strong>Inactivar</strong>
+                      </label>
+                    </div>
+                    </div>
+                    @endif
 									</div>
 									<br>
 									<div class="row">

@@ -9619,6 +9619,7 @@ app || (app = {});
             'codigo_orientacion_convocatoria': 0,
             'fecha_cierre_registro': '',
             'fecha_cierre_convocatoria': '',
+            'hora_cierre_convocatoria': '',
             'texto_boton': '',
             'permanente_convocatoria': '',
             'visualizacion_usuario': '',
@@ -35968,6 +35969,7 @@ app || (app = {});
             var deleteConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
+                    type: action,
                     template: this.templateConfirm( {
                         action : action,
                         category_name: category_name
@@ -58176,6 +58178,7 @@ app || (app = {});
             this.$searchEmail           = this.$('#correo_electronico');
             this.$searchCity            = this.$('#codigo_ciudad');
             this.$searchDocumentUser    = this.$('#identificacion_usuario');
+            this.$searchTypeUser        = this.$('#tipo_usuario');
             this.$formFilters           = this.$('#form-user-filter');
 
             // overwrite model id attribute
@@ -58203,6 +58206,7 @@ app || (app = {});
                         data.correo_electronico = _this.$searchEmail.val();
                         data.nombre_ciudad = _this.$searchCity.val();
                         data.identificacion_usuario = _this.$searchDocumentUser.val();
+                        data.tipo_usuario = _this.$searchTypeUser.val();
                     }
                 },
                 columns: [

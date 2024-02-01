@@ -31,6 +31,7 @@ app || (app = {});
             'codigo_orientacion_convocatoria': 0,
             'fecha_cierre_registro': '',
             'fecha_cierre_convocatoria': '',
+            'hora_cierre_convocatoria': '',
             'texto_boton': '',
             'permanente_convocatoria': '',
             'visualizacion_usuario': '',
