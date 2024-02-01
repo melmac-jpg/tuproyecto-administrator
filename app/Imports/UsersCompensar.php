@@ -187,7 +187,7 @@ class UsersCompensar extends Utilities implements ToModel, WithHeadingRow
     $data['_template'] = 'emails.user.notificationdata';
     $data['_history'] = $history;
 
-    SendEmail::notification($data);
+    // SendEmail::notification($data);
 
     return null;
   }
