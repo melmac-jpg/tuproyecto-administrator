@@ -18,17 +18,32 @@
                             </div>
                         @endif
                         <div>
-                            {!! Form::open(['route' => 'reportes.cursos.store', 'id' => 'form-users-reports-filter', 'class' => '']) !!}
+                          {!! Form::open(['route' => 'reportes.store', 'id' => 'form-users-reports-filter', 'class' => '']) !!}
                             <div class="row">
                                 <div class="col-md-3 col-sm-3 col-xs-12">
                                   <div class="form-group">
                                     <p>Tipo Reporte</p>
-                                    <select class="x_panel">
+                                    <select class="x_panel" name="tipo_reporte">
                                       <option value="1">Evaluaciones Convocatorias</option>
                                       <option value="2">Reporte General Eventos</option>
                                       <option value="3">Reporte Cursos</option>
                                       <option value="4">Reporte Mentorías</option>
                                       <option value="5">Reporte Sesiones</option>
+                                    </select>
+
+                                  </div>
+                                </div>
+
+                                <div class="col-md-3 col-sm-3 col-xs-12" id="tipo_reporte_evaluacion_contenedor">
+                                  <div class="form-group">
+                                    <p>Tipo Reporte Evaluación</p>
+                                    <select class="x_panel" name="tipo_reporte_evaluacion">
+                                      <option value="" selected> Seleccione... </option>
+                                      @if(isset($evaluations))
+                                        @foreach($evaluations as $eval)
+                                          <option value="{{ $eval->id }}"> {{ $eval->text }} </option>
+                                        @endforeach
+                                      @endif
                                     </select>
 
                                   </div>
@@ -124,10 +139,6 @@
        </div>
    </div>
 
-{{-- template text confirm --}}
-<script type="text/template" id="report-delete-confirm-tpl">
- <p>¿Estás seguro de <strong><%- action %></strong> el reporte <strong><%- report %></strong>?</p>
-</script>
                     </div>
                 </div>
             </div>
@@ -136,3 +147,51 @@
     </section>
 
 @stop
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+      // Seleccionar el formulario por su ID
+      var form = document.getElementById('form-users-reports-filter');
+
+      // Obténer los elementos select
+      var tipoReporteSelect = form.querySelector('select[name="tipo_reporte"]');
+      var tipoReporteEvaluacionSelect = form.querySelector('select[name="tipo_reporte_evaluacion"]');
+      var tipoReporteEvaluacionContenedor = document.getElementById('tipo_reporte_evaluacion_contenedor');
+
+      // Función para mostrar u ocultar el campo tipo_reporte_evaluacion
+      function toggleTipoReporteEvaluacion() {
+          var selectedValue = tipoReporteSelect.value;
+          if (selectedValue === '1') { // Evaluaciones Convocatorias
+              tipoReporteEvaluacionContenedor.style.display = 'block';
+              tipoReporteEvaluacionSelect.setAttribute('required', 'required');
+          } else {
+              tipoReporteEvaluacionContenedor.style.display = 'none';
+              tipoReporteEvaluacionSelect.removeAttribute('required');
+          }
+      }
+
+      // Inicializa el estado al cargar la página
+      toggleTipoReporteEvaluacion();
+
+      // Agrega un evento de cambio al campo tipo_reporte
+      tipoReporteSelect.addEventListener('change', toggleTipoReporteEvaluacion);
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+      var form = document.getElementById('form-users-reports-filter');
+      var fechaInicioInput = form.querySelector('input[name="fecha_inicial"]');
+      var fechaFinInput = form.querySelector('input[name="fecha_final"]');
+
+      fechaInicioInput.addEventListener('input', function () {
+          // Limitar la fecha final a ser igual o posterior a la fecha de inicio
+          fechaFinInput.setAttribute('min', fechaInicioInput.value);
+      });
+
+      fechaFinInput.addEventListener('input', function () {
+          // Limitar la fecha de inicio a ser igual o anterior a la fecha final
+          fechaInicioInput.setAttribute('max', fechaFinInput.value);
+      });
+  });
+</script>

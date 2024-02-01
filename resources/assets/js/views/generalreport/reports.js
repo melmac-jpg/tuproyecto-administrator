@@ -15,7 +15,9 @@ app || (app = {});
         templateButtonsAction: _.template( ($('#buttons-action-report-tpl').html() || '') ),
         templateReportConfirm: _.template( ($('#report-delete-confirm-tpl').html() || '') ),
         events: {
-            'click .btn-delete': 'onDeleteReport'
+            'click .btn-delete': 'onDeleteReport',
+            'change #tipo_reporte': 'toggleTipoReporteEvaluacion'
+
         },
         parameters: {
             dataFilter: {}
@@ -31,6 +33,8 @@ app || (app = {});
             if( opts !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
+
+            // this.$('#tipo_reporte').on('change', this.toggleTipoReporteEvaluacion.bind(this));
 
             //Init Attribute
             this.configAlert = {
@@ -61,15 +65,34 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-
             var attributes = {};
             this.$el.html( this.template(attributes) );
 
             // Initialize attributes
             this.$managementSearchTable = this.$('#management-search-table');
 
+            // // Additional code to handle visibility
+            // this.toggleTipoReporteEvaluacion(); // Initial check
+
+            // // Add event listener for change in tipo_reporte
+            // this.$('#tipo_reporte').on('change', this.toggleTipoReporteEvaluacion.bind(this));
+
             // overwrite model id attribute
             this.referenceViews();
+        },
+
+        // Additional method to toggle visibility
+        toggleTipoReporteEvaluacion: function () {
+            console.log('hola');
+            var tipoReporteSelect = this.$('#tipo_reporte');
+            var tipoReporteEvaluacionSelect = this.$('#tipo_reporte_evaluacion');
+
+            var selectedValue = tipoReporteSelect.val();
+            if (selectedValue === '1') { // Evaluaciones Convocatorias
+                tipoReporteEvaluacionSelect.show().prop('required', true);
+            } else {
+                tipoReporteEvaluacionSelect.hide().prop('required', false).val(''); // Reset value when hiding
+            }
         },
 
         /**
