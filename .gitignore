@@ -2,8 +2,6 @@
 /node_modules
 /resources/assets/libs
 /storage/exports/
-/storage/framework/cache/
-/storage/framework/views/
 /storage/temp
 /storage/app/LogRutan
 /storage/app/LogInnpulsa
