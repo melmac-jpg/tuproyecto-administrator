@@ -20,35 +20,35 @@ app || (app = {});
 
             'click .RemoveOrganizer': 'RemoveOrganizer',
             'click .ShowOrganizersAdd': 'referenceViews',
- 
+
 		},
 
         initialize : function(opts) {
- 
+
             // Collection attachments
             this.OrganizerModel = new app.OrganizerModel();
-            
+
             // Events Listener
             this.listenTo( this.OrganizerModel, 'request', this.loadSpinner );
             this.listenTo( this.OrganizerModel, 'sync', this.responseServer );
-            
+
             this.render();
-            
+
 		},
-        
+
         /*
         * Render View Element
         */
        render: function() {
-           
+
            var attributes = {};
            this.$el.html( this.template(attributes) );
-           
+
            // Initialize attributes
 
            this.$organizerSearchTable = this.$('#organizerAdd-search-table');
 
-           
+
            $(".tableListOrganizersAdds").hide();
 
             // this.referenceViews();
@@ -59,14 +59,15 @@ app || (app = {});
          */
          referenceViews: function () {
             var _this = this;
-            
+
           var codigo_curso = app.CodigoCurso.codigo_curso
 
-       
+
             $(".tableListOrganizersAdds").slideDown("slow");
      //       $(".ShowOrganizersAdd").hide("slow");
 
             if ( !this.organizerSearchTable ) {
+                var cursoId = $('#codigo_curso').val()
                 this.organizerSearchTable = this.$organizerSearchTable.DataTable({
                     dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                          "<'row'<'col-sm-12'tr>>" +
@@ -80,15 +81,15 @@ app || (app = {});
                      {
                          url: window.Misc.urlFull( Route.route('patrocinadorCurso.index' ) ),
                         data: function( data ) {
-         
-                             data.codigo_curso   =  451;
+
+                             data.codigo_curso   =  cursoId;
                          },
                      },
                      columns: [
-                         { data: 'id', name: 'id' },
+                         { data: 'codigo_patrocinador', name: 'id' },
                          { data: 'nombre_patrocinador', name: 'nombre_patrocinador' },
                   //       { data: 'imagen_patrocinador', name: 'imagen_patrocinador' },
-     
+
                      ],
                      order: [
                          [ 0, 'desc' ]
@@ -119,16 +120,16 @@ app || (app = {});
                                  return _this.buttonsDeleteOrganizer( {full: full} )
                              }
                          }*/
-                     ] 
+                     ]
                  });
             }
             else {
                 this.organizerSearchTable.ajax.reload();
             }
-        
 
 
- 
+
+
         },
 
 
@@ -156,24 +157,24 @@ app || (app = {});
                             wrap: _this.$el,
                             direct: false
                         });
-           
-                        //complete proccess                  
+
+                        //complete proccess
                             if( state.success == true ){
                                 window.Misc.showAlertBox({
                                     text: state.message,
                                     type: 'success',
                                     closeTime: 5000
                                 });
-                      
+
                             }else {
-                               
+
                                 window.Misc.showAlertBox({
                                     text: state.errors,
                                     type: 'alert',
                                     closeTime: 5000
-                                });        
+                                });
                             }
-               
+
                     },
 
                     error: function (xhr, ajaxOptions, thrownError) {
@@ -185,10 +186,10 @@ app || (app = {});
                         });
                     }
                 });
-    
+
         },
-  
- 
+
+
 	});
 
     new app.ListOrganizerAdd()

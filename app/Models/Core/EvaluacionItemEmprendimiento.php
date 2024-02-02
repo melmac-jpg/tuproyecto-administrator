@@ -16,4 +16,12 @@ class EvaluacionItemEmprendimiento extends Model
    	protected $primaryKey = 'codigo_evaluacion_item';
 
    	public $timestamps = false;
+
+     public static function getForm($id)
+     {
+       $query = EvaluacionItemEmprendimiento::query();
+       $query->select('evaluacion_item_emprendimiento.*');
+       $query->where('evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', $id);
+       return $query->get();
+     }
 }

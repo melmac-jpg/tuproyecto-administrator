@@ -22,7 +22,7 @@ class Patrocinador extends Model
 	public static function getOrganizers()
 	{
 		$query = Patrocinador::query();
-		$query->select('codigo_patrocinador', DB::raw('initcap(nombre_patrocinador) as nombre_patrocinador'), 'imagen_patrocinador' );
+		$query->select('codigo_patrocinador', DB::raw('initcap(nombre_patrocinador) as nombre_patrocinador'), 'imagen_patrocinador', DB::raw('initcap(descripcion_patrocinador) as descripcion_patrocinador') );
 		$query->orderBy('nombre_patrocinador', 'asc');
 		return $query->get();
 	}

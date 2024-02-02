@@ -14,6 +14,7 @@ app || (app = {});
         el: '#evaluations-content',
         template: _.template( ($('#list-evaluation-tpl').html() || '') ),
         events: {
+            'submit #form-evaluation' : 'addEvaluation',
             // 'click .btn-search': 'search',
             // 'click .btn-clear': 'clear'
         },
@@ -45,6 +46,8 @@ app || (app = {});
                 return _this;
             });
 
+            // reference to elements
+            this.$formCreate = this.$('#form-survey');
             // Events Listener
 
             // Events Listener custome
@@ -57,7 +60,6 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-
             var attributes = {};
             this.$el.html( this.template(attributes) );
 
@@ -78,8 +80,9 @@ app || (app = {});
         /**
         * Fires before of run render function
         */
-        afterRender: function () {
 
+        afterRender: function () {
+            console.log('hola')
             this.ready();
         },
 
@@ -170,7 +173,42 @@ app || (app = {});
             e.preventDefault();
 
             this.evaluationsSearchTable.ajax.reload();
-        }
+        },
+
+        /*
+         * Add Evaluation
+        */
+        addEvaluation: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+            this.parameters.action = true;
+            console.log( this.model);
+            // return;
+            this.model.save( data, {wait: true} );
+        },
+
+        // onCreateQuestion: function(e) {
+        //     e.preventDefault();
+
+        //     if ( this.modalQuestionForm instanceof Backbone.View ){
+        //         this.modalQuestionForm.stopListening();
+        //         this.modalQuestionForm.undelegateEvents();
+        //       }
+
+        //     this.modalQuestionForm = new app.CreateEvaluationFormWindow({
+        //         model: this.formQuestion,
+        //         collection: this.formQuestionsList,
+        //         parameters: {
+        //             group: $(e.currentTarget).data('group'),
+        //             page: $(e.currentTarget).data('page'),
+        //             version: $('#codigo_version_encuesta').find('option:selected').val(),
+        //             // encuesta: this.model.get('codigo_encuesta'),
+        //         },
+        //    });
+
+        //     this.modalQuestionForm.render();
+        // },
    });
 
 })(jQuery, this, this.document);

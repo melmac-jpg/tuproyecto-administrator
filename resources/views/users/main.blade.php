@@ -43,6 +43,15 @@
                     <label>Numero de identificación</label>
                     <input type="text" name="identificacion_usuario" id="identificacion_usuario" class="form-control">
                   </div>
+
+                  <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+                    <label>Tipo de registro</label>
+                    <select name="tipo_usuario" id="tipo_usuario" class="form-control">
+                      <option value="">Selecciona...</option>
+                      <option value="entity">Entidad</option>
+                      <option value="person">Persona</option>
+                    </select>
+                  </div>
                 </div>
                 <div class="row">
                   <div class="col-md-12">

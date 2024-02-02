@@ -26,7 +26,7 @@
 							<li role="seo"><a href="#tab_seo" id="seo-tab" role="tab" data-toggle="tab" aria-expanded="true">SEO</a>
 							</li>
 							<li role="organizadores" class="aqui"><a href="#tab_organizadores" id="tab-organizadores" role="organizadores" data-toggle="tab" aria-expanded="true">Organizadores</a>
-							</li>					
+							</li>
 						</ul>
 					@else
 						<div class="x_title">
@@ -340,27 +340,31 @@
 						</div>
 						<div class="tab-pane fade" role="organizadores" id="tab_organizadores" aria-labelledby="organizadores-tab">
 							<div class="well">
-						 
+
 								<!--<div id="wrapper-render-organizers">-->
 									<div class="row">
 											<div class="col-xs-12">
 													<div class="form-group">
 														<div class="row">
 															<div class="col-md-12 col-xs-12" >
-												
+
 																<div  id="crear_organizador">
-																	<form id="formAddOrganizers">
-																
+																	<form id="formAddOrganizers" enctype="multipart/form-data">
 																		<div class="x_panel">
 																			<div class="row">
-																				<div class="col-md-6 col-sm-6 col-xs-12">
+																				<div class="col-md-3 col-sm-6 col-xs-12">
 																					<label>Nombre <span class="required">*</span></label>
-																					<input type="text" name="nombre_patrocinador" id="nombre_patrocinador" class="form-control" >
+																					<input type="text" name="nombre_patrocinador" id="nombre_patrocinador" class="form-control" required>
+																				</div>
+                                        <div class="col-md-3 col-sm-6 col-xs-12">
+																					<label>Descripción <span class="required">*</span></label>
+																					<input type="text" name="descripcion_patrocinador" id="descripcion_patrocinador" class="form-control" required>
 																				</div>
 																				<div class="col-md-3 col-sm-6 col-xs-12">
 																					<label>Imagen <span class="required">*</span></label>
-																					<input type="text" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" >
+																					<input type="file" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" required>
 																				</div>
+                                        <input type="hidden" name="codigo_curso" id="codigo_curso" value="{{$course->codigo_curso}}">
 																				<div class="col-md-3 col-sm-6 col-xs-12">
 																					<div class="text-center">
 																						<button type="submit" class="btn btn-success" title="Agregar organizador"><i class="fa fa-plus"></i> Agregar</button>
@@ -394,10 +398,10 @@
 											</div>
 										</div>
 									</div>
-					 
+
 								<!--</div>-->
 					 		<!--END CLASS WELL-->
-							</div>	
+							</div>
 						</div>
 					</div>
 				</div>
@@ -412,7 +416,7 @@
 					<div class="form-group">
 						<div class="table-responsive">
 							<h4>Organizadores existentes</h4>
-							 
+
 						<!--	<div class="col-md-4 col-sm-6 ">
 								<div style="display: flex">
 									<input type="text"  id="nombre_patrocinador" class="form-control">
@@ -426,6 +430,7 @@
 									<tr class="headings">
 										<th class="column-title">Código</th>
 										<th class="column-title">Nombre del organizador</th>
+                    <th class="column-title">Descripción del organizador</th>
 										<th class="column-title">Imagen</th>
 										<th class="column-title">Agregar/Quitar del Curso</th>
 										<th class="column-title">Eliminar Organizador de DB</th>
@@ -433,9 +438,10 @@
 									</tr>
 								</thead>
 								<tfoot>
-									<tr> 
+									<tr>
 										<th>Código</th>
 										<th>Nombre del organizador</th>
+                    <th>Descripción del organizador</th>
 										<th>Imagen</th>
 										<th>Agregar/Quitar del Curso</th>
 										<th>Eliminar Organizador de DB	</th>
@@ -453,7 +459,7 @@
 	</script>
 
 	<script type="text/template" id="list-organizers-add-tpl">
- 
+
 			<div class="row">
 				<div class="col-xs-12">
 					<div class="form-group">
@@ -463,16 +469,16 @@
 							<table id="organizerAdd-search-table" class="table table-striped table-bordered " data-page-length="10">
 								<thead>
 									<tr class="headings">
-										<th class="column-title">Id</th>
-										<th class="column-title">Código</th>
+										<th class="column-title">Código Organizador</th>
+										<th class="column-title">Nombre Organizador</th>
 										<th class="column-title">&nbsp</th>
 
 									</tr>
 								</thead>
 								<tfoot>
-									<tr> 
-										<th>Id</th>
-										<th>Código</th>&nbsp
+									<tr>
+										<th>Código Organizador</th>
+										<th>Nombre Organizador</th>&nbsp
 										<th>&nbsp</th>
 
 									</tr>
@@ -485,7 +491,7 @@
 					</div>
 				</div>
 			</div>
- 
+
 	</script>
 
 	{{-- buttons acction --}}
@@ -514,7 +520,7 @@
 	{{-- buttons-delete-organizer-tpl  --}}
 	<script type="text/template" id="buttons-delete-organizer-tpl">
 		<button class="btn btn-danger btn-sm DeleteOrganizerDB" value="<%- full.codigo_patrocinador %>">Eliminar de DB</button>
-	</script> 
+	</script>
 
 	{{-- template url external course --}}
 	<script type="text/template" id="url-external-course-tpl">

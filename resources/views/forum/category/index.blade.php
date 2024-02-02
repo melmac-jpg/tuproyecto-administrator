@@ -92,7 +92,7 @@
 						</li>
 					<% } %>
 					<li>
-						<a title="Eliminar categoría" data-action="eliminar" data-id="<%- codigo_categoria_foro %>" data-name="<%- nombre_categoria_foro %>" data-state="<%- codigo_estado %>" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
+						<a title="Eliminar categoría" data-action="delete" data-id="<%- codigo_categoria_foro %>" data-name="<%- nombre_categoria_foro %>" data-state="<%- codigo_estado %>" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
 					</li>
 				</ul>
 			</div>

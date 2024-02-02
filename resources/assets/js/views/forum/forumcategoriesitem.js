@@ -107,6 +107,7 @@ app || (app = {});
             var deleteConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
+                    type: action,
                     template: this.templateConfirm( {
                         action : action,
                         category_name: category_name
