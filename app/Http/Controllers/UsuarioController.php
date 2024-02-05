@@ -244,8 +244,23 @@ class UsuarioController extends Controller
           if($user instanceof Usuario) {
             return response()->json(['success' => false, 'errors' => 'Ya existe un usuario con este correo electronico']);
           } else {
-            Usuario::where('codigo_usuario', $id)
-              ->update(['correo_electronico' => $request->inp__Mail]);
+            $updateDataUsuario = [
+              'correo_electronico' => $request->inp__Mail,
+              'nombre_usuario' => $request->inp__Name,
+              'identificacion_usuario' => $request->inp__Number,
+              'fecha_nacimiento_usuario' => $request->inp__BirthDay,
+              'movil_usuario' => $request->inp__Cellphone,
+              'telefono_usuario' => $request->inp__Phone,
+              'direccion_usuario' => $request->inp__Address,
+          ];
+
+          $updateDataPersona = [
+              'primer_apellido_persona' => $request->inp__FirstLastName,
+              'segundo_apellido_persona' => $request->inp__SecondLastName,
+          ];
+
+          Usuario::where('codigo_usuario', $id)->update($updateDataUsuario);
+          Persona::where('codigo_usuario', $id)->update($updateDataPersona);
           }
 
           // Commit Transaction
