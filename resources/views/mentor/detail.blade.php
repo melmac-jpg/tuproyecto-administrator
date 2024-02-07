@@ -161,7 +161,15 @@
 										</div>
 									</div>
 								</div>
-							@endif
+							@else
+              <div class="col-md-8 col-sm-12 col-xs-12">
+                <div class="row">
+                  <div class="col-md-12 col-sm-12 col-xs-12">
+                    <p>La evaluación por parte del mentor no ha sido realizada.</p>
+                  </div>
+                </div>
+              </div>
+              @endif
 						</div>
 				  		<div role="tabpanel" class="tab-pane fade" id="tab_entrepreneur" aria-labelledby="mentors-tab">
 							@if(!is_null($evaluationEntrepreneur))
@@ -208,7 +216,15 @@
 										</div>
 									</div>
 								</div>
-							@endif
+              @else
+              <div class="col-md-8 col-sm-12 col-xs-12">
+                <div class="row">
+                  <div class="col-md-12 col-sm-12 col-xs-12">
+                    <p>La evaluación por parte del emprendedor no ha sido realizada.</p>
+                  </div>
+                </div>
+              </div>
+              @endif
 						</div>
 						<div role="tabpanel" class="tab-pane fade" id="tab_sessions" aria-labelledby="mentors-tab">
 									<div class="row" id="sessions-content">
@@ -238,7 +254,7 @@
 											</div>
 										</div>
 									</div>
-								 
+
 						</div>
 					</div>
                 </div>

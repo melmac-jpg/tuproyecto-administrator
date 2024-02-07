@@ -79,7 +79,7 @@
               <input type="hidden" id="numberItems" name="total_number_items" value="1">
 
             </div>
-            <div id="item-evaluation-0">
+            <div id="item-evaluation-0" style="background: #f9f9f9;">
               <div class="form-group">
                 <div class="col-md-4 col-sm-4 col-xs-12">
                   <label>Tipo evaluacion del item <span class="required">*</span></label>

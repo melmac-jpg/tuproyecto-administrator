@@ -91,7 +91,7 @@
 										</div>
                     <div class="col-md-2 col-sm-4 col-xs-12">
 											<label>Hora cierre</label>
-											<input type="time" name="hora_cierre_convocatoria" id="hora_cierre_convocatoria" class="form-control" value="{{ isset($program) ? $program->hora_cierre_convocatoria : '' }}">
+											<input type="time" name="hora_cierre_convocatoria" id="hora_cierre_convocatoria" class="form-control" value="{{ isset($program) ? $program->hora_cierre_convocatoria : '23:59' }}">
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Tipo <span class="required">*</span></label>

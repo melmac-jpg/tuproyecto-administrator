@@ -1258,7 +1258,7 @@
       </div>
 			<div class="col-md-4 col-sm-6 col-xs-12">
 				<label>Imagen <span class="required">*</span></label>
-				<input type="file" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" required>
+				<input type="file" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" accept="image/png, image/jpeg" required>
 			</div>
 		</div>
 	</script>

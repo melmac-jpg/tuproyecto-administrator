@@ -81,7 +81,7 @@
               <br>
               <input type="hidden" id="numberItems" name="total_number_items" value="{{count($itemEvaluacion)}}">
               @for($i = 0; $i < count($itemEvaluacion); $i++)
-              <div id="item-evaluation-{{$i}}">
+              <div id="item-evaluation-{{$i}}" style="background: #f9f9f9;">
                 <input type="hidden" id="codigo_item_evaluacion_{{$i}}" name="codigo_item_evaluacion_{{$i}}" value="{{$itemEvaluacion[$i]->codigo_item_evaluacion}}">
                 <div class="form-group">
                   <div class="col-md-4 col-sm-4 col-xs-12">
