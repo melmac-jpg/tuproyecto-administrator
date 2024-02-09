@@ -66,16 +66,16 @@ app || (app = {});
             // Encuentra el último contenedor y obtén su índice
 
             var ultimoIndice = $('#numberItems').val()-1;
-            console.log(ultimoIndice)
+            console.log(ultimoIndice);
             // Clona el último contenedor
             var nuevoContenedor = $('#item-evaluation-' + ultimoIndice).clone();
-            console.log(nuevoContenedor)
+            console.log(nuevoContenedor);
             // Incrementa el índice y ajusta los identificadores y valores
             var nuevoIndice = ultimoIndice + 1;
 
             nuevoContenedor.attr('id', 'item-evaluation-' + nuevoIndice);
 
-            console.log(nuevoContenedor)
+            console.log(nuevoContenedor);
 
             // Ajusta los identificadores y valores dentro del contenedor clonado
             nuevoContenedor.find('[name^="tipo_evaluacion_item_"]').attr('name', 'tipo_evaluacion_item_' + nuevoIndice).val('');
@@ -119,26 +119,22 @@ app || (app = {});
         /*
          * Add survey
         */
-        addSurvey: async function (e) {
+        addSurvey: function (e) {
             e.preventDefault();
             var data = window.Misc.formToJson(e.target);
             console.log(data);
             this.parameters.action = true;
             console.log(this.model);
-
-            try {
-                var save = await this.model.save(data, { wait: true });
-                // Puedes hacer algo con el resultado si es necesario
-                console.log(save);
-                location.reload();
-            } catch (err) {
-                // Manejar errores si la solicitud falla
-                console.error(err);
-            }
-
-            // Recargar la página después de la operación
+            
+            this.model.save(data, {
+                wait: true,
+                success: function () {
+                    console.log(save);
+                    location.reload();
+                }
+            });
+            
         },
-
 
     });
 })(jQuery, this, this.document);

@@ -161,7 +161,9 @@ app || (app = {});
                                         var data =value.data[0][i];
 
                                         var datasetData = [];
-                                        var numericKeys = Object.keys(data).filter(key => !isNaN(key));
+                                        var numericKeys = Object.keys(data).filter(function (key) {
+                                            return !isNaN(key);
+                                        });
                                         var length = numericKeys.length;
 
                                         for (var j = 0; j < length; j++) {
@@ -200,7 +202,9 @@ app || (app = {});
                                         var data =value.data[0][i];
 
                                         var datasetData = [];
-                                        var numericKeys = Object.keys(data).filter(key => !isNaN(key));
+                                        var numericKeys = Object.keys(data).filter(function (key) {
+                                            return !isNaN(key);
+                                        });
                                         var length = numericKeys.length;
 
                                         for (var j = 0; j < length; j++) {
@@ -266,7 +270,7 @@ app || (app = {});
                                         };
                                     }
 
-                                    datasets.push(dataset)
+                                    datasets.push(dataset);
                                 }
 
 
@@ -287,7 +291,7 @@ app || (app = {});
                                 var chart = new Chart(ctx, {
                                     type: value.type, // Tipo de gráfico (cambia según el tipo de gráfico que desees)
                                     data: chartData,
-                                    options: chartOptions,
+                                    options: chartOptions
                                 });
                             } else if (key == "registros") {
                                 var imagen_completos = $(".container_registros .registros_completos img");
@@ -334,7 +338,7 @@ app || (app = {});
                                 var proyectos = $(".container_entidades_proyectos .proyectos_registrados");
                                 var value_proyectos = "";
                                 var proyectos_data = value.data[0];
-                                for (let index = 0; index < proyectos_data.length; index++) {
+                                for (var index = 0; index < proyectos_data.length; index++) {
                                     if (proyectos_data[index].x=='Proyecto (No está constituido ante ningún ente de control)') {
                                         value_proyectos = proyectos_data[index].y;
                                     }
@@ -346,22 +350,17 @@ app || (app = {});
                                 var productos = value.data[0];
                                 var container = $('.products-block');
                                 container.empty();
-                                var h5 = `
-                                         <h5 class="cursos" style="/*  */display: block;color: #000;width: 100%;font-weight: bold;padding-left: 10px;font-size: 1.2vw;">Productos y/o servicios (Marketplace)</h5>
-                                         <p style="
-                    color: #464647;
-                "><b>(Esta información es general)</b></p>
-                                    `;
+                                var h5 = '<h5 class="cursos" style="display: block;color: #000;width: 100%;font-weight: bold;padding-left: 10px;font-size: 1.2vw;">Productos y/o servicios (Marketplace)</h5><p style="color: #464647;"><b>(Esta información es general)</b></p>';
                                     container.append(h5);
                                     var total_productos = 0;
-                                    for (let i = 0; i < productos.length; i++) {
+                                    for (var i = 0; i < productos.length; i++) {
 
-                                        var valor = productos[i].y
+                                        var valor = productos[i].y;
 
                                         total_productos += valor;
                                     }
 
-                                for (let index = 0; index < productos.length; index++) {
+                                for (var index = 0; index < productos.length; index++) {
                                     var producto = productos[index];
                                      // Crear el contenedor div
                                     var divContainer = document.createElement('div');
@@ -370,26 +369,16 @@ app || (app = {});
                                     // Seleccionar el tipo de producto (Activo, Inactivo, En revision)
                                     var estadoProducto = producto.x; // Cambiar esto según la lógica que determines
 
-                                    var valor = producto.y
+                                    var valor = producto.y;
 
                                     var porcentaje = '('+Math.round((valor * 100)/total_productos)+'%)';
                                     // Crear el div interno con la estructura proporcionada
-                                    var innerHTML = `
-                                        <div class="container_productos_${estadoProducto}" style="margin: 5px;border: none;padding: 10px;border-radius: 10px;background: #dcd7d3;">
-                                            <h5 class="cursos" style="color: #000;font-weight: bold;font-size: 1.2vw;display:inline;">${estadoProducto}</h5>
-                                            <div class="value_block" style="
-                                            display: inline;
-                                            padding-left: 40%;
-                                            right: 0;
-                                        ">
-                                            <span class="cursos_${estadoProducto}" style="font-size: 2vw; color: #000; font-weight: bold;">${valor}</span>
-                                            <span class="accuary" style="
-                                            font-size: vw;
-                                        ">${porcentaje}</span>
-                                            </div>
-
-                                        </div>
-                                    `;
+                                    var innerHTML = '<div class="container_productos_' + estadoProducto + '" style="margin: 5px;border: none;padding: 10px;border-radius: 10px;background: #dcd7d3;">'
+                                                + '<h5 class="cursos" style="color: #000;font-weight: bold;font-size: 1.2vw;display:inline;"> ' + estadoProducto + '</h5>'
+                                                + '<div class="value_block" style="display: inline;padding-left: 40%;right: 0;">'
+                                                + '<span class="cursos_' + estadoProducto + '" style="font-size: 2vw; color: #000; font-weight: bold;">' + valor + '</span>'
+                                                + '<span class="accuary" style="font-size: vw;">' + porcentaje +'</span>'
+                                                + '</div></div>';
 
                                     divContainer.innerHTML = innerHTML;
 

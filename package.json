@@ -10,7 +10,7 @@
         "react-summernote": "react-summernote/dist/react-summernote.js"
     },
     "browserify-shim": {
-        "jquery": "global:jQuery",
+        "jquery": "global:jquery",
         "backbone": {
             "exports": "global:Backbone",
             "depends": [
@@ -39,7 +39,7 @@
         },
         "react-summernote/lang/summernote-es-ES.js": {
             "depends": [
-                "jquery:jQuery"
+                "jquery:jquery"
             ]
         }
     },
@@ -56,9 +56,10 @@
         "datatables.net-select-dt": "^1.2.7",
         "envify": "^4.1.0",
         "gulp": "^3.9.1",
-        "laravel-elixir": "^4.2.1",
+        "laravel-elixir": "^5.0.0",
         "node-bourbon": "^4.2.8",
-        "uglifyify": "^4.0.5",
+        "react-test-renderer": "^18.2.0",
+        "uglifyify": "^5.0.2",
         "ws": "3.3.2"
     },
     "dependencies": {
@@ -82,29 +83,32 @@
         "datatables.net-scroller": "^1.5.1",
         "datatables.net-zf": "^1.10.19",
         "dropzone": "^5.5.1",
-        "echarts": "^4.1.0",
+        "echarts": "^5.4.3",
         "fastclick": "^1.0.6",
         "fine-uploader": "^5.16.2",
         "g": "^2.0.1",
         "google-code-prettify": "^1.0.5",
         "icheck": "^1.0.2",
-        "image-uploader-crop": "^0.3.1",
+        "image-uploader-crop": "^1.0.0",
         "inputmask": "^4.0.6",
         "jquery-jcrop": "^0.9.13",
         "jquery.hotkeys": "^0.1.0",
-        "npm": "^5.10.0",
+        "location": "0.0.1",
+        "navigator": "^1.0.1",
+        "npm": "^10.4.0",
         "nprogress": "^0.2.0",
         "parsley": "^0.1.0",
         "parsleyjs": "^2.8.1",
         "pnotify": "^4.0.0-beta.2",
         "prop-types": "^15.6.2",
-        "react": "^15.6.2",
-        "react-dom": "^15.6.2",
+        "react": "^18.2.0",
+        "react-dom": "^18.2.0",
         "react-summernote": "^2.0.0",
         "select2": "^4.0.6-rc.1",
         "socket.io-client": "^2.1.1",
         "summernote-cleaner": "git+https://github.com/DiemenDesign/summernote-cleaner.git",
         "underscore": "^1.9.1",
-        "validator": "^10.11.0"
+        "validator": "^13.11.0",
+        "xmlhttprequest": "^1.8.0"
     }
 }
