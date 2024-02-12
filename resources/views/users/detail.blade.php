@@ -113,6 +113,7 @@
 
     <script type="text/template" id="update-user-tpl">
     {!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-update-user') ) !!}
+    <input type="hidden" name="inp__CurrentEmail" id="inp__CurrentEmail" value={{$user->correo_electronico}}>
       <div class="row form-group">
         <div class="col-md-4 col-sm-12 col-xs-12">
           <label> Nombre </label>
