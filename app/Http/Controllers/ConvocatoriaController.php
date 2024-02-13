@@ -346,7 +346,7 @@ class ConvocatoriaController extends Controller
 						$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE;
 						$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 						$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
-            $program->codigo_estado = $request->estado_evaluacion ? Estado::getState('inactive')  : Estado::getState('active');
+            // $program->codigo_estado = $request->estado_evaluacion ? Estado::getState('inactive')  : Estado::getState('active');
 						$program->texto_boton = isset($request->texto_boton) && !empty($request->texto_boton) ? $request->texto_boton : 'Participar';
 
 						if($program->permanente_convocatoria){
