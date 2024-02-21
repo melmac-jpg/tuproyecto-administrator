@@ -252,7 +252,7 @@ class UsuarioController extends Controller
         $updateDataUsuario = [];
         $updateDataPersona = [];
 
-        if ($request->inp__Mail == "" && $request->inp__Name == "" && $request->inp__BirthDay == "" && $request->inp__Cellphone == "" && $request->inp__Phone == "" && $request->inp__Address == "" && $request->inp__FirstLastName == "" && $request->inp__SecondLastName == "") {
+        if ($request->inp__Mail == "" && $request->inp__Name == "" && $request->inp__Number == "" && $request->inp__BirthDay == "" && $request->inp__Cellphone == "" && $request->inp__Phone == "" && $request->inp__Address == "" && $request->inp__FirstLastName == "" && $request->inp__SecondLastName == "") {
           return response()->json(['success' => false, 'errors' => 'Debe diligenciar mínimo un campo']);
         }
 
