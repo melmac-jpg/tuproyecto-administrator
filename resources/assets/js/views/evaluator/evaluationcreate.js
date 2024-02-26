@@ -227,6 +227,8 @@ app || (app = {});
             console.log( this.model);
             // return;
             this.model.save( data, {wait: true} );
+            var baseUrl = window.location.protocol + '//' + window.location.host + '/';
+            window.location.href = baseUrl + 'convocatoria';
         },
 
         /*
