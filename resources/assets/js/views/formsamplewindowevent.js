@@ -13,7 +13,8 @@ app || (app = {});
         el: '#modal-form',
         events: {
             'submit #form-modal-all': 'onSubmit',
-            'click .cancel-action': 'onModalDestroy'
+            'click .cancel-action': 'onModalDestroy',
+            'change #imagen_patrocinador': 'onImageChange'
 		},
         parameters: {
             data: {},
@@ -66,6 +67,21 @@ app || (app = {});
             if( typeof(window.initComponent.autosizeTrigger) == 'function'){
                 window.initComponent.autosizeTrigger();
             }
+        },
+
+        onImageChange: function (e){
+            e.preventDefault();
+                var fileInput = e.target;
+                var file = fileInput.files[0];
+                if (file) {
+                    var fileType = file.type;
+                    var acceptedTypes = ["image/png", "image/jpeg"];
+                    if (!acceptedTypes.includes(fileType)) {
+                        alert("El formato de la imagen debe ser png o jpg");
+                        fileInput.value = "";
+
+                    }
+                }
         },
 
         /*
