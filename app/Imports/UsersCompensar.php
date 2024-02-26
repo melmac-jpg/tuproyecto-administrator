@@ -175,19 +175,22 @@ class UsersCompensar extends Utilities implements ToModel, WithHeadingRow
       return null;
     }
 
-    array_push($history, "Finalizo");
+    if (self::isFinal($resul)){
 
-    // Send notification
-    $data = [];
-    $data['_inst'] = self::ID_INSTITUTION;
-    $data['_to'] = 'mcarriong@compensar.com';
-    $data['to_copy'] = ['administracion@tuproyecto.com', 'testertuproyecto@gmail.com'];
-    $data['_to_name'] = 'Fomento Empresarial';
-    $data['_subject'] = "Carga de datos";
-    $data['_template'] = 'emails.user.notificationdata';
-    $data['_history'] = $history;
+      array_push($history, "Finalizo");
 
-    // SendEmail::notification($data);
+      // Send notification
+      $data = [];
+      $data['_inst'] = self::ID_INSTITUTION;
+      $data['_to'] = 'mcarriong@compensar.com';
+      $data['to_copy'] = ['administracion@tuproyecto.com', 'testertuproyecto@gmail.com'];
+      $data['_to_name'] = 'Fomento Empresarial';
+      $data['_subject'] = "Carga de datos";
+      $data['_template'] = 'emails.user.notificationdata';
+      $data['_history'] = $history;
+
+      SendEmail::notification($data);
+    }
 
     return null;
   }
