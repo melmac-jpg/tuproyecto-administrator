@@ -3,6 +3,8 @@ namespace App\Imports;
 
 use App\Console\Commands\LoadUsers\CargaUsuarios;
 use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Concerns\OnEachRow;
+use Maatwebsite\Excel\Row;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use SendEmail, Lang, Storage, Excel, DB;
@@ -19,6 +21,8 @@ use App\Imports\Utilities;
 
 class UsersCompensar extends Utilities implements ToModel, WithHeadingRow
 {
+
+  public $history = [];
   private const ID_INSTITUTION = 30;
   private const ID_ROL_INSTITUTION = 53;
   private const ID_ROL_ASSOCIATED = 39;
@@ -26,12 +30,12 @@ class UsersCompensar extends Utilities implements ToModel, WithHeadingRow
   public function model(array $row)
   {
     \Log::info('leyendo fila');
-    $history = array();
+    // $history = array();
     // Validar datos
     $results = [$row]; // Convertir la fila en un array para que coincida con tu lógica actual
     self::validateData($results);
-
     foreach ($results as $resul) {
+
       //si los campos obligatorias están vacios se entiende que es el final
       //del archivo
       if (self::isFinal($resul))
@@ -89,7 +93,7 @@ class UsersCompensar extends Utilities implements ToModel, WithHeadingRow
         $data['_current_password'] = $user->password;
         SendEmail::notification($data);
 
-        array_push($history, "Creo el usuario: " . $data_user['correo_electronico'] . "\n");
+        array_push($this->history, "Creo el usuario: " . $data_user['correo_electronico'] . "\n");
         Log::info("Creo el usuario: " . $data_user['correo_electronico'] . "\n");
       } else {
 
@@ -153,15 +157,15 @@ class UsersCompensar extends Utilities implements ToModel, WithHeadingRow
             $data['_change_password'] = "/password/email";
 
             SendEmail::notification($data);
-            array_push($history, "Se crea el usuario en la institucion: " . $data_user['correo_electronico'] . "\n");
+            array_push($this->history, "Se crea el usuario en la institucion: " . $data_user['correo_electronico'] . "\n");
             \Log::info("Se crea el usuario en la institucion: " . $data_user['correo_electronico'] . "\n");
           } else {
-            array_push($history, "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado en la institucion, se actualiza. \n");
+            array_push($this->history, "Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado en la institucion, se actualiza. \n");
             \Log::info("Usuario con codigo de identificacion : " . $data_user['numero_identificacion'] . " ya se encuentra registrado  en la institucion\n");
             continue;
           }
         } else {
-          array_push($history, "Usuario ya existe, se actualiza: " . $data_user['correo_electronico'] . "\n");
+          array_push($this->history, "Usuario ya existe, se actualiza: " . $data_user['correo_electronico'] . "\n");
           \Log::info("Usuario ya existe, se actualiza: " . $data_user['correo_electronico'] . "\n");
           continue;
         }
@@ -170,30 +174,33 @@ class UsersCompensar extends Utilities implements ToModel, WithHeadingRow
       //Aceptar terminos y condiciones
       CargaUsuarios::acceptTerms($user, self::ID_INSTITUTION);
 
-
       // Devuelve null para continuar con la siguiente fila
-      return null;
+      // return null;
     }
+    // if ($final){
 
-    if (self::isFinal($resul)){
+      // array_push($history, "Finalizo");
+      // // dd($history);
+      // // Send notification
+      // $data = [];
+      // $data['_inst'] = self::ID_INSTITUTION;
+      // $data['_to'] = 'mcarriong@compensar.com';
+      // $data['to_copy'] = ['administracion@tuproyecto.com', 'testertuproyecto@gmail.com'];
+      // $data['_to_name'] = 'Fomento Empresarial';
+      // $data['_subject'] = "Carga de datos";
+      // $data['_template'] = 'emails.user.notificationdata';
+      // $data['_history'] = $history;
 
-      array_push($history, "Finalizo");
+      // SendEmail::notification($data);
+    // }
 
-      // Send notification
-      $data = [];
-      $data['_inst'] = self::ID_INSTITUTION;
-      $data['_to'] = 'mcarriong@compensar.com';
-      $data['to_copy'] = ['administracion@tuproyecto.com', 'testertuproyecto@gmail.com'];
-      $data['_to_name'] = 'Fomento Empresarial';
-      $data['_subject'] = "Carga de datos";
-      $data['_template'] = 'emails.user.notificationdata';
-      $data['_history'] = $history;
-
-      SendEmail::notification($data);
-    }
-
-    return null;
+    // return null;
   }
+
+  public function isFinalReached()
+    {
+        return $this->history;
+    }
 
 
   /**
