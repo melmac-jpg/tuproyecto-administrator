@@ -20,6 +20,8 @@ use App\Imports\Utilities;
 
 class EntitiesUsersCompensar extends Utilities implements ToModel, WithHeadingRow
 {
+
+  public $history = [];
   private const ID_INSTITUTION = 30;
   private const ID_ROL_INSTITUTION = 53;
   private const ID_ROL_ASSOCIATED = 39;
@@ -27,7 +29,7 @@ class EntitiesUsersCompensar extends Utilities implements ToModel, WithHeadingRo
   public function model(array $row)
   {
     \Log::info('leyendo fila');
-    $history = array();
+    // $history = array();
     // Validar datos
     $results = [$row]; // Convertir la fila en un array para que coincida con tu lógica actual
     self::validateData($results);
@@ -113,14 +115,14 @@ class EntitiesUsersCompensar extends Utilities implements ToModel, WithHeadingRo
         $data['_current_password'] = $user->password;
         SendEmail::notification($data);
 
-        array_push($history, "Creo el usuario: " . $data_user['correo_electronico'] . "\n");
+        array_push($this->history, "Creo el usuario: " . $data_user['correo_electronico'] . "\n");
         Log::info("Creo el usuario: " . $data_user['correo_electronico'] . "\n");
       } else {
         //UPDATE USER
         $persona = Persona::where('codigo_usuario', $user->codigo_usuario)->first();
 
         if (!$persona instanceof Persona) {
-            array_push($history, "- correo_electronico o numero_identificacion ya existe pero como una entidad o empresa: " . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
+            array_push($this->history, "- correo_electronico o numero_identificacion ya existe pero como una entidad o empresa: " . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
             \Log::info("- correo_electronico o numero_identificacion ya existe pero como una entidad o empresa: " . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
             // DB::rollback();
             continue;
@@ -130,7 +132,7 @@ class EntitiesUsersCompensar extends Utilities implements ToModel, WithHeadingRo
 
         // dd($user, gettype($user));
         if (is_string($user)) {
-            array_push($history, $user . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
+            array_push($this->history, $user . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
             \Log::info($user . $data_user['correo_electronico'] . "/" . $data_user['numero_identificacion'] . "\n");
             // DB::rollback();
             continue;
@@ -183,14 +185,14 @@ class EntitiesUsersCompensar extends Utilities implements ToModel, WithHeadingRo
                 $data['_change_password']  = "/password/email";
 
                 SendEmail::notification($data);
-                array_push($history, "Se crea el usuario en la institucion: ".$data_user['correo_electronico']."\n");
+                array_push($this->history, "Se crea el usuario en la institucion: ".$data_user['correo_electronico']."\n");
                 \Log::info("Se crea el usuario en la institucion: ".$data_user['correo_electronico']."\n");
             } else {
-                array_push($history, "Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado en la institucion, se actualiza. \n");
+                array_push($this->history, "Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado en la institucion, se actualiza. \n");
                 \Log::info("Usuario con codigo de identificacion : ".$data_user['numero_identificacion']." ya se encuentra registrado  en la institucion\n");
             }
         } else {
-            array_push($history, "Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
+            array_push($this->history, "Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
             \Log::info("Usuario ya existe, se actualiza: ".$data_user['correo_electronico']."\n");
         }
     }
@@ -202,7 +204,7 @@ class EntitiesUsersCompensar extends Utilities implements ToModel, WithHeadingRo
       if (isset($user->codigo_usuario) && !empty($user->codigo_usuario)) {
         $response = CargaEntidad::store($user->codigo_usuario, $data_entity, self::ID_INSTITUTION);
         Log::info($response[1]);
-        array_push($history, $response[1] ."\n");
+        array_push($this->history, $response[1] ."\n");
 
         if (!$response[0]) {
             // DB::rollback();
@@ -210,29 +212,30 @@ class EntitiesUsersCompensar extends Utilities implements ToModel, WithHeadingRo
         }
     }
 
-
-      // Devuelve null para continuar con la siguiente fila
-      return null;
     }
 
-    unset($results);
-    array_push($history, "Finalizo");
+    // unset($results);
+    // array_push($history, "Finalizo");
 
-     // Send notification
-     $data = [];
-     $data['_inst'] = self::ID_INSTITUTION;
-     $data['_to'] = 'mcarriong@compensar.com';
-     $data['to_copy'] = ['administracion@tuproyecto.com', 'testertuproyecto@gmail.com'];
-     $data['_to_name'] = 'Fomento Empresarial';
-     $data['_subject'] = "Carga de datos";
-     $data['_template'] = 'emails.user.notificationdata';
-     $data['_history'] = $history;
+    //  // Send notification
+    //  $data = [];
+    //  $data['_inst'] = self::ID_INSTITUTION;
+    //  $data['_to'] = 'mcarriong@compensar.com';
+    //  $data['to_copy'] = ['administracion@tuproyecto.com', 'testertuproyecto@gmail.com'];
+    //  $data['_to_name'] = 'Fomento Empresarial';
+    //  $data['_subject'] = "Carga de datos";
+    //  $data['_template'] = 'emails.user.notificationdata';
+    //  $data['_history'] = $history;
 
-     SendEmail::notification($data);
+    //  SendEmail::notification($data);
 
-    return null;
+    // return null;
   }
 
+  public function isFinalReached()
+    {
+        return $this->history;
+    }
 
   /**
      * return null or int
