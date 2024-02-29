@@ -134,10 +134,10 @@
 										</li>
 									<% } %>
 
-									{{-- <% if(codigo_estado == window._tp.getState['active']) { %>
+									<% if(codigo_estado == window._tp.getState['active']) { %>
 										<li><a href="#" class="btn-inactive" data-value="inactivar"><i class="fa fa-power-off"></i> Inactivar</a>
 										</li>
-									<% } %> --}}
+									<% } %>
 									<li class="divider"></li>
 		                        	<li>
 										<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatorium: codigo_convocatoria}) ) %>" title="Editar contenido"><i class="fa fa-pencil"></i> Editar

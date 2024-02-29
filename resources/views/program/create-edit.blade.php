@@ -155,7 +155,7 @@
 												</div>
 											</div>
 										@endif
-                    @if(isset($program))
+                    {{-- @if(isset($program))
                     <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12">
 											<br>
                     <div class="checkbox-inline">
@@ -164,7 +164,7 @@
                       </label>
                     </div>
                     </div>
-                    @endif
+                    @endif --}}
 									</div>
 									<br>
 									<div class="row">
