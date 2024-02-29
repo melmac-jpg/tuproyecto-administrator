@@ -135,10 +135,43 @@ app || (app = {});
 
         onUpdateUser: function(e) {
             e.preventDefault();
+            var errorcellPhone = document.getElementById('error__cellPhone');
+            var errorPhone = document.getElementById('error__Phone');
 
-            this.loadSpinnerUpdateUser();
+            errorcellPhone.style.display = 'none';
+            errorPhone.style.display = 'none';
+
+            // this.loadSpinnerUpdateUser();
 
             this.userModel.set({ codigo_usuario: this.parameters['userCode'] });
+
+            var cellphoneInput = document.getElementById('inp__Cellphone');
+            var cellphoneValue = cellphoneInput.value;
+            var errorCell = false;
+
+            // Validar la longitud y formato del número de celular
+            var cellphoneRegex = /^\d{10}$/;
+            if (cellphoneValue != "" && !cellphoneRegex.test(cellphoneValue)) {
+                errorcellPhone.innerText = "El número de celular debe tener 10 caracteres.";
+                errorcellPhone.style.display = 'block';
+                errorCell = true;
+            }
+
+            var phoneInput = document.getElementById('inp__Phone');
+            var phoneValue = phoneInput.value;
+            var errorPhones = false;
+
+            // Validar la longitud del número de teléfono
+            if (phoneValue != "" && (phoneValue.length < 7 || phoneValue.length > 10)) {
+                errorPhone.innerText = "El número de teléfono debe tener entre 7 y 10 caracteres.";
+                errorPhone.style.display = 'block';
+                errorPhones = true;
+            }
+
+            if(errorCell || errorPhones){
+                return;
+            }
+
 
             var data = window.Misc.formToJson(e.target);
 

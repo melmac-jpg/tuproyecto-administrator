@@ -146,11 +146,13 @@
       <div class="row form-group">
         <div class="col-md-4 col-sm-12 col-xs-12">
           <label> Celular </label>
-          <input type="number" name="inp__Cellphone" id="inp__Cellphone" class="form-control" min="10" max="10">
-        </div>
+          <input type="number" name="inp__Cellphone" id="inp__Cellphone" class="form-control" minlength="10" maxlength="10">
+          <span id="error__cellPhone" class="error-message" style="color: red;"></span>
+      </div>
         <div class="col-md-4 col-sm-12 col-xs-12">
           <label> Telefono </label>
-          <input type="number" name="inp__Phone" id="inp__Phone" class="form-control" min="7" max="10">
+          <input type="number" name="inp__Phone" id="inp__Phone" class="form-control" minlength="7" maxlength="10">
+          <span id="error__Phone" class="error-message" style="color: red;"></span>
         </div>
         <div class="col-md-4 col-sm-12 col-xs-12">
           <label> Dirección Domicilio </label>
