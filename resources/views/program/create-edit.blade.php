@@ -155,16 +155,16 @@
 												</div>
 											</div>
 										@endif
-                    {{-- @if(isset($program))
+                    @if(isset($program))
                     <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12">
 											<br>
                     <div class="checkbox-inline">
                       <label class="checkbox-inline">
-                        <input type="checkbox" name="estado_evaluacion" class="flat" {{ isset($program) ? $program->codigo_estado == 9 ? 'checked' : '' : '' }}> <strong>Inactivar</strong>
+                        <input type="checkbox" name="ocultar_al_finalizar" class="flat" {{ isset($program) ? $program->ocultar_al_finalizar ? 'checked' : '' : '' }}> <strong>Ocultar al cerrar convocatoria</strong>
                       </label>
                     </div>
                     </div>
-                    @endif --}}
+                    @endif
 									</div>
 									<br>
 									<div class="row">

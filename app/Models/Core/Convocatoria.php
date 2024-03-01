@@ -12,7 +12,6 @@ use Datatables;
 use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache, Log;
 
 use App\Models\Core\Estado,
-	App\Models\Core\Convocatoria,
 	App\Models\Core\UsuarioEncuesta,
 	App\Models\Core\RegistroConvocatoria,
 	App\Models\Core\RegistroFaseUsuario,
@@ -244,6 +243,7 @@ class Convocatoria extends Model
 		$object->codigo_estado = $call->codigo_estado;
 		$object->contenido_aceptacion_terminos = $call->contenido_aceptacion_terminos;
 		$object->politicas_convocatoria = $call->politicas_convocatoria;
+    $object->ocultar_al_finalizar = $call->ocultar_al_finalizar;
 		$object->phases = Fase::getPhaseProgram($call->codigo_convocatoria);
 
 		return $object;

@@ -424,6 +424,9 @@ class ConvocatoriaController extends Controller
 							$program->sync_algolia = 1;
 						}
 
+            $program->ocultar_al_finalizar = $request->ocultar_al_finalizar ? true : false;
+
+
 						$program->save();
 
 						// Add new register
@@ -438,13 +441,7 @@ class ConvocatoriaController extends Controller
 						}
 					}
 				}
-        // dd($request->has('change_state'));
-        $codigo_estado = null;
-        if($request->has('change_state')){
-          $codigo_estado = $institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
-        } else{
-          $codigo_estado = $request->estado_evaluacion == Estado::getState('inactive') ? Estado::getState('active')  : Estado::getState('inactive');
-        }
+        $codigo_estado = $request->has('change_state') ? ($institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $request->estado_evaluacion ? Estado::getState('inactive')  : Estado::getState('active');
 
 				$codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') && !is_null($request->codigo_cat_proceso_insti) ? $request->codigo_cat_proceso_insti : $institutionProgram->codigo_cat_proceso_insti;
 				ConvocatoriaInstitucion::where('codigo_convocatoria', $id)
