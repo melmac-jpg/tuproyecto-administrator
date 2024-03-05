@@ -12,7 +12,6 @@ use Datatables;
 use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache, Log;
 
 use App\Models\Core\Estado,
-	App\Models\Core\Convocatoria,
 	App\Models\Core\UsuarioEncuesta,
 	App\Models\Core\RegistroConvocatoria,
 	App\Models\Core\RegistroFaseUsuario,
@@ -155,7 +154,7 @@ class Convocatoria extends Model
 	{
 		$calls = [];
         $query = Convocatoria::query();
-        $query->select('convocatoria.codigo_convocatoria', 'codigo_usuario', 'nombre_convocatoria', 'fecha_creacion_convocatoria', 'descripcion_convocatoria', 'hora_creacion_convocatoria', 'terminos_convocatoria', 'imagen_convocatoria', 'url_convocatoria', 'banner_convocatoria', 'codigo_orientacion_convocatoria', 'url_externa_convocatoria', 'tipo_convocatoria', 'politicas_convocatoria', 'codigo_privacidad_contenido', 'convocatoria_institucion.contador_like', 'contador_inscritos', 'resumen_convocatoria', 'fecha_cierre_convocatoria', 'convocatoria.codigo_institucion', 'texto_boton', 'codigo_encuesta', 'codigo_agrupacion_convocatoria', 'permanente_convocatoria', 'codigo_evaluacion_emprendimiento', 'contenido_aceptacion_terminos', 'visualizacion_usuario', 'evaluacion_convocatoria', 'fase_actual', 'siguiente_fase', 'tiempo_espera_nueva_aplicacion', 'convocatoria_institucion.codigo_estado');
+        $query->select('convocatoria.codigo_convocatoria', 'codigo_usuario', 'nombre_convocatoria', 'fecha_creacion_convocatoria', 'descripcion_convocatoria', 'hora_creacion_convocatoria', 'terminos_convocatoria', 'imagen_convocatoria', 'url_convocatoria', 'banner_convocatoria', 'codigo_orientacion_convocatoria', 'url_externa_convocatoria', 'tipo_convocatoria', 'politicas_convocatoria', 'codigo_privacidad_contenido', 'convocatoria_institucion.contador_like', 'contador_inscritos', 'resumen_convocatoria', 'fecha_cierre_convocatoria', 'hora_cierre_convocatoria', 'convocatoria.codigo_institucion', 'texto_boton', 'codigo_encuesta', 'codigo_agrupacion_convocatoria', 'permanente_convocatoria', 'codigo_evaluacion_emprendimiento', 'contenido_aceptacion_terminos', 'visualizacion_usuario', 'evaluacion_convocatoria', 'fase_actual', 'siguiente_fase', 'tiempo_espera_nueva_aplicacion', 'convocatoria_institucion.codigo_estado');
 
 		$query->join('core.convocatoria_institucion', function($join) {
        		$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
@@ -244,6 +243,7 @@ class Convocatoria extends Model
 		$object->codigo_estado = $call->codigo_estado;
 		$object->contenido_aceptacion_terminos = $call->contenido_aceptacion_terminos;
 		$object->politicas_convocatoria = $call->politicas_convocatoria;
+    $object->ocultar_al_finalizar = $call->ocultar_al_finalizar;
 		$object->phases = Fase::getPhaseProgram($call->codigo_convocatoria);
 
 		return $object;

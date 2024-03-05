@@ -11,9 +11,9 @@
 							<h2><small>Evento</small></h2>
 							<ul class="nav navbar-right panel_toolbox">
 								<li>
-									<a 
+									<a
 										href="{{ route('evento.index') }}">
-										<i class="fa fa-chevron-left"></i> 
+										<i class="fa fa-chevron-left"></i>
 										Atrás
 									</a>
 								</li>
@@ -22,7 +22,7 @@
 						</div>
 						<ul id="myTab" class="nav nav-tabs" role="tablist">
 							<li role="presentation" class="active">
-								<a 
+								<a
 									href="#tab_event"
 									id="event-tab"
 									role="tab"
@@ -32,8 +32,8 @@
 								</a>
 							</li>
 							<li role="presentation">
-								<a 
-									href="#tab_organizers" 
+								<a
+									href="#tab_organizers"
 									role="tab"
 									id="organizers-tab"
 									data-toggle="tab"
@@ -42,9 +42,9 @@
 								</a>
 							</li>
 							<li role="presentation">
-								<a 
-									href="#tab_paticipants" 
-									role="tab" 
+								<a
+									href="#tab_paticipants"
+									role="tab"
 									id="paticipants-tab"
 									data-toggle="tab"
 									aria-expanded="false">
@@ -52,83 +52,83 @@
 								</a>
 							</li>
 							<li role="presentation">
-								<a 
-									href="#tab_assist-control" 
-									role="tab" 
-									id="assist-control-tab" 
-									data-toggle="tab" 
+								<a
+									href="#tab_assist-control"
+									role="tab"
+									id="assist-control-tab"
+									data-toggle="tab"
 									aria-expanded="false">
 									Control asistencia
 								</a>
 							</li>
 							<li role="presentation">
-								<a 
-									href="#tab_sessions" 
-									role="tab" 
-									id="sessions-tab" 
-									data-toggle="tab" 
+								<a
+									href="#tab_sessions"
+									role="tab"
+									id="sessions-tab"
+									data-toggle="tab"
 									aria-expanded="false">
 									Sesiones
 								</a>
 							</li>
 							<li role="presentation">
-								<a 
-									href="#tab_benefits" 
-									role="tab" 
-									id="benefits-tab" 
-									data-toggle="tab" 
+								<a
+									href="#tab_benefits"
+									role="tab"
+									id="benefits-tab"
+									data-toggle="tab"
 									aria-expanded="false">
 									Beneficios
 								</a>
 							</li>
 							<li role="presentation">
-								<a 
-									href="#tab_guests" 
-									role="tab" 
-									id="guests-tab" 
-									data-toggle="tab" 
+								<a
+									href="#tab_guests"
+									role="tab"
+									id="guests-tab"
+									data-toggle="tab"
 									aria-expanded="false">
 									Invitados
 								</a>
 							</li>
 							@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
 								<li role="channel">
-									<a 
-										href="#tab_channels" 
-										role="tab" 
-										id="channels-tab" 
-										data-toggle="tab" 
+									<a
+										href="#tab_channels"
+										role="tab"
+										id="channels-tab"
+										data-toggle="tab"
 										aria-expanded="false">
 										Canales
 									</a>
 								</li>
 							@endif
 							<li role="seo">
-								<a 
-									href="#tab_seo" 
-									id="seo-tab" 
-									role="tab" 
-									data-toggle="tab" 
+								<a
+									href="#tab_seo"
+									id="seo-tab"
+									role="tab"
+									data-toggle="tab"
 									aria-expanded="true">
 									SEO
 								</a>
 							</li>
 							<li role="category_stages">
-								<a 
-									href="#tab_category_stages" 
-									id="category-stages-tab" 
-									role="tab" 
-									data-toggle="tab" 
+								<a
+									href="#tab_category_stages"
+									id="category-stages-tab"
+									role="tab"
+									data-toggle="tab"
 									aria-expanded="true">
 									Categorías y Etapas
 								</a>
 							</li>
 							<li role="responsable">
-								<a 
-									href="#responsable" 
-									id="responsable-tab" 
-									role="tab" 
-									data-toggle="tab" 
+								<a
+									href="#responsable"
+									id="responsable-tab"
+									role="tab"
+									data-toggle="tab"
 									aria-expanded="true">
 									Encargado
 								</a>
@@ -152,7 +152,7 @@
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Nombre <span class="required">*</span></label>
-											<input 
+											<input
 												type="text"
 												name="nombre_evento"
 												id="nombre_evento"
@@ -168,7 +168,7 @@
 												type="text"
 												name="fecha_evento"
 												id="fecha_evento"
-												class="form-control datepicker" 
+												class="form-control datepicker"
 												data-inputmask="'mask':'9999-99-99'"
 												value="{{ (isset($event)) ? $event->fecha_evento : '' }}"
 												required
@@ -193,11 +193,11 @@
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
 											<label>Fecha fin</label>
-											<input 
+											<input
 												type="text"
 												name="fecha_fin_evento"
 												id="fecha_fin_evento"
-												class="form-control datepicker" 
+												class="form-control datepicker"
 												data-inputmask="'mask':'9999-99-99'"
 												value="{{ (isset($event)) ? $event->fecha_fin_evento : '' }}"
 											>
@@ -240,20 +240,20 @@
 										</div>
 									</div>
 									<div class="row">
-										
+
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Tipo <span class="required">*</span></label>
 											<select type="text" name="codigo_tipo_evento_calendario" id="codigo_tipo_evento_calendario" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($eventType as $value)
-													<option value="{{ $value->codigo_tipo_evento_calendario }}" 
+													<option value="{{ $value->codigo_tipo_evento_calendario }}"
 													@if(isset($event) && $value->codigo_tipo_evento == $event->codigo_tipo_evento)
 														selected
 													@endif>
 													{{ $value->nombre_tipo_evento }}
 													</option>
 												@endforeach
-												
+
 											</select>
 										</div>
 										<div class="col-xs-12 col-sm-4 col-md-4">
@@ -318,12 +318,12 @@
 										<div class="col-xs-12 col-sm-8 col-md-6 others_urls_meeting">
 											<label>Url de la reunión</label>
 											<smal class=""> - Zoom, Teams, etc.</smal>
-											<input 
-												type="text" 
-												name="others_urls_meeting" 
-												id="others_urls_meeting" 
-												class="form-control" 
-												value="{{ (isset($event)) ? $event->others_urls_meeting : '' }}" 
+											<input
+												type="text"
+												name="others_urls_meeting"
+												id="others_urls_meeting"
+												class="form-control"
+												value="{{ (isset($event)) ? $event->others_urls_meeting : '' }}"
 											>
 											<p class="green">Si la reunión no será por meet puede ingresar la url que desee aquí</p>
 										</div>
@@ -349,15 +349,15 @@
 									<div class="row">
 										<div class="col-xs-12 col-sm-6 col-md-6 ">
 											<div class="checkbox-inline">
-												<input 
-                                                    type="checkbox" 
-                                                    name="activar_recordatorio" 
-                                                    id="activar_recordatorio" 
-                                                    class="flat" 
+												<input
+                                                    type="checkbox"
+                                                    name="activar_recordatorio"
+                                                    id="activar_recordatorio"
+                                                    class="flat"
                                                     {{ isset($recordatorio[0]->enviar) ? $recordatorio[0]->enviar ? 'checked' : '' : '' }}
                                                 >
-												<label 
-                                                    for="activar_recordatorio" 
+												<label
+                                                    for="activar_recordatorio"
                                                     class="checkbox-inline">
                                                     <strong>Activar recordatorio</strong>
                                                 </label>
@@ -944,7 +944,7 @@
 							id="buttonAllAssist"
 							class="col-sm-12 col-md-4 col-xs-12 col-sm-offset-7 col-md-offset-9 form-group"
 						>
-				        	
+
 				        </div>
                     </div>
 		   	</div>
@@ -974,7 +974,7 @@
 
 		{!! Form::open(array('route' => 'adjunto.evento.index', 'data-abide' => '', 'id' => 'form-edit-project-documents')) !!}
 			<div class="row">
-				<div 
+				<div
 					class="col-xs-12 col-sm-12 col-md-12  text-center"
 					style=""
 				>
@@ -982,12 +982,12 @@
 						<i class="fa fa-paperclip"></i>
 						Archivos adjuntos
 					</h4>
-			 
+
 					<p class="">
-						En esta sección puedes adjuntar la evidencia de asistencia, 
+						En esta sección puedes adjuntar la evidencia de asistencia,
 						editar el nombre del archivo o borrar el achivo previamente cargado.
 					</p>
-		 
+
 				</div>
 			</div>
 			<div class="row">
@@ -995,7 +995,7 @@
 					<div id="fnuploader-attach-file" class="uploader-attachments"></div>
 				</div>
 			</div>
-		 
+
 				<div
 					class="row save-section"
 					style="justify-content: center;margin-top: 5px;"
@@ -1004,7 +1004,7 @@
 						{!! Form::submit('Cargar archivos', array('class' => 'btn btn-success btn-block sky-blue btn-shadow radius')) !!}
 					</div>
 				</div>
-	 
+
 		{!! Form::close() !!}
 
 	</script>
@@ -1071,7 +1071,7 @@
 							<button id="clean-upload" class="qq-btn qq-upload-delete-selector qq-upload-delete">Borrar</button>
 							<span role="status" class="qq-upload-status-text-selector qq-upload-status-text"></span>
 						</div>
-				 
+
 					</div>
 				</li>
 			</ul>
@@ -1248,13 +1248,17 @@
 	{{-- Template section option channel --}}
 	<script type="text/template" id="form-modal-tpl">
 		<div class="row">
-			<div class="col-md-6 col-sm-6 col-xs-12">
+			<div class="col-md-4 col-sm-6 col-xs-12">
 				<label>Nombre <span class="required">*</span></label>
 				<input type="text" name="nombre_patrocinador" id="nombre_patrocinador" class="form-control" required>
 			</div>
-			<div class="col-md-6 col-sm-6 col-xs-12">
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <label>Descripción <span class="required">*</span></label>
+        <input type="text" name="descripcion_patrocinador" id="descripcion_patrocinador" class="form-control" >
+      </div>
+			<div class="col-md-4 col-sm-6 col-xs-12">
 				<label>Imagen <span class="required">*</span></label>
-				<input type="text" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" required>
+				<input type="file" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" accept="image/png, image/jpeg" required>
 			</div>
 		</div>
 	</script>
@@ -1536,6 +1540,22 @@
 		</div>
 	</script>
 
+  <script>
+    document.getElementById("imagen_patrocinador").addEventListener("change", function(event) {
+        var fileInput = event.target;
+        var file = fileInput.files[0];
+        if (file) {
+            var fileType = file.type;
+            var acceptedTypes = ["image/png", "image/jpeg"];
+            if (!acceptedTypes.includes(fileType)) {
+                alert("El formato de la imagen debe ser png o jpg");
+                fileInput.value = "";
+
+            }
+        }
+    });
+    </script>
+
 	<script>
 			setTimeout(function(){
 				$('#event-project-editor').clone().appendTo("#CloneDiv");
@@ -1549,11 +1569,11 @@
 					cloneElement(element,element1)
 				}
 			}, 1000);
-		
+
 			function cloneElement(element,element1){
 				setTimeout(function(){
 					element1.appendChild(element.children[0]);
 				}, 200);
 			}
-	  </script> 
+	  </script>
 @stop

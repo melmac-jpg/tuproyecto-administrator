@@ -1,4 +1,6 @@
-var elixir = require('laravel-elixir'),
+'use strict';
+
+let elixir = require('laravel-elixir'),
 		bourbon = require('node-bourbon').includePaths;
 
 /*
@@ -12,7 +14,7 @@ var elixir = require('laravel-elixir'),
  |
  */
 
-var paths = {
+let paths = {
 	'libs': './resources/assets/libs/',
 	'bootstrap': './resources/assets/libs/bootstrap-sass/assets/',
 	'gentelella': './resources/assets/libs/gentelella/',
@@ -80,8 +82,8 @@ elixir(function(mix) {
 
 		// Minify javascript
 		mix.scripts([
-			paths.gentelella + 'vendors/jquery/dist/jquery.js',
-			paths.gentelella + 'vendors/bootstrap/dist/js/bootstrap.js',
+			paths.gentelella + 'vendors/jquery/dist/jquery.min.js',
+			paths.gentelella + 'vendors/bootstrap/dist/js/bootstrap.min.js',
 			'../libs/underscore/underscore.js',
 			'../libs/backbone/backbone.js',
 			'../libs/backbone.paginator/lib/backbone.paginator.js',
@@ -124,6 +126,7 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js',
 			paths.gentelella + 'vendors/dropzone/dist/dropzone.js',
 			paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/js/bootstrap-colorpicker.min.js',
+			paths.gentelella + 'build/js/custom.min.js',
 			'../libs/fine-uploader/dist/all.fine-uploader.js',
 			'../libs/fine-uploader/dist/jquery.fine-uploader.js',
 			'../libs/wnumb/wNumb.js',
@@ -137,7 +140,6 @@ elixir(function(mix) {
 	 		'../libs/jquery-ui/ui/disable-selection.js',
 	 		'../libs/jquery-ui/ui/form.js',
 	 		'../libs/jquery-ui/ui/labels.js',
-	 		'../libs/jquery-ui/ui/jquery-1-7.js',
 	 		'../libs/jquery-ui/ui/scroll-parent.js',
 	 		'../libs/jquery-ui/ui/tabbable.js',
 	 		'../libs/jquery-ui/ui/unique-id.js',
@@ -175,8 +177,7 @@ elixir(function(mix) {
 			'collections/*.js',
 			'views/**/**.js',
 			'routers/*.js',
-			'init.js',
-			paths.gentelella + 'build/js/custom.js'
+			'init.js'
 		], 'public/js/app.js');
 
 		// browserify bundle

@@ -28,11 +28,20 @@ class LoadUsers extends Utilities
     {
         \Log::info('leyendo');
         $filePath = 'compensar/cargue_usuarios_compensar.xlsx';
+        $import = new UsersCompensar();
+        Excel::import($import, Storage::disk('local')->path($filePath));
+        $history = $import->isFinalReached();
+        array_push($history, "Finalizó");
+          $data = [];
+      $data['_inst'] = self::ID_INSTITUTION;
+      $data['_to'] = 'mcarriong@compensar.com';
+      $data['to_copy'] = ['administracion@tuproyecto.com', 'testertuproyecto@gmail.com'];
+      $data['_to_name'] = 'Fomento Empresarial';
+      $data['_subject'] = "Carga de datos";
+      $data['_template'] = 'emails.user.notificationdata';
+      $data['_history'] = $history;
 
-        Excel::import(new UsersCompensar, Storage::disk('local')->path($filePath));
-
-
-        \Log::info("Finalizo");
+      SendEmail::notification($data);
     }
 
     /**

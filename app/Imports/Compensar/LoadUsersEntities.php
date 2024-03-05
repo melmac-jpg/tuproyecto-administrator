@@ -32,9 +32,21 @@ class LoadUsersEntities extends Utilities
 
 
         $filePath = 'compensar/cargue_usuarios_entidades_compensar.xlsx';
+        $import = new EntitiesUsersCompensar();
+        Excel::import($import, Storage::disk('local')->path($filePath));
+        $history = $import->isFinalReached();
+        array_push($history, "Finalizó");
+        // Send notification
+        $data = [];
+        $data['_inst'] = self::ID_INSTITUTION;
+        $data['_to'] = 'wilson.farith0502@gmail.com';
+        $data['to_copy'] = ['administracion@tuproyecto.com', 'testertuproyecto@gmail.com'];
+        $data['_to_name'] = 'Fomento Empresarial';
+        $data['_subject'] = "Carga de datos";
+        $data['_template'] = 'emails.user.notificationdata';
+        $data['_history'] = $history;
 
-        Excel::import(new EntitiesUsersCompensar, Storage::disk('local')->path($filePath));
-
+        SendEmail::notification($data);
         \Log::info("Finalizo");
     }
 

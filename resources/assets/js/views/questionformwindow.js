@@ -81,6 +81,7 @@ app || (app = {});
         */
         render: function() {
             var attributes = this.model.toJSON();
+            console.log(this.model);
             _.extend(attributes, this.parameters.data, {codigo_version_encuesta: this.parameters.version ? this.parameters.version : this.parameters.data.codigo_version_encuesta});
 
             // Change modal text and content
@@ -321,7 +322,7 @@ app || (app = {});
                         'type': 'alert'
                     };
                     _.extend( this.configAlert, config );
-    
+
                     window.Misc.showAlertBox( this.configAlert );
                 } else {
                     if(this.model.id){
@@ -362,7 +363,7 @@ app || (app = {});
                     this.resetFields( this.$formModal.find('[name="fields_option_question"]') );
 
                 }
-                
+
             } else {
                 var config = {
                     'text': 'Debe tener texto y tipo de opción',
@@ -500,47 +501,47 @@ app || (app = {});
             });
 
             if (type_question == 2) {
-                if (checked == true) { 
+                if (checked == true) {
                     if(this.parameters.data.update){
                         data.tipo_pregunta_encuesta = dataTipoPregunta == 0 ? this.model.toJSON().tipo_pregunta_encuesta :  dataTipoPregunta;
                         data.tipo_campo_pregunta = typeof dataCampoPregunta == 'undefined'  ? this.model.toJSON().tipo_campo_pregunta : dataCampoPregunta;
-        
+
                         this.FormQuestionModel.save(data,
                             {wait: true, success: function (model, resp) {
-                                
+
                                 var view = new app.FormQuestionItem({
                                     model: model,
                                     collection: _this.formQuestionsList
                                 });
-        
+
                                 _this.formQuestionsList.reset(model.toJSON());
-        
+
                                 window.Misc.removeSpinner({
                                     'wrap': _this.$el,
                                     'direct': false
                                 });
-        
+
                                 _this.$el.modal().off();
                                 _this.$el.modal('hide');
-        
+
                                 // response success or error
                                 var type = resp.success ? 'success' : 'alert',
                                     text = resp.success ?
                                         (resp.message !== undefined ? resp.message : '...')
                                         : resp.errors;
-        
+
                                 if( _.isObject( resp.errors ) ){
-        
+
                                     var listError = '<ul>';
-        
+
                                     $.each(resp.errors, function(field, item) {
                                         listError += '<li>'+ item[0] +'</li>';
                                     });
                                     listError += '</ul>';
-        
+
                                     text = listError;
                                 }
-        
+
                                 var config = {
                                     'text': text,
                                     'type': type
@@ -549,7 +550,7 @@ app || (app = {});
                                 //complete proccess
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
-        
+
                                         _this.model.changed;
                                         window.Misc.showAlertBox( confCrop );
                                     }else{
@@ -561,44 +562,44 @@ app || (app = {});
                     }else{
                         this.collection.create(data, {wait: true,
                             success: function (model, resp) {
-        
+
                                 // console.log(model);
-        
+
                                 var view = new app.FormQuestionItem({
                                     model: model,
                                     className: '',
                                     collection: _this.formQuestionsList
                                 });
-        
+
                                 _this.formQuestionsList.add(model);
-        
+
                                 // complete proccess
                                 window.Misc.removeSpinner({
                                     'wrap': _this.$el,
                                     'direct': false
                                 });
-        
+
                                 _this.$el.modal().off();
                                 _this.$el.modal('hide');
-        
+
                                 // response success or error
                                 var type = resp.success ? 'success' : 'alert',
                                     text = resp.success ?
                                         (resp.message !== undefined ? resp.message : '...')
                                         : resp.errors;
-        
+
                                 if( _.isObject( resp.errors ) ){
-        
+
                                     var listError = '<ul>';
-        
+
                                     $.each(resp.errors, function(field, item) {
                                         listError += '<li>'+ item[0] +'</li>';
                                     });
                                     listError += '</ul>';
-        
+
                                     text = listError;
                                 }
-        
+
                                 var config = {
                                     'text': text,
                                     'type': type
@@ -632,43 +633,43 @@ app || (app = {});
                         if(this.parameters.data.update){
                             data.tipo_pregunta_encuesta = dataTipoPregunta == 0 ? this.model.toJSON().tipo_pregunta_encuesta :  dataTipoPregunta;
                             data.tipo_campo_pregunta = typeof dataCampoPregunta == 'undefined'  ? this.model.toJSON().tipo_campo_pregunta : dataCampoPregunta;
-            
+
                             this.FormQuestionModel.save(data,
                                 {wait: true, success: function (model, resp) {
-                                    
+
                                     var view = new app.FormQuestionItem({
                                         model: model,
                                         collection: _this.formQuestionsList
                                     });
-            
+
                                     _this.formQuestionsList.reset(model.toJSON());
-            
+
                                     window.Misc.removeSpinner({
                                         'wrap': _this.$el,
                                         'direct': false
                                     });
-            
+
                                     _this.$el.modal().off();
                                     _this.$el.modal('hide');
-            
+
                                     // response success or error
                                     var type = resp.success ? 'success' : 'alert',
                                         text = resp.success ?
                                             (resp.message !== undefined ? resp.message : '...')
                                             : resp.errors;
-            
+
                                     if( _.isObject( resp.errors ) ){
-            
+
                                         var listError = '<ul>';
-            
+
                                         $.each(resp.errors, function(field, item) {
                                             listError += '<li>'+ item[0] +'</li>';
                                         });
                                         listError += '</ul>';
-            
+
                                         text = listError;
                                     }
-            
+
                                     var config = {
                                         'text': text,
                                         'type': type
@@ -677,7 +678,7 @@ app || (app = {});
                                     //complete proccess
                                     if( resp.success !== undefined ){
                                         if( resp.success ){
-            
+
                                             _this.model.changed;
                                             window.Misc.showAlertBox( confCrop );
                                         }else{
@@ -689,44 +690,44 @@ app || (app = {});
                         }else{
                             this.collection.create(data, {wait: true,
                                 success: function (model, resp) {
-            
+
                                     // console.log(model);
-            
+
                                     var view = new app.FormQuestionItem({
                                         model: model,
                                         className: '',
                                         collection: _this.formQuestionsList
                                     });
-            
+
                                     _this.formQuestionsList.add(model);
-            
+
                                     // complete proccess
                                     window.Misc.removeSpinner({
                                         'wrap': _this.$el,
                                         'direct': false
                                     });
-            
+
                                     _this.$el.modal().off();
                                     _this.$el.modal('hide');
-            
+
                                     // response success or error
                                     var type = resp.success ? 'success' : 'alert',
                                         text = resp.success ?
                                             (resp.message !== undefined ? resp.message : '...')
                                             : resp.errors;
-            
+
                                     if( _.isObject( resp.errors ) ){
-            
+
                                         var listError = '<ul>';
-            
+
                                         $.each(resp.errors, function(field, item) {
                                             listError += '<li>'+ item[0] +'</li>';
                                         });
                                         listError += '</ul>';
-            
+
                                         text = listError;
                                     }
-            
+
                                     var config = {
                                         'text': text,
                                         'type': type
@@ -751,43 +752,43 @@ app || (app = {});
                 if(this.parameters.data.update){
                     data.tipo_pregunta_encuesta = dataTipoPregunta == 0 ? this.model.toJSON().tipo_pregunta_encuesta :  dataTipoPregunta;
                     data.tipo_campo_pregunta = typeof dataCampoPregunta == 'undefined'  ? this.model.toJSON().tipo_campo_pregunta : dataCampoPregunta;
-    
+
                     this.FormQuestionModel.save(data,
                         {wait: true, success: function (model, resp) {
-                            
+
                             var view = new app.FormQuestionItem({
                                 model: model,
                                 collection: _this.formQuestionsList
                             });
-    
+
                             _this.formQuestionsList.reset(model.toJSON());
-    
+
                             window.Misc.removeSpinner({
                                 'wrap': _this.$el,
                                 'direct': false
                             });
-    
+
                             _this.$el.modal().off();
                             _this.$el.modal('hide');
-    
+
                             // response success or error
                             var type = resp.success ? 'success' : 'alert',
                                 text = resp.success ?
                                     (resp.message !== undefined ? resp.message : '...')
                                     : resp.errors;
-    
+
                             if( _.isObject( resp.errors ) ){
-    
+
                                 var listError = '<ul>';
-    
+
                                 $.each(resp.errors, function(field, item) {
                                     listError += '<li>'+ item[0] +'</li>';
                                 });
                                 listError += '</ul>';
-    
+
                                 text = listError;
                             }
-    
+
                             var config = {
                                 'text': text,
                                 'type': type
@@ -796,7 +797,7 @@ app || (app = {});
                             //complete proccess
                             if( resp.success !== undefined ){
                                 if( resp.success ){
-    
+
                                     _this.model.changed;
                                     window.Misc.showAlertBox( confCrop );
                                 }else{
@@ -808,44 +809,44 @@ app || (app = {});
                 }else{
                     this.collection.create(data, {wait: true,
                         success: function (model, resp) {
-    
+
                             // console.log(model);
-    
+
                             var view = new app.FormQuestionItem({
                                 model: model,
                                 className: '',
                                 collection: _this.formQuestionsList
                             });
-    
+
                             _this.formQuestionsList.add(model);
-    
+
                             // complete proccess
                             window.Misc.removeSpinner({
                                 'wrap': _this.$el,
                                 'direct': false
                             });
-    
+
                             _this.$el.modal().off();
                             _this.$el.modal('hide');
-    
+
                             // response success or error
                             var type = resp.success ? 'success' : 'alert',
                                 text = resp.success ?
                                     (resp.message !== undefined ? resp.message : '...')
                                     : resp.errors;
-    
+
                             if( _.isObject( resp.errors ) ){
-    
+
                                 var listError = '<ul>';
-    
+
                                 $.each(resp.errors, function(field, item) {
                                     listError += '<li>'+ item[0] +'</li>';
                                 });
                                 listError += '</ul>';
-    
+
                                 text = listError;
                             }
-    
+
                             var config = {
                                 'text': text,
                                 'type': type

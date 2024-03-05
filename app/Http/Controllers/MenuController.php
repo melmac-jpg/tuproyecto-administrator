@@ -22,7 +22,7 @@ class MenuController extends Controller
         if($request->ajax()) {
             if($request->has('type')) {
                 return response()->json(Menu::getDataMenu($request->type));
-            }    
+            }
         }
         return view('menu.main');
     }

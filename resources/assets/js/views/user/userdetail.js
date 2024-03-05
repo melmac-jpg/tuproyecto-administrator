@@ -29,7 +29,7 @@ app || (app = {});
         parameters: {
             userCode: ''
         },
-        
+
         /**
         * Constructor Method
         */
@@ -97,7 +97,7 @@ app || (app = {});
 
 
             this.$('#user-detail-nav-tab').html( this.templateNavTabs( attributes ) );
-           
+
             this.$('#multiple-select').html( this.templateMultiSelect( attributes ) );
 
             this.$('#update-user').html( this.templateUpdateUser() );
@@ -135,14 +135,59 @@ app || (app = {});
 
         onUpdateUser: function(e) {
             e.preventDefault();
+            var errorcellPhone = document.getElementById('error__cellPhone');
+            var errorPhone = document.getElementById('error__Phone');
 
-            this.loadSpinnerUpdateUser();
+            errorcellPhone.style.display = 'none';
+            errorPhone.style.display = 'none';
+
+            // this.loadSpinnerUpdateUser();
 
             this.userModel.set({ codigo_usuario: this.parameters['userCode'] });
 
+            var cellphoneInput = document.getElementById('inp__Cellphone');
+            var cellphoneValue = cellphoneInput.value;
+            var errorCell = false;
+
+            // Validar la longitud y formato del número de celular
+            var cellphoneRegex = /^\d{10}$/;
+            if (cellphoneValue != "" && !cellphoneRegex.test(cellphoneValue)) {
+                errorcellPhone.innerText = "El número de celular debe tener 10 caracteres.";
+                errorcellPhone.style.display = 'block';
+                errorCell = true;
+            }
+
+            var phoneInput = document.getElementById('inp__Phone');
+            var phoneValue = phoneInput.value;
+            var errorPhones = false;
+
+            // Validar la longitud del número de teléfono
+            if (phoneValue != "" && (phoneValue.length < 7 || phoneValue.length > 10)) {
+                errorPhone.innerText = "El número de teléfono debe tener entre 7 y 10 caracteres.";
+                errorPhone.style.display = 'block';
+                errorPhones = true;
+            }
+
+            if(errorCell || errorPhones){
+                return;
+            }
+
+
             var data = window.Misc.formToJson(e.target);
 
-            this.userModel.save(data);
+            // var response = this.userModel.save(data);
+
+            this.userModel.save(data, {wait: true, patch: true,
+                success: function (model, resp) {
+                    if(resp.success){
+                        setTimeout(function() {
+                            location.reload();
+                        }, 1000);
+                    }
+                }
+            });
+
+
         },
 
         /**
@@ -189,9 +234,9 @@ app || (app = {});
             this.loadSpinner();
             _this = this;
 
-            var data = {}; 
+            var data = {};
             data['codigo_especialidad_destaca'] = this.mentorModel.get('codigo_especialidad_destaca');
-            data['experiencia_usuario'] =  typeof this.mentorModel.get('experiencia_usuario') === 'string' ? this.mentorModel.get('experiencia_usuario').trim() : ''; 
+            data['experiencia_usuario'] =  typeof this.mentorModel.get('experiencia_usuario') === 'string' ? this.mentorModel.get('experiencia_usuario').trim() : '';
             data['forma_ayuda_mentoria'] = typeof this.mentorModel.get('forma_ayuda_mentoria') === 'string' ? this.mentorModel.get('forma_ayuda_mentoria').trim() : '';
             data['stage_mentoring'] = this.mentorModel.get('stage_mentoring');
 
@@ -257,7 +302,7 @@ app || (app = {});
                     }
                 }
 
-            }); 
+            });
         },
 
         /**
@@ -268,7 +313,7 @@ app || (app = {});
         var attributes = this.mentorModel.toJSON();
         var val = this.mentorModel.has(e.target.name) ? this.mentorModel.get(e.target.name) : e.target.value;
        if( (typeof e.target.value !== 'undefined' && $.trim(val) !==  $.trim(e.target.value) ) || e.target.type === 'checkbox' ||  e.target.type === 'select-one' ){
-    
+
             $('#btn-mentor-terms')
                 .prop("disabled", true)
                 .removeClass("btn-danger")

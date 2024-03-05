@@ -35,7 +35,7 @@ app || (app = {});
             this.referenceViews();
         },
         // reference to views
-        referenceViews: function () {            
+        referenceViews: function () {
             var _this = this;
             this.organizerSearchTable = this.$organizerSearchTable.DataTable({
                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -47,26 +47,28 @@ app || (app = {});
                 ajax:
                 {
                     url: window.Misc.urlFull( Route.route('patrocinador.index') )
-                  
+
                 },
                 columns: [
                     { data: 'codigo_patrocinador', name: 'codigo_patrocinador' },
                     { data: 'nombre_patrocinador', name: 'nombre_patrocinador' },
+                    { data: 'descripcion_patrocinador', name: 'descripcion_patrocinador'},
                     { data: 'imagen_patrocinador', name: 'imagen_patrocinador' },
-             
+
                 ],
                 order: [
                     [ 0, 'desc' ]
                 ],
                columnDefs: [
                     {
-                        targets: 2,
+                        targets: 3,
                         render: function ( data, type, full, row ) {
+                            console.log(data);
                             return '<img src="' + data + '" alt="imagen del patrocinador" height="20px"> '
                         }
                     },
                    {
-                        targets: 3,
+                        targets: 4,
                         width: '10%',
                        // orderable: false,
                         className: 'text-center',
@@ -76,29 +78,29 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 4,
+                        targets: 5,
                         width: '10%',
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
                             return _this.buttonsDeleteOrganizer( {full: full} )
                           // return '<a href="' + window.Misc.urlFull( Route.route('patrocinador.destroy', {id: full.codigo_patrocinador})) + '" title="Ver proyecto">'+full.codigo_patrocinador+'</a>';
-                           
+
                         }
                     }
-                ] 
+                ]
             });
         },
 
         DeleteOrganizerDB: function(e){
-            
+
             e.preventDefault();
             e.stopPropagation();
             var _this = this;
-            window.Misc.setSpinner( this.$el );        
+            window.Misc.setSpinner( this.$el );
             var codigo_patrocinador = e.target.value;
             this.organizer = new app.OrganizerModel({ codigo_patrocinador: codigo_patrocinador });
-            
+
             this.organizer.destroy({
                 success: function (resp, state, jqXHR) {
                     _this.organizerSearchTable.ajax.reload();
@@ -106,22 +108,22 @@ app || (app = {});
                         wrap: _this.$el,
                         direct: false
                     });
-                    //complete proccess                  
+                    //complete proccess
                     if( state.success == true ){
                         window.Misc.showAlertBox({
                             text: state.message,
                             type: 'success',
                             closeTime: 5000
                         });
-                    }else {                    
+                    }else {
                         window.Misc.showAlertBox({
                             text: 'No se puede eliminar organizador, puede que pertenezca a un Curso o a un Evento',
                             type: 'alert',
                             closeTime: 5000
-                        });        
-                    }        
+                        });
+                    }
                 },
-                error: function (xhr, ajaxOptions, thrownError) {    
+                error: function (xhr, ajaxOptions, thrownError) {
                     window.Misc.showAlertBox({
                         text: 'Error, recarge navegador',
                         type: 'alert',
@@ -129,23 +131,23 @@ app || (app = {});
                     });
                 }
             });
-           
+
         },
         //ADD ORGANIZADOR AL CURSO
-        AddOrganizer: function(e){ 
-            
+        AddOrganizer: function(e){
+
             e.preventDefault();
             e.stopPropagation();
             var _this = this;
             window.Misc.setSpinner( this.$el );
-        
+
             var codigo_patrocinador = e.target.value;
             var codigo_curso = app.CodigoCurso.codigo_curso;
 
             this.organizer = new app.OrganizerCourseModel();
             this.organizer.save(
                 {
-                    codigo_patrocinador: codigo_patrocinador, 
+                    codigo_patrocinador: codigo_patrocinador,
                     codigo_curso: codigo_curso
                 },
                 {
@@ -153,24 +155,24 @@ app || (app = {});
                         window.Misc.removeSpinner({
                             wrap: _this.$el,
                             direct: false
-                        });           
-                        //complete proccess                  
+                        });
+                        //complete proccess
                         if( state.success == true ){
                             window.Misc.showAlertBox({
                                 text: state.message,
                                 type: 'success',
                                 closeTime: 5000
-                            });                    
+                            });
                         }else {
-                            
+
                             window.Misc.showAlertBox({
                                 text: state.errors,
                                 type: 'alert',
                                 closeTime: 5000
-                            });        
-                        }               
+                            });
+                        }
                     },
-                    error: function (xhr, ajaxOptions, thrownError) {                     
+                    error: function (xhr, ajaxOptions, thrownError) {
                         window.Misc.showAlertBox({
                             text: 'Error, recarge navegador',
                             type: 'alert',
@@ -178,22 +180,22 @@ app || (app = {});
                         });
                     }
                 }
-            );                
+            );
         },
         //REMOVE ORGANIZADOR DEL CURSO
-        RemoveOrganizer: function(e){ 
-            
+        RemoveOrganizer: function(e){
+
             e.preventDefault();
             e.stopPropagation();
             var _this = this;
             window.Misc.setSpinner( this.$el );
- 
+
             var codigo_patrocinador = e.target.value;
             var codigo_curso = app.CodigoCurso.codigo_curso;
 
-            this.organizer = new app.OrganizerCourseModel(               
+            this.organizer = new app.OrganizerCourseModel(
                 {
-                    codigo_patrocinador: codigo_patrocinador, 
+                    codigo_patrocinador: codigo_patrocinador,
                     codigo_curso: codigo_curso
                 }
             );
@@ -203,7 +205,7 @@ app || (app = {});
             this.organizerSearchTable.ajax.reload();
         },
         loadSpinner: function () {
-           
+
             window.Misc.setSpinner( this.$el );
         },
 	});

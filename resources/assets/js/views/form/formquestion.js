@@ -74,7 +74,7 @@ app || (app = {});
                 case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadQuestion'; break;
                 case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizQuestion'; break;
                 default: renderQuestion = 'templateOpenQuestion'; break;
-            } 
+            }
 
             this.$el.html(this[renderQuestion]( this.model ));
 
@@ -116,10 +116,10 @@ app || (app = {});
 
         addOne: function(model) {
             // var attributes = model.toJSON();
-            
+
             // this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + model.get('codigo_grupo_pregunta_encuesta')).children('.container-questions').append(this.templateOpenQuestion( attributes ));
             // console.log(this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.codigo_pregunta_' + attributes.codigo_pregunta_encuesta));
-            
+
             // if (this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.codigo_pregunta_' + attributes.codigo_pregunta_encuesta).length > 0) {
             //     this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + model.get('codigo_grupo_pregunta_encuesta')).children('.container-questions').append(this.templateOpenQuestion( attributes ));
             // }
@@ -156,6 +156,7 @@ app || (app = {});
                           view: this,
                       }
                 });
+                console.log(this.modalQuestionForm);
                 this.modalQuestionForm.render();
               }
           });
@@ -173,7 +174,7 @@ app || (app = {});
             // console.log(this.modalFormQuestionDestroy);
 
             // this.modalFormQuestionDestroy.stopListening();
-            // this.modalFormQuestionDestroy.undelegateEvents();   
+            // this.modalFormQuestionDestroy.undelegateEvents();
 
             this.modalFormQuestionDestroy = new app.FormWindow({
                 model: this.FormQuestionModel,
@@ -189,7 +190,7 @@ app || (app = {});
             });
 
             this.modalFormQuestionDestroy.render();
-            
+
             // console.log(this);
         },
 

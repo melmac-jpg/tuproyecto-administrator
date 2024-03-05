@@ -127,12 +127,25 @@ class ConvocatoriaController extends Controller
 						}else{
 						$program->fecha_cierre_convocatoria = NULL;
 						}
+
+            if(isset($request->hora_cierre_convocatoria) ){
+              $program->hora_cierre_convocatoria = trim($request->hora_cierre_convocatoria) === '' ? NULL : trim($request->hora_cierre_convocatoria);
+              }else{
+              $program->hora_cierre_convocatoria = NULL;
+            }
+
 					}else{
 						if(isset($request->fecha_cierre_convocatoria) ){
 						$program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? date('Y-m-d') : trim($request->fecha_cierre_convocatoria);
 						}else{
 						$program->fecha_cierre_convocatoria = date('Y-m-d');
 						}
+
+            if(isset($request->hora_cierre_convocatoria) ){
+              $program->hora_cierre_convocatoria = trim($request->hora_cierre_convocatoria) === '' ? date('H:i:s') : trim($request->hora_cierre_convocatoria);
+              }else{
+              $program->hora_cierre_convocatoria = date('H:i:s');
+            }
 					}
 
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
@@ -333,6 +346,7 @@ class ConvocatoriaController extends Controller
 						$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE;
 						$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 						$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+            // $program->codigo_estado = $request->estado_evaluacion ? Estado::getState('inactive')  : Estado::getState('active');
 						$program->texto_boton = isset($request->texto_boton) && !empty($request->texto_boton) ? $request->texto_boton : 'Participar';
 
 						if($program->permanente_convocatoria){
@@ -341,12 +355,24 @@ class ConvocatoriaController extends Controller
 							}else{
 							$program->fecha_cierre_convocatoria = NULL;
 							}
+
+              if(isset($request->hora_cierre_convocatoria) ){
+                $program->hora_cierre_convocatoria = trim($request->hora_cierre_convocatoria) === '' ? NULL : trim($request->hora_cierre_convocatoria);
+                }else{
+                $program->hora_cierre_convocatoria = NULL;
+                }
 						}else{
 							if(isset($request->fecha_cierre_convocatoria) ){
 							$program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? date('Y-m-d') : trim($request->fecha_cierre_convocatoria);
 							}else{
 							$program->fecha_cierre_convocatoria = date('Y-m-d');
 							}
+
+              if(isset($request->hora_cierre_convocatoria) ){
+                $program->hora_cierre_convocatoria = trim($request->hora_cierre_convocatoria) === '' ? date('H:i:s') : trim($request->hora_cierre_convocatoria);
+                }else{
+                $program->hora_cierre_convocatoria = date('H:i:s');
+                }
 						}
 							if (!is_null($program->codigo_etapa_proyecto)) {
 							if ($request->has('etapa_convocatoria')) {
@@ -398,6 +424,9 @@ class ConvocatoriaController extends Controller
 							$program->sync_algolia = 1;
 						}
 
+            $program->ocultar_al_finalizar = $request->ocultar_al_finalizar ? true : false;
+
+
 						$program->save();
 
 						// Add new register
@@ -412,11 +441,9 @@ class ConvocatoriaController extends Controller
 						}
 					}
 				}
-
-				$codigo_estado = $request->has('change_state') ? ($institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionProgram->codigo_estado;
+        $codigo_estado = $request->has('change_state') ? ($institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $request->estado_evaluacion ? Estado::getState('inactive')  : Estado::getState('active');
 
 				$codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') && !is_null($request->codigo_cat_proceso_insti) ? $request->codigo_cat_proceso_insti : $institutionProgram->codigo_cat_proceso_insti;
-
 				ConvocatoriaInstitucion::where('codigo_convocatoria', $id)
 					->where('codigo_institucion', $institutionProgram->codigo_institucion)
 					->update([
@@ -434,9 +461,9 @@ class ConvocatoriaController extends Controller
 						$program->save();
 						$log = 'activitylog.call.activated';
 					}
-				
+
 				$user = Usuario::find(\Auth::user()->codigo_usuario);
-		
+
 				activity()
 				->performedOn($user)
 				->withProperties([

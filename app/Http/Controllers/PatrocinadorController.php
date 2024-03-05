@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Aprende\PatrocinadorCurso;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Log;
+use DB, Log, Storage;
 use Datatables;
 
 use App\Models\Aprende\Patrocinador;
@@ -31,7 +32,7 @@ class PatrocinadorController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
-    { 
+    {
         if($request->ajax()){
 			switch ($request->data) {
 				case 'list':
@@ -63,17 +64,23 @@ class PatrocinadorController extends Controller
      */
     public function store(Request $request)
     {
+       // Obtén el archivo de la solicitud
+      $imagen = $request->file('imagen_patrocinador');
+      $fileUrl = Storage::disk('s3')->put('imagenes/cursos/'.$request->codigo_curso, $imagen, 'public');
+
         if($request->ajax()){
 			DB::beginTransaction();
 			try {
 				$organizer = new Patrocinador;
 				$organizer->nombre_patrocinador = $request->nombre_patrocinador;
-				$organizer->imagen_patrocinador = $request->imagen_patrocinador;
+        $organizer->descripcion_patrocinador = $request->descripcion_patrocinador;
+				$organizer->imagen_patrocinador = Storage::disk('s3')->url($fileUrl);
 				$organizer->url_patrocinador = slugtp($request->nombre_patrocinador, $organizer->getTable(), 'url_patrocinador');
 				$organizer->save();
-                
+
 				// Commit Transaction
 				DB::commit();
+
 				return response()->json(['success' => true, 'message' => 'El organizador ha sido creado correctamente!!']);
 
 			}catch(\Exception $e){
@@ -142,6 +149,6 @@ class PatrocinadorController extends Controller
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 			}
 
-       
+
     }
 }

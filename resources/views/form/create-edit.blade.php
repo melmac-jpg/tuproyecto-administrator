@@ -573,7 +573,7 @@
 				<div class="row">
 					<div class="col-md-6 col-sm-6 col-xs-5">
 						<label>Tipo <span class="required">*</span></label>
-						<select name="tipo_pregunta_matriz" id="tipo_pregunta_matriz" class="form-control"> 
+						<select name="tipo_pregunta_matriz" id="tipo_pregunta_matriz" class="form-control">
 							<option value="" selected> Seleccione... </option>
 							<option value="1"> Fila </option>
 							<option value="2"> Columna </option>
@@ -583,7 +583,7 @@
 						<label>Tipo pregunta </label>
 						<select class="select2_group form-control q-elements-contents" name="tipo_pregunta_encuesta_matriz" id="tipo_pregunta_encuesta_matriz" disabled>
 							<option value="">Seleccione...</option>
-							@foreach (App\Models\Core\TipoPreguntaEncuesta::getTypeQuestionMatriz() as $values)	
+							@foreach (App\Models\Core\TipoPreguntaEncuesta::getTypeQuestionMatriz() as $values)
 								<option value="5_{{ $values->codigo_tipo_campo_pregunta }}">{{{ $values->nombre_tipo_campo_pregunta }}}</option>
 							@endforeach
 						</select>

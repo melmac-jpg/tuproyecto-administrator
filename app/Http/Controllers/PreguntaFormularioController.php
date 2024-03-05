@@ -25,6 +25,7 @@ class PreguntaFormularioController extends Controller
     {
 		if($request->ajax()){
 			if($request->codigo_pregunta_encuesta && !$request->options && !$request->edit){
+        dd('aqui');
 				return response()->json(PreguntaEncuesta::getQuestions( $request->all() ));
 			} else if ($request->options && $request->codigo_pregunta_encuesta && !$request->edit) {
         return response()->json(PreguntaEncuesta::getOptionsQuestion( $request->all() ));
@@ -55,12 +56,12 @@ class PreguntaFormularioController extends Controller
     {
 		if($request->ajax()){
 			DB::beginTransaction();
-			try { 
+			try {
         list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta[1]);
 				$pages = PaginaEncuesta::where('codigo_encuesta', '=', $request->codigo_encuesta)->get();
         $code_page = $request->codigo_pagina_encuesta == count($pages) ? $pages = $pages->last()->codigo_pagina_encuesta : $request->codigo_pagina_encuesta;
         $tipo_pregunta = $request->tipo_pregunta_encuesta[0];
-        $lastQuestion = PreguntaEncuesta::orderBy('codigo_pregunta_encuesta', 'DESC')->first(); 
+        $lastQuestion = PreguntaEncuesta::orderBy('codigo_pregunta_encuesta', 'DESC')->first();
 				if ($tipo_pregunta == "1") {
           $question = new PreguntaEncuesta;
           $question->codigo_pregunta_encuesta = $lastQuestion->codigo_pregunta_encuesta + 1;
@@ -87,8 +88,8 @@ class PreguntaFormularioController extends Controller
           $version->codigo_estado = Estado::getState('active');
           $version->save();
 
-          if (!is_null($request->options)) { 
-            foreach ($request->options as $value) {  
+          if (!is_null($request->options)) {
+            foreach ($request->options as $value) {
               $option = new OpcionPreguntaEncuesta;
               $option->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
               $option->texto_opcion_encuesta = $value['texto_opcion_encuesta'];
@@ -101,7 +102,7 @@ class PreguntaFormularioController extends Controller
               } else {
                 $option->puntaje_opcion_encuesta = $value['puntaje_opcion_encuesta'] ? $value['puntaje_opcion_encuesta'] : null;
               }
-            
+
               $option->save();
             }
           }
@@ -163,8 +164,8 @@ class PreguntaFormularioController extends Controller
           }
 
 
-          if (!is_null($request->options)) { 
-            foreach ($request->options as $value) {  
+          if (!is_null($request->options)) {
+            foreach ($request->options as $value) {
               $option = new OpcionPreguntaEncuesta;
               $option->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
               $option->texto_opcion_encuesta = $value['texto_opcion_encuesta'];
@@ -177,7 +178,7 @@ class PreguntaFormularioController extends Controller
               } else {
                 $option->puntaje_opcion_encuesta = $value['puntaje_opcion_encuesta'] ? $value['puntaje_opcion_encuesta'] : null;
               }
-            
+
               $option->save();
             }
           }
@@ -276,8 +277,8 @@ class PreguntaFormularioController extends Controller
 				VerPregEncuesta::where('codigo_version_encuesta', '=', $request->codigo_version_encuesta)
 					->where('codigo_pregunta_encuesta', '=', $id)
           ->update(['codigo_version_encuesta' => $request->codigo_version_encuesta, 'codigo_pregunta_encuesta' => $question->codigo_pregunta_encuesta, 'numero_pregunta_version' => $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null, 'clase_pregunta_encuesta' => $question->clase_pregunta_encuesta_v1 ? $question->clase_pregunta_encuesta_v1 : 1, 'codigo_estado' => Estado::getState('active') ]);
-        
-				if( $request->has('opciones_padre') ){ 
+
+				if( $request->has('opciones_padre') ){
           $arSubquestions = collect($request->opciones_padre);
 					if(!is_array($request->opciones_padre)){
             SubpreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $request->codigo_pregunta_encuesta)
@@ -312,7 +313,7 @@ class PreguntaFormularioController extends Controller
 						}
 					}
           $rSubquestions = $arSubquestions->filter(function ($item) { return $item != NULL; });
-          
+
           // dd($rSubquestions);
 
           if ($request->has('cor_codigo_pregunta_encuesta')) {
@@ -360,7 +361,7 @@ class PreguntaFormularioController extends Controller
         DB::beginTransaction();
         try {
           $pregunta_encuesta = PreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->first();
-          
+
           if ($pregunta_encuesta->clase_pregunta_encuesta_v1 == 1) {
             if ($pregunta_encuesta->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('select')) {
 
@@ -381,7 +382,7 @@ class PreguntaFormularioController extends Controller
                     OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
                   }
               }
-              
+
               VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
               $pregunta_encuesta->codigo_estado = Estado::getState('inactive');
               $pregunta_encuesta->save();
@@ -400,7 +401,7 @@ class PreguntaFormularioController extends Controller
                     OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
                   }
               }
-              
+
               SubpreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado' => Estado::getState('inactive')]);
               VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
               $pregunta_encuesta->codigo_estado = Estado::getState('inactive');

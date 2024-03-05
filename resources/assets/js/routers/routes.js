@@ -42,6 +42,8 @@ app || (app = {});
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
             'evaluacion(/)': 'getEvaluationMain',
+            'evaluacion/create': 'getEvaluationCreate',
+            'evaluacion/:evaluacion/edit': 'getEvaluationEdit',
             'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
             'marketplace(/)': 'getProductMain',
             'marketplace/transacciones(/)': 'getTransactionsMain',
@@ -101,7 +103,8 @@ app || (app = {});
             'foro/categoria(/)' : 'getForoCategoryMain',
             'reportes/gestion': 'getGestionMain',
             'notificacion/output' : 'getNotificationOutputMain',
-            'notificacion/output/create' : 'getNotificationOutputCreate'
+            'notificacion/output/create' : 'getNotificationOutputCreate',
+            'reportes(/)': 'getReports'
         },
 
         /**
@@ -804,6 +807,45 @@ app || (app = {});
             this.evaluationListView.render();
         },
 
+        getEvaluationCreate : function() {
+            this.EvaluationModel = new app.EvaluationModel();
+
+            // create view form
+            this.EvaluationCreateView = new app.EvaluationCreateView({
+                model: this.EvaluationModel
+            });
+
+            this.EvaluationCreateView.render();
+
+        },
+
+        getEvaluationEdit : function(evaluation) {
+            var EvaluationModel = new app.EvaluationModel();
+            console.log()
+            EvaluationModel.idAttribute = 'codigo_evaluacion_encuesta';
+            EvaluationModel.set( {'codigo_evaluacion_encuesta': evaluation}, {'silent':true} );
+            EvaluationModel.fetch();
+
+            var ItemEvaluationEmprendimientoModel = new app.ItemEvaluationEmprendimientoModel();
+            ItemEvaluationEmprendimientoModel.idAttribute = 'codigo_evaluacion_encuesta';
+            ItemEvaluationEmprendimientoModel.set( {'codigo_evaluacion_encuesta': evaluation}, {'silent':true} );
+            ItemEvaluationEmprendimientoModel.fetch();
+
+             // Combine both models into a single object
+             var combinedModelData = {
+                evaluationModel: EvaluationModel.toJSON(),
+                itemEvaluationEmprendimientoModel: ItemEvaluationEmprendimientoModel.toJSON()
+            };
+
+            // create view form
+            this.EvaluationCreateEditView = new app.EvaluationCreateEditView({
+                model: EvaluationModel
+            });
+
+            this.EvaluationCreateEditView.render();
+
+        },
+
          /**
         * get evaluations for institution
         */
@@ -1284,6 +1326,7 @@ app || (app = {});
         */
         getFormEdit : function(form) {
             this.formModel = new app.FormModel();
+            console.log(this.formModel, form);
             this.formModel.set( {codigo_encuesta: form}, {silent: true} );
 
             if ( this.formCreateEditView instanceof Backbone.View ){
@@ -1907,6 +1950,16 @@ app || (app = {});
             this.managementListView.render();
         },
 
+        /**
+         * Get Gneral reports
+         */
+        getReports: function() {
+            this.GeneralReportsView = new app.GeneralReportsView();
+
+            // Render list reports
+            this.GeneralReportsView.render();
+        },
+
         getResponseEvaluation: function(userSurvey) {
 
             this.ResponseEvaluationModel = new app.RespuestaEvaluacionModel({ codigo_usuario_encuesta: userSurvey });
@@ -1920,7 +1973,7 @@ app || (app = {});
 
             this.ResponseEvaluationView.render();
         },
-        
+
         getAssignmentMentor: function (codigo_convocatoria, nickname_usuario) {
             this.$asigmentMentorView = new app.AsigmentMentorView();
             this.$asigmentMentorView.parameters = {

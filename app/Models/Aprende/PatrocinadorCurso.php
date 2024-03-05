@@ -15,7 +15,7 @@ class PatrocinadorCurso extends Model
 	 */
     protected $table = 'aprende.patrocinador_curso';
 
-   	protected $primaryKey = 'id';
+   	protected $primaryKey = 'codigo_patrocinador';
 
 	public $timestamps = false;
 

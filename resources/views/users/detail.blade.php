@@ -2,104 +2,108 @@
 
 @section('users.content')
 
-	{{-- Detail program view --}}
+    {{-- Detail program view --}}
     <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
             <div class="x_title">
-            	<h2>Vista <small>Usuario</small></h2>
-        		  <ul class="nav navbar-right panel_toolbox">
-                  	<li>
-                  		<a href="{{route('usuario.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
-                  	</li>
-              </ul>
-            	<div class="clearfix"></div>
+                <h2>Vista <small>Usuario</small></h2>
+                <ul class="nav navbar-right panel_toolbox">
+                    <li>
+                        <a href="{{ route('usuario.index') }}"><i class="fa fa-chevron-left"></i> Atrás</a>
+                    </li>
+                </ul>
+                <div class="clearfix"></div>
             </div>
             <div class="x_content">
-				<div class="col-md-3 col-sm-3 col-xs-12 profile_left">
-                  	<div class="profile_img">
+                <div class="col-md-3 col-sm-3 col-xs-12 profile_left">
+                    <div class="profile_img">
                         <div id="crop-avatar">
-							<!-- Current avatar -->
-							<img class="img-responsive avatar-view" src="{{ $user->imagen_usuario }}" alt="{{ $user->user_fullname }}" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')">
-						</div>
-					</div>
-					<h3>{{ ucwords( strtolower($user->user_fullname) ) }}</h3>
+                            <!-- Current avatar -->
+                            <img class="img-responsive avatar-view" src="{{ $user->imagen_usuario }}"
+                                alt="{{ $user->user_fullname }}"
+                                onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')">
+                        </div>
+                    </div>
+                    <h3>{{ ucwords(strtolower($user->user_fullname)) }}</h3>
 
-					<ul class="list-unstyled user_data">
-						<li>
-							<i class="fa fa-user user-profile-icon"></i> {{ $user->nickname_usuario }}
-						</li>
-						<li>
-							<i class="fa fa-map-marker user-profile-icon"></i> {{ $user->direccion_usuario }}
-						</li>
-						<li>
-							<i class="fa fa-briefcase user-profile-icon"></i> {{ $user->profesion_usuario }}
-						</li>
-            <li>
-              <i class="fa fa-address-card"></i> {{ $user->identificacion_usuario }}
-            </li>
-						<li class="m-top-xs">
-							<i class="fa fa-at user-profile-icon"></i>
-							<a href="mailto:{{ $user->correo_electronico }}" target="_top">{{ $user->correo_electronico }}</a>
-						</li>
-						<li>
-							<i class="fa fa-calendar user-profile-icon"></i> {{ date( 'j F, Y', strtotime($user->fecha_nacimiento_usuario) ) }}
-						</li>
-						<li>
-							<i class="fa fa-phone user-profile-icon"></i> {{ $user->telefono_usuario }}
-						</li>
-						<li>
-							<i class="fa fa-mobile user-profile-icon"></i> {{ $user->movil_usuario }}
-            </li>
-            <li>
-							<i class="fa fa-check"></i> Ultima conexion: {{ $user->ultimo_ingreso_usuario }}
-						</li>
-					</ul>
-				</div>
-			  	<div class="col-md-9 col-sm-9 col-xs-12">
-					<div class="" role="tabpanel" data-example-id="togglable-tabs">
-            <div id="user-detail-nav-tab">
-              {{-- Render template id="user-detail-nav-tab-tpl" --}}
-            </div>
-
-				  		<div id="myTabContent" class="tab-content">
-							<div role="tabpanel" class="tab-pane fade active in" id="roles" aria-labelledby="roles-tab">
-							  	<!-- start user roles -->
-								<div id="multiple-select">
-
-								</div>
-							  	<!-- end user roles -->
-			  				</div>
-							<div role="tabpanel" class="tab-pane fade" id="activities" aria-labelledby="activities-tab">
-							  	<!-- start activities log -->
-								<div id="activities-log">
-									{{-- Render template id="activities-log-tpl" --}}
-								</div>
-							  	<!-- end activities log -->
-              </div>
-              <div role="tabpanel" class="tab-pane fade" id="update" aria-labelledby="update-tab">
-                <!-- start activities log -->
-                <div id="update-user">
-                  {{-- Render template id="update-user-tpl" --}}
+                    <ul class="list-unstyled user_data">
+                        <li>
+                            <i class="fa fa-user user-profile-icon"></i> {{ $user->nickname_usuario }}
+                        </li>
+                        <li>
+                            <i class="fa fa-map-marker user-profile-icon"></i> {{ $user->direccion_usuario }}
+                        </li>
+                        <li>
+                            <i class="fa fa-briefcase user-profile-icon"></i> {{ $user->profesion_usuario }}
+                        </li>
+                        <li>
+                            <i class="fa fa-address-card"></i> {{ $user->identificacion_usuario }}
+                        </li>
+                        <li class="m-top-xs">
+                            <i class="fa fa-at user-profile-icon"></i>
+                            <a href="mailto:{{ $user->correo_electronico }}"
+                                target="_top">{{ $user->correo_electronico }}</a>
+                        </li>
+                        <li>
+                            <i class="fa fa-calendar user-profile-icon"></i>
+                            {{ date('j F, Y', strtotime($user->fecha_nacimiento_usuario)) }}
+                        </li>
+                        <li>
+                            <i class="fa fa-phone user-profile-icon"></i> {{ $user->telefono_usuario }}
+                        </li>
+                        <li>
+                            <i class="fa fa-mobile user-profile-icon"></i> {{ $user->movil_usuario }}
+                        </li>
+                        <li>
+                            <i class="fa fa-check"></i> Ultima conexion: {{ $user->ultimo_ingreso_usuario }}
+                        </li>
+                    </ul>
                 </div>
-                <!-- end activities log -->
-              </div>
-                <div role="tabpanel" class="tab-pane fade" id="mentoring" aria-labelledby="mentoring-tab">
-                  <!-- start mentoring  tab -->
-                  <section id="mentoring-content" class="mentoring-content">
-                    {{-- Mentoring dinamic content  --}}
+                <div class="col-md-9 col-sm-9 col-xs-12">
+                    <div class="" role="tabpanel" data-example-id="togglable-tabs">
+                        <div id="user-detail-nav-tab">
+                            {{-- Render template id="user-detail-nav-tab-tpl" --}}
+                        </div>
 
-                  </section>
-                  <!-- end mentoring -->
+                        <div id="myTabContent" class="tab-content">
+                            <div role="tabpanel" class="tab-pane fade active in" id="roles" aria-labelledby="roles-tab">
+                                <!-- start user roles -->
+                                <div id="multiple-select">
+
+                                </div>
+                                <!-- end user roles -->
+                            </div>
+                            <div role="tabpanel" class="tab-pane fade" id="activities" aria-labelledby="activities-tab">
+                                <!-- start activities log -->
+                                <div id="activities-log">
+                                    {{-- Render template id="activities-log-tpl" --}}
+                                </div>
+                                <!-- end activities log -->
+                            </div>
+                            <div role="tabpanel" class="tab-pane fade" id="update" aria-labelledby="update-tab">
+                                <!-- start activities log -->
+                                <div id="update-user">
+                                    {{-- Render template id="update-user-tpl" --}}
+                                </div>
+                                <!-- end activities log -->
+                            </div>
+                            <div role="tabpanel" class="tab-pane fade" id="mentoring" aria-labelledby="mentoring-tab">
+                                <!-- start mentoring  tab -->
+                                <section id="mentoring-content" class="mentoring-content">
+                                    {{-- Mentoring dinamic content  --}}
+
+                                </section>
+                                <!-- end mentoring -->
+                            </div>
+                        </div>
+                    </div>
                 </div>
-						</div>
-					</div>
-				</div>
             </div>
         </div>
 
     </div>
 
-	<script type="text/template" id="multiselect-tpl">
+    <script type="text/template" id="multiselect-tpl">
 		<select multiple="multiple" class="keepOrder my-select" id="my-select-rol" name="my-select[]" data-route="usuario.rol" data-params='{"rol":0}' data-id="<%- codigo_usuario %>">
 			<% _.each(roles, function (option) { %>
 				<option value="<%- option.id %>" <%- option.comparator ? 'selected' : '' %> ><%- option.title %></option>
@@ -107,12 +111,52 @@
 		</select>
   </script>
 
-  <script type="text/template" id="update-user-tpl">
+    <script type="text/template" id="update-user-tpl">
     {!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-update-user') ) !!}
+    <input type="hidden" name="inp__CurrentEmail" id="inp__CurrentEmail" value={{$user->correo_electronico}}>
       <div class="row form-group">
-        <div class="col-md-6 col-sm-12 col-xs-12">
-            <label> Correo Electronico </label>
-            <input type="email" name="inp__Mail" id="inp__Mail" class="form-control" required>
+        <div class="col-md-4 col-sm-12 col-xs-12">
+          <label> Nombre </label>
+          <input type="text" name="inp__Name" id="inp__Name" class="form-control" maxlength="512" >
+        </div>
+        <div class="col-md-4 col-sm-12 col-xs-12">
+          <label> Primer Apellido </label>
+          <input type="text" name="inp__FirstLastName" id="inp__FirstLastName" class="form-control" maxlength="256">
+        </div>
+        <div class="col-md-4 col-sm-12 col-xs-12">
+          <label> Segundo Apellido </label>
+          <input type="text" name="inp__SecondLastName" id="inp__SecondLastName" class="form-control" maxlength="256">
+        </div>
+      </div>
+      <div class="row form-group">
+        <div class="col-md-4 col-sm-12 col-xs-12">
+          <label> Correo Electronico </label>
+          <input type="email" name="inp__Mail" id="inp__Mail" class="form-control" maxlength="250">
+      </div>
+      <div class="col-md-4 col-sm-12 col-xs-12">
+        <label> Número Identificación </label>
+        <input type="number" name="inp__Number" id="inp__Number" class="form-control" maxlength="512">
+    </div>
+    <div class="col-md-4 col-sm-12 col-xs-12">
+      <label> Fecha Nacimiento </label>
+      <input type="date" name="inp__BirthDay" id="inp__BirthDay" class="form-control" data-inputmask="'mask':'9999-99-99'">
+    </div>
+      </div>
+
+      <div class="row form-group">
+        <div class="col-md-4 col-sm-12 col-xs-12">
+          <label> Celular </label>
+          <input type="number" name="inp__Cellphone" id="inp__Cellphone" class="form-control" minlength="10" maxlength="10">
+          <span id="error__cellPhone" class="error-message" style="color: red;"></span>
+      </div>
+        <div class="col-md-4 col-sm-12 col-xs-12">
+          <label> Telefono </label>
+          <input type="number" name="inp__Phone" id="inp__Phone" class="form-control" minlength="7" maxlength="10">
+          <span id="error__Phone" class="error-message" style="color: red;"></span>
+        </div>
+        <div class="col-md-4 col-sm-12 col-xs-12">
+          <label> Dirección Domicilio </label>
+          <input type="text" name="inp__Address" id="inp__Address" class="form-control" maxlength="250">
         </div>
       </div>
       <div class="row form-group">
@@ -123,7 +167,7 @@
     {!! Form::close() !!}
   </script>
 
-  <script type="text/template" id="user-detail-nav-tab-tpl">
+    <script type="text/template" id="user-detail-nav-tab-tpl">
     <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
       <li role="presentation" class="active"><a href="#roles" id="roles-tab" role="tab" data-toggle="tab" aria-expanded="true">Roles</a>
       </li>
@@ -136,8 +180,8 @@
     </ul>
   </script>
 
-	{{-- Section Detail Mentor --}}
-	<script type="text/template" id="mentor-detail-tpl">
+    {{-- Section Detail Mentor --}}
+    <script type="text/template" id="mentor-detail-tpl">
     <div class="wrapper-spinner"></div>
 		<section id="profile-mentor-section" >
       {!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentor-profile') ) !!}
@@ -190,7 +234,7 @@
           </div>
           </div>
           <div class="tablet-6 columns">
-			
+
             <div class="tablet-6 columns">
               <div class="panel-content radius <%- owner ? 'editable' : '' %>">
                 <div id="mentor-specialities-container" class="input-field">
@@ -244,8 +288,8 @@
 		</section>
 	</script>
 
-  {{-- gallery image template --}}
-  <script type="text/template" id="gallery-image-item-tpl">
+    {{-- gallery image template --}}
+    <script type="text/template" id="gallery-image-item-tpl">
     <div class="item-gallery-image <%- editable ? 'image-area-drop' : 'light-preview-image' %>" data-gallery-img="g-img-<%- codigo_adjunto %>" data-lightbox="<%- direccion_adjunto ? direccion_adjunto : '{{ config('tuproyecto.no_image') }}' %>">
       <a href="#" class="<%- editable ? 'change-image-gallery' : '' %>" data-gallery-img="g-img-<%- codigo_adjunto %>">
         <img src="<%- direccion_adjunto ? direccion_adjunto : '{{ config('tuproyecto.no_image') }}' %>" alt="">

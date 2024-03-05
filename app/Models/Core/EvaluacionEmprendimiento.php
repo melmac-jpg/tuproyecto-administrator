@@ -24,6 +24,11 @@ class EvaluacionEmprendimiento extends Model
 
    	public $timestamps = false;
 
+     protected $fillable = ['codigo_institucion', 'codigo_estado', 'codigo_usuario', 'nombre_evaluacion_emprendimiento', 'fecha_evaluacion_emprendimiento', 'hora_evaluacion_emprendimiento'];
+
+
+
+
    	public static function getEvaluation($evaluation) {
     	switch ($evaluation) :
 		    case 'evaluationchallenge1': return 8;
@@ -41,6 +46,17 @@ class EvaluacionEmprendimiento extends Model
     $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 		$query->where('evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
 		$query->where('evaluacion_emprendimiento.codigo_institucion', session('institution')->codigo_institucion);
+    // Obtener el SQL generado
+    $sql = $query->toSql();
+
+    // Obtener los parámetros utilizados en la consulta
+    $bindings = $query->getBindings();
+
+    // Imprimir el SQL y los parámetros
+    // dd([
+    //     'sql' => $sql,
+    //     'bindings' => $bindings,
+    // ]);
 		return Datatables::of($query)->make(true);
   }
 
@@ -93,6 +109,15 @@ class EvaluacionEmprendimiento extends Model
 		$object->contador_asignados = $evaluation->contador_asignados;
 		$object->nombre_convocatoria = $evaluation->nombre_convocatoria;
 		$object->pendientes = $evaluation->contador_asignados - $evaluation->contador_evaluados;
+    $object->fecha_evaluacion_emprendimiento = $evaluation->fecha_evaluacion_emprendimiento;
+    $object->hora_evaluacion_emprendimiento = $evaluation->hora_evaluacion_emprendimiento;
+    $object->codigo_estado = $evaluation->codigo_estado;
+    $object->codigo_usuario = $evaluation->codigo_usuario;
+    $object->aceptacion_termnos_evaluacion = $evaluation->aceptacion_termnos_evaluacion;
+    $object->visibilidad_aplicacion = $evaluation->visibilidad_aplicacion;
+    $object->comentario_obligatorio_evaluacion = $evaluation->comentario_obligatorio_evaluacion;
+    $object->comentario_evaluacion_cerrado = $evaluation->comentario_evaluacion_cerrado;
+
 
 		return $object;
    	}
@@ -133,7 +158,7 @@ class EvaluacionEmprendimiento extends Model
     if (!$purchase instanceof Compra) {
       abort(404);
     }
-    
+
     $query = Institucion::query();
     $query->select('institucion.logo_institucion', 'institucion.nombre_institucion');
     $query->where('institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -209,7 +234,7 @@ class EvaluacionEmprendimiento extends Model
         $resultEvalBuyer = $result->promedio_evaluacion;
       }
     }
-    
+
     $data = [];
     $data['title'] = 'ACTA DE APROBACIÓN DE ENTREGABLES';
     $data['logo_inst'] = $inst->logo_institucion;
@@ -325,4 +350,14 @@ class EvaluacionEmprendimiento extends Model
     return $data;
 
   }
+
+  public static function getForm($id)
+	{
+		$query = EvaluacionEmprendimiento::query();
+		$query->select('evaluacion_emprendimiento.*');
+    $query->where('evaluacion_emprendimiento.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', $id);
+		return $query->first();
+	}
+
 }

@@ -1,9 +1,10 @@
 /vendor
 /node_modules
+/public/build
+/public/hot
+/public/storage
 /resources/assets/libs
 /storage/exports/
-/storage/framework/cache/
-/storage/framework/views/
 /storage/temp
 /storage/app/LogRutan
 /storage/app/LogInnpulsa
@@ -21,9 +22,6 @@ composer.lock
 
 # Public
 /public/temp
-
-# Cache
-/bootstrap/cache/
 
 ### PhpStorm ###
 # Covers JetBrains IDEs: IntelliJ, RubyMine, PhpStorm, AppCode, PyCharm, CLion, Android Studio and WebStorm
