@@ -246,10 +246,9 @@ class UsuarioController extends Controller
 
       $user = Usuario::where('correo_electronico', $request->inp__Mail)->first();
       $userIdentification = Usuario::where('identificacion_usuario', $request->inp__Number)->first();
-
-      if ($user instanceof Usuario && $user->codigo_usuario !== $id && $request->inp__Mail != "") {
+      if ($user instanceof Usuario && $request->inp__Mail != "") {
         return response()->json(['success' => false, 'errors' => 'Ya existe un usuario con este correo electronico']);
-      } else if ($userIdentification instanceof Usuario && $user->codigo_usuario !== $id && $request->inp__Number != ""){
+      } else if ($userIdentification instanceof Usuario && $request->inp__Number != ""){
         return response()->json(['success' => false, 'errors' => 'Ya existe un usuario con este número de identificación']);
       }else {
         $updateDataUsuario = [];
