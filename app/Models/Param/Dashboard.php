@@ -33,7 +33,7 @@ class Dashboard extends Model
 
         $institution = session('institution')->slug_institucion;
 
-        if ($institution == 'compensar' || $institution == 'demo') {
+        if ($institution == 'compensar' || $institution == 'demo' || $institution == 'reval') {
           $information = ['usuarios', 'roles', 'registros', 'convocatorias_activas', 'convocatorias_abiertas', 'eventos', 'cursos', 'entidades', 'etapas', 'mentorias', 'mentores', 'articulos', 'discusiones', 'productos'];
 
           $colors = " SELECT color_primario, color_secundario FROM " . $institution . ".colors";
