@@ -61,6 +61,7 @@ class RegistroFaseUsuario extends Model
 			'nombre_fase',
 			'numero_registro_convocatoria',
 			'registro_convocatoria.codigo_usuario_encuesta',
+			'identificacion_usuario',
 			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
 			DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
 			DB::raw("initcap((CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END)) as nombre_usuario")
@@ -108,6 +109,10 @@ class RegistroFaseUsuario extends Model
 
 		if(isset($filters['city']) && !empty($filters['city'])){
 			$query->where('usuario.codigo_ciudad', $filters['city']);
+		}
+
+		if(isset($filters['identificacion']) && !empty($filters['identificacion'])){
+			$query->where('usuario.identificacion_usuario', 'like', "%" . trim($filters['identificacion']) . "%");
 		}
 
 		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
@@ -324,7 +329,8 @@ class RegistroFaseUsuario extends Model
 			DB::raw("initcap((CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END)) as nombre_usuario"), 'numero_registro_convocatoria','fase.codigo_fase', 'fase.nombre_fase', 'estado.nombre_estado as estado',
 			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
 			DB::raw("COALESCE((puntaje_registro_fase.valor_puntaje_registro_fase), (SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta)) as puntaje"),
-			'registro_convocatoria.codigo_usuario_encuesta'
+			'registro_convocatoria.codigo_usuario_encuesta',
+			"person.identificacion_usuario"
 		);
 
 		$query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
@@ -370,6 +376,10 @@ class RegistroFaseUsuario extends Model
 
 		if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
 			$query->whereIn('registro_fase_usuario.codigo_fase', explode(',',$filters['phase']));
+		}
+
+		if (isset($filters['identificacion']) && $filters['identificacion'] && !empty($filters['identificacion'])) {
+			$query->where('person.identificacion_usuario', 'like', "%" . trim($filters['identificacion']) . "%");
 		}
 
 		return Datatables::of($query)
