@@ -39,7 +39,7 @@ class LoadUsersEntities extends Utilities
         // Send notification
         $data = [];
         $data['_inst'] = self::ID_INSTITUTION;
-        $data['_to'] = 'wilson.farith0502@gmail.com';
+        $data['_to'] = 'emprendimiento@compensar.com';
         $data['to_copy'] = ['administracion@tuproyecto.com', 'testertuproyecto@gmail.com'];
         $data['_to_name'] = 'Fomento Empresarial';
         $data['_subject'] = "Carga de datos";
