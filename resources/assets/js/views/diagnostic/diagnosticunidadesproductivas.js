@@ -119,6 +119,9 @@ app || (app = {});
                      // Haz lo que necesites con rangoMinimo y rangoMaximo
                      console.log("total:", total);
                     $('#progress-bar-unidades').css('width', total+'%').attr('aria-valuenow', total).text(total+'%');
+                    if(total >= 100){
+                        $('.btn-create-unidades').css('display', 'none');
+                    }
                 } else {
                     // Establecer el ancho de la barra de progreso en 0 cuando no hay registros
                     $('#progress-bar-unidades').css('width', '0%').attr('aria-valuenow', 0).text('0%');

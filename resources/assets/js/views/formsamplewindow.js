@@ -127,10 +127,14 @@ app || (app = {});
                         if( resp.success !== undefined ){
                             if( resp.success ){
                                 window.Misc.showAlertBox( confCrop );
+                                setTimeout(function() {
+                                    window.location.reload();
+                                }, 1000);
                             }else{
                                 window.Misc.showAlertBox( confCrop );
                             }
                         }
+
                     }
                 });
             } else {
@@ -174,6 +178,9 @@ app || (app = {});
                 if( resp.success !== undefined ){
                     if( resp.success ){
                         window.Misc.showAlertBox( confCrop );
+                        setTimeout(function() {
+                            window.location.reload();
+                        }, 1000);
                     }else{
                         window.Misc.showAlertBox( confCrop );
                     }

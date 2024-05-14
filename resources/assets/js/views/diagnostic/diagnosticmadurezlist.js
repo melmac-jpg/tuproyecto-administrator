@@ -124,6 +124,10 @@ app || (app = {});
                     });
 
                     $('#progress-bar-madurez').css('width', maximo+'%').attr('aria-valuenow', maximo).text(maximo+'%');
+
+                    if(maximo >= 100){
+                        $('.btn-create-madurez').css('display', 'none');
+                    }
                 } else {
                     // Establecer el ancho de la barra de progreso en 0 cuando no hay registros
                     $('#progress-bar-madurez').css('width', '0%').attr('aria-valuenow', 0).text('0%');
