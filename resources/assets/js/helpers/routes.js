@@ -4690,6 +4690,141 @@
                     "name": "evaluacion.update",
                     "action":"App\Http\Controllers\EvaluacionEmprendimientoController@update"
                 },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "diagnosticos",
+                    "name": "diagnosticos.index",
+                    "action":"App\Http\Controllers\DiagnosticosController@index"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "diagnosticos\/create",
+                    "name": "diagnosticos.create",
+                    "action":"App\Http\Controllers\DiagnosticosController@create"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "POST"
+                    ],
+                    "uri": "diagnosticos",
+                    "name": "diagnosticos.store",
+                    "action":"App\Http\Controllers\DiagnosticosController@store"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "diagnosticos\/{diagnostico}\/edit",
+                    "name": "diagnosticos.edit",
+                    "action":"App\Http\Controllers\DiagnosticosController@edit"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "diagnosticos\/madurez",
+                    "name": "diagnosticos.madurez.index",
+                    "action":"App\Http\Controllers\NivelMadurezController@index"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "POST"
+                    ],
+                    "uri": "diagnosticos\/madurez",
+                    "name": "diagnosticos.madurez.store",
+                    "action":"App\Http\Controllers\NivelMadurezController@store"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "DELETE"
+                    ],
+                    "uri": "diagnosticos\/madurez\/{nivel}",
+                    "name": "diagnosticos.madurez.destroy",
+                    "action":"App\Http\Controllers\NivelMadurezController@destroy"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "diagnosticos\/madurez\/{nivel}\/edit",
+                    "name": "diagnosticos.madurez.edit",
+                    "action":"App\Http\Controllers\NivelMadurezController@edit"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "diagnosticos\/madurez\/{diagnostico}\/show",
+                    "name": "diagnosticos.madurez.show",
+                    "action":"App\Http\Controllers\NivelMadurezController@show"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "diagnosticos\/unidades",
+                    "name": "diagnosticos.unidades.index",
+                    "action":"App\Http\Controllers\UnidadesProductivasController@index"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "POST"
+                    ],
+                    "uri": "diagnosticos\/unidades",
+                    "name": "diagnosticos.unidades.store",
+                    "action":"App\Http\Controllers\UnidadesProductivasController@store"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "DELETE"
+                    ],
+                    "uri": "diagnosticos\/unidades\/{nivel}",
+                    "name": "diagnosticos.unidades.destroy",
+                    "action":"App\Http\Controllers\UnidadesProductivasController@destroy"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "diagnosticos\/unidades\/{nivel}\/edit",
+                    "name": "diagnosticos.unidades.edit",
+                    "action":"App\Http\Controllers\UnidadesProductivasController@edit"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "asignacion-diagnostico",
+                    "name": "asignacion-diagnostico.index",
+                    "action":"App\Http\Controllers\ModuloDiagnosticoController@index"
+                },
         ],
             prefix: '',
 
