@@ -89,6 +89,10 @@ app || (app = {});
             'eventos/usuario(/)' : 'getEventsForUser',
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
+            'diagnosticos(/)' : 'getDiagnosticMain',
+            'diagnosticos/create': 'getDiagnosticCreate',
+            'diagnosticos/:diagnostico/edit': 'getDiagnosticEdit',
+            'asignacion-diagnostico(/)' : 'getDiagnosticModuleMain',
             'entidad/create(/)' : 'getProjectCreate',
             'entidad/:entidad/edit' : 'getProjectEdit',
             'entidad(/)' : 'getProjectMain',
@@ -1410,6 +1414,36 @@ app || (app = {});
         },
 
         /**
+        * get diagnostic
+        */
+        getDiagnosticMain: function(){
+            if ( this.diagnosticListView instanceof Backbone.View ){
+                this.diagnosticListView.stopListening();
+                this.diagnosticListView.undelegateEvents();
+            }
+
+            this.diagnosticListView = new app.DiagnosticListView();
+
+            // Render list role
+            this.diagnosticListView.render();
+        },
+
+        getDiagnosticModuleMain: function(){
+            console.log("ola");
+            if ( this.diagnosticModuleListView instanceof Backbone.View ){
+                this.diagnosticModuleListView.stopListening();
+                this.diagnosticModuleListView.undelegateEvents();
+            }
+
+            this.diagnosticModuleListView = new app.DiagnosticModuleListView();
+
+
+
+            // Render list role
+            this.diagnosticModuleListView.render();
+        },
+
+        /**
         * get events for user
         */
         getEventsForUser: function(){
@@ -1446,6 +1480,27 @@ app || (app = {});
         },
 
         /**
+        * diagnostic create
+        */
+        getDiagnosticCreate : function() {
+            this.diagnosticModel = new app.DiagnosticModel();
+
+            // create view form
+            this.diagnosticCreateEditView = new app.DiagnosticCreateEditView({
+                model: this.diagnosticModel
+            });
+
+            this.diagnosticCreateEditView.render();
+
+            // ReactDOM.render(React.createElement(ProjectEditor, {
+            //     content: this.eventModel,
+            //     formCreate: this.eventCreateEditView.$formCreate,
+            //     nameField: "descripcion_evento",
+            //     required: true
+            // }, null), document.getElementById('event-project-editor'));
+        },
+
+        /**
         * event edit
         */
         getEventEdit : function(event) {
@@ -1472,6 +1527,35 @@ app || (app = {});
                 nameField: "descripcion_evento",
                 required: true
             }, null), document.getElementById('event-project-editor'));
+        },
+
+        /**
+        * event edit
+        */
+        getDiagnosticEdit : function(event) {
+            this.diagnosticModel = new app.DiagnosticModel();
+            this.diagnosticModel.set( {'codigo_diagnostico': event}, {'silent':true} );
+            this.diagnosticModel.fetch();
+
+            // this.eventOrganizersList = new app.EventOrganizersList();
+
+            // create view event
+            this.diagnosticCreateEditView = new app.DiagnosticCreateEditView({
+                model: this.diagnosticModel,
+                // collection: this.eventOrganizersList
+            });
+
+            // // Collection event organizers
+            // this.eventOrganizersList.fetch( {data: {evento: event}, reset: true} );
+
+            this.diagnosticCreateEditView.render();
+
+            // ReactDOM.render(React.createElement(ProjectEditor, {
+            //     content: this.eventModel,
+            //     formCreate: this.eventCreateEditView.$formCreate,
+            //     nameField: "descripcion_evento",
+            //     required: true
+            // }, null), document.getElementById('event-project-editor'));
         },
 
         getExport : function(event) {

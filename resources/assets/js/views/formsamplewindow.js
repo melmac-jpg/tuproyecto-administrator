@@ -20,7 +20,8 @@ app || (app = {});
             title: '',
             edit: false,
             template: '',
-            dataFilter: {}
+            dataFilter: {},
+            currentMadurez: null
         },
 
         /**
@@ -50,10 +51,12 @@ app || (app = {});
         */
         render: function() {
             var attributes = this.model.toJSON();
-
+            console.log(attributes);
             this.$el.find('.modal-title').html(this.parameters.title);
             this.$el.find('.content-modal').html(this.parameters.template( attributes ));
             this.$el.modal("show").removeAttr('tabindex');
+
+            console.log(this.parameters.currentMadurez);
 
             return this;
         },
@@ -81,51 +84,103 @@ app || (app = {});
 
             _.extend(data, this.parameters);
 
-            this.model.save(data, {wait: true,
-                success: function (model, resp) {
-                    // complete proccess
-                    window.Misc.removeSpinner({
-                        'wrap': _this.$el,
-                        'direct': false
-                    });
+            console.log(this.parameters.currentMadurez)
 
-                    _this.$el.modal().off();
-                    _this.$el.modal('hide');
+            if (this.parameters.currentMadurez == null) {
 
-                    // response success or error
-                    var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ?
-                            (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
-
-                    if( _.isObject( resp.errors ) ){
-
-                        var listError = '<ul>';
-
-                        $.each(resp.errors, function(field, item) {
-                            listError += '<li>'+ item[0] +'</li>';
+                this.model.save(data, {wait: true,
+                    success: function (model, resp) {
+                        // complete proccess
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
                         });
-                        listError += '</ul>';
 
-                        text = listError;
-                    }
+                        _this.$el.modal().off();
+                        _this.$el.modal('hide');
 
-                    var config = {
-                        'text': text,
-                        'type': type
-                    }
-                    confCrop =  $.extend({}, _this.configAlert, config);
+                        // response success or error
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
 
-                    //complete proccess
-                    if( resp.success !== undefined ){
-                        if( resp.success ){
-                            window.Misc.showAlertBox( confCrop );
-                        }else{
-                            window.Misc.showAlertBox( confCrop );
+                        if( _.isObject( resp.errors ) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop =  $.extend({}, _this.configAlert, config);
+
+                        //complete proccess
+                        if( resp.success !== undefined ){
+                            if( resp.success ){
+                                window.Misc.showAlertBox( confCrop );
+                            }else{
+                                window.Misc.showAlertBox( confCrop );
+                            }
                         }
                     }
+                });
+            } else {
+                // Si estás editando, usa el método save con el método PUT
+        this.model.save(data, {wait: true, patch: true,
+            success: function (model, resp) {
+                // complete proccess
+                window.Misc.removeSpinner({
+                    'wrap': _this.$el,
+                    'direct': false
+                });
+
+                _this.$el.modal().off();
+                _this.$el.modal('hide');
+
+                // response success or error
+                var type = resp.success ? 'success' : 'alert',
+                    text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                        : resp.errors;
+
+                if( _.isObject( resp.errors ) ){
+
+                    var listError = '<ul>';
+
+                    $.each(resp.errors, function(field, item) {
+                        listError += '<li>'+ item[0] +'</li>';
+                    });
+                    listError += '</ul>';
+
+                    text = listError;
                 }
-            });
+
+                var config = {
+                    'text': text,
+                    'type': type
+                }
+                confCrop =  $.extend({}, _this.configAlert, config);
+
+                //complete proccess
+                if( resp.success !== undefined ){
+                    if( resp.success ){
+                        window.Misc.showAlertBox( confCrop );
+                    }else{
+                        window.Misc.showAlertBox( confCrop );
+                    }
+                }
+            }
+        });
+            }
         },
 
         onModalDestroy: function (e){
