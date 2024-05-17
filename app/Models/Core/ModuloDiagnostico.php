@@ -65,6 +65,14 @@ class ModuloDiagnostico extends BaseModel
 			$join->on('modulo_diagnostico.codigo_menu_institucion', '=', 'menu_institucion.codigo_menu_institucion');
 		});
 
+    if(isset($filters['codigo_diagnostico']) && !empty($filters['codigo_diagnostico'])){
+			$query->where("modulo_diagnostico.codigo_diagnostico", $filters['codigo_diagnostico']);
+		}
+
+    if(isset($filters['codigo_menu_institucion']) && !empty($filters['codigo_menu_institucion'])){
+			$query->where('modulo_diagnostico.codigo_menu_institucion', $filters['codigo_menu_institucion']);
+		}
+
 		$query->orderBy('modulo_diagnostico.codigo_modulo_diagnostico','desc');
 		return $query->get();
 	}

@@ -37,7 +37,7 @@ class UnidadesProductivas extends Model
 
 
 		$query = UnidadesProductivas::query();
-		$query->select('unidades_productivas.codigo_unidad_productiva', 'nombre_unidad_productiva', 'descripcion_unidad_productiva', 'porcentaje', 'unidades_productivas.codigo_diagnostico');
+		$query->select('unidades_productivas.codigo_unidad_productiva', 'nombre_unidad_productiva', 'descripcion_unidad_productiva', 'porcentaje', 'unidades_productivas.codigo_diagnostico', 'unidades_productivas.estado' );
 		$query->join('core.diagnostico', function ($join){
 			$join->on('unidades_productivas.codigo_diagnostico', '=', 'diagnostico.codigo_diagnostico');
 		});
@@ -51,7 +51,7 @@ class UnidadesProductivas extends Model
 
 
 		$query = UnidadesProductivas::query();
-		$query->select('unidades_productivas.codigo_unidad_productiva', 'nombre_unidad_productiva', 'descripcion_unidad_productiva', 'porcentaje', 'unidades_productivas.codigo_diagnostico');
+		$query->select('unidades_productivas.codigo_unidad_productiva', 'nombre_unidad_productiva', 'descripcion_unidad_productiva', 'porcentaje', 'unidades_productivas.codigo_diagnostico', 'unidades_productivas.estado');
 		$query->join('core.diagnostico', function ($join){
 			$join->on('unidades_productivas.codigo_diagnostico', '=', 'diagnostico.codigo_diagnostico');
 		});

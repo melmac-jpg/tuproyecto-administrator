@@ -8,10 +8,38 @@
       <div class="col-md-12 col-sm-12 col-xs-12">
         <div class="x_panel">
           <div class="x_title">
-            <h2>Diagnosticos Por Modulos <small>Lista</small></h2>
+            <h2>Diagnóstico Por Módulo <small>Lista</small></h2>
             <div class="clearfix"></div>
           </div>
           <div class="x_content">
+            <div class="well">
+              {!! Form::open(array('route' => null, 'id' => 'form-modulodiagnostic-filter', 'class' =>'')) !!}
+              <div class="row">
+                <div class="col-md-3 col-md-offset-3 col-sm-12 col-xs-12 form-group">
+                  <label>Diagnóstico</label>
+                  <select type="text" name="codigo_diagnostico" id="codigo_diagnostico" class="form-control">
+                    <option value="">Seleccione...</option>
+                    @foreach ($diagnosticosInsti as $diagnostic)
+                      <option value="{{ $diagnostic->codigo_diagnostico }}">{{ ucfirst(strtolower($diagnostic->nombre_diagnostico)) }}</option>
+                    @endforeach
+                  </select>
+                </div>
+                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+                  <label>Sección</label>
+                  <select type="text" name="codigo_menu_institucion" id="codigo_menu_institucion" class="form-control">
+                    <option value="">Seleccione...</option>
+                    @foreach ($menuInstitucion as $insti)
+                      <option value="{{ $insti->codigo_menu_institucion }}">{{ ucfirst(strtolower($insti->nombre_menu_institucion)) }}</option>
+                    @endforeach
+                  </select>
+                </div>
+                <div class="col-md-7 col-md-offset-5 ">
+                  <button type="button" class="btn btn-primary btn-search"> Buscar</button>
+                  <button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+                </div>
+              </div>
+              {!! Form::close() !!}
+            </div>
             @if (session('message'))
 						  <div class="alert alert-info">
 							  {{ session('message') }}

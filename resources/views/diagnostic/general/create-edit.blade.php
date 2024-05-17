@@ -147,9 +147,10 @@
                                           <tr class="headings">
                                             <th class="column-title">Nombre</th>
                                             <th class="column-title">Descripción</th>
-                                            <th class="column-title">Rango Mínimo</th>
-                                            <th class="column-title">Rango Máximo</th>
-                                            <th class="column-title text-center">Acción</th>
+                                            <th class="column-title">Rango Mínimo(%)</th>
+                                            <th class="column-title">Rango Máximo(%)</th>
+                                            <th class="column-title">Estado</th>
+                                            <th class="column-title text-center" style="width: 0px;">Acción</th>
                                           </tr>
                                         </thead>
                                         <tbody >
@@ -203,10 +204,11 @@
                                       <table id="unidades-list-search-table" class="table table-striped table-bordered" data-page-length="15">
                                         <thead>
                                           <tr class="headings">
-                                            <th class="column-title">Nombre</th>
-                                            <th class="column-title">Descripción</th>
-                                            <th class="column-title">Porcentaje</th>
-                                            <th class="column-title text-center">Acción</th>
+                                            <th class="column-title text-center">Nombre</th>
+                                            <th class="column-title text-center">Descripción</th>
+                                            <th class="column-title text-center">Porcentaje(%)</th>
+                                            <th class="column-title text-center">Estado</th>
+                                            <th class="column-title text-center" style="width: 0px;">Acción</th>
                                           </tr>
                                         </thead>
                                         <tbody >
@@ -240,8 +242,8 @@
                           <div class="row">
                             <div class="col-sm-12">
                               <div class="form-group">
-                                @if (isset($menuInstitucion))
-                                  @foreach($menuInstitucion as $module)
+                                @if (isset($filteredMenuInstitucion))
+                                  @foreach($filteredMenuInstitucion as $module)
                                   <div class="checkbox">
                                       <label>
                                           <input type="checkbox" name="modules[]" value="{{ $module->codigo_menu_institucion }}"
@@ -294,11 +296,17 @@
 			</div>
       <div class="col-md-4 col-sm-4 col-xs-12">
         <label>Rango Mínimo <span class="required">*</span></label>
-        <input type="number" name="rango_minimo" id="rango_minimo" class="form-control" min="0" max="100" required>
+        <div class="input-group">
+          <input type="number" name="rango_minimo" id="rango_minimo" class="form-control" min="0" max="100" required>
+          <span class="input-group-addon">%</span>
+        </div>
       </div>
       <div class="col-md-4 col-sm-4 col-xs-12">
         <label>Rango Máximo <span class="required">*</span></label>
-        <input type="number" name="rango_maximo" id="rango_maximo" class="form-control" min="0" max="100" required>
+        <div class="input-group">
+          <input type="number" name="rango_maximo" id="rango_maximo" class="form-control" min="0" max="100" required>
+          <span class="input-group-addon">%</span>
+        </div>
       </div>
       <div class="col-xs-12 col-md-12 ">
         <label>Descripción <span class="required">*</span></label>
@@ -347,7 +355,10 @@
 			</div>
       <div class="col-md-6 col-sm-6 col-xs-12">
         <label>Porcentaje <span class="required">*</span></label>
-        <input type="number" name="porcentaje" id="porcentaje" class="form-control" required>
+        <div class="input-group">
+          <input type="number" name="porcentaje" id="porcentaje" class="form-control" required>
+          <span class="input-group-addon">%</span>
+        </div>
       </div>
       <div class="col-xs-12 col-md-12 ">
         <label>Descripción <span class="required">*</span></label>

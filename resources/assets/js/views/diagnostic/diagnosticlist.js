@@ -69,7 +69,8 @@ app || (app = {});
                 columns: [
                     { data: 'codigo_diagnostico',    name: 'codigo_diagnostico'  },
                     { data: 'nombre_diagnostico',    name: 'nombre_diagnostico'  },
-                    { data: 'descripcion_diagnostico',    name: 'descripcion_diagnostico'  }
+                    { data: 'descripcion_diagnostico',    name: 'descripcion_diagnostico'  },
+                    { data: 'estado',    name: 'estado'  }
                 ],
                 order: [
                     [ 0, 'desc' ]
@@ -83,6 +84,12 @@ app || (app = {});
                     },
                     {
                         targets: 3,
+                        render: function (data, type, full, row) {
+                            return data ? 'Activo' : 'Inactivo';
+                        }
+                    },
+                    {
+                        targets: 4,
                         width: '10%',
                         orderable: false,
                         className: 'text-center',

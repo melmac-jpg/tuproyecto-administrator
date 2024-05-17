@@ -19,7 +19,8 @@ app || (app = {});
             'nombre_diagnostico': '',
             'descripcion_diagnostico': '',
             'codigo_institucion': '',
-            'codigo_encuesta': ''
+            'codigo_encuesta': '',
+            'estado': ''
         },
 
         /**

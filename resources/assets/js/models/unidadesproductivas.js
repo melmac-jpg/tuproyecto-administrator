@@ -20,6 +20,7 @@ app || (app = {});
             'descripcion_unidad_productiva': '',
             'porcentaje': '',
             'codigo_diagnostico': '',
+            'estado': ''
         },
 
         /**

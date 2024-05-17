@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\Diagnostico;
 use App\Models\Core\EvaluacionEmprendimiento;
 use App\Models\Core\Formulario;
 use App\Models\Core\ModuloDiagnostico;
+use App\Models\Param\MenuInstitucion;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -33,7 +35,11 @@ class ModuloDiagnosticoController extends Controller
       }
   }
 
-    return view('modulodiagnostico.index');
+  $menuInstitucion = MenuInstitucion::where("codigo_institucion", '=', session('institution')->codigo_institucion)->where("codigo_menu", '=', 2)->get();
+
+  $diagnosticosInsti = Diagnostico::where("codigo_institucion", '=', session('institution')->codigo_institucion)->get();
+
+    return view('modulodiagnostico.index', compact('menuInstitucion', 'diagnosticosInsti'));
   }
 
   /**

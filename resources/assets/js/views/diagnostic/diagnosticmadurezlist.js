@@ -86,21 +86,28 @@ app || (app = {});
                     url: window.Misc.urlFull( Route.route('diagnosticos.madurez.edit', { 'nivel': codigo_diagnostico }) ),
                 },
                 columns: [
-                    { data: 'nombre_nivel_madurez',    name: 'nombre_nivel_madurez', width: '15%'  },
-                    { data: 'descripcion_nivel_madurez',    name: 'descripcion_nivel_madurez', width: '15%'  },
-                    { data: 'rango_minimo',    name: 'rango_minimo', width: '15%' },
-                    { data: 'rango_maximo',    name: 'rango_maximo', width: '15%'  }
+                    { data: 'nombre_nivel_madurez',    name: 'nombre_nivel_madurez' },
+                    { data: 'descripcion_nivel_madurez',    name: 'descripcion_nivel_madurez' },
+                    { data: 'rango_minimo',    name: 'rango_minimo' },
+                    { data: 'rango_maximo',    name: 'rango_maximo' },
+                    { data: 'estado',    name: 'estado'  }
                 ],
                 order: [
                     [ 3, 'asc' ]
                 ],
                 columnDefs: [
                     {
-                        targets: [4],
+                        targets: 4,
+                        render: function (data, type, full, row) {
+                            return data ? 'Activo' : 'Inactivo';
+                        }
+                    },
+                    {
+                        targets: 5,
+                        width: '10%',
                         orderable: false,
-                        width: '15%',
+                        className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log(full);
                             return _this.templateButtonsAction({ full: full });
                         }
                     }
@@ -119,8 +126,6 @@ app || (app = {});
                         if (rangoMaximo > maximo) {
                             maximo = rangoMaximo;
                         }
-                        // Haz lo que necesites con rangoMinimo y rangoMaximo
-                        console.log("Rango mínimo:", rangoMinimo, "Rango máximo:", rangoMaximo);
                     });
 
                     $('#progress-bar-madurez').css('width', maximo+'%').attr('aria-valuenow', maximo).text(maximo+'%');
@@ -261,10 +266,10 @@ app || (app = {});
             // Obtener el código del nivel de madurez del elemento clickeado
             var currentMadurez = $(e.currentTarget).data('madurez');
 
-    console.log(currentMadurez);
             this.modalCreateMadurez = new app.FormSampleWindow({
                 model: this.madurez,
                 parameters: {
+                    tagInfo: "#tab_madurez",
                     edit: true,
                     template: _.template( ($('#create-madurez-diagnostic-tpl').html() || '') ),
                     title: 'Editar Nivel de Madurez',

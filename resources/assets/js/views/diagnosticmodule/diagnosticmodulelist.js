@@ -15,7 +15,8 @@ app || (app = {});
         templateConfirm: _.template( ($('#confirm-diagnostic-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events:{
-
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
         },
         parameters: {
             dataFilter: {}
@@ -25,7 +26,6 @@ app || (app = {});
          * Constructor Method
          */
         initialize : function(opts) {
-            console.log("Aui");
             _.bindAll(this, 'render');
         },
 
@@ -39,9 +39,9 @@ app || (app = {});
 
             // Initialize attributes
             this.$diagnosticListSearchTable  = this.$('#diagnostic-module-list-search-table');
-            // this.$searchNombre          = this.$('#nombre_evento');
-            // this.$searchState           = this.$('#codigo_estado');
-            // this.$formFilters           = this.$('#form-event-filter');
+            this.$searchNombre          = this.$('#codigo_diagnostico');
+            this.$searchState           = this.$('#codigo_menu_institucion');
+            this.$formFilters           = this.$('#form-modulodiagnostic-filter');
 
             // overwrite model id attribute
             this.referenceViews();
@@ -61,10 +61,10 @@ app || (app = {});
                 language: window.Misc.dataTableES(),
                 ajax: {
                     url: window.Misc.urlFull( Route.route('asignacion-diagnostico.index') ),
-                    // data: function( data ) {
-                    //     data.nombre_evento   = _this.$searchNombre.val();
-                    //     data.codigo_estado  = _this.$searchState.val();
-                    // },
+                    data: function( data ) {
+                        data.codigo_diagnostico   = _this.$searchNombre.val();
+                        data.codigo_menu_institucion  = _this.$searchState.val();
+                    },
                 },
                 columns: [
                     { data: 'codigo_modulo_diagnostico',    name: 'codigo_modulo_diagnostico'  },
@@ -89,6 +89,15 @@ app || (app = {});
 
         search: function(e) {
             e.preventDefault();
+            this.diagnosticListSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchState.val('');
+            this.$searchNombre.val('');
+
             this.diagnosticListSearchTable.ajax.reload();
         },
 

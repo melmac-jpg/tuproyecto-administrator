@@ -67,7 +67,7 @@ class Diagnostico extends BaseModel
 
 
 		$query = Diagnostico::query();
-		$query->select('diagnostico.codigo_diagnostico', 'nombre_diagnostico', 'descripcion_diagnostico', 'diagnostico.codigo_institucion', 'diagnostico.codigo_encuesta');
+		$query->select('diagnostico.codigo_diagnostico', 'nombre_diagnostico', 'descripcion_diagnostico', 'diagnostico.codigo_institucion', 'diagnostico.codigo_encuesta', 'diagnostico.estado');
 		$query->join('param.institucion', function ($join){
 			$join->on('diagnostico.codigo_institucion', '=', 'institucion.codigo_institucion')
 				->where('institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -101,7 +101,8 @@ class Diagnostico extends BaseModel
 			'diagnostico.nombre_diagnostico',
 			'diagnostico.descripcion_diagnostico',
 			'diagnostico.codigo_institucion',
-			'diagnostico.codigo_encuesta'
+			'diagnostico.codigo_encuesta',
+      'diagnostico.estado'
 		);
 		$query->join('param.institucion', function ($join){
 			$join->on('diagnostico.codigo_institucion', '=', 'institucion.codigo_institucion')
@@ -144,6 +145,7 @@ class Diagnostico extends BaseModel
 		$object->descripcion_diagnostico = $diagnostic->descripcion_diagnostico;
 		$object->codigo_institucion = $diagnostic->codigo_institucion;
 		$object->codigo_encuesta = $diagnostic->codigo_encuesta;
+    $object->estado = $diagnostic->estado;
 
 		return $object;
 	}

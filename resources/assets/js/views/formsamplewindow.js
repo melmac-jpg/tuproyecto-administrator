@@ -21,7 +21,8 @@ app || (app = {});
             edit: false,
             template: '',
             dataFilter: {},
-            currentMadurez: null
+            currentMadurez: null,
+            tagInfo: null
         },
 
         /**
@@ -56,6 +57,35 @@ app || (app = {});
             this.$el.find('.content-modal').html(this.parameters.template( attributes ));
             this.$el.modal("show").removeAttr('tabindex');
 
+            var nivel = this.parameters.currentMadurez;
+
+            if(nivel != null){
+                if(nivel.nombre_nivel_madurez != undefined){
+                    $("#nombre_nivel_madurez").val(nivel.nombre_nivel_madurez);
+                }
+                if(nivel.rango_minimo != undefined){
+                    $("#rango_minimo").val(nivel.rango_minimo);
+                }
+                if(nivel.rango_maximo != undefined){
+                    $("#rango_maximo").val(nivel.rango_maximo);
+                }
+                if(nivel.descripcion_nivel_madurez != undefined){
+                    $("#descripcion_nivel_madurez").val(nivel.descripcion_nivel_madurez);
+                }
+
+                //Unidades productivas
+                if(nivel.nombre_unidad_productiva != undefined){
+                    $("#nombre_unidad_productiva").val(nivel.nombre_unidad_productiva);
+                }
+                if(nivel.descripcion_unidad_productiva != undefined){
+                    $("#descripcion_unidad_productiva").val(nivel.descripcion_unidad_productiva);
+                }
+                if(nivel.porcentaje != undefined){
+                    $("#porcentaje").val(nivel.porcentaje);
+                }
+
+            }
+
             console.log(this.parameters.currentMadurez);
 
             return this;
@@ -84,7 +114,8 @@ app || (app = {});
 
             _.extend(data, this.parameters);
 
-            console.log(this.parameters.currentMadurez)
+            var pestana = this.parameters.tagInfo;
+            console.log(this.parameters.tagInfo)
 
             if (this.parameters.currentMadurez == null) {
 
@@ -128,7 +159,19 @@ app || (app = {});
                             if( resp.success ){
                                 window.Misc.showAlertBox( confCrop );
                                 setTimeout(function() {
-                                    window.location.reload();
+
+                                    var diagnostic = $('#codigo_diagnostico').val();
+
+                                    if (diagnostic != undefined){
+                                        var baseUrl = window.location.protocol + '//' + window.location.host + '/';
+
+                                        window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit' + pestana;
+                                    } else{
+                                        var baseUrl = window.location.protocol + '//' + window.location.host + '/';
+
+                                        window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit';
+                                    }
+
                                 }, 1000);
                             }else{
                                 window.Misc.showAlertBox( confCrop );
@@ -179,7 +222,18 @@ app || (app = {});
                     if( resp.success ){
                         window.Misc.showAlertBox( confCrop );
                         setTimeout(function() {
-                            window.location.reload();
+                            var diagnostic = $('#codigo_diagnostico').val();
+
+                            console.log(diagnostic);
+                            if (diagnostic != undefined){
+                                var baseUrl = window.location.protocol + '//' + window.location.host + '/';
+
+                                window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit' + pestana;
+                            } else{
+                                var baseUrl = window.location.protocol + '//' + window.location.host + '/';
+
+                                        window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit';
+                            }
                         }, 1000);
                     }else{
                         window.Misc.showAlertBox( confCrop );

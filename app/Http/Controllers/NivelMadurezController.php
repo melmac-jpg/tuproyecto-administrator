@@ -50,6 +50,7 @@ class NivelMadurezController extends Controller
               $nivelMadurez->rango_minimo = $request->rango_minimo;
               $nivelMadurez->rango_maximo = $request->rango_maximo;
               $nivelMadurez->codigo_diagnostico = $request->codigo_diagnostico;
+              $nivelMadurez->estado = true;
               $nivelMadurez->save();
 
               $response = $nivelMadurez;
@@ -89,7 +90,7 @@ class NivelMadurezController extends Controller
                 $nivelMadurez->rango_maximo = $request->rango_maximo;
               }
 
-
+              $nivelMadurez->estado = true;
               $nivelMadurez->save();
 
               $response = $nivelMadurez;

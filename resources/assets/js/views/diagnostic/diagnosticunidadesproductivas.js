@@ -88,7 +88,8 @@ app || (app = {});
                 columns: [
                     { data: 'nombre_unidad_productiva',    name: 'nombre_unidad_productiva'  },
                     { data: 'descripcion_unidad_productiva',    name: 'descripcion_unidad_productiva'  },
-                    { data: 'porcentaje',    name: 'porcentaje'  }
+                    { data: 'porcentaje',    name: 'porcentaje'  },
+                    { data: 'estado',    name: 'estado'  }
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -96,10 +97,15 @@ app || (app = {});
                 columnDefs: [
                     {
                         targets: 3,
+                        render: function (data, type, full, row) {
+                            return data ? 'Activo' : 'Inactivo';
+                        }
+                    },
+                    {
+                        targets: 4,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log(full);
                             return _this.templateButtonsAction( {full: full} );
                         }
                     }
@@ -116,8 +122,6 @@ app || (app = {});
 
                     });
 
-                     // Haz lo que necesites con rangoMinimo y rangoMaximo
-                     console.log("total:", total);
                     $('#progress-bar-unidades').css('width', total+'%').attr('aria-valuenow', total).text(total+'%');
                     if(total >= 100){
                         $('.btn-create-unidades').css('display', 'none');
@@ -255,11 +259,10 @@ app || (app = {});
             // Obtener el código del nivel de madurez del elemento clickeado
             var currentUnidad = $(e.currentTarget).data('unidad');
 
-            console.log(currentUnidad);
-
             this.modalCreateUnidades = new app.FormSampleWindow({
                 model: this.unidades,
                 parameters: {
+                    tagInfo: "#tab_unidades",
                     edit: true,
                     template: _.template( ($('#create-unidad-diagnostic-tpl').html() || '') ),
                     title: 'Editar Unidad Productiva',

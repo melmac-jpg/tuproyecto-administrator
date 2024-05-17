@@ -106,10 +106,17 @@ class DiagnosticosController extends Controller
 
       $diagnostic = Diagnostico::buidDiagnostic( $diagnostic );
       $formulario = Formulario::getFormsAlls();
-      $menuInstitucion = MenuInstitucion::where("codigo_institucion", '=', session('institution')->codigo_institucion)->get();
+      $menuInstitucion = MenuInstitucion::where("codigo_institucion", '=', session('institution')->codigo_institucion)->where("codigo_menu", '=', 2)->get();
       //Se traen los modulos que están asociados al diagnostico
       $modulosDiagnostico = ModuloDiagnostico::where("codigo_diagnostico", "=", $id);
-      return view('diagnostic.general.create-edit',compact('diagnostic', 'formulario', 'menuInstitucion', 'modulosDiagnostico'));
+      //Se traen los modulos que no están asociados al diagnostico para remover los módulos que ya están
+      $modulosDiagnosticoRemove = ModuloDiagnostico::where("codigo_diagnostico", "!=", $id);
+
+      $filteredMenuInstitucion = $menuInstitucion->reject(function ($menu) use ($modulosDiagnosticoRemove) {
+        return in_array($menu->codigo_menu_institucion, $modulosDiagnosticoRemove->pluck('codigo_menu_institucion')->toArray());
+    });
+
+      return view('diagnostic.general.create-edit',compact('diagnostic', 'formulario', 'filteredMenuInstitucion', 'modulosDiagnostico'));
     }
 
     /**

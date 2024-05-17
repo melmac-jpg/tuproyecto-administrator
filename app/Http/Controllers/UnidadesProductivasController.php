@@ -49,6 +49,7 @@ class UnidadesProductivasController extends Controller
               $unidadProductiva->descripcion_unidad_productiva = $request->descripcion_unidad_productiva;
               $unidadProductiva->porcentaje = $request->porcentaje;
               $unidadProductiva->codigo_diagnostico = $request->codigo_diagnostico;
+              $unidadProductiva->estado = true;
               $unidadProductiva->save();
 
               $response = $unidadProductiva;
@@ -79,6 +80,7 @@ class UnidadesProductivasController extends Controller
               if ($request->porcentaje != "" && $request->porcentaje != null){
                 $unidadProductiva->porcentaje = $request->porcentaje;
               }
+              $unidadProductiva->estado = true;
 
                 $unidadProductiva->save();
                 $response = $unidadProductiva;

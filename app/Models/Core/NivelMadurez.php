@@ -37,7 +37,7 @@ class NivelMadurez extends Model
 
 
 		$query = NivelMadurez::query();
-		$query->select('niveles_madurez.codigo_nivel_madurez', 'nombre_nivel_madurez', 'descripcion_nivel_madurez', 'rango_minimo', 'rango_maximo', 'niveles_madurez.codigo_diagnostico');
+		$query->select('niveles_madurez.codigo_nivel_madurez', 'nombre_nivel_madurez', 'descripcion_nivel_madurez', 'rango_minimo', 'rango_maximo', 'niveles_madurez.codigo_diagnostico', 'niveles_madurez.estado');
 		$query->join('core.diagnostico', function ($join){
 			$join->on('niveles_madurez.codigo_diagnostico', '=', 'diagnostico.codigo_diagnostico');
 		});
@@ -51,7 +51,7 @@ class NivelMadurez extends Model
 
 
 		$query = NivelMadurez::query();
-		$query->select('niveles_madurez.codigo_nivel_madurez', 'nombre_nivel_madurez', 'descripcion_nivel_madurez', 'rango_minimo', 'rango_maximo', 'niveles_madurez.codigo_diagnostico');
+		$query->select('niveles_madurez.codigo_nivel_madurez', 'nombre_nivel_madurez', 'descripcion_nivel_madurez', 'rango_minimo', 'rango_maximo', 'niveles_madurez.codigo_diagnostico', 'niveles_madurez.estado');
 		$query->join('core.diagnostico', function ($join){
 			$join->on('niveles_madurez.codigo_diagnostico', '=', 'diagnostico.codigo_diagnostico');
 		});

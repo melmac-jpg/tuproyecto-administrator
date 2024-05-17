@@ -21,6 +21,7 @@ app || (app = {});
             'rango_minimo': '',
             'rango_maximo': '',
             'codigo_diagnostico': '',
+            'estado': ''
         },
 
         /**

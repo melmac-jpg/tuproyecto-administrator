@@ -25,6 +25,24 @@ app || (app = {});
         * Constructor Method
         */
         initialize: function(opts){
+            // Obtener el fragmento (hash) de la URL
+    var hash = window.location.hash;
+
+    // Si hay un hash, activar la pestaña correspondiente
+    if (hash) {
+        // Remover la clase 'active' de la pestaña y el contenido actual
+        $('#myTab li').removeClass('active');
+        $('.tab-pane').removeClass('in active');
+
+        // Agregar la clase 'active' a la pestaña correspondiente
+        $('a[href="' + hash + '"]').closest('li').addClass('active');
+        $(hash).addClass('in active');
+    }
+
+    // Cambiar el hash en la URL al cambiar de pestaña
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+        window.location.hash = e.target.hash;
+    });
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
@@ -250,6 +268,7 @@ app || (app = {});
             this.modalCreateMadurez = new app.FormSampleWindow({
                 model: this.madurez,
                 parameters: {
+                    tagInfo: "#tab_madurez",
                     template: _.template( ($('#create-madurez-diagnostic-tpl').html() || '') ),
                     title: 'Crear Nivel de Madurez'
                 }
@@ -262,11 +281,9 @@ app || (app = {});
 
              $('#madurez-list-search-table_wrapper tr').each(function () {
                  var rowData = $(this).find('td');
-                 console.log(rowData[3]?.innerText);
                  var rangoMinimo = rowData[2]?.innerText;
                  var rangoMaximo = parseFloat(rowData[3]?.innerText);
 
-                console.log(isNaN(rangoMaximo));
                 minimo = rangoMaximo == undefined || isNaN(rangoMaximo) ? 0 : rangoMaximo;
                 maximo = 100;
 
@@ -275,9 +292,8 @@ app || (app = {});
                  }
              });
 
-             console.log(minimo, maximo)
-
              $('#rango_minimo').val(minimo == 0 ? minimo : minimo+1).attr('min',minimo == 0 ? minimo : minimo+1);
+             $('#rango_maximo').val(minimo == 0 ? minimo+1 : minimo+2).attr('min',minimo == 0 ? minimo+1 : minimo+2);
 
 
              // Escuchar el evento onChange del campo rango mínimo después de renderizar el modal
@@ -285,8 +301,6 @@ app || (app = {});
                 var rangoMinimo = $(e.target).val();
 
                 $('#rango_maximo').attr('min',parseInt(rangoMinimo)+1);
-                // Hacer lo que necesites con el valor del rango mínimo
-                console.log("Rango mínimo cambiado:", rangoMinimo);
             });
 		},
 
@@ -300,6 +314,7 @@ app || (app = {});
             this.modalCreateUnidades = new app.FormSampleWindow({
                 model: this.unidades,
                 parameters: {
+                    tagInfo: "#tab_unidades",
                     template: _.template( ($('#create-unidad-diagnostic-tpl').html() || '') ),
                     title: 'Crear Unidad Productiva'
                 }
@@ -312,16 +327,10 @@ app || (app = {});
 
             $('#unidades-list-search-table_wrapper tr').each(function () {
                 var rowData = $(this).find('td');
-                console.log(rowData[2]?.innerText);
                 var porcentaje = rowData[2]?.innerText;
-               console.log(porcentaje);
-               console.log(typeof porcentaje)
-               console.log(parseFloat(porcentaje))
                total = porcentaje == undefined ? 0 : parseFloat(porcentaje) + total;
 
             });
-
-            console.log(total)
 
             $('#porcentaje').attr('min',1).attr('max', 100-total);
 		},
@@ -339,7 +348,6 @@ app || (app = {});
                 selectedModules.push($(this).val());
             });
 
-            console.log(selectedModules);
             this.model.save( selectedModules, { wait: true });
         }
     });

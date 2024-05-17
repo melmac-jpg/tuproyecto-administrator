@@ -34,6 +34,7 @@
                     <th class="column-title">Código Diagnóstico</th>
                     <th class="column-title">Nombre</th>
                     <th class="column-title">Descripción</th>
+                    <th class="column-title">Estado</th>
                     <th class="column-title text-center">Acción</th>
                   </tr>
                 </thead>
