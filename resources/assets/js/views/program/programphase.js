@@ -1,6 +1,6 @@
 /**
  * Class CourseThemeView extends of Backbone View
- * @author TuProyecto || Desarrolladora : @dortegon
+ * @autor TuProyecto || Desarrolladora : @dortegon
  * @link http://TuProyecto.com
  */
 
@@ -37,7 +37,7 @@ app || (app = {});
             this.$wrapperPhases = this.$('#accordion');
 
             // Events Listener
-            this.listenTo( this.collection, 'change', this.render );
+            this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.addAll );
             this.listenTo( this.collection, 'sync', this.responseServer);
@@ -47,6 +47,8 @@ app || (app = {});
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
 
+            // Call addAll to render all phases on initialization
+            this.addAll();
         },
 
         /*
