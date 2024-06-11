@@ -92,6 +92,10 @@ class CursoController extends Controller
 					$course->codigo_usuario = Auth::user()->codigo_usuario;
 					$course->url_externa_curso = $request->url_externa_curso ? $request->url_externa_curso : '';
 					$course->curso_gratis = $request->curso_gratis ? TRUE : FALSE;
+          $course->log_curso = $request->log_curso ? TRUE : FALSE;
+          $course->log_biofacial= $request->log_biofacial ? TRUE : FALSE;
+
+
 					$course->save();
 
 					$institutionCourse = new CursoInstitucion;
@@ -205,6 +209,8 @@ class CursoController extends Controller
 				$course->url_externa_curso = $request->url_externa_curso ? $request->url_externa_curso : '';
 				$course->curso_gratis = $request->curso_gratis ? TRUE : FALSE;
 				$course->orden_curso = $request->orden_curso != "" ? $request->orden_curso : null;
+        $course->log_curso = $request->log_curso ? $request->log_curso : FALSE;
+        $course->log_biofacial= $request->log_biofacial ? $request->log_biofacial : FALSE;
 				$course->save();
 
 				$codigo_estado = $request->has('change_state') ? ($institutionCourse->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionCourse->codigo_estado;
@@ -267,9 +273,9 @@ class CursoController extends Controller
 				} elseif ($codigo_estado == Estado::getState('active')) {
 					$log = 'activitylog.course.activated';
 				}
-			
+
 				$user = Usuario::find(\Auth::user()->codigo_usuario);
-		
+
 				activity()
 				->performedOn($user)
 				->withProperties([
