@@ -297,6 +297,9 @@ class UsuarioController extends Controller
           Usuario::where('codigo_usuario', $id)->update($updateDataUsuario);
         }
 
+        if (!empty($request->inp__FirstLastName) || !empty($request->inp__FirstLastName)) {
+          Persona::where('codigo_usuario', $id)->update($updateDataPersona);
+        }
 
 
         if (!empty($request->inp__SecondLastName) || !empty($request->inp__SecondLastName)) {
