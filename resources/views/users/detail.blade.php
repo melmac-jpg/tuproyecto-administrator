@@ -117,46 +117,46 @@
       <div class="row form-group">
         <div class="col-md-4 col-sm-12 col-xs-12">
           <label> Nombre </label>
-          <input type="text" name="inp__Name" id="inp__Name" class="form-control" maxlength="512" >
+          <input type="text" name="inp__Name" id="inp__Name" class="form-control" maxlength="512" placeholder={{$user->nombre_usuario}} >
         </div>
         <div class="col-md-4 col-sm-12 col-xs-12">
           <label> Primer Apellido </label>
-          <input type="text" name="inp__FirstLastName" id="inp__FirstLastName" class="form-control" maxlength="256">
+          <input type="text" name="inp__FirstLastName" id="inp__FirstLastName" class="form-control" maxlength="256" placeholder={{$user->primer_apellido_persona}}>
         </div>
         <div class="col-md-4 col-sm-12 col-xs-12">
           <label> Segundo Apellido </label>
-          <input type="text" name="inp__SecondLastName" id="inp__SecondLastName" class="form-control" maxlength="256">
+          <input type="text" name="inp__SecondLastName" id="inp__SecondLastName" class="form-control" maxlength="256" placeholder={{$user->segundo_apellido_persona}}>
         </div>
       </div>
       <div class="row form-group">
         <div class="col-md-4 col-sm-12 col-xs-12">
           <label> Correo Electronico </label>
-          <input type="email" name="inp__Mail" id="inp__Mail" class="form-control" maxlength="250">
+          <input type="email" name="inp__Mail" id="inp__Mail" class="form-control" maxlength="250" placeholder={{$user->correo_electronico}}>
       </div>
       <div class="col-md-4 col-sm-12 col-xs-12">
         <label> Número Identificación </label>
-        <input type="number" name="inp__Number" id="inp__Number" class="form-control" maxlength="512">
+        <input type="number" name="inp__Number" id="inp__Number" class="form-control" maxlength="512" placeholder={{$user->identificacion_usuario}}>
     </div>
     <div class="col-md-4 col-sm-12 col-xs-12">
       <label> Fecha Nacimiento </label>
-      <input type="date" name="inp__BirthDay" id="inp__BirthDay" class="form-control" data-inputmask="'mask':'9999-99-99'">
+      <input type="date" name="inp__BirthDay" id="inp__BirthDay" class="form-control" data-inputmask="'mask':'9999-99-99'" placeholder={{$user->fecha_nacimiento_usuario}}>
     </div>
       </div>
 
       <div class="row form-group">
         <div class="col-md-4 col-sm-12 col-xs-12">
           <label> Celular </label>
-          <input type="number" name="inp__Cellphone" id="inp__Cellphone" class="form-control" minlength="10" maxlength="10">
+          <input type="number" name="inp__Cellphone" id="inp__Cellphone" class="form-control" minlength="10" maxlength="10" placeholder={{$user->movil_usuario}}>
           <span id="error__cellPhone" class="error-message" style="color: red;"></span>
       </div>
         <div class="col-md-4 col-sm-12 col-xs-12">
           <label> Telefono </label>
-          <input type="number" name="inp__Phone" id="inp__Phone" class="form-control" minlength="7" maxlength="10">
+          <input type="number" name="inp__Phone" id="inp__Phone" class="form-control" minlength="7" maxlength="10" placeholder={{$user->telefono_usuario}}>
           <span id="error__Phone" class="error-message" style="color: red;"></span>
         </div>
         <div class="col-md-4 col-sm-12 col-xs-12">
           <label> Dirección Domicilio </label>
-          <input type="text" name="inp__Address" id="inp__Address" class="form-control" maxlength="250">
+          <input type="text" name="inp__Address" id="inp__Address" class="form-control" maxlength="250" placeholder={{$user->direccion_usuario}}>
         </div>
       </div>
       <div class="row form-group">

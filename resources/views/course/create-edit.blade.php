@@ -100,7 +100,7 @@
 										<br>
 										<div class="checkbox-inline">
 											<label class="checkbox-inline">
-												<input type="checkbox" name="log_curso" id="log_curso" {{ (isset($course)) ? $course->log_curso ? 'checked' : '' : '' }} class="flat"> <strong>Log del Curso</strong>
+												<input type="checkbox" name="log_curso" id="log_curso" {{ (isset($course)) ? $course->log_curso ? 'checked' : '' : '' }} class="flat"> <strong>Control de Ventana</strong>
 											</label>
 										</div>
 									</div>
@@ -108,7 +108,7 @@
 										<br>
 										<div class="checkbox-inline">
 											<label class="checkbox-inline">
-												<input type="checkbox" name="log_biofacial" id="log_biofacial" {{ (isset($course)) ? $course->log_biofacial ? 'checked' : '' : '' }} class="flat"> <strong>Log Biofacial</strong>
+												<input type="checkbox" name="log_biofacial" id="log_biofacial" {{ (isset($course)) ? $course->log_biofacial ? 'checked' : '' : '' }} class="flat"> <strong>Validación de identidad BioFacial</strong>
 											</label>
 										</div>
 									</div>

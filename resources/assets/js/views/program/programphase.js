@@ -90,15 +90,19 @@ app || (app = {});
 
             this.$wrapperPhases.append( view.render().el );
 
-            this.resetFields( this.$formAddThemes.find('[name="fields_themes_course"]') );
+            // this.resetFields( this.$formAddThemes.find('[name="fields_themes_course"]') );
         },
 
         /**
          * Render all view Course of the collection
          */
-        addAll: function () {
+        addAll: function() {
             this.$wrapperPhases.html('');
-            this.collection.forEach( this.addOne, this );
+            if (this.collection) {
+                this.collection.forEach(this.addOne, this);
+            } else {
+                console.error('La colección está indefinida.');
+            }
         },
 
         /**
