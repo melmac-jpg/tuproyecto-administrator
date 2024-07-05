@@ -187,6 +187,7 @@ app || (app = {});
                         this.$searchordenPhase = this.$('#phase');
                         this.$searchordenNumber = this.$('#number_register');
                         this.$searchordenCity = this.$('#city');
+                        this.$searchIdentificacion = this.$('#identificacion');
                         this.renderProgramUser();
                         break;
                 }
@@ -281,6 +282,7 @@ app || (app = {});
                         this.$searchordenEmail = this.$('#email');
                         this.$searchordenEntrepreneurship = this.$('#emprendimiento');
                         this.$searchordenPhase = this.$('#phase');
+                        this.$searchIdentificacion = this.$('#identificacion');
                         this.renderProgramEntity();
                         break;
                 }
@@ -445,6 +447,7 @@ app || (app = {});
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
                     { data: 'nombre_ciudad', name: 'nombre_ciudad' },
                     { data: 'nombre_estado', name: 'nombre_estado' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
@@ -461,13 +464,7 @@ app || (app = {});
                         width: '10%'
                     },
                     {
-                        targets: 2,
-                        render: function ( data, type, full, row ) {
-                            return data + ' <br>' + full.correo_electronico;
-                        }
-                    },
-                    {
-                        targets: 8,
+                        targets: 9,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -480,7 +477,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 9,
+                        targets: 10,
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             console.log('Full Data', full);
@@ -488,7 +485,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 10,
+                        targets: 11,
                         orderable: false,
                         "visible": true,
                         className: 'select-checkbox',
@@ -530,6 +527,7 @@ app || (app = {});
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
                     { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
                     { data: 'nombre_estado', name: 'nombre_estado' },
@@ -546,13 +544,7 @@ app || (app = {});
                         width: '10%'
                     },
                     {
-                        targets: 2,
-                        render: function ( data, type, full, row ) {
-                            return data + ' <br>' + full.correo_electronico;
-                        }
-                    },
-                    {
-                        targets: 7,
+                        targets: 8,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -564,7 +556,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 8,
+                        targets: 9,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -573,7 +565,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 9,
+                        targets: 10,
                         orderable: false,
                         "visible": false,
                         className: 'select-checkbox',
@@ -676,6 +668,7 @@ app || (app = {});
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
                     { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
                     { data: 'nombre_estado', name: 'nombre_estado' },
@@ -691,13 +684,7 @@ app || (app = {});
                         width: '10%'
                     },
                     {
-                        targets: 2,
-                        render: function ( data, type, full, row ) {
-                            return data + ' <br>' + full.correo_electronico;
-                        }
-                    },
-                    {
-                        targets: 7,
+                        targets: 8,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -710,7 +697,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 8,
+                        targets: 9,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -745,10 +732,12 @@ app || (app = {});
                         data.phase = _this.$searchordenPhase.val();
                         data.number_register = _this.$searchordenNumber.val();
                         data.city = _this.$searchordenCity.val();
+                        data.identificacion = _this.$searchIdentificacion.val();
                     }
                 },
                 columns: [
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'identificacion_usuario', name: 'identificacion_usuario' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'correo_electronico', name: 'correo_electronico' },
                     { data: 'nombre_ciudad', name: 'nombre_ciudad' },
@@ -764,7 +753,7 @@ app || (app = {});
                         width: '10%'
                     },
                     {
-                        targets: 6,
+                        targets: 7,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -812,6 +801,7 @@ app || (app = {});
                 },
                 columns: [
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'identificacion_usuario', name: 'identificacion_usuario' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'correo_electronico', name: 'correo_electronico' },
                     { data: 'nombre_ciudad', name: 'nombre_ciudad' },
@@ -827,7 +817,7 @@ app || (app = {});
                         width: '10%'
                     },
                     {
-                        targets: 6,
+                        targets: 7,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -1043,12 +1033,15 @@ app || (app = {});
                         data.email = _this.$searchordenEmail.val();
                         data.phase = _this.$searchordenPhase.val();
                         data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.identificacion = _this.$searchIdentificacion.val();
                     }
                 },
                 columns: [
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'identificacion_usuario', name: 'identificacion_usuario' },
                     { data: 'nombre_ciudad', name: 'nombre_ciudad' },
                     { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
@@ -1064,13 +1057,7 @@ app || (app = {});
                         width: '10%'
                     },
                     {
-                        targets: 2,
-                        render: function ( data, type, full, row ) {
-                            return data + ' <br>' + full.correo_electronico;
-                        }
-                    },
-                    {
-                        targets: 8,
+                        targets: 10,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -1083,14 +1070,14 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 9,
+                        targets: 11,
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
                         }
                     },
                     {
-                        targets: 10,
+                        targets: 12,
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
@@ -1098,7 +1085,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 11,
+                        targets: 13,
                         orderable: false,
                         "visible": true,
                         className: 'select-checkbox',
@@ -1525,6 +1512,7 @@ app || (app = {});
 
             this.$searchordenEmail.val('');
             this.$searchordenNumber.val('');
+            this.$searchIdentificacion.val('');
 
 
             if (this.model.get('codigo_orientacion_convocatoria') == window._tp.orientationProgram['user']) {

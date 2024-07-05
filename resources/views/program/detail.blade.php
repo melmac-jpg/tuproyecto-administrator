@@ -294,6 +294,7 @@
 							<th>Aplicación</th>
 							<th>Emprendimiento</th>
 							<th>Usuario</th>
+							<th>Correo</th>
 							<th>Registro</th>
 							<th>Fase</th>
 							<th>Momento</th>
@@ -321,11 +322,11 @@
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
 					<div class="row">
-						<div class="col-md-1 col-sm-12 col-xs-12 form-group">
+						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 					        <label>Aplicación</label>
                             <input type="number" name="number_register" id="number_register" min="1" class="form-control">
                      	</div>
-		                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+		                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 				        	<label>Email</label>
 				            <input type="text" id="email" name="email" class="form-control">
 				        </div>
@@ -334,7 +335,11 @@
 				            <select name="city" id="city" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
 							</select>
 				        </div>
-				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				        <div class="col-md-6 col-sm-12 col-xs-12 form-group">
+				            <label>Identificación</label>
+				            <input type="text" name="identificacion" id="identificacion" class="form-control" />
+				        </div>
+				        <div class="col-md-6 col-sm-12 col-xs-12 form-group">
 				            <label>Fase</label>
 				            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
 								<option value="1">General</option>
@@ -361,12 +366,13 @@
 					<thead>
 						<tr>
 							<th>Aplicación</th>
+							<th>Identificación</th>
 							<th>Usuario</th>
 							<th>Correo</th>
 							<th>Ciudad</th>
 							<th>Registro</th>
 							<th>Fase</th>
-              <th>Acciones</th>
+							<th>Acciones</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -641,6 +647,7 @@
 							<th>Aplicación</th>
 							<th>Emprendimiento</th>
 							<th>Usuario</th>
+							<th>Correo</th>
 							<th>Ciudad</th>
 							<th>Estado</th>
 							<th>Fase</th>
@@ -758,6 +765,7 @@
 							<th>Aplicación</th>
 							<th>Emprendimiento</th>
 							<th>Usuario</th>
+							<th>Correo</th>
 							<th>Registro</th>
 							<th>Fase</th>
 							<th>Momento</th>
@@ -855,11 +863,11 @@
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
 					<div class="row">
-						<div class="col-md-1 col-sm-12 col-xs-12 form-group">
+						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 					        <label>Aplicación</label>
                             <input type="number" name="number_register" id="number_register" class="form-control">
                      	</div>
-		                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+		                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 				        	<label>Email</label>
 				            <input type="text" id="email" name="email" class="form-control">
 				        </div>
@@ -867,7 +875,11 @@
 				         	<label>Aplicante</label>
 				            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
 				        </div>
-						<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				        <div class="col-md-6 col-sm-12 col-xs-12 form-group">
+				         	<label>Identificación</label>
+				            <input type="text" id="identificacion" name="identificacion" class="form-control">
+				        </div>
+						<div class="col-md-6 col-sm-12 col-xs-12 form-group">
 							<label>Fase</label>
 							<select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
 								<option value="1">General</option>
@@ -896,6 +908,8 @@
 							<th>Aplicación</th>
 							<th>Aplicante</th>
 							<th>Usuario</th>
+							<th>Correo</th>
+							<th>Identificación</th>
 							<th>Ciudad</th>
 							<th>Registro</th>
 							<th>Fase</th>

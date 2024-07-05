@@ -96,8 +96,24 @@
 											@endforeach
 										</select>
 									</div>
+                  <div class="col-md-4 col-sm-4 col-xs-12">
+										<br>
+										<div class="checkbox-inline">
+											<label class="checkbox-inline">
+												<input type="checkbox" name="log_curso" id="log_curso" {{ (isset($course)) ? $course->log_curso ? 'checked' : '' : '' }} class="flat"> <strong>Control de Ventana</strong>
+											</label>
+										</div>
+									</div>
+                  <div class="col-md-4 col-sm-4 col-xs-12">
+										<br>
+										<div class="checkbox-inline">
+											<label class="checkbox-inline">
+												<input type="checkbox" name="log_biofacial" id="log_biofacial" {{ (isset($course)) ? $course->log_biofacial ? 'checked' : '' : '' }} class="flat"> <strong>Validación de identidad BioFacial</strong>
+											</label>
+										</div>
+									</div>
 									@if(isset($course))
-										<div class="col-md-4 col-sm-4 col-xs-12">
+										<div class="col-md-8 col-sm-8 col-xs-12">
 											<label>Orden <span class="required">*</span></label>
 											<select name="orden_curso" id="orden_curso" class="form-control">
 												<option value="{{ $course->orden_curso != null ? $course->orden_curso : '' }}"> {{ $course->orden_curso != null ? $course->orden_curso : 'Selecciona...'}} </option>

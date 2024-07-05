@@ -26,6 +26,8 @@ app || (app = {});
             'codigo_privacidad_contenido': '',
             'tipo_curso': '',
             'url_curso': '',
+            'log_curso': false,
+            'log_biofacial': false
         },
 
         /**

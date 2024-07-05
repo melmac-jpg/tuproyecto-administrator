@@ -20,7 +20,9 @@ app || (app = {});
             title: '',
             edit: false,
             template: '',
-            dataFilter: {}
+            dataFilter: {},
+            currentMadurez: null,
+            tagInfo: null
         },
 
         /**
@@ -50,10 +52,41 @@ app || (app = {});
         */
         render: function() {
             var attributes = this.model.toJSON();
-
+            console.log(attributes);
             this.$el.find('.modal-title').html(this.parameters.title);
             this.$el.find('.content-modal').html(this.parameters.template( attributes ));
             this.$el.modal("show").removeAttr('tabindex');
+
+            var nivel = this.parameters.currentMadurez;
+
+            if(nivel != null){
+                if(nivel.nombre_nivel_madurez != undefined){
+                    $("#nombre_nivel_madurez").val(nivel.nombre_nivel_madurez);
+                }
+                if(nivel.rango_minimo != undefined){
+                    $("#rango_minimo").val(nivel.rango_minimo);
+                }
+                if(nivel.rango_maximo != undefined){
+                    $("#rango_maximo").val(nivel.rango_maximo);
+                }
+                if(nivel.descripcion_nivel_madurez != undefined){
+                    $("#descripcion_nivel_madurez").val(nivel.descripcion_nivel_madurez);
+                }
+
+                //Unidades productivas
+                if(nivel.nombre_unidad_productiva != undefined){
+                    $("#nombre_unidad_productiva").val(nivel.nombre_unidad_productiva);
+                }
+                if(nivel.descripcion_unidad_productiva != undefined){
+                    $("#descripcion_unidad_productiva").val(nivel.descripcion_unidad_productiva);
+                }
+                if(nivel.porcentaje != undefined){
+                    $("#porcentaje").val(nivel.porcentaje);
+                }
+
+            }
+
+            console.log(this.parameters.currentMadurez);
 
             return this;
         },
@@ -81,51 +114,134 @@ app || (app = {});
 
             _.extend(data, this.parameters);
 
-            this.model.save(data, {wait: true,
-                success: function (model, resp) {
-                    // complete proccess
-                    window.Misc.removeSpinner({
-                        'wrap': _this.$el,
-                        'direct': false
-                    });
+            var pestana = this.parameters.tagInfo;
+            console.log(this.parameters.tagInfo)
 
-                    _this.$el.modal().off();
-                    _this.$el.modal('hide');
+            if (this.parameters.currentMadurez == null) {
 
-                    // response success or error
-                    var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ?
-                            (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
-
-                    if( _.isObject( resp.errors ) ){
-
-                        var listError = '<ul>';
-
-                        $.each(resp.errors, function(field, item) {
-                            listError += '<li>'+ item[0] +'</li>';
+                this.model.save(data, {wait: true,
+                    success: function (model, resp) {
+                        // complete proccess
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
                         });
-                        listError += '</ul>';
 
-                        text = listError;
-                    }
+                        _this.$el.modal().off();
+                        _this.$el.modal('hide');
 
-                    var config = {
-                        'text': text,
-                        'type': type
-                    }
-                    confCrop =  $.extend({}, _this.configAlert, config);
+                        // response success or error
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
 
-                    //complete proccess
-                    if( resp.success !== undefined ){
-                        if( resp.success ){
-                            window.Misc.showAlertBox( confCrop );
-                        }else{
-                            window.Misc.showAlertBox( confCrop );
+                        if( _.isObject( resp.errors ) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
                         }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop =  $.extend({}, _this.configAlert, config);
+
+                        //complete proccess
+                        if( resp.success !== undefined ){
+                            if( resp.success ){
+                                window.Misc.showAlertBox( confCrop );
+                                setTimeout(function() {
+
+                                    var diagnostic = $('#codigo_diagnostico').val();
+
+                                    if (diagnostic != undefined){
+                                        var baseUrl = window.location.protocol + '//' + window.location.host + '/';
+
+                                        window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit' + pestana;
+                                    } else{
+                                        var baseUrl = window.location.protocol + '//' + window.location.host + '/';
+
+                                        window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit';
+                                    }
+
+                                }, 1000);
+                            }else{
+                                window.Misc.showAlertBox( confCrop );
+                            }
+                        }
+
+                    }
+                });
+            } else {
+                // Si estás editando, usa el método save con el método PUT
+        this.model.save(data, {wait: true, patch: true,
+            success: function (model, resp) {
+                // complete proccess
+                window.Misc.removeSpinner({
+                    'wrap': _this.$el,
+                    'direct': false
+                });
+
+                _this.$el.modal().off();
+                _this.$el.modal('hide');
+
+                // response success or error
+                var type = resp.success ? 'success' : 'alert',
+                    text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                        : resp.errors;
+
+                if( _.isObject( resp.errors ) ){
+
+                    var listError = '<ul>';
+
+                    $.each(resp.errors, function(field, item) {
+                        listError += '<li>'+ item[0] +'</li>';
+                    });
+                    listError += '</ul>';
+
+                    text = listError;
+                }
+
+                var config = {
+                    'text': text,
+                    'type': type
+                }
+                confCrop =  $.extend({}, _this.configAlert, config);
+
+                //complete proccess
+                if( resp.success !== undefined ){
+                    if( resp.success ){
+                        window.Misc.showAlertBox( confCrop );
+                        setTimeout(function() {
+                            var diagnostic = $('#codigo_diagnostico').val();
+
+                            console.log(diagnostic);
+                            if (diagnostic != undefined){
+                                var baseUrl = window.location.protocol + '//' + window.location.host + '/';
+
+                                window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit' + pestana;
+                            } else{
+                                var baseUrl = window.location.protocol + '//' + window.location.host + '/';
+
+                                        window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit';
+                            }
+                        }, 1000);
+                    }else{
+                        window.Misc.showAlertBox( confCrop );
                     }
                 }
-            });
+            }
+        });
+            }
         },
 
         onModalDestroy: function (e){

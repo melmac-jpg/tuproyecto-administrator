@@ -489,4 +489,16 @@ Route::group(['middleware' => 'auth'], function () {
 
   });
   Route::resource('reportes', 'ReporteController');
+
+  /* Rutas para modulo de Dianogsticos*/
+  Route::group(['prefix' => 'diagnosticos', 'as' => 'diagnosticos.'], function () {
+    Route::resource('madurez', 'NivelMadurezController', ['only' => ['index', 'store', 'edit', 'update', 'destroy', 'show']]);
+    Route::resource('unidades', 'UnidadesProductivasController', ['only' => ['index', 'store', 'edit', 'update', 'destroy']]);
+
+  });
+  Route::resource('diagnosticos', 'DiagnosticosController');
+
+  Route::group(['prefix' => 'asignacion-diagnostico', 'as' => 'asignacion-diagnostico.'], function () {
+  });
+  Route::resource('asignacion-diagnostico', 'ModuloDiagnosticoController');
 });

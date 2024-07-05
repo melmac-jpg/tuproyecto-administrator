@@ -172,7 +172,7 @@ class UsersCompensar extends Utilities implements ToModel, WithHeadingRow
       }
 
       //Aceptar terminos y condiciones
-      CargaUsuarios::acceptTerms($user, self::ID_INSTITUTION);
+      // CargaUsuarios::acceptTerms($user, self::ID_INSTITUTION);
 
       // Devuelve null para continuar con la siguiente fila
       // return null;

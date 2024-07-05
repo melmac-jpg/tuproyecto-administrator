@@ -206,7 +206,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 				DB::raw("initcap( (usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) ) as user_fullname"),
 				'usuario.codigo_usuario', 'usuario.codigo_usuario', 'usuario.correo_electronico', 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
 				'usuario.nickname_usuario', 'persona.genero_persona', DB::raw('(CASE WHEN mentor.role_id IS NOT NULL THEN true ELSE false END) AS mentor'),
-				'usuario.fecha_nacimiento_usuario', 'usuario.imagen_usuario', 'usuario.profesion_usuario', 'usuario.identificacion_usuario', 'usuario_institucion.ultimo_ingreso_usuario'
+				'usuario.fecha_nacimiento_usuario', 'usuario.imagen_usuario', 'usuario.profesion_usuario', 'usuario.identificacion_usuario', 'usuario_institucion.ultimo_ingreso_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'usuario.nombre_usuario'
 			)
 			->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
       // User institution

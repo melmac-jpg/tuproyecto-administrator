@@ -208,6 +208,7 @@
 											</div>
 										</div>
 									</div>
+                  @if (isset($program))
 									<ul id="descriptions-program" class="nav nav-tabs bar_tabs" role="tablist">
 										<li role="presentation" class="active"><a href="#tab_description" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Descripción</a>
 										</li>
@@ -217,7 +218,6 @@
 										</li>
 										<li role="presentation"><a href="#tab_policies" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Políticas</a>
 										</li>
-                    @if (isset($program))
                       <li role="presentation">
                         <a href="#tab_faq" role="tab" id="faq-tab" data-toggle="tab" aria-expanded="false">Preguntas frecuentes</a>
                       </li>
@@ -225,8 +225,10 @@
                       </li>
                       <li role="presentation"><a href="#tab_categories_and_stages" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Categorías y Etapas</a>
                       </li>
-                    @endif
+
 									</ul>
+                  @endif
+
 									<div id="section-descriptions-program-content" class="tab-content">
 										<div role="tabpanel" class="tab-pane fade active in" id="tab_description" aria-labelledby="home-tab">
 											<div class="row">

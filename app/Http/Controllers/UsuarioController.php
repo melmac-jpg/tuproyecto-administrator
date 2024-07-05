@@ -218,6 +218,8 @@ class UsuarioController extends Controller
       $user->ultimo_ingreso_usuario = '---';
     }
 
+    // dd($user);
+
     return view('users.detail', compact('user'));
   }
 
@@ -245,11 +247,18 @@ class UsuarioController extends Controller
     try {
 
       $user = Usuario::where('correo_electronico', $request->inp__Mail)->first();
-      $userIdentification = Usuario::where('identificacion_usuario', $request->inp__Number)->first();
 
-      if ($user instanceof Usuario && $user->codigo_usuario !== $id && $request->inp__Mail != "") {
+      $userIdentification = Usuario::select('usuario.*')
+        ->leftJoin('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'core.usuario_institucion.codigo_usuario' )
+        ->where('usuario.identificacion_usuario', $request->inp__Number)
+        ->where('usuario.tipo_usuario', '!=', 2)
+        ->where('core.usuario_institucion.codigo_institucion', session('institution')->codigo_institucion)
+        ->first();
+
+
+      if ($user instanceof Usuario && $request->inp__Mail != "") {
         return response()->json(['success' => false, 'errors' => 'Ya existe un usuario con este correo electronico']);
-      } else if ($userIdentification instanceof Usuario && $user->codigo_usuario !== $id && $request->inp__Number != ""){
+      } else if ($userIdentification != null && $request->inp__Number != ""){
         return response()->json(['success' => false, 'errors' => 'Ya existe un usuario con este número de identificación']);
       }else {
         $updateDataUsuario = [];
@@ -298,6 +307,9 @@ class UsuarioController extends Controller
           Usuario::where('codigo_usuario', $id)->update($updateDataUsuario);
         }
 
+        if (!empty($request->inp__FirstLastName) || !empty($request->inp__FirstLastName)) {
+          Persona::where('codigo_usuario', $id)->update($updateDataPersona);
+        }
 
 
         if (!empty($request->inp__SecondLastName) || !empty($request->inp__SecondLastName)) {
