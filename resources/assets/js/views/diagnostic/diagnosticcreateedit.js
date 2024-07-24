@@ -15,7 +15,7 @@ app || (app = {});
             'submit #form-diagnostic': 'addDiagnostic',
             'click .btn-create-madurez': 'onModalMadurezCreate',
             'click .btn-create-unidades': 'onModalUnidadesCreate',
-            'click .btn-create-asignacion': 'onAsignationModules',
+            'click .btn-create-asignacion': 'onAsignationModules'
         },
         parameters: {
             haveBenefits: 0
@@ -101,6 +101,7 @@ app || (app = {});
             this.$formCreate = this.$('#form-diagnostic');
             this.$wrapperDiagnosticMadurez = this.$('#wrapper-render-madurez');
             this.$wrapperDiagnosticUnidades = this.$('#wrapper-render-unidades');
+            this.$wrapperDiagnosticPreguntasUnidades = this.$('#wrapper-render-preguntas-up');
             // this.$modalComponent = $('#modal-base-create');
             // this.$wrapperOrganizers = this.$('#wrapper-render-organizers');
             // this.$wrapperImgToCrop = this.$('#wrap-event-uploader-tocrop');
@@ -188,6 +189,16 @@ app || (app = {});
 
                 this.diagnosticUnidadesListView.render();
                 this.unidadesProductivasList.fetch( );
+
+                // Render view Madurez Diagnostic
+                this.diagnosticPreguntasUnidadesListView = new app.DiagnosticPreguntasUnidadesListView({
+                    el: this.$wrapperDiagnosticPreguntasUnidades,
+                    model: new app.PreguntasUnidadProductivaModel(),
+                    collection: this.PreguntasUnidadProductivaList
+                });
+
+                this.diagnosticPreguntasUnidadesListView.render();
+                this.PreguntasUnidadProductivaList.fetch( );
             }
         },
 
@@ -349,6 +360,6 @@ app || (app = {});
             });
 
             this.model.save( selectedModules, { wait: true });
-        }
+        },
     });
 })(jQuery, this, this.document);

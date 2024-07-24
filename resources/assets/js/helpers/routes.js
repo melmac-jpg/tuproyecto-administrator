@@ -4825,6 +4825,25 @@
                     "name": "asignacion-diagnostico.index",
                     "action":"App\Http\Controllers\ModuloDiagnosticoController@index"
                 },
+                {
+                    "host": null,
+                    "methods": [
+                        "GET",
+                        "HEAD"
+                    ],
+                    "uri": "diagnosticos\/preguntasunidad",
+                    "name": "diagnosticos.preguntasunidad.index",
+                    "action":"App\Http\Controllers\PreguntasUnidadProductivaController@index"
+                },
+                {
+                    "host": null,
+                    "methods": [
+                        "POST"
+                    ],
+                    "uri": "diagnosticos\/preguntasunidad",
+                    "name": "diagnosticos.preguntasunidad.store",
+                    "action":"App\Http\Controllers\PreguntasUnidadProductivaController@store"
+                },
         ],
             prefix: '',
 

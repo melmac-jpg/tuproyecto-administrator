@@ -62,6 +62,19 @@
 									Asignación
 								</a>
 							</li>
+              @if (count($unidadesProductivas) > 0)
+              <li role="presentation">
+								<a
+									href="#tab_preguntas_up"
+									role="tab"
+									id="preguntas-up-tab"
+									data-toggle="tab"
+									aria-expanded="false">
+									Preguntas x Unidad Productiva
+								</a>
+							</li>
+              @endif
+
             </ul>
           @else
             <div class="x_title">
@@ -271,6 +284,99 @@
 
 
 
+            <div role="tabpanel" class="tab-pane fade" id="tab_preguntas_up" aria-labelledby="home-preguntas-up">
+              <div id="wrapper-render-preguntas-up">
+                  {!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-preguntas-up', 'data-parsley-validate' => '') ) !!}
+                  <div class="row">
+                      <div class="col-xs-12">
+                          <div class="form-group">
+                              <fieldset class="well panel-section-form" name="fields_preguntas-up" id="fields_preguntas-up">
+                                  <div class="form-group">
+                                      <div class="row">
+                                          <div class="col-sm-12">
+                                              <span>
+                                                  <b>
+                                                      Seleccione una o más preguntas por Unidad productiva
+                                                  </b>
+                                              </span>
+                                          </div>
+                                          <br>
+                                          <br>
+
+                                          @if (isset($unidadesProductivas))
+    @foreach($unidadesProductivas as $unidad)
+        <div class="col-sm-12">
+            <div class="form-group">
+                <label for="unidad">{{ $unidad->nombre_unidad_productiva }}</label>
+                <br>
+                <select name="{{ 'unidad_' . $unidad->codigo_unidad_productiva }}" id="{{ 'unidad' . $unidad->codigo_unidad_productiva }}" class="unidad-select" multiple>
+                    @foreach($preguntasFormulario as $pregunta)
+                        @php
+                            // Verificar si la pregunta está en preguntasUnidadProductiva
+                            $isSelected = $preguntasUnidadProductiva->contains(function ($value) use ($unidad, $pregunta) {
+                                return $value->codigo_unidad_productiva == $unidad->codigo_unidad_productiva && $value->codigo_pregunta_encuesta == $pregunta->codigo_pregunta_encuesta;
+                            });
+                        @endphp
+                        <option value="{{ $pregunta->codigo_pregunta_encuesta }}" {{ $isSelected ? 'selected' : '' }}>
+                            {{ '- ' . $pregunta->texto_pregunta_encuesta }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <br>
+        <br>
+    @endforeach
+@endif
+
+                                      </div>
+                                      <br>
+                                      <br>
+                                      <button type="button" class="btn btn-success btn-create btn-sm btn-create-preguntas-up"
+                                              data-title="Asignar Preguntas" title="Asignar Preguntas"> Guardar</button>
+                                  </div>
+                              </fieldset>
+                          </div>
+                      </div>
+                  </div>
+
+                  {!! Form::close() !!}
+
+                  <!-- Mostrar unidades productivas y sus preguntas seleccionadas -->
+                  <div class="row">
+                      <div class="col-xs-12">
+                          <div class="form-group">
+                              <fieldset class="well panel-section-form">
+                                <h3>Preguntas por unidad productiva</h3>
+                                  <div class="form-group">
+                                      <div class="row">
+                                          @if (isset($unidadesProductivas))
+                                              @foreach($unidadesProductivas as $unidad)
+                                                  <div class="col-sm-12">
+                                                      <h4>{{ $unidad->nombre_unidad_productiva }}</h4>
+                                                      <ul>
+                                                          @foreach($preguntasUnidadProductiva->where('codigo_unidad_productiva', $unidad->codigo_unidad_productiva) as $preguntaUnidad)
+                                                              <li>{{ $preguntasFormulario->firstWhere('codigo_pregunta_encuesta', $preguntaUnidad->codigo_pregunta_encuesta)->texto_pregunta_encuesta }}</li>
+                                                          @endforeach
+                                                      </ul>
+                                                  </div>
+                                                  <br>
+                                                  <br>
+                                              @endforeach
+                                          @endif
+                                      </div>
+                                  </div>
+                              </fieldset>
+                          </div>
+                      </div>
+                  </div>
+
+              </div>
+          </div>
+
+
+
+
 
 
 
@@ -366,5 +472,54 @@
       </div>
 		</div>
 	</script>
+  <!-- Incluir jQuery (necesario para Select2) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Incluir JavaScript de Select2 -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        function adjustSelectHeight(selectElement) {
+            var selectedOptionsCount = selectElement.find('option:selected').length;
+            var rowHeight = 36; // Altura de cada fila de opción seleccionada (puede ajustarse)
+            var minHeight = 36; // Altura mínima del select
+            var maxHeight = 200; // Altura máxima del select (opcional)
+            var newHeight = Math.min(maxHeight, Math.max(minHeight, rowHeight * selectedOptionsCount));
+            selectElement.next('.select2-container').find('.select2-selection').css('height', newHeight + 'px');
+        }
+
+        $('.unidad-select').each(function() {
+            var selectElement = $(this);
+            selectElement.select2({
+                placeholder: "Seleccione una o más preguntas",
+                width: '100%',
+                allowClear: true
+            }).on('change', function() {
+                adjustSelectHeight(selectElement);
+            });
+
+            // Ajustar la altura inicialmente
+            adjustSelectHeight(selectElement);
+        });
+    });
+</script>
+
+<style>
+    .select2-container .select2-selection--multiple .select2-selection__rendered {
+        display: flex;
+        flex-wrap: wrap;
+        max-height: none;
+        overflow-y: auto;
+    }
+
+    .select2-container .select2-selection--multiple .select2-selection__choice {
+        margin: 2px 5px;
+    }
+
+    .select2-container .select2-selection--multiple {
+        min-height: 36px; /* Ajustar según sea necesario */
+    }
+</style>
 
 @stop
