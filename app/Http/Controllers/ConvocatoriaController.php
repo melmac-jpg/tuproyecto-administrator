@@ -441,7 +441,22 @@ class ConvocatoriaController extends Controller
 						}
 					}
 				}
-        $codigo_estado = $request->has('change_state') ? ($institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $request->estado_evaluacion ? Estado::getState('inactive')  : Estado::getState('active');
+
+        //Se valida si la convocatoria tiene fecha y hora de cierre para quitarsela
+        if($program->fecha_cierre_convocatoria != null && $program->fecha_cierre_convocatoria != "" && $request->has('change_state') && $institutionProgram->codigo_estado == 9){
+          $program->fecha_cierre_convocatoria = null;
+          $program->ocultar_al_finalizar = false;
+        }
+
+        if($program->hora_cierre_convocatoria != null && $program->hora_cierre_convocatoria != "" && $request->has('change_state') && $institutionProgram->codigo_estado == 9){
+          $program->hora_cierre_convocatoria = null;
+          $program->ocultar_al_finalizar = false;
+        }
+
+        $program->save();
+
+        $codigo_estado = $request->has('change_state') ? $institutionProgram->codigo_estado == 9 ? Estado::getState('active') : Estado::getState('inactive') : $institutionProgram->codigo_estado;
+
 
 				$codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') && !is_null($request->codigo_cat_proceso_insti) ? $request->codigo_cat_proceso_insti : $institutionProgram->codigo_cat_proceso_insti;
 				ConvocatoriaInstitucion::where('codigo_convocatoria', $id)
@@ -531,7 +546,7 @@ class ConvocatoriaController extends Controller
 			return response()->json(['success' => true, 'message' => 'Anulado correctamente', 'register' => $register->codigo_registro_fase_usuario, 'state' => $register->codigo_estado]);
 		} catch (\Throwable $th) {
 			DB::rollback();
-			Log::error(sprintf('%s:%s', 'Error en anulacion', $e->getMessage()));
+			Log::error(sprintf('%s:%s', 'Error en anulacion', $th->getMessage()));
 			return response()->json(['success' => false, 'errors' => 'Error intentando anular']);
 		}
 	}
