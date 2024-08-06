@@ -166,10 +166,12 @@ app || (app = {});
                                         var baseUrl = window.location.protocol + '//' + window.location.host + '/';
 
                                         window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit' + pestana;
+                                        window.location.reload();
                                     } else{
                                         var baseUrl = window.location.protocol + '//' + window.location.host + '/';
 
                                         window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit';
+                                        window.location.reload();
                                     }
 
                                 }, 1000);
@@ -229,10 +231,12 @@ app || (app = {});
                                 var baseUrl = window.location.protocol + '//' + window.location.host + '/';
 
                                 window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit' + pestana;
+                                window.location.reload();
                             } else{
                                 var baseUrl = window.location.protocol + '//' + window.location.host + '/';
 
                                         window.location.href = baseUrl + 'diagnosticos/' + diagnostic + '/edit';
+                                        window.location.reload();
                             }
                         }, 1000);
                     }else{

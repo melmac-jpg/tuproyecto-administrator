@@ -296,7 +296,7 @@
                                           <div class="col-sm-12">
                                               <span>
                                                   <b>
-                                                      Seleccione una o más preguntas por Unidad productiva
+                                                      Seleccione
                                                   </b>
                                               </span>
                                           </div>
@@ -479,31 +479,49 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
 <script>
-    $(document).ready(function() {
-        function adjustSelectHeight(selectElement) {
-            var selectedOptionsCount = selectElement.find('option:selected').length;
-            var rowHeight = 36; // Altura de cada fila de opción seleccionada (puede ajustarse)
-            var minHeight = 36; // Altura mínima del select
-            var maxHeight = 200; // Altura máxima del select (opcional)
-            var newHeight = Math.min(maxHeight, Math.max(minHeight, rowHeight * selectedOptionsCount));
-            selectElement.next('.select2-container').find('.select2-selection').css('height', newHeight + 'px');
-        }
+  $(document).ready(function() {
+      function adjustSelectHeight(selectElement) {
+          var selectContainer = selectElement.next('.select2-container');
+          var selectWidth = selectContainer.width();
+          var selectedOptions = selectElement.find('option:selected');
+          var totalTextWidth = 0;
 
-        $('.unidad-select').each(function() {
-            var selectElement = $(this);
-            selectElement.select2({
-                placeholder: "Seleccione una o más preguntas",
-                width: '100%',
-                allowClear: true
-            }).on('change', function() {
-                adjustSelectHeight(selectElement);
-            });
+          selectedOptions.each(function() {
+              var text = $(this).text();
+              var tempSpan = $('<span>').text(text).css({
+                  'visibility': 'hidden',
+                  'white-space': 'nowrap',
+                  'position': 'absolute'
+              }).appendTo('body');
+              totalTextWidth += tempSpan.width();
+              tempSpan.remove();
+          });
 
-            // Ajustar la altura inicialmente
-            adjustSelectHeight(selectElement);
-        });
-    });
+          var rowHeight = 36; // Altura de cada fila de opción seleccionada (puede ajustarse)
+          var minHeight = 36; // Altura mínima del select
+          var maxHeight = 200; // Altura máxima del select (opcional)
+          var rows = Math.ceil(totalTextWidth / selectWidth);
+          var newHeight = Math.min(maxHeight, Math.max(minHeight, rowHeight * rows));
+
+          selectContainer.find('.select2-selection').css('height', 'auto');
+      }
+
+      $('.unidad-select').each(function() {
+          var selectElement = $(this);
+          selectElement.select2({
+              placeholder: "Seleccione una o más preguntas",
+              width: '100%',
+              allowClear: true
+          }).on('change', function() {
+              adjustSelectHeight(selectElement);
+          });
+
+          // Ajustar la altura inicialmente
+          adjustSelectHeight(selectElement);
+      });
+  });
 </script>
+
 
 <style>
     .select2-container .select2-selection--multiple .select2-selection__rendered {
