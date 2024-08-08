@@ -515,6 +515,7 @@
               adjustSelectHeight(selectElement);
           });
 
+
           // Ajustar la altura inicialmente
           adjustSelectHeight(selectElement);
       });
