@@ -509,7 +509,6 @@
       $('.unidad-select').each(function() {
           var selectElement = $(this);
           selectElement.select2({
-              placeholder: "Seleccione una o más preguntas",
               width: '100%',
               allowClear: true
           }).on('change', function() {
