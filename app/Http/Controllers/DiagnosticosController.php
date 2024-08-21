@@ -6,6 +6,9 @@ use App\Models\Core\Diagnostico;
 use App\Models\Core\EvaluacionEmprendimiento;
 use App\Models\Core\Formulario;
 use App\Models\Core\ModuloDiagnostico;
+use App\Models\Core\PreguntaEncuesta;
+use App\Models\Core\PreguntasUnidadProductiva;
+use App\Models\Core\UnidadesProductivas;
 use App\Models\Param\MenuInstitucion;
 use App\Models\Seguridad\Usuario;
 use Illuminate\Http\Request;
@@ -116,7 +119,36 @@ class DiagnosticosController extends Controller
         return in_array($menu->codigo_menu_institucion, $modulosDiagnosticoRemove->pluck('codigo_menu_institucion')->toArray());
     });
 
-      return view('diagnostic.general.create-edit',compact('diagnostic', 'formulario', 'filteredMenuInstitucion', 'modulosDiagnostico'));
+    //Se traen las unidades productivas que están creadas para mostrarlas en preguntas unidad productiva
+    $unidadesProductivas = UnidadesProductivas::where("codigo_diagnostico", "=", $id)->get();
+
+    // Obtener los códigos de unidades productivas
+    $unidadesProductivasArray = $unidadesProductivas->pluck('codigo_unidad_productiva')->toArray();
+
+    // Ahora puedes usar $unidadesProductivasArray en una consulta con IN
+    $preguntasUnidadProductiva = PreguntasUnidadProductiva::whereIn('codigo_unidad_productiva', $unidadesProductivasArray)->get();
+
+    //Se toma el id del formulario asociado al diagnostico
+    $formulary_id = $diagnostic->codigo_encuesta;
+
+    //Se traen las preguntas del formulario que está asociado a el diagnostico
+    $preguntasFormulario = PreguntaEncuesta::where('codigo_encuesta', $formulary_id)
+        ->where(function ($query) {
+            $query->where('tipo_campo_pregunta', 15)
+                  ->orWhere('tipo_pregunta_encuesta', 2)
+                  ->orWhere('tipo_pregunta_encuesta', 3);
+        })
+        ->get();
+
+    return view('diagnostic.general.create-edit', compact(
+        'diagnostic',
+        'formulario',
+        'filteredMenuInstitucion',
+        'modulosDiagnostico',
+        'unidadesProductivas',
+        'preguntasFormulario',
+        'preguntasUnidadProductiva'
+    ));
     }
 
     /**

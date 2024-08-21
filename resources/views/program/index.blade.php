@@ -129,7 +129,7 @@
 										</li>
 									<% } %>
 
-									<% if(codigo_estado == window._tp.getState['inactive']) { %>
+									<% console.log(codigo_convocatoria, codigo_estado); if(codigo_estado == window._tp.getState['inactive']) { %>
 										<li><a href="#" class="btn-active" data-value="activar"><i class="fa fa-power-off"></i> Activar</a>
 										</li>
 									<% } %>
@@ -156,7 +156,12 @@
 	</script>
 
 	<script type="text/template" id="confirm-program-tpl">
-		<div>¿Estás seguro de <strong><%- action %></strong> esta convocatoria?</div>
-	</script>
+    <div>¿Estás seguro de <strong><%- action %></strong> esta convocatoria?
+    <% if (action == 'activar') { %>
+        <strong>(si la convocatoria tiene fecha de cierre se eliminará esta información)</strong>
+    <% } %>
+    </div>
+</script>
+
 
 @stop

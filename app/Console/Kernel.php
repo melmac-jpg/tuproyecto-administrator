@@ -43,7 +43,7 @@ class Kernel extends ConsoleKernel
         Commands\Proyectos\ReportProyect::class,
         Commands\Innpulsa\TestCommand::class,
         Commands\Sesiones::class,
-        Commands\Reports\RolsModule::class,    
+        Commands\Reports\RolsModule::class,
         Commands\Reports\ReportProgramAppsCoInnpulsa::class,
         Commands\Reports\NoCompleteFormAppsCo::class,
         Commands\Reports\ReportSessionsOfMentoring::class,
@@ -203,6 +203,11 @@ class Kernel extends ConsoleKernel
         $schedule->command('recordatorios:recordatorioevento')->twiceDaily(6, 12)
                  ->appendOutputTo($filePathPromotion)
                  ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
-                        
+
+        // Limpieza de caché
+        $schedule->command('cache:clear')->daily()->at('02:00')
+            ->appendOutputTo(storage_path('logs/cache_clear.txt'))
+            ->emailOutputTo(['administracion@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+
     }
 }
