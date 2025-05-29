@@ -413,7 +413,8 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->join('seguridad.rol_usuario as mentor', function($join) use($filters) {
 				$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
 					->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
-					->where('mentor.role_id', '=', is_numeric($filters['role']) ? $filters['role'] : Rol::getRol($filters['role']) );
+					->where('mentor.role_id', '=', is_numeric($filters['role']) ? $filters['role'] : Rol::getRol($filters['role']) )
+          ->where('mentor.codigo_estado', '!=', Estado::getState('inactive'));
 	        });
 
 			if( isset($filters['codigo_estado']) && !empty($filters['codigo_estado']) ) {
