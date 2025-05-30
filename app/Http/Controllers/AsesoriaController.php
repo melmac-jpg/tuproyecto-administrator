@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Core\Persona;
+use App\Models\Seguridad\Rol;
+use App\Models\Seguridad\RolUsuario;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -76,6 +78,20 @@ class AsesoriaController extends Controller
 		if(!$user_mentoring instanceof Usuario) {
 			abort(404);
 		}
+
+    $codigo_usuario = $user_mentoring->codigo_usuario;
+
+     //Se busca en la tabla seguridad.rol_usuario po rel user_id, codigo_institucion y role_id igual a mentor que el codigo estado sea distincto de inactivo
+    $mentoringRole = RolUsuario::where('user_id', $codigo_usuario)
+      ->where('codigo_institucion', session('institution')->codigo_institucion)
+      ->where('role_id', Rol::getRol('mentor'))
+      ->where('codigo_estado', '!=', Estado::getState('inactive'))
+      ->first();
+
+    if(!$mentoringRole instanceof RolUsuario) {
+      return response()->json(['success' => false, 'errors' => 'El usuario no se encuentra activo como mentor en la institución.']);
+    }
+
 
 		$entity = Entidad::getEntityUrl($request->entity);
 		if(!$entity instanceof Entidad) {
@@ -254,7 +270,7 @@ class AsesoriaController extends Controller
 			return response()->json(['success' => true, 'message' => 'Mentoría activada!']);
 
 		}catch(\Exception $e){
-			
+
 			DB::rollback();
 			Log::error(sprintf('%s:%s', 'AsesoriaController:update', $e->getMessage()));
 			return response()->json(['success' => false, 'errors' => 'Error al intentar activar mentoría']);
@@ -317,7 +333,7 @@ class AsesoriaController extends Controller
 
 	public function getSessionMentorings(Request $request)
 	{//dd('sesion ' ,$request->ajax());
- 
+
 		if($request->ajax()){
 			//if($request->has('entity') && !empty($request->entity)){
 			$sesiones = Mentoria::getSessions($request->codigo_asesoria);
