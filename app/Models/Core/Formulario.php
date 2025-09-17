@@ -128,9 +128,9 @@ class Formulario extends BaseModel
 		// 	$query->where('encuesta_institucion.codigo_recurso', '=', null);
 		// });
 
-		if(isset($filters['data']) && !empty($filters['data'])) {
-			$query->orWhere('encuesta_institucion.codigo_encuesta', '=', $filters['data']);
-		}
+		// if(isset($filters['data']) && !empty($filters['data'])) {
+		// 	$query->orWhere('encuesta_institucion.codigo_encuesta', '=', $filters['data']);
+		// }
 
 		// Filters
 		if(isset($filters['q']) && !empty($filters['q'])) {
