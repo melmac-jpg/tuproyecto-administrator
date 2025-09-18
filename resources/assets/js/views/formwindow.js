@@ -95,6 +95,11 @@ app || (app = {});
 
             } else {
                 this.$el.find('.content-modal').html(this.parameters.template);
+
+                // Change button text to "Eliminar" specifically for delete question modal
+                if (removeQuestion) {
+                    this.$el.find('.confirm-action').text('Eliminar');
+                }
             }
             this.$el.modal("show").removeAttr('tabindex');
 
