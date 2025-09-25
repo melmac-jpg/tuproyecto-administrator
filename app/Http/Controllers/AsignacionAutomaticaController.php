@@ -24,10 +24,10 @@ class AsignacionAutomaticaController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,evaluacion/asignacion');
-        $this->middleware('ability:admin|super-admin,create,evaluacion/asignacion', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,evaluacion/asignacion', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,evaluacion/asignacion', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,evaluacion/asignacion');
+        $this->middleware('ability:admin|super-admin|administrativo,create,evaluacion/asignacion', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,evaluacion/asignacion', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,evaluacion/asignacion', ['only' => ['destroy']]);
     }
 
     /**

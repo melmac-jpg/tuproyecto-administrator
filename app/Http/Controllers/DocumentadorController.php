@@ -18,11 +18,11 @@ class DocumentadorController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,convocatoria/fase/documentador');
-        $this->middleware('ability:admin|super-admin,create,convocatoria/fase/documentador', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,convocatoria/fase/documentador', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,convocatoria/fase/documentador', ['only' => ['destroy']]);
-        $this->middleware('ability:admin|super-admin,export,convocatoria/fase/documentador', ['only' => ['exportar']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,convocatoria/fase/documentador');
+        $this->middleware('ability:admin|super-admin|administrativo,create,convocatoria/fase/documentador', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,convocatoria/fase/documentador', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,convocatoria/fase/documentador', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,export,convocatoria/fase/documentador', ['only' => ['exportar']]);
     }
 
 	/**

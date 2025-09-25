@@ -19,10 +19,10 @@ class ForoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,curso', ['except' => ['search']]);
-        $this->middleware('ability:admin|super-admin,create,curso', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,curso', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,curso', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,curso', ['except' => ['search']]);
+        $this->middleware('ability:admin|super-admin|administrativo,create,curso', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,curso', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,curso', ['only' => ['destroy']]);
     }
 
        /**
@@ -49,7 +49,7 @@ class ForoController extends Controller
      */
     public function create()
     {
-		
+
     }
 
 
@@ -61,7 +61,7 @@ class ForoController extends Controller
      */
     public function store(Request $request)
     {
-		
+
     }
 
     /**
@@ -80,7 +80,7 @@ class ForoController extends Controller
 		if(!$foro instanceof Curso){
 			abort(404);
 		}
-  
+
 
 		if($request->ajax()){
 			return response()->json($foro);
@@ -97,7 +97,7 @@ class ForoController extends Controller
      */
     public function edit($id)
     {
-		
+
     }
 
     /**
@@ -111,13 +111,13 @@ class ForoController extends Controller
     {
 		if($request->ajax()){
 			$data = $request->all();
-      
+
 			$foro = Foro::find($id);
 			if(!$foro instanceof Foro) {
 				return response()->json(['success' => false, 'errors' => 'El código del curso no se encuentra en el sistema ']);
 			}
-  
-		
+
+
 			DB::beginTransaction();
       try {
 

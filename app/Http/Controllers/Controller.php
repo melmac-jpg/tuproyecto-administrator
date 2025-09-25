@@ -16,10 +16,10 @@ abstract class Controller extends BaseController
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view');
-        $this->middleware('ability:admin|super-admin,create', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove', ['only' => ['destroy']]);
-        $this->middleware('ability:admin|super-admin,export', ['only' => ['exportar']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view');
+        $this->middleware('ability:admin|super-admin|administrativo,create', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,export', ['only' => ['exportar']]);
     }
 }

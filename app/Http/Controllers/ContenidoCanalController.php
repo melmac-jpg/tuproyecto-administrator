@@ -18,9 +18,9 @@ class ContenidoCanalController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,contenidocanal');
-        $this->middleware('ability:admin|super-admin,create,contenidocanal', ['only' => ['store']]);
-        $this->middleware('ability:admin|super-admin,remove,contenidocanal', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,contenidocanal');
+        $this->middleware('ability:admin|super-admin|administrativo,create,contenidocanal', ['only' => ['store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,contenidocanal', ['only' => ['destroy']]);
     }
 
     /**

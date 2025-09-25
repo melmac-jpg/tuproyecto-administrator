@@ -18,10 +18,10 @@ class ContenidoCursoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,curso');
-        $this->middleware('ability:admin|super-admin,create,curso', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,curso', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,curso', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,curso');
+        $this->middleware('ability:admin|super-admin|administrativo,create,curso', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,curso', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,curso', ['only' => ['destroy']]);
     }
 
     /**
@@ -33,7 +33,7 @@ class ContenidoCursoController extends Controller
     {
 		if($request->has('themeCourse')){
 			if ($request->ajax()) {
-			
+
 				$courseContents = ContenidoCurso::getCourseContents( $request->all() );
 				if(!$courseContents instanceof ContenidoCurso) {
 					response()->json(['success' => false, 'errors' => 'El código del Tema no se encuentra en el sistema, verifique!!! ']);
@@ -64,7 +64,7 @@ class ContenidoCursoController extends Controller
     {
 		if($request->ajax()){
 			$data = $request->all();
-		
+
 			$course_content_order = 1;
 			$validationCodeAttachment = '';
 
@@ -90,7 +90,7 @@ class ContenidoCursoController extends Controller
 				$coursecontent->orden_contenido_curso = $course_content_order;
 				$coursecontent->codigo_estado = Estado::getState('active');
 				$coursecontent->save();
-				
+
                 if( $request->tipo_contenido_curso == ContenidoCurso::getTypeCourseContent('attachment') ){
 					$attachment = new Adjunto;
 					$attachment->fill($data);
@@ -106,7 +106,7 @@ class ContenidoCursoController extends Controller
 					$attachmentTheme->hora_adjunto_tema =  date('H:m:s');
 					$attachmentTheme->url_adjunto = $coursecontent->url_contenido_curso;
 					$attachmentTheme->codigo_contenido_curso = $coursecontent->codigo_contenido_curso;
-	
+
 					if($attachment->codigo_tipo_adjunto ==  TipoAdjunto::getTypeAttached('survey')){
 						$survey = Encuesta::find($request->codigo_encuesta);
 						if(!$survey instanceof Encuesta){
@@ -116,24 +116,24 @@ class ContenidoCursoController extends Controller
 						$coursecontent->url_contenido_curso = $survey->url_encuesta;
 						$attachment->direccion_adjunto = $survey->url_encuesta;
 						$attachmentTheme->url_adjunto = $survey->url_encuesta;
-						
+
 						EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
 						->where('codigo_encuesta', $survey->codigo_encuesta)
 						->update([
 							'codigo_lugar_aplicacion' => LugarAplicacion::getPlace('aprende'),
 							'codigo_recurso' => $attachment->codigo_adjunto
 						]);
-						
+
 						$survey->save();
 
 					}
 
-					
+
 					$coursecontent->save();
-					$attachmentTheme->save();	
+					$attachmentTheme->save();
 					$attachment->save();
 
-				
+
 				}
 
                 // if( $request->tipo_contenido_curso == ContenidoCurso::getTypeCourseContent('evaluation') ){
@@ -221,8 +221,8 @@ class ContenidoCursoController extends Controller
 						$attachmentCode = $attachment->codigo_adjunto;
 
 						$attachmentTheme = AdjuntoTema::where('codigo_contenido_curso', $coursecontent->codigo_contenido_curso)->first();
-						
-				
+
+
 						if($attachment->codigo_tipo_adjunto ==  TipoAdjunto::getTypeAttached('survey')){
 							$survey = Encuesta::find($request->codigo_encuesta);
 							if($survey instanceof Encuesta){
@@ -234,7 +234,7 @@ class ContenidoCursoController extends Controller
 								AdjuntoTema::where('codigo_contenido_curso', $coursecontent->codigo_contenido_curso)
 								->where('codigo_tema_curso', $request->codigo_tema_curso)
 								->update([
-										'url_adjunto' =>  $survey->url_encuesta, 
+										'url_adjunto' =>  $survey->url_encuesta,
 										'codigo_adjunto'=>$attachment->codigo_adjunto,
 										'fehca_adjunto_tema' => date('Y-m-d'),
 										'hora_adjunto_tema' =>  date('H:m:s')
@@ -247,7 +247,7 @@ class ContenidoCursoController extends Controller
 											'codigo_lugar_aplicacion' => NULL,
 											'codigo_recurso' => NULL
 										]);
-										
+
 								EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
 										->where('codigo_encuesta', $survey->codigo_encuesta)
 										->update([
@@ -255,16 +255,16 @@ class ContenidoCursoController extends Controller
 											'codigo_recurso' => $attachment->codigo_adjunto
 										]);
 							}
-							
+
 							$survey->save();
-	
+
 						}
-					
+
 						$coursecontent->save();
 						$attachment->save();
-					
+
 					}
-					
+
 				}
 
 				// Commit Transaction
