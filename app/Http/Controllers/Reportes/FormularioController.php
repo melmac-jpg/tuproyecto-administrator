@@ -16,7 +16,7 @@ class FormularioController extends Controller
      */
     public function __construct()
     {
-	    $this->middleware('ability:admin|super-admin,export');
+	    $this->middleware('ability:admin|super-admin|administrativo,export');
     }
 
 	/**

@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 use Datatables, Log, DB;
-use App\Models\Core\CategoriaProyecto, 
+use App\Models\Core\CategoriaProyecto,
     App\Models\Core\Estado,
     App\Models\Seguridad\Usuario;
 
@@ -17,9 +17,9 @@ class CategoriaProyectoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,entidad/industria');
-        $this->middleware('ability:admin|super-admin,create,entidad/industria', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,entidad/industria', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,entidad/industria');
+        $this->middleware('ability:admin|super-admin|administrativo,create,entidad/industria', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,entidad/industria', ['only' => ['edit', 'update']]);
     }
 
     /**
@@ -73,9 +73,9 @@ class CategoriaProyectoController extends Controller
 					// Commit Transaction
 					DB::commit();
 					return response()->json([
-              'success' => true, 
-              'message' => 'La industria ha sido creada correctamente!!', 
-              'codigo_categoria_proyecto' => $industry->codigo_categoria_proyecto, 
+              'success' => true,
+              'message' => 'La industria ha sido creada correctamente!!',
+              'codigo_categoria_proyecto' => $industry->codigo_categoria_proyecto,
               'redirect' => true
           ]);
 
@@ -160,7 +160,7 @@ class CategoriaProyectoController extends Controller
         }
 
         $user = Usuario::find(\Auth::user()->codigo_usuario);
-		
+
 				activity()
 				->performedOn($user)
 				->withProperties([
@@ -173,9 +173,9 @@ class CategoriaProyectoController extends Controller
 				// Commit Transaction
 				DB::commit();
 				return response()->json([
-            'success' => true, 
-            'message' => 'La industria ha sido editada correctamente!!', 
-            'codigo_categoria_proyecto' => $industry->codigo_categoria_proyecto, 
+            'success' => true,
+            'message' => 'La industria ha sido editada correctamente!!',
+            'codigo_categoria_proyecto' => $industry->codigo_categoria_proyecto,
             'codigo_estado' => $codigo_estado
         ]);
 

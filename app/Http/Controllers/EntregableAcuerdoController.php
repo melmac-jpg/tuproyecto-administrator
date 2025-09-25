@@ -22,10 +22,10 @@ class EntregableAcuerdoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,marketplace/transacciones/acuerdo');
-        $this->middleware('ability:admin|super-admin,create,marketplace/transacciones/acuerdo', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,marketplace/transacciones/acuerdo', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,marketplace/transacciones/acuerdo');
+        $this->middleware('ability:admin|super-admin|administrativo,create,marketplace/transacciones/acuerdo', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,marketplace/transacciones/acuerdo', ['only' => ['destroy']]);
     }
 
     /**
@@ -215,7 +215,7 @@ class EntregableAcuerdoController extends Controller
 		}
     }
 
-    
+
 	/**
 	 * Update the specified resource in storage.
 	 * aprobar entregables, Rutan
@@ -254,7 +254,7 @@ class EntregableAcuerdoController extends Controller
                 $purchaseAgreement->fecha_acuerdo_aprobacion_compra = date('Y-m-d');
                 $purchaseAgreement->seg_codigo_usuario = \Auth::user()->codigo_usuario;
                 $purchaseAgreement->save();
-                
+
                 $message = 'Entregables aprobados correctamente';
 
                 $mentoria = $this->getMentorConvocatory($purchaseAgreement->codigo_compra);

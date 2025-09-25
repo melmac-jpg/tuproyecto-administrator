@@ -17,8 +17,8 @@ class UsuarioEventoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,evento/participante', ['except' => ['search']]);
-        $this->middleware('ability:admin|super-admin,edit,evento/participante', ['only' => ['update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,evento/participante', ['except' => ['search']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,evento/participante', ['only' => ['update']]);
     }
 
 	/**
@@ -78,7 +78,7 @@ class UsuarioEventoController extends Controller
                 case Institucion::institution('compensar');
                    Log::info(sprintf('%s:%s', 'UsuarioEventoController:store', "Event Invitation email is disabled"));
                 break;
-        
+
                 default:
                   $dataMail = [];
                   $dataMail['_template'] = 'emails.event.invitation';
@@ -93,7 +93,7 @@ class UsuarioEventoController extends Controller
                   SendEmail::notification($dataMail);
                 break;
               }
-              
+
               activity()
               ->performedOn($userEvent)
               ->withProperties([
@@ -147,7 +147,7 @@ class UsuarioEventoController extends Controller
               case Institucion::institution('compensar');
                  Log::info(sprintf('%s:%s', 'UsuarioEventoController:store', "Event Invitation email is disabled"));
               break;
-      
+
               default:
                 $dataMail = [];
                 $dataMail['_template'] = 'emails.event.invitation';
@@ -258,7 +258,7 @@ class UsuarioEventoController extends Controller
               case Institucion::institution('compensar');
                  Log::info(sprintf('%s:%s', 'UsuarioEventoController:store', "Event Invitation email is disabled"));
               break;
-      
+
               default:
                 $dataMail = [];
                 $dataMail['_template'] = 'emails.event.invitation';
@@ -283,7 +283,7 @@ class UsuarioEventoController extends Controller
               ]
             ])
             ->log('activitylog.event.invitation');
-              
+
             activity()
             ->performedOn($userEvent)
             ->causedBy($user)

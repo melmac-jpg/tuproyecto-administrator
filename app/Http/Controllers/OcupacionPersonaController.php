@@ -18,9 +18,9 @@ class OcupacionPersonaController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,usuario/ocupacion');
-        $this->middleware('ability:admin|super-admin,create,usuario/ocupacion', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,usuario/ocupacion', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,usuario/ocupacion');
+        $this->middleware('ability:admin|super-admin|administrativo,create,usuario/ocupacion', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,usuario/ocupacion', ['only' => ['edit', 'update']]);
     }
 
     /**

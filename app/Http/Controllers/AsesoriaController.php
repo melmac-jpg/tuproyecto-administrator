@@ -33,7 +33,7 @@ class AsesoriaController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,mentoria');
+        $this->middleware('ability:admin|super-admin|administrativo,view,mentoria');
     }
 
     /**

@@ -28,11 +28,11 @@ class ProductoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,marketplace');
-        $this->middleware('ability:admin|super-admin,create,marketplace', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,marketplace', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,marketplace', ['only' => ['destroy']]);
-        $this->middleware('ability:admin|super-admin,export,marketplace', ['only' => ['exportar']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,marketplace');
+        $this->middleware('ability:admin|super-admin|administrativo,create,marketplace', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,marketplace', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,marketplace', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,export,marketplace', ['only' => ['exportar']]);
     }
 
     /**

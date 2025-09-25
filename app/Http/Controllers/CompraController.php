@@ -28,11 +28,11 @@ class CompraController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,marketplace/transacciones');
-        $this->middleware('ability:admin|super-admin,create,marketplace/transacciones', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,marketplace/transacciones', ['only' => ['destroy']]);
-        $this->middleware('ability:admin|super-admin,export,marketplace/transacciones', ['only' => ['exportar']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,marketplace/transacciones');
+        $this->middleware('ability:admin|super-admin|administrativo,create,marketplace/transacciones', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,marketplace/transacciones', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,export,marketplace/transacciones', ['only' => ['exportar']]);
     }
 
     /**

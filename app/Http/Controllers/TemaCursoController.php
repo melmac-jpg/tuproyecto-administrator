@@ -18,10 +18,10 @@ class TemaCursoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,curso');
-        $this->middleware('ability:admin|super-admin,create,curso', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,curso', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,curso', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,curso');
+        $this->middleware('ability:admin|super-admin|administrativo,create,curso', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,curso', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,curso', ['only' => ['destroy']]);
     }
 
     /**

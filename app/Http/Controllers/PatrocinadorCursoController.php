@@ -21,10 +21,10 @@ class PatrocinadorCursoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,evento');
-        $this->middleware('ability:admin|super-admin,create,evento', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,evento', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,evento', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,evento');
+        $this->middleware('ability:admin|super-admin|administrativo,create,evento', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,evento', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,evento', ['only' => ['destroy']]);
     }
 
     /**
@@ -42,7 +42,7 @@ class PatrocinadorCursoController extends Controller
                                         ->join('aprende.patrocinador', 'patrocinador_curso.codigo_patrocinador', '=', 'patrocinador.codigo_patrocinador')
                                         ->where('codigo_curso', $request->all()['codigo_curso'] )
                                         ->get();
-   
+
                 return Datatables::of( $query )->make(true);
             }
 
@@ -74,7 +74,7 @@ class PatrocinadorCursoController extends Controller
 				$organizer->codigo_patrocinador = $request->codigo_patrocinador;
 				$organizer->codigo_curso = $request->codigo_curso;
 				$organizer->save();
-                
+
 				// Commit Transaction
 				DB::commit();
 				return response()->json(['success' => true, 'message' => 'El organizador se agregó correctamente!!']);
@@ -135,7 +135,7 @@ class PatrocinadorCursoController extends Controller
 			try {
 
                 $organizer = PatrocinadorCurso::find($id)->delete();
-                
+
 				// Commit Transaction
 				DB::commit();
 				return response()->json(['success' => true, 'message' => 'Organizador removido del curso']);
@@ -147,6 +147,6 @@ class PatrocinadorCursoController extends Controller
 			}
 		}
 		abort(404);
-       
+
     }
 }

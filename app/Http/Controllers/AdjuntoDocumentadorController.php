@@ -20,8 +20,8 @@ class AdjuntoDocumentadorController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,convocatoria/fase/documentador');
-        $this->middleware('ability:admin|super-admin,edit,convocatoria/fase/documentador', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,convocatoria/fase/documentador');
+        $this->middleware('ability:admin|super-admin|administrativo,edit,convocatoria/fase/documentador', ['only' => ['edit', 'update']]);
     }
 
     /**

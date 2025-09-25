@@ -20,10 +20,10 @@ class FaseController extends Controller
 	 */
 	public function __construct()
 	{
-		$this->middleware('ability:admin|super-admin,view,convocatoria');
-		$this->middleware('ability:admin|super-admin,create,convocatoria', ['only' => ['create', 'store']]);
-		$this->middleware('ability:admin|super-admin,edit,convocatoria', ['only' => ['edit', 'update']]);
-		$this->middleware('ability:admin|super-admin,remove,convocatoria', ['only' => ['destroy']]);
+		$this->middleware('ability:admin|super-admin|administrativo,view,convocatoria');
+		$this->middleware('ability:admin|super-admin|administrativo,create,convocatoria', ['only' => ['create', 'store']]);
+		$this->middleware('ability:admin|super-admin|administrativo,edit,convocatoria', ['only' => ['edit', 'update']]);
+		$this->middleware('ability:admin|super-admin|administrativo,remove,convocatoria', ['only' => ['destroy']]);
 	}
 
     /**
