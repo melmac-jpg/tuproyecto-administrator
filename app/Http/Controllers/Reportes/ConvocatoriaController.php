@@ -16,7 +16,7 @@ class ConvocatoriaController extends Controller
      */
     public function __construct()
     {
-	    $this->middleware('ability:admin|super-admin,export,convocatoria');
+	    $this->middleware('ability:admin|super-admin|administrativo,export,convocatoria');
     }
 
 	/**

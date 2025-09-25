@@ -18,8 +18,8 @@ class MentorController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,mentoria/mentores');
-        $this->middleware('ability:admin|super-admin,edit,mentoria/mentores', ['only' => ['update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,mentoria/mentores');
+        $this->middleware('ability:admin|super-admin|administrativo,edit,mentoria/mentores', ['only' => ['update']]);
     }
 
     /**
@@ -115,9 +115,9 @@ class MentorController extends Controller
               $acceptanceTerms->save();
             }
 
-            $user->sync_algolia = 1;	
+            $user->sync_algolia = 1;
             $user->save();
-            $user->syncIndex(); 
+            $user->syncIndex();
           }
 
           // Role User
@@ -148,7 +148,7 @@ class MentorController extends Controller
 		if(!is_numeric($id)) {
             abort(404);
         }
-  
+
 		$user = Usuario::getMentor($id);
 		if(!$user instanceof Usuario){
 			abort(404);
@@ -182,7 +182,7 @@ class MentorController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
-    {  
+    {
         if($request->ajax()){
 
 
@@ -214,12 +214,12 @@ class MentorController extends Controller
 
 					if($codigo_estado == Estado::getState('inactive')){
                         $message = 'inactivado';
-                        $user->sync_algolia = 1;	
+                        $user->sync_algolia = 1;
                         $user->save();
                         $user->syncIndex();
                     }elseif($codigo_estado == Estado::getState('active')){
                         $message = 'activado';
-                        $user->sync_algolia = 1;	
+                        $user->sync_algolia = 1;
                         $user->save();
                         $user->syncIndex();
                     }
@@ -238,7 +238,7 @@ class MentorController extends Controller
 				}else{
 					// Delete role user
 					$user->detachRole($userRole->role_id);
-                    $user->sync_algolia = 1;	
+                    $user->sync_algolia = 1;
                     $user->save();
                     $user->syncIndex();
 

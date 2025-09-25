@@ -34,10 +34,10 @@ class EvaluacionEmprendimientoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,evaluacion', ['only' => ['index']]);
-        $this->middleware('ability:admin|super-admin,create,evaluacion', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,evaluacion', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,evaluacion', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,evaluacion', ['only' => ['index']]);
+        $this->middleware('ability:admin|super-admin|administrativo,create,evaluacion', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,evaluacion', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,evaluacion', ['only' => ['destroy']]);
     }
 
     /**

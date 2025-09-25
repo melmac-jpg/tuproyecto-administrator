@@ -19,10 +19,10 @@ class OrganizadorEventoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,evento');
-        $this->middleware('ability:admin|super-admin,create,evento', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,evento', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,evento', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,evento');
+        $this->middleware('ability:admin|super-admin|administrativo,create,evento', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,evento', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,evento', ['only' => ['destroy']]);
     }
 
     /**

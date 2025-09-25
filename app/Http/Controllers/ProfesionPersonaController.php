@@ -18,9 +18,9 @@ class ProfesionPersonaController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,usuario/profesion');
-        $this->middleware('ability:admin|super-admin,create,usuario/profesion', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,usuario/profesion', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,usuario/profesion');
+        $this->middleware('ability:admin|super-admin|administrativo,create,usuario/profesion', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,usuario/profesion', ['only' => ['edit', 'update']]);
     }
 
     /**

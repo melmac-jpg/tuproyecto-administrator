@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 use Datatables, Log, DB;
-use App\Models\Core\EtapaProyecto, 
+use App\Models\Core\EtapaProyecto,
     App\Models\Core\Estado,
     App\Models\Seguridad\Usuario;
 
@@ -18,9 +18,9 @@ class EtapaProyectoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,entidad/etapa');
-        $this->middleware('ability:admin|super-admin,create,entidad/etapa', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,entidad/etapa', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,entidad/etapa');
+        $this->middleware('ability:admin|super-admin|administrativo,create,entidad/etapa', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,entidad/etapa', ['only' => ['edit', 'update']]);
     }
 
     /**
@@ -157,7 +157,7 @@ class EtapaProyectoController extends Controller
         }
 
         $user = Usuario::find(\Auth::user()->codigo_usuario);
-		
+
 				activity()
 				    ->performedOn($user)
 				    ->withProperties([

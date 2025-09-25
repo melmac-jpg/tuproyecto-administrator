@@ -18,9 +18,9 @@ class CategoriaProcesoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,convocatoria/categoria');
-        $this->middleware('ability:admin|super-admin,create,convocatoria/categoria', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,convocatoria/categoria', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,convocatoria/categoria');
+        $this->middleware('ability:admin|super-admin|administrativo,create,convocatoria/categoria', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,convocatoria/categoria', ['only' => ['edit', 'update']]);
     }
 
     /**

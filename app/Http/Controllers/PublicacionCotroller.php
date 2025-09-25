@@ -15,8 +15,8 @@ class PublicacionCotroller extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,comunidad/publicacion');
-        $this->middleware('ability:admin|super-admin,create,comunidad/publicacion', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,comunidad/publicacion');
+        $this->middleware('ability:admin|super-admin|administrativo,create,comunidad/publicacion', ['only' => ['create', 'store']]);
     }
 
     /**
@@ -61,7 +61,7 @@ class PublicacionCotroller extends Controller
 
 						$data['texto_muro'] = trans('app.text.calendar', ['name' => $event->nombre_evento, 'link' => $link]);
 					break;
-					
+
 					case Modulo::getModule('learn'):
 
 						$course = Curso::getCourse($request->codigo_recurso_modulo);
@@ -106,7 +106,7 @@ class PublicacionCotroller extends Controller
 						$data['texto_muro'] = trans('app.text.program', ['name' => $program->nombre_convocatoria, 'link' => $link, 'target' => $target]);
 					break;
 				}
-				
+
 				if($request->channel == 'on' || !is_array($request->channel)){
 					$wall = Muro::store($data);
 					if( !$wall instanceof Muro ) {

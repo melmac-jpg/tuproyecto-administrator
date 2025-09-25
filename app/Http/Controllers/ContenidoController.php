@@ -18,10 +18,10 @@ class ContenidoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,contenido', ['except' => ['search']]);
-        $this->middleware('ability:admin|super-admin,create,contenido', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,contenido', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,contenido', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,contenido', ['except' => ['search']]);
+        $this->middleware('ability:admin|super-admin|administrativo,create,contenido', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,contenido', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,contenido', ['only' => ['destroy']]);
     }
 
     /**
@@ -232,7 +232,7 @@ class ContenidoController extends Controller
 					$seo->id_recurso = $content->codigo_contenido;
 					$seo->codigo_modulo = Modulo::getModule('blog');
 					$seo->codigo_estado = Estado::getState('active');
-					
+
 					if($request->has('seo_general') && $request->seo_general){
 						$seo->indexar_motores = $request->indexar_motores ? TRUE : FALSE;
 						$seo->enlaces_motores_busqueda = $request->enlaces_motores_busqueda ? TRUE : FALSE;

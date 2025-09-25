@@ -18,10 +18,10 @@ class CategoriaCanalController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,comunidad/categoria');
-        $this->middleware('ability:admin|super-admin,create,comunidad/categoria', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,comunidad/categoria', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,comunidad/categoria', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,comunidad/categoria');
+        $this->middleware('ability:admin|super-admin|administrativo,create,comunidad/categoria', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,comunidad/categoria', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,comunidad/categoria', ['only' => ['destroy']]);
     }
 
     /**

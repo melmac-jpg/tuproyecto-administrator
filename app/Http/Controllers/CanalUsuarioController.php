@@ -18,10 +18,10 @@ class CanalUsuarioController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,comunidad/canal');
-        $this->middleware('ability:admin|super-admin,create,comunidad/canal', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,comunidad/canal', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,comunidad/canal', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin|administrativo,view,comunidad/canal');
+        $this->middleware('ability:admin|super-admin|administrativo,create,comunidad/canal', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin|administrativo,edit,comunidad/canal', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin|administrativo,remove,comunidad/canal', ['only' => ['destroy']]);
     }
 
     /**
