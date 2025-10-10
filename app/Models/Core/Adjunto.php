@@ -61,9 +61,6 @@ class Adjunto extends Model
 
 				// Dynamic bucket
 				$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
-				if(!$s3->doesBucketExist($bucket)) {
-				    $s3->createBucket(['Bucket' => $bucket]);
-				}
 				if ($convocatoria && !$compra) {
           $key = sprintf('%s/%s/%d/%d/%s', $type, 'convocatorias', session('institution')->codigo_institucion, $convocatoria, $file_name);
         } else if (!$convocatoria && !$compra) {
@@ -98,9 +95,6 @@ class Adjunto extends Model
 
 				// Dynamic bucket
 				$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
-				if(!$s3->doesBucketExist($bucket)) {
-					$s3->createBucket(['Bucket' => $bucket]);
-				}
 
 				$key = sprintf('%s/%s/%s/%s', $type, 'institutions', $nombre_institucion, $file_name);
 
@@ -132,15 +126,12 @@ class Adjunto extends Model
    */
   public static function uploadCourseAttachment($file_path, $file_name, $codigo_curso, $codigo_tema)
   {
-    if($file_path) {
-      try {
-        $s3 = AWS::createClient('s3');
+   	if($file_path) {
+     	try {
+       	$s3 = AWS::createClient('s3');
 
-        // Dynamic bucket
-        $bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
-        if(!$s3->doesBucketExist($bucket)) {
-          $s3->createBucket(['Bucket' => $bucket]);
-        }
+       	// Dynamic bucket
+       	$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
         $key = sprintf('%s/%d/%d/%d/%s', 'cursos', session('institution')->codigo_institucion, $codigo_curso, $codigo_tema ,$file_name);
 
         // Upload file to S3

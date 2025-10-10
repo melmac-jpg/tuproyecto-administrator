@@ -305,9 +305,6 @@ class Curso extends Model
 
 			// Dynamic bucket
 			$bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
-			if(!$s3->doesBucketExist($bucket)) {
-				$s3->createBucket(['Bucket' => $bucket]);
-			}
 
 			$name = explode('.', $file_name);
 
