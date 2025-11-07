@@ -392,22 +392,19 @@ class CargaExcelController extends Controller {
         } elseif ($codigo_documento == 18) { //Aplica para cargar usuarios y entidades (18)
             $nombre_archivo = 'cargue_usuarios_entidades_' . session('institution')->slug_institucion . '.xlsx';
         }
-        // $var = Storage::disk('s3')->exists($url);
-        // $contents = Storage::disk('s3')->get($url);
         $type ='documents';
         $key = sprintf('%s/%d/%d/%s', $type, date('Y'), date('m'), $nombre_archivo);
         $bucket = env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com');
-        $s3 = \AWS::createClient('s3');
-
-        $result = $s3->getObject([
-            'Bucket' =>  $bucket,
-            'Key'    =>  $key,
-        ]);
+        $url = sprintf('https://s3.us-west-2.amazonaws.com/%s/%s', $bucket, $key);
 
         $ruta_archivo = session('institution')->slug_institucion . '/' . $nombre_archivo;
         try {
-            Storage::disk('local')->put($ruta_archivo, $result['Body']);
-        } catch (S3Exception $e) {
+            $contents = file_get_contents($url);
+            if ($contents === false) {
+                throw new \Exception('Error al descargar el archivo desde S3');
+            }
+            Storage::disk('local')->put($ruta_archivo, $contents);
+        } catch (\Exception $e) {
             $message = sprintf('%s/', $e->getMessage());
             Log::error($message);
             Log::error('Error al recuperar excel');
