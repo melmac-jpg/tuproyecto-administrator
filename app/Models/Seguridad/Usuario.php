@@ -10,7 +10,7 @@ use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 
-use Greatsami\Entrust\Traits\EntrustUserTrait;
+
 
 use DB, Cache, Config, Validator, Auth;
 use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado,
@@ -18,7 +18,7 @@ use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
-	use Authenticatable, CanResetPassword, EntrustUserTrait;
+	use Authenticatable, CanResetPassword;
 
 	/**
 	 * The database table used by the model.
@@ -752,18 +752,47 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	 */
 	public function roles()
 	{
-		return $this->belongsToMany(config('entrust.role'), config('entrust.role_user_table'), 'user_id', 'role_id')
+		return $this->belongsToMany(Rol::class, 'seguridad.rol_usuario', 'user_id', 'role_id')
 			->where('codigo_institucion', '=', session('institution')->codigo_institucion);
 	}
 
 	//Big block of caching functionality.
 	public function cachedRoles()
 	{
-		$userPrimaryKey = $this->primaryKey;
-		$cacheKey = "entrust_roles_for_user_{$this->$userPrimaryKey}_".session('institution')->codigo_institucion;
-		return Cache::tags(Config::get('entrust.role_user_table'))->remember($cacheKey, Config::get('cache.ttl'), function () {
-			return $this->roles()->get();
-		});
+		return $this->roles()->get();
+	}
+
+	/**
+	 * Checks if the user has a role by its name.
+	 *
+	 * @param string|array $name       Role name or array of role names.
+	 * @param bool         $requireAll All roles in the array are required.
+	 *
+	 * @return bool
+	 */
+	public function hasRole($name, $requireAll = false)
+	{
+		if (is_array($name)) {
+			foreach ($name as $roleName) {
+				$hasRole = $this->hasRole($roleName);
+
+				if ($hasRole && !$requireAll) {
+					return true;
+				} elseif (!$hasRole && $requireAll) {
+					return false;
+				}
+			}
+
+			return $requireAll;
+		} else {
+			foreach ($this->cachedRoles() as $role) {
+				if ($role->name == $name) {
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/**

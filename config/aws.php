@@ -18,6 +18,8 @@ return [
     */
     'region' => env('AWS_REGION', 'us-west-2'),
     'version' => 'latest',
+    'endpoint' => env('AWS_ENDPOINT'),
+    'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
     'ua_append' => [
         'L5MOD/' . AwsServiceProvider::VERSION,
     ],

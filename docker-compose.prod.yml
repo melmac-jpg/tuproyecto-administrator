@@ -1,0 +1,113 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    image: tuproyecto-app:prod
+    container_name: tuproyecto-app-prod
+    restart: always
+    environment:
+      SERVICE_NAME: app
+      SERVICE_TAGS: prod
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - tuproyecto-network
+
+  web:
+    image: nginx:alpine
+    container_name: tuproyecto-web-prod
+    restart: always
+    ports:
+      # Expone solo el puerto 80 al exterior. Si usas Cloudflare o un proxy reverso, este es el puerto al que deben apuntar.
+      - "80:80"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/conf.d/:/etc/nginx/conf.d/
+    networks:
+      - tuproyecto-network
+    depends_on:
+      - app
+
+  db:
+    image: postgres:13
+    container_name: tuproyecto-db-prod
+    restart: always
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-tuproyecto}
+      POSTGRES_USER: ${DB_USERNAME:-user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-root}
+    # No exponemos el puerto 5432 al exterior por seguridad. Solo "app" podrá acceder internamente.
+    volumes:
+      - pgdata-prod:/var/lib/postgresql/data
+    networks:
+      - tuproyecto-network
+
+  mongo:
+    image: mongo:latest
+    container_name: tuproyecto-mongo-prod
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${DB_USERNAME:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MONGO_INITDB_DATABASE: ${DB_DATABASE:-tuproyecto}
+    # Sin puertos expuestos al exterior
+    volumes:
+      - mongodata-prod:/data/db
+    networks:
+      - tuproyecto-network
+
+  redis:
+    image: redis:alpine
+    container_name: tuproyecto-redis-prod
+    restart: always
+    # Sin puertos expuestos al exterior
+    volumes:
+      - redisdata-prod:/data
+    networks:
+      - tuproyecto-network
+
+  minio:
+    image: minio/minio:latest
+    container_name: tuproyecto-minio-prod
+    restart: always
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    command: server /data --console-address ":9001"
+    ports:
+      # Minio requiere exposición para que el frontend pueda cargar/leer archivos directamente si es necesario.
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata-prod:/data
+    networks:
+      - tuproyecto-network
+
+  minio-setup:
+    image: minio/mc
+    container_name: tuproyecto-minio-setup-prod
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      sleep 5;
+      /usr/bin/mc alias set myminio http://minio:9000 $${MINIO_ROOT_USER:-minioadmin} $${MINIO_ROOT_PASSWORD:-minioadmin};
+      /usr/bin/mc mb myminio/static-dev.tuproyecto.com --ignore-existing;
+      /usr/bin/mc anonymous set public myminio/static-dev.tuproyecto.com;
+      exit 0;
+      "
+    networks:
+      - tuproyecto-network
+
+networks:
+  tuproyecto-network:
+    driver: bridge
+
+volumes:
+  pgdata-prod:
+  mongodata-prod:
+  redisdata-prod:
+  miniodata-prod:

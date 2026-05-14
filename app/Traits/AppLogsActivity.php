@@ -6,11 +6,29 @@ use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 use App\Classes\ActivityLogger;
 
 trait AppLogsActivity
 {
     use LogsActivity;
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        $options = LogOptions::defaults();
+        
+        if (property_exists($this, 'logAttributes')) {
+            $options->logFillable(false)->logAttributes(static::$logAttributes);
+        } else {
+            $options->logAll();
+        }
+
+        if (property_exists($this, 'logName')) {
+            $options->useLogName(static::$logName);
+        }
+        
+        return $options;
+    }
 
     protected static function bootLogsActivity()
     {

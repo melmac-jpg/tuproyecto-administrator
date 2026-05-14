@@ -81,7 +81,9 @@ return [
 			'key'    => env('AWS_BUCKET_KEY','AKIAY4SNKXXZPEMCUJNS'),
 			'secret' => env('AWS_BUCKET_SECRET', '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'),
 			'region' => env('AWS_REGION', 'us-west-2'),
-			'bucket' => env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com')
+			'bucket' => env('AWS_BUCKET_NAME', 'static-dev.tuproyecto.com'),
+			'endpoint' => env('AWS_ENDPOINT'),
+			'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
 			// 'url' => 'drp6skpdlhxna.cloudfront.net',
 		],
 

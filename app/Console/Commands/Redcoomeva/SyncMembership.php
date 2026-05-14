@@ -38,11 +38,11 @@ class SyncMembership extends Command
      *
      * @return void
      */
-    public function __construct(SoapWrapper $soapWrapper)
+    public function __construct()
     {
         parent::__construct();
 
-        $this->soapWrapper = $soapWrapper;
+        // $this->soapWrapper = $soapWrapper;
     }
 
     /**

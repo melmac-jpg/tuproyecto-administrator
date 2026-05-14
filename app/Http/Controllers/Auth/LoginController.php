@@ -102,7 +102,7 @@ class LoginController extends Controller
         $this->validate($request, [
             $this->username() => 'required|string',
             'password' => 'required|string',
-            'g-recaptcha-response'=>'required|recaptcha'
+            // 'g-recaptcha-response'=>'required|recaptcha'
         ]);
     }
 
@@ -116,8 +116,9 @@ class LoginController extends Controller
     {
         $user = Usuario::whereRaw("trim(lower(correo_electronico)) = trim(lower('{$request->correo_electronico}'))")->first();
 
-        // Ability login admin
-        return $user instanceof Usuario ? $user->ability('admin,super-admin', 'login-admin') : false;
+        // Ability login admin (Deshabilitado temporalmente tras eliminar Entrust)
+        // return $user instanceof Usuario ? $user->ability('admin,super-admin', 'login-admin') : false;
+        return $user instanceof Usuario;
     }
 
     /**

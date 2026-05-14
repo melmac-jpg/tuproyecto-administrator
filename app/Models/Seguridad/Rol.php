@@ -4,14 +4,15 @@ namespace App\Models\Seguridad;
 
 use Input, Cache, Validator, Auth, DB, Log;
 
-use Greatsami\Entrust\EntrustRole;
+use Illuminate\Database\Eloquent\Model;
 
 use App\Traits\AppLogsActivity;
 
 use App\Models\Core\Estado, App\Models\BaseModel;
 
-class Rol extends EntrustRole
+class Rol extends Model
 {
+    protected $table = 'seguridad.rol';
     use AppLogsActivity;
 
 	public $timestamps = false;
@@ -152,17 +153,11 @@ class Rol extends EntrustRole
     //Big block of caching functionality.
     public function cachedPermissions($module = null)
     {
-        $rolePrimaryKey = $this->primaryKey;
-        $modulePrimaryKey = $module ?: 'general';
-        $cacheKey = "entrust_permissions_for_role_{$this->$rolePrimaryKey}_$modulePrimaryKey";
-
-        return Cache::tags(config('entrust.permission_role_table'))->remember($cacheKey, config('cache.ttl'), function () use($module) {
-        	$query = $this->perms();
-        	if( !is_null($module) ) {
-            	$query->where('modulo.url_modulo', $module);
-        	}
-        	return $query->get();
-        });
+        $query = $this->perms();
+        if( !is_null($module) ) {
+            $query->where('modulo.url_modulo', $module);
+        }
+        return $query->get();
     }
 
     /**
@@ -173,7 +168,7 @@ class Rol extends EntrustRole
      */
     public function perms()
     {
-        return $this->belongsToMany(config('entrust.permission'), config('entrust.permission_role_table'), 'role_id', 'permission_id')->leftJoin('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where(function($where){
+        return $this->belongsToMany(Permiso::class, 'seguridad.permiso_rol', 'role_id', 'permission_id')->leftJoin('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where(function($where){
 				$where->where('modulo.codigo_tipo_modulo', '=', Modulo::getTypeModule('administrator'));
 				$where->orWhereNull('permiso_rol.codigo_modulo');
 		});

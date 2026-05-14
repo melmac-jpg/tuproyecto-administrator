@@ -61408,7 +61408,7 @@ app || (app = {});
             var config = { pushState: true };
 
             if( document.domain.search("localhost|192.168.0.3") != '-1')
-                config.root = '/administrator/public/';
+                config.root = '/';
 
             Backbone.history.start( config );
         },

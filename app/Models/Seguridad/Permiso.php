@@ -2,10 +2,11 @@
 
 namespace App\Models\Seguridad;
 
-use Greatsami\Entrust\EntrustPermission;
+use Illuminate\Database\Eloquent\Model;
 
-class Permiso extends EntrustPermission
+class Permiso extends Model
 {
+    protected $table = 'seguridad.permiso';
 
 	public static function getPermission($permission) {
     	switch ($permission) :

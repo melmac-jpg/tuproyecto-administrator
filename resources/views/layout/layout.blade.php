@@ -53,10 +53,6 @@
 		<script src="{{ elixir('js/component.js') }}"></script>
 		{{-- App --}}
 		<script src="{{ elixir('js/app.js') }}"></script>
-		{{-- Realtime --}}
-		 @if (Auth::check() && $app->environment('production'))
-			{{-- <script src="{{ elixir('js/realtime.js') }}"></script>  --}}
-		@endif
     @yield('scripts')
 	</body>
 </html>

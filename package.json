@@ -1,66 +1,16 @@
 {
     "private": true,
-    "main": "gulpfile.js",
-    "browserify": {
-        "transform": [
-            "browserify-shim"
-        ]
-    },
-    "browser": {
-        "react-summernote": "react-summernote/dist/react-summernote.js"
-    },
-    "browserify-shim": {
-        "jquery": "global:jquery",
-        "backbone": {
-            "exports": "global:Backbone",
-            "depends": [
-                "jquery:$"
-            ]
-        },
-        "codemirror": "global:CodeMirror",
-        "summernote/dist/summernote.js": {
-            "depends": [
-                "jquery:$",
-                "codemirror:CodeMirror"
-            ]
-        },
-        "summernote-cleaner/summernote-cleaner.js": {
-            "depends": [
-                "jquery:$"
-            ]
-        },
-        "react-summernote": {
-            "exports": "ReactSummernote",
-            "depends": [
-                "jquery:$",
-                "codemirror:CodeMirror",
-                "summernote/dist/summernote:$.fn.summernote"
-            ]
-        },
-        "react-summernote/lang/summernote-es-ES.js": {
-            "depends": [
-                "jquery:jquery"
-            ]
-        }
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build"
     },
     "devDependencies": {
-        "babel-core": "^6.26.3",
-        "babel-preset-env": "^1.7.0",
-        "babel-preset-react": "^6.24.1",
-        "babel-preset-stage-3": "^6.24.1",
-        "browserify-shim": "^3.8.14",
-        "bundle-collapser": "^1.3.0",
-        "datatables.net": "^1.10.19",
-        "datatables.net-dt": "^1.10.19",
-        "datatables.net-select": "^1.2.7",
-        "datatables.net-select-dt": "^1.2.7",
-        "envify": "^4.1.0",
-        "gulp": "^3.9.1",
-        "laravel-elixir": "^5.0.0",
-        "node-bourbon": "^4.2.8",
+        "@vitejs/plugin-react": "^4.2.1",
+        "axios": "^1.6.8",
+        "laravel-vite-plugin": "^1.0.0",
         "react-test-renderer": "^18.2.0",
-        "uglifyify": "^5.0.2",
-        "ws": "3.3.2"
+        "vite": "^5.2.8"
     },
     "dependencies": {
         "autosize": "^4.0.2",
@@ -91,13 +41,12 @@
         "icheck": "^1.0.2",
         "image-uploader-crop": "^1.0.0",
         "inputmask": "^4.0.6",
+        "jquery": "^3.7.1",
         "jquery-jcrop": "^0.9.13",
         "jquery.hotkeys": "^0.1.0",
         "location": "0.0.1",
         "navigator": "^1.0.1",
-        "npm": "^10.4.0",
         "nprogress": "^0.2.0",
-        "parsley": "^0.1.0",
         "parsleyjs": "^2.8.1",
         "pnotify": "^4.0.0-beta.2",
         "prop-types": "^15.6.2",
